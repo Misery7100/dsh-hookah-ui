@@ -170,7 +170,7 @@ test('settings routes: catalog and presets for the dropdowns; an owner-only JSON
   assert.match((await post({ id: 'dot', changes: { memory: 'M.md' } }))[1].error, /unknown change memory/, 'where the memory lies is only shown (0165 row 13)')
   assert.match((await post({ id: 'dot', changes: { preset: 'gone' } }))[1].error, /Unknown agent preset: gone/)
   assert.match((await post({ id: 'dot', changes: { dirs: '/x' } }))[1].error, /dirs must be a list of paths/)
-  assert.match((await post({ id: 'dot', changes: { dirs: ['rel'] } }))[1].error, /dir must be absolute: rel/)
+  assert.match((await post({ id: 'dot', changes: { dirs: ['rel'] } }))[1].error, /dir must be absolute, or a repository as owner\/name or its address: rel/)
   assert.match((await post({ id: 'dot', changes: { dirs: [join(other, 'nope')] } }))[1].error, /not a directory/)
   assert.match((await post({ id: 'dot', changes: { dirs: [] } }))[1].error, /at least one dir/)
   assert.match((await post({ id: 'dot', changes: { coordinatorModel: { provider: 'p', model: 'nope', effort: '' } } }))[1].error, /unknown model "nope"/)
@@ -398,7 +398,7 @@ test('panel routes: New thread starts a top-level thread, a blank task is refuse
 
   assert.equal((await post('/hookah/projects/projects', { name: 'Dot', dirs: [repo] }, false))[0], 403)
   assert.match((await post('/hookah/projects/projects', { name: 'Dot' }))[1].error, /body must be \{ name, dirs \}/)
-  assert.match((await post('/hookah/projects/projects', { name: 'Dot', dirs: ['relative/dir'] }))[1].error, /absolute/, 'a bad dir is refused')
+  assert.match((await post('/hookah/projects/projects', { name: 'Dot', dirs: ['./relative'] }))[1].error, /absolute/, 'a bad dir is refused')
   const [status, reply] = await post('/hookah/projects/projects', { name: 'Dot', dirs: [repo, other] })
   assert.equal(status, 200, reply.error)
   const state = await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()

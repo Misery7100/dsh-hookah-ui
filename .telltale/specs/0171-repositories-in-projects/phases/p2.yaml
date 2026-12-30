@@ -1,0 +1,62 @@
+# telltale: the log of phase 2 of spec 0171: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 171
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-30T09:02:18Z"
+  plan: |-
+    Files: client/state.js (placeFrom, placesOf, clonesIn, the state notCloned, sidebar words; rows 9, 11), client/fields.jsx (Places in place of Folders; rows 9, 12), client/dialogs.jsx (AddProject, NewThread with places, RemoveRepository; rows 9, 10, 12), client/rows.jsx (Clones, CloneActs; row 11), client/numbers.jsx (Progress), client/Project.jsx, Home.jsx, Overview.jsx, settings.jsx, jobs.jsx, words.js, page.css, test/client.test.js, test/side.test.js. Not settled by the spec: whether the list of repositories shows before anything is typed (no: it would push the dialog's buttons about as focus moves); what a second press of Escape does (the dialog's own).
+- n: 2
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T09:16:24Z"
+  attempt: 1
+  claim: |-
+    an open list under an empty field covers the dialog before anything is asked, a list that closes on blur moves the dialog's button away under the press, and a clone must not start because the settings were closed
+  evidence: plugins/projects/client/fields.jsx:118
+  action: departed
+  proposal: |-
+    ASSUMED: Folders and repositories is one list with one field under it, in New project and in a project's settings. Once something is typed, the field shows the owner's repositories that have every typed word in name or description, five at most: the one whose full name is typed, then those pushed to last; a path or an address shows the one thing it would add. The list stays when the field loses focus and closes with Escape. Enter or a click adds the marked one; with the list closed, Enter adds only a whole name, address or path. What is still typed when Add project is pressed is added too; in settings it is kept while the window is open and never added by closing it. Browse… stays, the field's own Add goes.
+  options:
+  - show the list on focus and close it on blur
+  - add what is typed when the settings close
+  lean: wait for words, stay on blur, add nothing on close
+- n: 3
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T09:16:24Z"
+  attempt: 1
+  claim: |-
+    an address pasted and Add project pressed at once left the button off for want of a name
+  evidence: plugins/projects/client/dialogs.jsx:39
+  action: departed
+  proposal: |-
+    ASSUMED: New project's button reads Add project. An empty name takes the repository's own when the first repository is added, also when the button is pressed with its address still in the field.
+  options:
+  - ask for a name
+  - "take the repository's"
+  lean: "take the repository's"
+- n: 4
+  decision: 11
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T09:16:24Z"
+  attempt: 1
+  claim: |-
+    with several clones at once one name says too little, and a project's only place cannot be removed
+  evidence: plugins/projects/client/state.js:158
+  action: departed
+  proposal: |-
+    ASSUMED: While a repository is cloned its project shows a card on top with its name, a bar with the percent, the amount so far and Stop; the sidebar's row says 'Cloning <name>', or '{n} repositories are being cloned' for several, and its dot is that of work. After a failure the card says why and offers Remove and Try again, the start screen lists it under Needs you, and the sidebar counts it. A stopped one offers the same and waits for nobody. The only place of a project has no Remove; its card says to add the right one in Settings first.
+  options:
+  - name every clone in the row
+  - a project without any place
+  lean: count from two on, keep one place
+- n: 5
+  at: "2026-12-30T09:17:03Z"
+  review: |-
+    18 findings: 14 fixed, 4 logged (p2#2, #4, #5, #7); fixed ones that change a row are in p2#2-6

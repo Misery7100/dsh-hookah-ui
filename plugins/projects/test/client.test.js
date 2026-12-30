@@ -41,6 +41,8 @@ async function mount(state, { slot = 'main', onPost, t = named, navigatorValue, 
     if (url === '/hookah/projects/owners') return reply(200, { refreshMs: 60000, owners: state.owners ?? Object.fromEntries((state.projects ?? []).filter((p) => p.coordinator).map(({ coordinator: { sessionId } }) => [sessionId, sessionId])) })
     if (url === '/hookah/projects/models') return read(page.models)
     if (url === '/hookah/projects/presets') return read(presets)
+    if (url === '/hookah/projects/repositories') return reply(200, state.repositories ?? { items: [] })
+    if (url.startsWith('/hookah/projects/project/held?')) return reply(200, { reason: state.heldBy })
     if (url === '/hookah/projects/tools') return read(state.tools ?? [])
     if (url.startsWith('/hookah/projects/memory?')) return read(state.memory)
     if (url === '/hookah/providers/state') return providers === undefined ? reply(404, {}) : reply(200, providers)
@@ -118,6 +120,8 @@ async function mount(state, { slot = 'main', onPost, t = named, navigatorValue, 
     /** The sections' headings as read, without what stands at their end. */
     sections: () => inClass(page.tree, 'hui-pj-sections').flatMap((n) => inClass(n, 'hui-pj-list')).map((n) => [n.props['aria-label'], ...nodes(inClass(n, 'hui-pj-head')[0]).filter((one) => one.type === 'span' && !one.props.className).slice(0, 1).map(flat)].join(' ')),
     field: (label) => page.find((n) => ['input', 'textarea'].includes(n.type) && n.props['aria-label'] === label),
+    async enter(label) { page.key(label, 'Enter'); return page.refresh() },
+    key(label, key) { let stopped = false; page.field(label).props.onKeyDown({ key, preventDefault() {}, stopPropagation() { stopped = true } }); page.render(); return stopped },
     type(label, value) { page.field(label).props.onChange({ target: { value } }); page.render() },
     pill: (label) => pills(page.tree).find((n) => n.props['aria-label'].startsWith(`${label}: `)),
     menu(label) { page.pill(label).props.onClick(); page.render(); return menuItems(page.tree) },
@@ -495,14 +499,14 @@ test('project settings: six pages, saved as you go: a choice at once, a text whe
       [['generalGroup 2', 'page'], ['coordinator', undefined], ['threadList 1', undefined], ['checksGroup', undefined], ['rulesGroup', undefined], ['memory', undefined]], 'with the number of values of its own (row 9)')
 
     // General: the name, the folders, the budgets as texts (0119 row 3), then what ends the project.
-    for (const expected of ['/h/dot', 'dirsLabel', '/r', '/s', 'archiveProjectHint', 'deleteProjectHint']) assert.ok(textOf(page.dialog()).includes(expected), expected)
+    for (const expected of ['/h/dot', 'placesLabel', '/r', '/s', 'archiveProjectHint', 'deleteProjectHint']) assert.ok(textOf(page.dialog()).includes(expected), expected)
     page.type('name', ' Dotted ')
     assert.deepEqual(sent(), [], 'nothing is sent while it is typed')
     await leave('name')
     assert.deepEqual([sent(), page.field('name').props.value, textOf(page.dialog()).includes('saved')], [[{ name: 'Dotted' }], 'Dotted', true])
     await leave('name')
     assert.deepEqual(sent(), [], 'left unchanged, it sends nothing')
-    page.type('dirPlaceholder', '/half-typed')
+    page.type('placePlaceholder', '/half-typed')
     assert.deepEqual(['budgetDaily', 'budgetWeekly'].map((key) => [page.field(key).props.value, page.field(key).props.type]), [['$5.00', undefined], ['$3.00', undefined]])
     answer = 'daily must be a number'
     page.type('budgetDaily', 'seven')
@@ -573,7 +577,7 @@ test('project settings: six pages, saved as you go: a choice at once, a text whe
 
     // A folder removed takes its check with it; one not added yet outlives the look at other pages.
     await go('generalGroup')
-    assert.equal(page.field('dirPlaceholder').props.value, '/half-typed')
+    assert.equal(page.field('placePlaceholder').props.value, '/half-typed')
     await page.press(buttonsIn(page.dialog()).find((n) => n.props['aria-label'] === 'removeDir'))
     await go('checksGroup')
     assert.equal(page.field('checkCommandLabel: /r'), undefined)
@@ -744,20 +748,20 @@ test('settings save one field at a time: a refusal holds up no other field, stan
 
     // A folder is kept as the host stores it; one refused comes back to the field; one removed and added again has no check.
     replies.dirs = { dirs: ['/r', '/s', '/real'] }
-    page.type('dirPlaceholder', '/link/')
-    await page.click('addDir')
+    page.type('placePlaceholder', '/link/')
+    await page.enter('placePlaceholder')
     await page.refresh()
     assert.ok(textOf(page.dialog()).includes('/real') && !textOf(page.dialog()).includes('/link/'))
     delete replies.dirs
     refuse.dirs = 'not a directory: /typo'
-    page.type('dirPlaceholder', '/typo')
-    await page.click('addDir')
+    page.type('placePlaceholder', '/typo')
+    await page.enter('placePlaceholder')
     await page.refresh()
-    assert.deepEqual([page.field('dirPlaceholder').props.value, page.alerts()], ['/typo', ['saveFailed']])
+    assert.deepEqual([page.field('placePlaceholder').props.value, page.alerts()], ['/typo', ['saveFailed']])
     delete refuse.dirs
     await page.press(buttonsIn(page.dialog()).find((n) => n.props['aria-label'] === 'removeDir'))
-    page.type('dirPlaceholder', '/r')
-    await page.click('addDir')
+    page.type('placePlaceholder', '/r')
+    await page.enter('placePlaceholder')
     await page.refresh()
     sent()
     await go('checksGroup')
@@ -1301,13 +1305,14 @@ test('a project\'s actions: Unarchive when archived; Add project; Pause and Resu
     assert.deepEqual(page.posted.at(-1), ['/hookah/projects/project/archive', { projectId: 'old', archived: false }])
     await page.click('Projects')
 
-    // Add project: Add waits for a name and a folder; Browse… opens dsh's folder picker when the host has one (0114).
+    // Add project: its button waits for a name and a place; Browse… opens dsh's folder picker when the host has one (0114).
     await page.click('Add project')
-    const add = () => page.button('Add', page.footer()), path = '/absolute/path/to/repository'
+    const add = () => page.button('Add project', page.footer()), path = 'Repository, address or folder'
     assert.equal(add().props.disabled, true)
     page.type('Name', 'New')
     page.type(path, '/w/new')
-    await page.press(buttonsIn(page.dialog()).find((n) => flat(n) === 'Add'))
+    assert.equal(add().props.disabled, false, 'what is typed counts')
+    await page.enter(path)
     assert.equal(inDialog('Browse…'), undefined, 'no renderFactorySlot, no Browse…')
     const factory = []
     page.props = { ...page.props, renderFactorySlot: (name, own, options) => { factory.push([name, own, options]); return null } }
@@ -1349,8 +1354,8 @@ test('a project\'s actions: Unarchive when archived; Add project; Pause and Resu
     // New thread: the folder for a project with two, Start once a task is typed.
     await page.click('New thread')
     assert.equal(page.button('Start', page.footer()).props.disabled, true)
-    assert.deepEqual([page.pill('Folder').props['aria-label'], page.pill('Folder').props.title], ['Folder: a/app', '/w/a/app'])
-    page.pick('Folder', 'b/app')
+    assert.deepEqual([page.pill('Works in').props['aria-label'], page.pill('Works in').props.title], ['Works in: a/app', '/w/a/app'])
+    page.pick('Works in', 'b/app')
     const task = () => nodes(page.dialog()).find((n) => n.type === 'textarea').props['aria-label']
     page.type(task(), 'do it')
     await page.confirm('Start')
@@ -2049,7 +2054,7 @@ test('the start screen: a field to the coordinator chosen, what waits, what work
     assert.deepEqual([page.alerts(), held], [['Not started: no model'], []])
     assert.deepEqual([page.menu('Project').map(flat), page.find((n) => n.props['aria-label'] === 'Search projects')], [['Charlie', 'New project…'], undefined], 'nothing to search in')
   })
-  for (const [list, text] of [[[], 'A project is a name and one or more folders.'], [[projects[3]], 'Every project is archived.']]) {
+  for (const [list, text] of [[[], 'A project is a name and one or more folders or repositories.'], [[projects[3]], 'Every project is archived.']]) {
     await inLook({ projects: list }, {}, async (page, { held }) => {
       assert.ok(flat(page.tree).includes(text))
       assert.deepEqual(held, [])
@@ -2110,4 +2115,116 @@ test('the field: dsh\'s start screen with our words, and a message on its way le
   pending = []
   render()
   assert.deepEqual(sent, ['s1'])
+})
+
+test('folders and repositories: one field finds what the owner has on GitHub, takes an address or a path, and names the project (0171 rows 9, 10)', async () => {
+  const items = ['acme/web-shop', 'acme/web-api', 'acme/import-jobs', 'acme/web-docs', 'x/web1', 'x/web2', 'x/web3'].map((name, i) => ({ name, about: name === 'acme/import-jobs' ? 'Nightly web imports' : '', private: i === 0, at: Date.now() - 3600000 }))
+  const field = 'Repository, address or folder'
+  await over({ repositories: { items }, projects: [projectOf('dot', 'Dot')] }, { t: 'en' }, async (page) => {
+    const options = () => nodes(page.dialog()).filter((n) => n.props.role === 'option'), names = () => options().map((n) => flat(inClass(n, 'hui-pj-repo')[0]))
+    const chosen = () => options().findIndex((n) => n.props['aria-selected']), add = () => page.button('Add project', page.footer())
+    await page.click('Add project')
+    assert.equal(options().length, 0, 'nothing before something is typed')
+    page.field(field).props.onFocus()
+    page.type(field, 'web')
+    assert.ok(textOf(page.dialog()).includes('Reading your GitHub repositories'))
+    await page.refresh()
+    assert.deepEqual([names().map((name) => name.replaceAll(' ', '')), chosen()], [['acme/web-shopPrivate', 'acme/web-api', 'acme/import-jobs', 'acme/web-docs', 'x/web1'], 0], 'five, by name or description')
+    assert.ok(textOf(page.dialog()).includes('Or paste an address or a path.'))
+    page.key(field, 'ArrowUp')
+    assert.equal(chosen(), 4)
+    page.key(field, 'ArrowDown')
+    assert.deepEqual([chosen(), page.key(field, 'Escape'), options().length, page.key(field, 'Escape')], [0, true, 0, false], 'the first Escape is the list\'s')
+    await page.enter(field)
+    assert.equal(page.field(field).props.value, 'web', 'a closed list adds nothing')
+    page.type(field, '')
+    await page.enter(field)
+    assert.equal(page.button('Remove', page.dialog()), undefined, 'nor does an empty field')
+    page.type(field, 'x/web3')
+    assert.deepEqual([names()[0], options().length], ['x/web3', 1])
+    page.type(field, 'acme/web')
+    assert.equal(add().props.disabled, false, 'its name is the project\'s')
+    page.type(field, 'web shop')
+    assert.equal(options().length, 1, 'every word counts')
+    await page.enter(field)
+    assert.deepEqual([page.field('Name').props.value, page.field(field).props.value], ['web-shop', ''])
+    assert.ok(textOf(page.dialog()).includes('Is cloned when you add the project'))
+    page.type(field, 'nothing like it')
+    assert.ok(textOf(page.dialog()).includes('No GitHub repository of yours has that'))
+    await page.enter(field)
+    assert.equal(page.field(field).props.value, 'nothing like it', 'what is no place stays in the field')
+    page.type(field, 'https://github.com/other/tool/tree/main')
+    assert.deepEqual(names(), ['other/tool'])
+    await page.press(options()[0])
+    page.type(field, '/w/photos')
+    assert.deepEqual(names(), ['photos'])
+    await page.press(add())
+    assert.deepEqual(page.posted.at(-1), ['/hookah/projects/projects', { name: 'web-shop', dirs: ['acme/web-shop', 'https://github.com/other/tool/tree/main', '/w/photos'] }], 'what still stands in the field goes too')
+  })
+  await over({ repositories: { items: [], reason: 'gh is not installed on this computer' }, projects: [projectOf('dot', 'Dot')] }, { t: 'en' }, async (page) => {
+    await page.click('Add project')
+    page.field(field).props.onFocus()
+    page.type(field, 'web')
+    await page.refresh()
+    assert.ok(textOf(page.dialog()).includes('were not read: gh is not installed on this computer. An address, owner/name or a path still works.'))
+  })
+})
+
+test('a repository on its way: its card, what waits for it, what failed; and its rows in the settings with Remove (0171 rows 11, 12)', async () => {
+  const at = (name, state, more) => ({ name: `acme/${name}`, dir: `/h/repos/dot/${name}`, state, ...more })
+  const clones = [at('web', 'ready'), at('api', 'cloning', { percent: 62, amount: '148.03 MiB' }), at('jobs', 'failed', { error: 'github.com did not find it' }), at('docs', 'stopped')]
+  const queued = [{ id: 'q', task: 'Add search', waits: 'acme/api', once: true }]
+  const project = projectOf('dot', 'Dot', { dirs: ['/w/photos', '/h/repos/dot/web'], clones, queued })
+  const state = { projects: [project] }
+  let after
+  await over(state, { t: 'en', onPost: () => { after?.() } }, async (page) => {
+    await page.open('Dot')
+    const cards = () => inClass(page.tree, 'hui-pj-clone'), sent = () => page.posted.splice(0).map(([url, { projectId, dir, ...body }]) => [url.split('/').at(-1), dir, body])
+    assert.deepEqual(cards().map((n) => flat(inClass(n, 'hui-pj-clone')[0] ?? n)).map((said) => said.replace(/\s+/g, ' ')), [
+      'Cloning acme/api 62% 148 MiB so far. Threads for it start when it is done. You can close this page; it goes on. Stop',
+      'acme/jobs was not cloned github.com did not find it. Threads for it wait. Remove Try again',
+      'acme/docs was not cloned You stopped it. Threads for it wait until you try again. Remove Try again',
+    ])
+    assert.equal(nodes(cards()[0]).find((n) => n.props.role === 'progressbar').props['aria-valuenow'], 62)
+    assert.ok(flat(page.row('Add search')).includes('Waits for acme/api'))
+    await page.click('Stop cloning acme/api')
+    await page.click('Clone again: acme/jobs')
+    await page.click('Remove acme/docs')
+    assert.deepEqual(sent(), [['repository', '/h/repos/dot/api', { action: 'stop' }], ['repository', '/h/repos/dot/jobs', { action: 'retry' }], ['repository', '/h/repos/dot/docs', { action: 'remove' }]])
+    await page.click('New thread')
+    page.pick('Works in', 'acme/api')
+    await page.confirm('Cancel')
+
+    await page.click('Settings')
+    const said = textOf(page.dialog()).replace(/\s+/g, ' ')
+    for (const text of ['acme/web Cloned by Hookah', 'Cloning · 62%', 'github.com did not find it', 'photos /w/photos']) assert.ok(said.includes(text), text)
+    state.heldBy = '2 branches have commits that its origin has not'
+    await page.click('Remove acme/web')
+    const tick = () => nodes(page.dialog()).find((n) => n.props.label === 'Delete the clone too' || n.props.type === 'checkbox')
+    assert.deepEqual([page.dialog().props['aria-label'], tick().props.disabled, textOf(page.dialog()).includes('Not possible now: 2 branches have commits')], ['Remove acme/web?', true, true])
+    await page.confirm('Cancel')
+    assert.equal(page.dialog().props['aria-label'], 'Project settings', 'back where it was opened')
+    delete state.heldBy
+    await page.click('Remove acme/web')
+    tick().props.onChange(true)
+    page.render()
+    after = () => Object.assign(project, { dirs: ['/w/photos'], clones: clones.filter(({ name }) => name !== 'acme/web') })
+    await page.confirm('Remove')
+    assert.deepEqual(sent(), [['repository', '/h/repos/dot/web', { action: 'remove', erase: true }]])
+    assert.deepEqual([page.dialog().props['aria-label'], textOf(page.dialog()).includes('acme/web ')], ['Project settings', false], 'the settings open without it')
+    // One that is cloned while the window is open has its check there.
+    clones[1].state = 'ready'
+    project.dirs = ['/w/photos', '/h/repos/dot/api']
+    await page.click('Clone again: acme/docs')
+    sent()
+    await page.press(page.button('Checks and review', page.dialog()))
+    page.type('Check command: /h/repos/dot/api', 'npm test')
+    await page.field('Check command: /h/repos/dot/api').props.onBlur()
+    await page.refresh()
+    assert.deepEqual(page.posted.at(-1), ['/hookah/projects/project', { id: 'dot', changes: { checks: { '/h/repos/dot/api': 'npm test' } } }])
+  })
+  await over({ projects: [projectOf('dot', 'Dot', { dirs: [], clones: [at('jobs', 'failed', { error: 'x' })] })] }, { t: 'en' }, async (page) => {
+    await page.open('Dot')
+    assert.deepEqual([page.button('Remove acme/jobs'), page.button('Clone again: acme/jobs') !== undefined], [undefined, true], 'the only place of a project stays')
+  })
 })

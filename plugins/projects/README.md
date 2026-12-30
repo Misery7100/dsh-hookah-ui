@@ -174,6 +174,20 @@ The coordinator goes on with other work while a pull request waits for your merg
 reminded when one is ready and nothing else runs. When it starts a thread whose scope
 shares files with other open work, Hookah names that work, so it can wait instead.
 
+## Repositories
+
+A project works in folders and repositories. A repository is given as `owner/name` for GitHub
+or as an `https://` or `ssh` address, and Hookah clones it to `repos/<project>/<name>` beside
+the project's own folder.
+
+- Git signs in with what the computer already has. Hookah asks for no password, and refuses an
+  address with a password or a token in it.
+- The suggestions come from `gh`. Without it an address, a name or a path still works.
+- A clone that dsh's end cut off starts again when dsh is back.
+- Submodules are not cloned.
+- Delete the clone too is off while the clone has a changed, new or ignored file, a stash, a
+  thread's worktree, or a commit that its origin lacks.
+
 ## Your checkout
 
 Hookah keeps each project folder's own checkout level with its remote branch, so

@@ -133,3 +133,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` tests 135, fail 0
   action: decided
+- n: 13
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T09:17:34Z"
+  attempt: 1
+  claim: |-
+    a clone is kept level by the same fetch and merge --ff-only as any folder; Hookah commits, resets and forces nothing in it
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided

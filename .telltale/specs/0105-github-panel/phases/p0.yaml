@@ -692,3 +692,25 @@ entries:
   claim: no command or tool was added for pull requests
   evidence: "`node --test plugins/projects/test/pulls.test.js` 0 failed"
   action: decided
+- n: 74
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T09:17:33Z"
+  attempt: 1
+  claim: |-
+    checkout.js only gained variables that keep password windows shut; pushing and the arguments of git and gh are as they were
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided
+- n: 75
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T09:17:33Z"
+  attempt: 1
+  claim: |-
+    checkout.js only gained variables that keep password windows shut; pushing and the arguments of git and gh are as they were
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided

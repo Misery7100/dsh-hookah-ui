@@ -116,7 +116,7 @@ export function routes(app) {
     const projects = Object.values(store.data.projects).map((p) => ({
       id: p.id,
       name: p.name,
-      dirs: p.dirs,
+      dirs: p.dirs, clones: app.clonesOf(p),
       checks: p.checks ?? {}, checkFiles: p.checkFiles ?? {}, reviewSkip: p.reviewSkip ?? {},
       // How many pull requests Hookah watches for the coordinator (0141 row 6).
       prWaits: Object.keys(p.prWaits ?? {}).length,
@@ -143,7 +143,7 @@ export function routes(app) {
         .filter((t) => t.projectId === p.id && t.removedAt === undefined).map((t) => t.usage)),
       threads: threads.filter((t) => t.projectId === p.id).sort((a, b) => b.createdAt - a.createdAt),
       queued: Object.entries(store.data.queued ?? {}).filter(([, e]) => e.projectId === p.id)
-        .map(([id, e]) => ({ id, ...taskFields(e.args, named), startsAt: e.startsAt, model: e.model, factor: e.factor }))
+        .map(([id, e]) => ({ id, ...taskFields(e.args, named), startsAt: e.startsAt, model: e.model, factor: e.factor, ...(e.waits === undefined ? {} : { waits: e.waits }), ...(e.at === 'once' ? { once: true } : {}) }))
         .sort((a, b) => (a.startsAt ?? '~').localeCompare(b.startsAt ?? '~')),
       maxOpenThreads: openThreadCap(cfg),
       budget: app.budgetOf(p),
@@ -265,6 +265,20 @@ export function routes(app) {
     const project = store.data.projects[new URL(request.url).searchParams.get('project')]
     if (project === undefined) return json({ error: 'unknown project' }, 404)
     return json(app.memoryFiles(project))
+  }
+
+  /** Why a clone's files may not be deleted now, for the dialog that offers it (0171 row 12). */
+  async function heldRoute(request) {
+    const { searchParams } = new URL(request.url), project = store.data.projects[searchParams.get('project')]
+    if (project === undefined) return json({ error: 'unknown project' }, 404)
+    try { return json({ reason: await app.heldIn(project, app.cloneAt(project, searchParams.get('dir')).dir) }) } catch (error) { return json({ error: error?.message ?? String(error) }, 404) }
+  }
+
+  /** `{ projectId, dir, action, erase? }` from a repository's card or row: Try again, Stop or Remove. */
+  async function repositoryAct(body) {
+    if (typeof body?.projectId !== 'string' || typeof body.dir !== 'string' || !['retry', 'stop', 'remove'].includes(body.action) || (body.erase !== undefined && typeof body.erase !== 'boolean')) throw new Error('body must be { projectId, dir, action, erase? }')
+    const project = app.projectOf(body.projectId)
+    return { text: await (body.action === 'retry' ? app.retryClone(project, body.dir) : body.action === 'stop' ? app.stopClone(project, body.dir) : app.removeClone(project, body.dir, body.erase === true)) }
   }
 
   async function presetsRoute() {
@@ -412,6 +426,11 @@ export function routes(app) {
       ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/hookah/projects/pulls', resource: pullsRoute }), 'hookah-projects: pull requests route')
       ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/hookah/projects/presets', resource: presetsRoute }), 'hookah-projects: presets route')
       ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/hookah/projects/memory', resource: memoryRoute }), 'hookah-projects: memory route')
+      ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/hookah/projects/repositories', resource: async () => json(await app.repositories()) }), 'hookah-projects: repositories route')
+      ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/hookah/projects/project/held', resource: heldRoute }), 'hookah-projects: held clone route')
+      ctx.effect(() => ctx.webServer.register({
+        kind: 'exact', path: '/hookah/projects/project/repository', auth: 'required', handler: jsonPost(repositoryAct),
+      }), 'hookah-projects: repository route')
       ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/hookah/projects/tools', resource: () => json(app.toolNames()) }), 'hookah-projects: tools route')
       ctx.effect(() => ctx.webServer.register({
         kind: 'exact', path: '/hookah/projects/project', auth: 'required', handler: jsonPost((body) => app.editProject(editRequest(body))),
@@ -429,7 +448,7 @@ export function routes(app) {
       ctx.effect(() => ctx.webServer.register({
         kind: 'exact', path: '/hookah/projects/thread', auth: 'required', handler: jsonPost(async (body) => {
           const request = threadRequest(body)
-          return { text: await app.spawnThread(undefined, request), warning: app.budgetWarning(request.projectId) }
+          return { text: await app.startThread(undefined, request, undefined, 'command'), warning: app.budgetWarning(request.projectId) }
         }),
       }), 'hookah-projects: thread route')
       ctx.effect(() => ctx.webServer.register({

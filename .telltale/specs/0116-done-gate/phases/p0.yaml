@@ -665,3 +665,14 @@ entries:
   claim: "projects.js lost only the pin's record; who sets checks is unchanged"
   evidence: "`node --test plugins/projects/test/threads.test.js` 0 failed"
   action: decided
+- n: 76
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T09:17:33Z"
+  attempt: 1
+  claim: |-
+    a repository that becomes ready is a folder without a check until the owner sets one; the new route takes no command
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided

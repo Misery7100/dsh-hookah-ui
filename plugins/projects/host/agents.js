@@ -41,6 +41,9 @@ export function agents(app) {
 
   // Per-agent registrations live on agent.ctx; their disposers are also kept here, so unloading the plugin removes them.
   const toolDisposers = new Map()
+  /** Per coordinator, what builds its spawn tool again: the tool names the project's folders as they were (0171 row 6). */
+  const renew = new Map()
+  const renewSpawnTool = (project) => { for (const one of renew.values()) if (one.project === project) one.again() }
   /** Coordinators get the spawn tool; threads lose session_send_message and rtk_run, so no thread reaches another session or works outside its worktree; a coordinator's subagents are read-only. */
   function equip(agent) {
     if (toolDisposers.has(agent.id) || ctx.get('tools') === undefined) return
@@ -73,8 +76,10 @@ export function agents(app) {
           spawn()
           spawn = agent.ctx.tools.register(app.spawnTool(project, fresh))
         }).catch((error) => ctx.logger?.warn?.(`hookah-projects: the preset list failed: ${error?.message ?? error}`))
+        renew.set(agent.id, { project, again: () => { spawn(); spawn = agent.ctx.tools.register(app.spawnTool(project, roster)) } })
         return () => {
           live = false
+          renew.delete(agent.id)
           spawn()
           memory()
           rewrite()
@@ -253,7 +258,7 @@ export function agents(app) {
     return [...new Set([...COORDINATOR_HIDDEN_TOOLS, ...sizes.keys()])].filter((name) => !name.startsWith('projects_')).sort().map((name) => ({ name, tokens: sizes.get(name) }))
   }
 
-  Object.assign(app, {
+  Object.assign(app, { renewSpawnTool,
     toolNames, projectOfAgent, stepCapped, liveSteps, readPresets, equipAll, guardSteps,
   })
 }

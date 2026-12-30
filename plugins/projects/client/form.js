@@ -29,6 +29,12 @@ export function useForm(stored, send, onSaved = () => {}) {
     setState(before => reply === undefined && error === undefined ? { ...before } : { done: reply !== undefined, warning: reply?.warning })
     return error === undefined
   }
+  /** Folders the project got by itself while the page is open: repositories that are cloned by now (0171 row 1). */
+  const grow = dirs => {
+    const more = to => [...to, ...dirs.filter(dir => !to.includes(dir))]
+    base.current = { ...base.current, dirs: more(base.current.dirs) }
+    set({ dirs: more(now.current.dirs) })
+  }
   /** Resolves to false after a refusal. */
   const save = (key, value = now.current[key], change) => turn.current = turn.current.then(() => store(key, value, change))
   /** A choice: shown and saved at once; refused, it goes back, unless another was made meanwhile. */
@@ -49,7 +55,7 @@ export function useForm(stored, send, onSaved = () => {}) {
     return left.length > 0 || news.current > before ? JSON.stringify([left, news.current]) : undefined
   }
   return {
-    form, state: { ...state, error: Object.values(refused.current)[0] }, set, keep, settle, leave: key => () => save(key),
+    form, state: { ...state, error: Object.values(refused.current)[0] }, set, keep, grow, settle, leave: key => () => save(key),
     /** Whether a value is the project's own; undefined on the page of all projects. */
     own: key => base.current.own && isOwn(base.current, key),
     /** Back to the value of all projects. */

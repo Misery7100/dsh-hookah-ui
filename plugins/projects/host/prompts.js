@@ -7,7 +7,9 @@ import {
 
 /** A new coordinator's first message: its role, its tools, the threads that waited for one, and a one-line reply (0110 row 18, 0162 row 1). */
 export function coordinatorBrief(project, waiting = [], asked = false) {
-  return `You are the coordinator of the project ${project.name} (id ${project.id}), in ${project.dirs.join(', ')}. `
+  const missing = (project.clones ?? []).filter((clone) => clone.state !== 'ready')
+  return `You are the coordinator of the project ${project.name} (id ${project.id}), in ${[...project.dirs, ...missing.map((clone) => clone.dir)].join(', ')}. `
+    + (missing.length === 0 ? '' : `Not cloned yet: ${missing.map((clone) => clone.name).join(', ')}. You can start a thread for one at once; it waits until the clone is there. `)
     + "Threads do the project's work: each is its own session in a git worktree. "
     + `Start one with the ${SPAWN_TOOL} tool. `
     + 'When a thread ends a turn, its report arrives here; decide what comes next: a follow-up thread, a note to the owner, or nothing. '

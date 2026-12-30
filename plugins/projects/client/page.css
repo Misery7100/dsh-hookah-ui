@@ -137,6 +137,15 @@ button.hui-pj-name { cursor: pointer }
 .hui-pj-card p:not([data-tone]) + p { font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-secondary) }
 .hui-pj-card p + p { margin-top: 2px }
 
+/* A repository on its way: its icon at the title, the percent at the title's end (0171 row 11). */
+.hui-pj-clone { align-items: flex-start }
+.hui-pj-clone.hui-pj-clone > div { flex-basis: min(260px, calc(100% - 32px)) }
+.hui-pj-clone > svg { flex: none; margin-top: 2px; color: var(--dsw-alias-label-secondary) }
+.hui-pj-clone p:first-child { display: flex; justify-content: space-between; gap: 12px }
+.hui-pj-clone p:first-child > span { font-size: 13px; font-weight: 400; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums }
+.hui-pj-clone p:last-child { font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-secondary) }
+.hui-pj-clone > .hui-pj-ends.hui-pj-ends { align-self: center; margin-inline: auto 0 }
+
 /* The threads: one table of lines, whose last column is the cost (0167 row 4). */
 .hui-pj-sections { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, auto) minmax(56px, auto) minmax(56px, auto) }
 .hui-pj-sections > section, .hui-pj-sections > p { grid-column: 1 / -1; min-width: 0 }
@@ -294,6 +303,27 @@ button.hui-pj-name { cursor: pointer }
 .hui-pj-allhead > .hui-kit-failed { flex: 0 1 auto; text-align: end }
 .hui-pj-effort { display: flex; justify-content: space-between; gap: 16px }
 .hui-pj-grow.hui-pj-grow { flex: 1; width: auto }
+/* The places of a project, and the field that adds one with what it finds (0171 row 9). */
+.hui-pj-spot > svg, .hui-pj-options [role="option"] > svg { flex: none; color: var(--dsw-alias-label-secondary) }
+.hui-pj-spot[data-folder] .hui-kit-hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.hui-pj-options .hui-pj-age { flex: none; color: var(--dsw-alias-label-tertiary) }
+.hui-pj-spot .hui-kit-failed { flex: none }
+/* A reason is long: on a phone its buttons go under it. */
+.hui-pj-spot[data-bad] { flex-wrap: wrap }
+.hui-pj-spot[data-bad] > .hui-kit-text { flex-basis: min(240px, calc(100% - 28px)) }
+.hui-pj-spot[data-bad] > .hui-kit-text + .hui-kit-button { margin-inline-start: auto }
+.hui-pj-adds { display: flex; gap: 8px; padding: 8px 0 }
+.hui-pj-options { padding: 5px; border-radius: 12px; background: var(--hui-kit-fill) }
+.hui-pj-options [role="option"] { display: flex; align-items: center; gap: 10px; min-height: 44px; box-sizing: border-box; padding: 5px 10px; border-radius: 8px; font-size: 13px; line-height: 18px; cursor: pointer }
+.hui-pj-options [role="option"]:is([aria-selected="true"], :hover) { background: var(--dsw-alias-interactive-bg-hover) }
+.hui-pj-options [role="option"] > span:first-of-type { flex: 1; min-width: 0 }
+.hui-pj-options .hui-pj-note { margin: 0; padding: 7px 10px }
+.hui-pj-repo { display: flex; align-items: center; gap: 6px; min-width: 0 }
+.hui-pj-repo > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.hui-pj-repo b { font-weight: 600 }
+.hui-pj-repo > span + span { display: inline-flex; color: var(--dsw-alias-label-tertiary) }
+.hui-pj-erase { margin-top: 14px }
+.hui-pj-erase > .hui-kit-hint { margin-top: 4px; padding-inline-start: 24px }
 .hui-pj-session > span:last-child { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 
 @container hui-pj (width < 900px) {

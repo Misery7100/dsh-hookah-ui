@@ -1,0 +1,210 @@
+# telltale: the graded decision rows of spec 0171. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 171
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    In the list of places that New project, a project's settings and '/projects project add' send, an absolute path is a folder, checked as before; 'owner/name' is a repository on github.com; 'https://host/path', 'ssh://host/path' and 'user@host:path' are repositories; anything else is refused with 'dir must be absolute, or a repository as owner/name or its address: <text>'. For 'owner/name' the address is https or ssh as 'gh config get git_protocol' says, https without gh.
+  paths:
+  - plugins/projects/host/clones.js
+  - plugins/projects/host/projects.js
+- id: 2
+  grade: ASSUMED
+  text: |-
+    project.clones holds { name, address, dir, state, error? }: name is owner/name (the last two parts of the address), state is cloning, failed, stopped or ready. When a clone is ready its dir joins project.dirs. How far it is, a whole percent and Git's own amount such as '148.00 MiB', is kept in memory and read by the state route. A repository the project has already is not added twice.
+  paths:
+  - plugins/projects/host/clones.js
+  - plugins/projects/host/projects.js
+  - plugins/projects/host/store.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    git clone --progress --no-recurse-submodules -- <address> <dir>.part-<random>, with the owner's hooks off, in a process group of its own, then a rename to <dir>. The whole history and the default branch. An https server that sends nothing for 5 minutes ends it. An empty repository fails with '<name> has no commit yet, so no thread could start from it'. Leftover .part- and .gone- folders of a clone are cleared before it starts again. A clone that dsh's end cut off starts again when dsh is back, also of a paused or archived project; one that finds a folder at its dir takes it when its origin is the same repository, and else fails with 'there is another folder at <dir>'.
+  paths:
+  - plugins/projects/host/clones.js
+  history:
+  - at: "2026-12-30T09:17:03Z"
+    field: text
+    was: |-
+      git clone --progress --no-recurse-submodules -- <address> <dir>.part-<random>, in a process group of its own, then a rename to <dir>. The whole history and the default branch. An empty repository fails with '<name> has no commit yet, so no thread could start from it'. Leftover .part- folders of a clone are cleared before it starts again. A clone that dsh's end cut off starts again when dsh is back.
+    why: a clone from a server that stopped answering would never end
+    from: p1#7
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Two addresses are one repository when host and path are the same, whatever their protocol, user name and capitals. A kept clone at the place a repository would get, whose origin is that repository, is taken as it is instead of cloning again. A plain folder of the project that holds the same repository does not count.
+  paths:
+  - plugins/projects/host/clones.js
+  history:
+  - at: "2026-12-30T09:17:03Z"
+    field: text
+    was: |-
+      A kept clone at the place a repository would get, with the same address as its origin, is taken as it is instead of cloning again.
+    why: "'the same address' would miss one repository named by https and by ssh"
+    from: p1#8
+- id: 5
+  grade: ASSUMED
+  text: |-
+    A start of a thread for a repository that is not ready is kept in store.data.queued with waits: <repository name>, whoever asks for it, and is started as soon as the clone is ready and the project has fewer open threads than its cap; a cheap start is then planned by price as before. Its row says 'Waits for <name>', then 'Waits until a thread closes'. It goes on waiting after a failed or stopped clone, for Try again. Removing the repository drops every start for it that has not begun and tells the coordinator, if that is who asked. A new thread works in the project's first ready folder unless another is picked.
+  paths:
+  - plugins/projects/host/threads.js
+  - plugins/projects/host/clones.js
+  history:
+  - at: "2026-12-30T09:02:18Z"
+    field: text
+    was: |-
+      A start of a thread for a repository that is not ready is kept in store.data.queued with waits: <repository name>, whoever asks for it, and is started as soon as the clone is ready; a cheap start is then planned by price as before. It goes on waiting after a failed or stopped clone, for Try again. Removing the repository drops it and tells the coordinator, if that is who asked.
+    why: |-
+      a start that waited for its repository could meet the cap of open threads the moment the clone is ready, and was then dropped, with only the coordinator told
+    from: p1#4
+  - at: "2026-12-30T09:17:33Z"
+    field: text
+    was: |-
+      A start of a thread for a repository that is not ready is kept in store.data.queued with waits: <repository name>, whoever asks for it, and is started as soon as the clone is ready and the project has fewer open threads than its cap; a cheap start is then planned by price as before. It goes on waiting after a failed or stopped clone, for Try again. Removing the repository drops it and tells the coordinator, if that is who asked.
+    why: |-
+      a start whose repository is ready waits for a free place, and its row spoke of a price check
+    from: p0#2
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The coordinator's brief and spawn tool name a repository from the moment it is added. The brief says which are not cloned yet; the tool of a project with repositories says that one just added may still be on its way and that a thread for it waits. The tool is built again when a project's folders or repositories change, not when a clone ends. A failed clone is told to a live coordinator as 'the repository <name> was not cloned: <reason>. Threads for it wait.'; a finished one is not, for nothing is left to do.
+  paths:
+  - plugins/projects/host/agents.js
+  - plugins/projects/host/prompts.js
+  - plugins/projects/host/threads.js
+  history:
+  - at: "2026-12-30T09:02:18Z"
+    field: text
+    was: |-
+      The coordinator's brief and spawn tool name a repository from the moment it is added, with the note that threads for it wait until it is cloned; the tool is built again when a project's folders or repositories change. A failed clone is told to a live coordinator as 'the repository <name> was not cloned: <reason>. Threads for it wait.'; a finished one is not, for nothing is left to do.
+    why: |-
+      a tool that names which repositories are missing would be built again when each is ready, which costs a running coordinator its prompt cache
+    from: p1#5
+- id: 7
+  grade: ASSUMED
+  text: |-
+    A change of a project's folders never drops a cloned repository: only its own Remove does. A project keeps at least one folder or repository.
+  paths:
+  - plugins/projects/host/projects.js
+  - plugins/projects/host/clones.js
+- id: 8
+  grade: ASSUMED
+  text: |-
+    GET /hookah/projects/repositories gives the repositories the owner's GitHub account owns, collaborates on or has through an organization, out of the 300 pushed to last, without archived ones, as { name, about, private, at }, the latest first, read through gh and kept for 5 minutes; without gh, or without its sign-in, { items: [], reason }.
+  paths:
+  - plugins/projects/host/clones.js
+  - plugins/projects/host/routes.js
+  history:
+  - at: "2026-12-30T09:02:18Z"
+    field: text
+    was: |-
+      GET /hookah/projects/repositories gives the owner's GitHub repositories, those pushed to last first, at most 300, as { name, about, private, at }, read through gh and kept for 5 minutes; without gh, or without its sign-in, { items: [], reason }.
+    why: |-
+      gh lists by default the repositories the account owns, collaborates on or reaches through an organization, and archived ones among them
+    from: p1#6
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Folders and repositories is one list with one field under it, in New project and in a project's settings. Once something is typed, the field shows the owner's repositories that have every typed word in name or description, five at most: the one whose full name is typed, then those pushed to last; a path or an address shows the one thing it would add. The list stays when the field loses focus and closes with Escape. Enter or a click adds the marked one; with the list closed, Enter adds only a whole name, address or path. What is still typed when Add project is pressed is added too; in settings it is kept while the window is open and never added by closing it. Browse… stays, the field's own Add goes.
+  paths:
+  - plugins/projects/client/fields.jsx
+  - plugins/projects/client/dialogs.jsx
+  history:
+  - at: "2026-12-30T09:17:03Z"
+    field: text
+    was: |-
+      Folders and repositories is one list with one field under it, in New project and in a project's settings. A focused field shows the owner's repositories that have the typed words, five at most, those pushed to last first; a path or an address shows the one thing it would add. Enter or a click adds the marked one; what is still typed when the dialog's button is pressed is added too. Browse… stays, the field's own Add goes.
+    why: |-
+      an open list under an empty field covers the dialog before anything is asked, a list that closes on blur moves the dialog's button away under the press, and a clone must not start because the settings were closed
+    from: p2#2
+- id: 10
+  grade: ASSUMED
+  text: |-
+    New project's button reads Add project. An empty name takes the repository's own when the first repository is added, also when the button is pressed with its address still in the field.
+  paths:
+  - plugins/projects/client/dialogs.jsx
+  history:
+  - at: "2026-12-30T09:17:03Z"
+    field: text
+    was: |-
+      New project's button reads Add project. An empty name takes the repository's own when the first repository is added.
+    why: |-
+      an address pasted and Add project pressed at once left the button off for want of a name
+    from: p2#3
+- id: 11
+  grade: ASSUMED
+  text: |-
+    While a repository is cloned its project shows a card on top with its name, a bar with the percent, the amount so far and Stop; the sidebar's row says 'Cloning <name>', or '{n} repositories are being cloned' for several, and its dot is that of work. After a failure the card says why and offers Remove and Try again, the start screen lists it under Needs you, and the sidebar counts it. A stopped one offers the same and waits for nobody. The only place of a project has no Remove; its card says to add the right one in Settings first.
+  paths:
+  - plugins/projects/client/Project.jsx
+  - plugins/projects/client/state.js
+  - plugins/projects/client/rows.jsx
+  history:
+  - at: "2026-12-30T09:17:03Z"
+    field: text
+    was: |-
+      While a repository is cloned its project shows a card on top with its name, a bar with the percent, the amount so far and Stop; the sidebar's row says 'Cloning <name>' and its dot is that of work. After a failure the card says why and offers Remove and Try again, the start screen lists it under Needs you, and the sidebar counts it. A stopped one offers the same and waits for nobody.
+    why: |-
+      with several clones at once one name says too little, and a project's only place cannot be removed
+    from: p2#4
+- id: 12
+  grade: ASSUMED
+  text: |-
+    In settings a repository's row says 'Cloned by Hookah', with its place on hover; its Remove… opens a dialog: the clone stays on disk unless 'Delete the clone too' is ticked, which is off with its reason while something in it exists nowhere else. The settings open again once the project is read without it. One that is being cloned shows its bar and Stop; one that failed or was stopped shows that, Try again and a Remove that acts at once.
+  paths:
+  - plugins/projects/client/fields.jsx
+  - plugins/projects/client/dialogs.jsx
+  history:
+  - at: "2026-12-30T09:17:33Z"
+    field: text
+    was: |-
+      In settings a repository's row says 'Cloned by Hookah', with its place on hover; its Remove… opens a dialog: the clone stays on disk unless 'Delete the clone too' is ticked, which is off with its reason while something in it exists nowhere else.
+    why: a repository that never arrived has no clone to ask about
+    from: p0#1
+- id: 13
+  grade: ASSUMED
+  text: |-
+    A clone stands in <root>/repos/<project id>/<repository name>, beside the project homes and never inside one, so a coordinator in dsh's workspace-write sandbox reads it and cannot change it. A name that is taken by another repository gets -2, -3 and on.
+  paths:
+  - plugins/projects/host/clones.js
+- id: 14
+  grade: ASSUMED
+  text: |-
+    Hookah asks for no password, shows none and stores none: Git signs in with what the computer already has, with no prompt, no terminal and no askpass program, in the clone and in every later fetch. An address with a password, a user name in https, or a token as the user name in ssh is refused before anything is stored, and so is any protocol but https and ssh; no refusal repeats what stands before an @ or behind a ?.
+  paths:
+  - plugins/projects/host/clones.js
+  history:
+  - at: "2026-12-30T09:17:03Z"
+    field: text
+    was: |-
+      Hookah asks for no password, shows none and stores none: Git signs in with what the computer already has, with no prompt, no terminal and no askpass program. An address with a user name and password, or a token, in it is refused before anything is stored; so is any protocol but https and ssh.
+    why: |-
+      a token can stand as the user name of an ssh address, and a refusal repeated the text it refused; later fetches could still open a password window
+    from: p1#9
+- id: 15
+  grade: ASSUMED
+  text: |-
+    A clone's files are deleted only by the owner's own request for that one clone, and only when a check right before, after a fetch that prunes, finds no other project's folder in it, no thread's worktree, no local change, new or ignored file or stash, and no branch or HEAD with a commit that no branch of its origin has; a check that fails refuses too. It leaves its place by a rename before its files go. No tool a model can call deletes, adds or stops a clone.
+  paths:
+  - plugins/projects/host/clones.js
+  - plugins/projects/host/routes.js
+  history:
+  - at: "2026-12-30T09:02:18Z"
+    field: text
+    was: |-
+      A clone's files are deleted only by the owner's own request for that one clone, and only when a check right before finds no thread's worktree in it, no local change or stash, and no branch or HEAD with a commit that no remote branch has. No tool a model can call deletes, adds or stops a clone.
+    why: |-
+      'nothing that exists nowhere else' has more to it than the row names: files Git ignores, a branch deleted at the origin since, and another project that has a folder there
+    from: p1#3
+- id: 16
+  grade: ASSUMED
+  text: |-
+    Only the clone itself runs without a terminal. Later fetches open no password window and end after 30 seconds, but ssh can still ask in a terminal that dsh was started from.
+  from: p0#3
+declined:
+- from: p1#2
+  at: "2026-12-30T09:02:18Z"
+  why: its words stand in row 3 as p1#7 has it

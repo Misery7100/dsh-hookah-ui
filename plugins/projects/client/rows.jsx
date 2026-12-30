@@ -1,15 +1,16 @@
 // The rows of the pages: a thread, a start in the queue, or a project that waits; a thread's row opens in place (0128 rows 2, 9-13).
 import { useEffect, useState } from 'react'
-import { IconCheckCircleOutlineRegular, IconCheckOutlineRegular, IconClockOutlineRegular, IconCloseOutlineRegular, IconEllipsisOutlineRegular, IconPauseOutlineRegular, IconPlayOutlineRegular, IconRefreshOutlineRegular, IconRightUpOutlineRegular, Menu, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconBranchOutlineRegular, IconCheckCircleOutlineRegular, IconCheckOutlineRegular, IconClockOutlineRegular, IconCloseOutlineRegular, IconEllipsisOutlineRegular, IconPauseOutlineRegular, IconPlayOutlineRegular, IconRefreshOutlineRegular, IconRightUpOutlineRegular, Menu, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Button, Failed } from '../../../kit/kit.jsx'
 import { useSave } from './api.js'
-import { HISTORY, OPENS_SESSION, STAGES, ago, briefly, clock, goingOn, kilo, money, pausedText, pullAction, reportBody, saidDone, scrub, signalOf, stageOf, stateLabel } from './state.js'
+import { Progress } from './numbers.jsx'
+import { HISTORY, OPENS_SESSION, STAGES, ago, briefly, clock, goingOn, kilo, money, pausedText, placesOf, pullAction, reportBody, saidDone, scrub, signalOf, stageOf, stateLabel, waitOf } from './state.js'
 import { fill } from './words.js'
 
 // Amber waits for the owner, red has failed, grey works, green is ready, a clock waits for its time, a check is done, a dash rests (0162 row 3).
 const TONE = {
   asksYou: 'ask', reviewOwed: 'ask', asks: 'ask', blocked: 'ask', paused: 'ask', ruleProposed: 'ask', reviewNotSettled: 'ask',
-  checkFailed: 'bad', ciFailed: 'bad', mergeConflict: 'bad', prFailed: 'bad',
+  notCloned: 'bad', checkFailed: 'bad', ciFailed: 'bad', mergeConflict: 'bad', prFailed: 'bad',
   working: 'work', fixing: 'work', prOpening: 'work', checksRunning: 'work',
   readyToMerge: 'good', queued: 'clock', resolved: 'done', merged: 'done',
 }
@@ -68,6 +69,34 @@ export const RolloverButton = ({ project, reload, t, kind = 'quiet', children = 
 export const StartCoordinator = ({ project, reload, t, children = t('start') }) => <Post url="/hookah/projects/project/coordinator" body={{ projectId: project.id }} failed="startFailed" busy={t('starting')} reload={reload} t={t}
   aria-label={fill(t('startCoordinatorOf'), { name: project.name })}>{children}</Post>
 
+const REPOSITORY = '/hookah/projects/project/repository'
+/** Another try at a repository that was not cloned. */
+const CloneAgain = ({ project, clone, reload, t }) => <Post url={REPOSITORY} body={{ projectId: project.id, dir: clone.dir, action: 'retry' }} failed="repositoryFailed" reload={reload} t={t} aria-label={fill(t('tryAgainOf'), { name: clone.name })}>{t('tryAgain')}</Post>
+
+/** What can be done with a repository that is not there yet: Stop while it is cloned, else Remove and Try again (0171 row 11). The last place of a project stays. */
+export function CloneActs({ project, clone, reload, t }) {
+  const act = action => ({ url: REPOSITORY, body: { projectId: project.id, dir: clone.dir, action }, failed: 'repositoryFailed', reload, t })
+  if (clone.state === 'cloning') return <Post {...act('stop')} kind="quiet" aria-label={fill(t('stopCloneOf'), { name: clone.name })}>{t('stop')}</Post>
+  return <>
+    {placesOf(project).length > 1 && <Post {...act('remove')} kind="quiet" aria-label={fill(t('removeDir'), { dir: clone.name })}>{t('remove')}</Post>}
+    <CloneAgain {...{ project, clone, reload, t }} />
+  </>
+}
+
+/** Git's own amount without decimals nobody reads: 148.03 MiB is 148 MiB, 1.95 GiB is 2 GiB, 1.26 GiB is 1.3 GiB. */
+const inShort = amount => amount.replace(/[\d.]+/, n => String(n >= 10 ? Math.round(n) : Number(Number(n).toFixed(1))))
+
+/** The repositories a project waits for, on its own page (0171 row 11). */
+export const Clones = ({ project, reload, t }) => project.archivedAt === undefined && (project.clones ?? []).filter(({ state }) => state !== 'ready').map(clone => {
+  const { name, dir, state, percent, amount, error } = clone, cloning = state === 'cloning'
+  return <div key={dir} className="hui-pj-card hui-pj-clone" role="group" aria-label={name}>
+    <IconBranchOutlineRegular size={16} aria-hidden="true" />
+    <div><p>{fill(t(cloning ? 'cloningName' : 'notClonedName'), { name })}{cloning && <span>{`${percent}%`}</span>}</p>{cloning && <Progress label={name} percent={percent} />}
+      <p>{cloning ? [amount && fill(t('cloneSoFar'), { amount: inShort(amount) }), t('cloneGoesOn')].filter(Boolean).join(' ') : state === 'failed' ? `${error}. ${t(placesOf(project).length > 1 ? 'cloneWaits' : 'cloneOnly')}` : t('cloneStoppedNote')}</p></div>
+    <span className="hui-pj-ends"><CloneActs {...{ project, clone, reload, t }} /></span>
+  </div>
+})
+
 export const OpenSession = ({ sessionId, task, openSession, t, children = t('openSession'), ...rest }) =>
   <Button icon={<IconRightUpOutlineRegular size={14} />} aria-label={fill(t('openSessionOf'), { task })} onClick={() => openSession(sessionId)} {...rest}>{children}</Button>
 
@@ -110,6 +139,7 @@ function Action({ row, open, openSession, reload, onToggle, onArchive, t }) {
   if (state === 'asks' || state === 'blocked') return <Button aria-label={about('openSessionOf')} onClick={() => openSession(thread.sessionId)}>{t('openSession')}</Button>
   if (state === 'ruleProposed') return <Button aria-expanded={open} aria-label={fill(t('reviewOf'), { task: row.proposal.rule.replace(/\s+/g, ' ') })} onClick={onToggle}>{t('review')}</Button>
   if (state === 'paused') return <PauseButton project={project} reload={reload} t={t} />
+  if (state === 'notCloned') return <CloneAgain project={project} clone={row.clone} reload={reload} t={t} />
   // A start that waits for its model's cheapest period (0125 row 9).
   if (state === 'queued') return <Post kind="quiet" url="/hookah/projects/queued/cancel" body={{ id: entry.id }} failed="cancelFailed" reload={reload} t={t}
     aria-label={fill(t('cancelQueuedOf'), { task: entry.task.replace(/\s+/g, ' ') })}>{t('cancel')}</Post>
@@ -195,7 +225,7 @@ const ageOf = ({ kind, entry, at }, now, t) => kind === 'queued' ? entry.startsA
  */
 export function Item({ row, named, line, beside, open, onToggle, now, t, ...act }) {
   const { kind, thread, project, entry, state } = row, tone = toneOf(row), about = signalOf(row, now, t), pr = thread?.pr?.number ?? row.pull?.number
-  const title = kind === 'thread' ? thread.task : kind === 'queued' ? entry.task.replace(/\s+/g, ' ') : kind === 'paused' ? pausedText(project, t) : kind === 'rule' ? row.proposal.rule
+  const title = kind === 'thread' ? thread.task : kind === 'queued' ? entry.task.replace(/\s+/g, ' ') : kind === 'paused' ? pausedText(project, t) : kind === 'rule' ? row.proposal.rule : kind === 'clone' ? row.clone.name
     : row.question?.replace(/\s+/g, ' ') ?? t('coordinatorWaits')
   // A click anywhere on a thread's or a rule's row outside its buttons and its opened part opens or closes it; the title is the keyboard's way.
   const opens = kind === 'thread' || kind === 'rule', click = opens ? event => { if (!event.target.closest?.('button, a, input, .hui-pj-more')) onToggle() } : undefined
@@ -210,7 +240,7 @@ export function Item({ row, named, line, beside, open, onToggle, now, t, ...act 
       <span className="hui-pj-facts">
         <span className="hui-pj-stands">{!over && <Track stage={stageOf(row)} tone={trackTone(row)} t={t} />}
           {!(over && ['archived', 'merged'].includes(state)) && <span className="hui-pj-state" data-state={state} data-tone={lineTone(row)} title={about || undefined}>
-            {kind === 'queued' ? entry.startsAt === undefined ? t('queuedUnchecked') : fill(t('queuedFactor'), { factor: entry.factor }) : lineLabel(row, t)}</span>}</span>
+            {kind === 'queued' ? waitOf(entry, t) ?? (entry.startsAt === undefined ? t('queuedUnchecked') : fill(t('queuedFactor'), { factor: entry.factor })) : lineLabel(row, t)}</span>}</span>
         <span className="hui-pj-age">{ageOf(row, now, t)}</span><Cost thread={thread} t={t} /></span>
       {open && !beside && <Detail {...{ row, now, t }} {...act} />}
     </div>

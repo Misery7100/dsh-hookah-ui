@@ -8,9 +8,9 @@ export function checkout(app) {
   const git = promisify(execFile)
 
   // ── Pull requests (0105) ──
-  /** git or gh with no prompts, through execFile and never a shell; model text is only an argument value or stdin (0105 row 2). */
+  /** git or gh with no prompts, on the screen neither, through execFile and never a shell; model text is only an argument value or stdin (0105 row 2). */
   function quiet(file, args, { input, env, ...options } = {}) {
-    const run = git(file, args, { timeout: 120_000, maxBuffer: 4 << 20, ...options, env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1', ...env } })
+    const run = git(file, args, { timeout: 120_000, maxBuffer: 4 << 20, ...options, env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: '', SSH_ASKPASS_REQUIRE: 'never', GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1', ...env } })
     run.child.stdin?.end(input)
     return run
   }

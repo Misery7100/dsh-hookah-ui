@@ -17,6 +17,9 @@ export const levelOf = (value, limit) => !(limit > 0) ? undefined : value >= lim
 /** A share of a limit as a line; the numbers stand over it. */
 export const Meter = ({ value, limit }) => <span className="hui-pj-bar hui-pj-meter" data-level={levelOf(value, limit)} aria-hidden="true">{value > 0 && <i style={{ width: `${Math.min(100, 100 * value / limit)}%` }} />}</span>
 
+/** How far something is that ends, such as a clone. */
+export const Progress = ({ label, percent }) => <span className="hui-pj-bar hui-pj-meter" role="progressbar" aria-label={label} aria-valuenow={percent}><i style={{ width: `${percent}%` }} /></span>
+
 /** The names under a week's bars, which its label tells already. */
 export const Weekdays = ({ days }) => <span className="hui-pj-weekdays" aria-hidden="true">{days.map(({ day }) => <span key={day}>{weekday(day, 'short')}</span>)}</span>
 

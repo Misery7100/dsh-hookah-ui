@@ -208,3 +208,13 @@ entries:
   claim: "the record writes no review rule; the row holds"
   evidence: "`node --test plugins/projects/test/` 0 failed"
   action: decided
+- n: 21
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T09:17:34Z"
+  attempt: 1
+  claim: the routes of review rules did not change
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided

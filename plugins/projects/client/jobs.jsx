@@ -41,6 +41,6 @@ function Opened({ renderFactorySlot, t }) {
     {archive && <ArchiveThread job={archive} t={t} />}
     {bulkArchive && <ArchiveResolved job={bulkArchive} t={t} />}
     {archived && <ArchiveProject project={archived} job={projectArchive} t={t} />}
-    {project && <ProjectDialogs key={project.id} project={project} data={data} dialog={dialog.dialog} reload={reload} t={t} />}
+    {project && <ProjectDialogs key={project.id} project={project} data={data} dialog={dialog.dialog} dir={dialog.dir} reload={reload} t={t} />}
   </FactoryContext.Provider>
 }

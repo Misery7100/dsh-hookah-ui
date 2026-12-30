@@ -103,8 +103,10 @@ export function threads(app) {
 
   /** A thread started now, or kept in store.json until its model is at its lowest price (0125 rows 2-4). */
   async function startThread(caller, args, start, by) {
-    if (start === undefined || start === 'now') return spawnThread(caller, args)
-    if (start !== 'cheap') throw new Error('start must be now or cheap')
+    if (![undefined, 'now', 'cheap'].includes(start)) throw new Error('start must be now or cheap')
+    const missing = args.escalates === undefined ? app.cloneFor(store.data.projects[args.projectId], args.dir) : undefined
+    if (missing !== undefined) return waitForClone(missing, args, start, by)
+    if (start !== 'cheap') return spawnThread(caller, args)
     if (args.escalates !== undefined) throw new Error('an escalation starts now')
     const now = Date.now()
     const { at, price, selection } = await queuedStart(args, now)
@@ -115,6 +117,21 @@ export function threads(app) {
     store.save()
     const when = new Date(at).toISOString().slice(0, 16).replace('T', ' ')
     return `queued ${id}: starts at ${when} UTC, when ${selection.provider}/${selection.model} costs ${priceFactor(price, at)}× (${price.hours}); now ${priceFactor(price, now)}×`
+  }
+
+  /** A start kept until its repository is cloned, after every check a spawn makes but the cap and budget (0171 row 5). */
+  async function waitForClone(clone, args, start, by) {
+    const { selection } = await spawnThread(undefined, { ...args, dir: clone.dir, dryRun: true })
+    if (!store.data.projects[args.projectId]?.clones?.includes(clone)) throw new Error(`the repository ${clone.name} was removed meanwhile`)
+    const id = `queued-${randomUUID().slice(0, 8)}`
+    ;(store.data.queued ??= {})[id] = {
+      projectId: args.projectId, args: { ...args, dir: clone.dir }, queuedAt: new Date().toISOString(), by, waits: clone.name, ...(start === 'cheap' ? {} : { at: 'once' }),
+      ...(selection === undefined ? {} : { model: `${selection.provider}/${selection.model}` }),
+    }
+    store.save()
+    // It may have become whole during the checks above, and its own pass over the queue is past.
+    if (clone.state === 'ready') checkQueue()
+    return `queued ${id}: ${clone.name} ${clone.state === 'cloning' ? 'is still being cloned' : `is not cloned (${clone.error ?? clone.state})`}; the thread starts once it is`
   }
 
   /** When a spawn would start at its model's lowest price, after every check a spawn makes but the cap and budget. */
@@ -133,15 +150,26 @@ export function threads(app) {
     store.save()
     return `queued ${id} cancelled; it never started`
   }
+  /** Whether the project has as many open threads as it may. */
+  const isFull = (project) => {
+    if (project === undefined) return false
+    try { checkOpenThreads(project) } catch { return true }
+    return false
+  }
   /** Each queued entry whose time has come is spawned; one that fails is dropped and its coordinator told (0125 row 5). */
   async function runQueue() {
     // At boot DSH mounts its services after this plugin: a pass waits until a spawn and its report can work (0125 p1#6).
     if (ctx.get('worktrees') === undefined || ctx.get('sessionController') === undefined) return
     for (const [id, entry] of Object.entries(store.data.queued ?? {})) {
       // A paused project's starts wait; after Resume they are planned again (0126 row 5).
-      if (store.data.projects[entry.projectId]?.pausedAt !== undefined) continue
+      if (store.data.projects[entry.projectId]?.pausedAt !== undefined || app.cloneFor(store.data.projects[entry.projectId], entry.args.dir) !== undefined) continue
+      if (entry.waits !== undefined) {
+        delete entry.waits
+        store.save()
+      }
       let at
-      try {
+      if (entry.at === 'once') at = Date.now()
+      else try {
         const next = await queuedStart(entry.args)
         // No model yet (DSH's default model not mounted): the entry waits for a later minute.
         if (next.selection === undefined) continue
@@ -155,6 +183,8 @@ export function threads(app) {
         // A check that fails now fails the spawn below, which tells the coordinator at once (0125 p1#7).
         at = Date.now()
       }
+      // It waited for its repository, not for a price, so it goes on waiting for a free place too.
+      if (entry.at === 'once' && isFull(store.data.projects[entry.projectId])) continue
       if (at > Date.now() || store.data.queued?.[id] === undefined) continue
       delete store.data.queued[id]
       store.save()
@@ -197,8 +227,10 @@ export function threads(app) {
     }
     const worktrees = ctx.get('worktrees')
     if (worktrees === undefined) throw new Error('ctx.worktrees is unavailable; mount @deepseek-ai/dsh-experimental-worktree')
-    const source = failed?.dir ?? (dir === undefined ? project.dirs[0] : realpathSync(dir))
-    if (!project.dirs.includes(source)) throw new Error(`${dir ?? source} is not a dir of project ${project.id}: ${project.dirs.join(', ')}`)
+    const missing = failed === undefined ? app.cloneFor(project, dir) : undefined
+    if (missing !== undefined && !dryRun) throw new Error(`the repository ${missing.name} is not cloned yet`)
+    const source = failed?.dir ?? missing?.dir ?? (dir === undefined ? project.dirs[0] : realpathSync(dir))
+    if (missing === undefined && !project.dirs.includes(source)) throw new Error(`${dir ?? source} is not a dir of project ${project.id}: ${project.dirs.join(', ')}`)
     const ladder = app.valueOf(project, 'ladder')
     // Read once, to name a default effort; without a catalog an empty effort stays empty.
     const catalog = await ctx.get('modelController')?.catalog().catch(() => undefined)
@@ -349,7 +381,7 @@ export function threads(app) {
       parameters: {
         type: 'object',
         properties: {
-          dir: { type: 'string', enum: project.dirs, description: 'Repository the thread works in.' },
+          dir: { type: 'string', enum: app.placesOf(project), description: `Repository the thread works in.${project.clones === undefined ? '' : ' One the owner has just added may still be on its way here: a thread for it waits and starts once it is cloned.'}` },
           title: { type: 'string', description: "The thread's name, at most 60 characters: what changes, with the issue or pull request number if there is one, such as 'Keep errors when stop() retries (#1233)'. The owner sees it in the sidebar and the panel, and it titles the thread's pull request." },
           task: { type: 'string', description: 'The goal and the context, as paths. The thread sees only this, the contract fields, the project\'s standing rules and its memory.' },
           spec: { type: 'string', description: "The spec's absolute path, or a .telltale/ spec's folder; the reviewer reads it." },
@@ -382,7 +414,7 @@ export function threads(app) {
         // The contract is checked first, before any session exists (0122 row 1); an escalation may inherit its criteria.
         const contract = checkContract(args)
         if (contract?.criteria === undefined && !args.escalates) throw new Error('criteria must list 1 to 30 items')
-        if (typeof args.dir !== 'string' && !args.escalates) throw new Error(`dir must be one of: ${project.dirs.join(', ')}`)
+        if (typeof args.dir !== 'string' && !args.escalates) throw new Error(`dir must be one of: ${app.placesOf(project).join(', ')}`)
         for (const key of ['title', 'dir', 'preset', 'provider', 'model', 'effort', 'escalates']) {
           if (args[key] !== undefined && typeof args[key] !== 'string') throw new Error(`${key} must be a string`)
         }
@@ -486,11 +518,21 @@ export function threads(app) {
   }
 
   // Queued starts: checked once now, then once a minute, one pass at a time (0125 row 5).
-  let queuePass
+  // One asked for during a pass follows it: what that pass went by may be ready now.
+  let queuePass, queueAgain = false
   const checkQueue = () => {
-    queuePass ??= runQueue()
+    if (queuePass !== undefined) {
+      queueAgain = true
+      return
+    }
+    queuePass = runQueue()
       .catch((error) => ctx.logger?.warn?.(`hookah-projects: queued starts not checked: ${error?.message ?? error}`))
-      .finally(() => { queuePass = undefined })
+      .finally(() => {
+        queuePass = undefined
+        if (!queueAgain) return
+        queueAgain = false
+        checkQueue()
+      })
   }
 
   function watchQueue() {
@@ -602,6 +644,7 @@ export function threads(app) {
   }
 
   Object.assign(app, {
+    checkQueue,
     followupTo, followupThread, startThread, cancelQueued, dropQueued, spawnThread, skipLogged, nameSession, spawnTool, projectThread,
     threadParameter, closeTool, messageTool, threadOf, resolveThread, archiveThread, keepEffort, watchQueue, watchResolved,
   })

@@ -301,3 +301,13 @@ entries:
     projects.js lost only the pin's record; who sets check files is unchanged
   evidence: "`node --test plugins/projects/test/threads.test.js` 0 failed"
   action: decided
+- n: 33
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T09:17:34Z"
+  attempt: 1
+  claim: "check files still come only through the owner's project edit"
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided

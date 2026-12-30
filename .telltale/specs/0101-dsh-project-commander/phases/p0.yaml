@@ -2536,3 +2536,36 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 178 tests, 0 failed
   action: decided
+- n: 261
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T09:17:33Z"
+  attempt: 1
+  claim: |-
+    repositories in projects (0171): clones live in the plugin's own store and routes; no session event type was added
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided
+- n: 262
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T09:17:33Z"
+  attempt: 1
+  claim: |-
+    repositories in projects (0171): the new field, cards and dialog use React and dsh's shared controls from the module table; the lock is drawn here
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided
+- n: 263
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T09:17:33Z"
+  attempt: 1
+  claim: |-
+    repositories in projects (0171): the spawn tool is only renewed when the places of a project change; no model or provider is named
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided

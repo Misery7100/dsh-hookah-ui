@@ -624,3 +624,13 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 178 tests, 0 failed
   action: decided
+- n: 64
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T09:17:34Z"
+  attempt: 1
+  claim: "skip globs still come only through the owner's project edit"
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided

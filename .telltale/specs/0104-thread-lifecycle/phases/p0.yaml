@@ -685,3 +685,13 @@ entries:
     nothing here removes a worktree or a branch; branches with old prefixes stay
   evidence: "`node --test plugins/projects/test/lifecycle.test.js` 0 failed"
   action: decided
+- n: 82
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T09:17:33Z"
+  attempt: 1
+  claim: |-
+    Hookah still removes no worktree and no branch of a thread by itself. New in 0171: the owner can tick Delete the clone too, which deletes a whole clone with the local branches in it; it is refused while a thread has a worktree there or a branch has a commit its origin lacks
+  evidence: "`node --test plugins/projects/test/clones.test.js` 14 tests, 0 failed"
+  action: decided

@@ -6,8 +6,8 @@ import { Button, Failed, Select } from '../../../kit/kit.jsx'
 import { kept, post } from './api.js'
 import { Figures } from './Overview.jsx'
 import { Rules, Threads, openDialog } from './Project.jsx'
-import { List, PauseButton, ProjectIcon } from './rows.jsx'
-import { hasCoordinator, pausedText, shortNames, threadRows, waitsOf } from './state.js'
+import { Clones, List, PauseButton, ProjectIcon } from './rows.jsx'
+import { hasCoordinator, pausedText, placesOf, threadRows, waitsOf } from './state.js'
 import { fill } from './words.js'
 
 export const FIELD = 'hookah.projects.field'
@@ -80,7 +80,7 @@ export function Start({ data, asking, chosen, onChoose, onAdd, t, ...rest }) {
     lists: true, headline: () => t('homeHeadline'), placeholder: hint(t, 'homePlaceholder'),
     row: <span className="hui-kit hui-pj-place">{/* As dsh's menu of workspaces. */}
       <Select label={t('projectLabel')} value={project.id} onChange={id => { if (id === ADD) onAdd(); else onChoose(id) }}
-        options={projects.map(({ id, name, dirs }) => ({ id, label: name, title: dirs.join('\n'), icon: <ProjectIcon /> }))}
+        options={projects.map(project => ({ id: project.id, label: project.name, title: placesOf(project).map(place => place.id).join('\n'), icon: <ProjectIcon /> }))}
         search={projects.length > 1 ? { label: t('projectSearch'), emptyMessage: t('projectNone') } : undefined}
         menu={{ align: 'start', maxVisibleRows: 6, footer: [{ id: ADD, label: t('newProjectMore'), icon: <IconPlusOutlineRegular size={16} /> }] }}
         face={<><ProjectIcon size={14} />{project.name}</>} /></span>,
@@ -97,11 +97,11 @@ export function Start({ data, asking, chosen, onChoose, onAdd, t, ...rest }) {
 
 /** A project nobody coordinates: its first message starts who does. */
 export function Alone({ project, data, t, ...rest }) {
-  const paused = project.pausedAt !== undefined, { reload } = rest, lists = project.threads.length + (project.queued?.length ?? 0) > 0, rules = project.ruleProposals?.length > 0
+  const paused = project.pausedAt !== undefined, { reload } = rest, lists = project.threads.length + (project.queued?.length ?? 0) > 0, rules = project.ruleProposals?.length > 0, clones = project.clones?.some(({ state }) => state !== 'ready') ?? false
   const home = {
-    lists: lists || rules, headline: () => project.name, placeholder: hint(t, 'alonePlaceholder'),
+    lists: lists || rules || clones, headline: () => project.name, placeholder: hint(t, 'alonePlaceholder'),
     note: <p className="hui-pj-note hui-pj-alone">{paused ? pausedText(project, t) : t(project.coordinator === undefined ? 'aloneNote' : 'aloneArchived')}</p>,
-    row: <span className="hui-pj-place" title={project.dirs.join('\n')}><IconFolderOpenOutlineRegular size={14} aria-hidden="true" />{shortNames(project.dirs).join(', ')}</span>,
+    row: <span className="hui-pj-place" title={placesOf(project).map(place => place.id).join('\n')}><IconFolderOpenOutlineRegular size={14} aria-hidden="true" />{placesOf(project).map(place => place.label).join(', ')}</span>,
     after: under(<>
       <div className="hui-pj-buttons hui-pj-ways">
         <Button kind="quiet" icon={<IconSettingsOutlineRegular size={14} />} aria-haspopup="dialog" onClick={() => openDialog(project, 'settings')}>{t('settings')}</Button>
@@ -109,6 +109,7 @@ export function Alone({ project, data, t, ...rest }) {
         {paused ? <PauseButton kind="quiet" project={project} reload={reload} t={t} />
           : <Button kind="quiet" icon={<IconPlusOutlineRegular size={14} />} aria-haspopup="dialog" onClick={() => openDialog(project, 'thread')}>{t('threadAlone')}</Button>}
       </div>
+      <Clones project={project} reload={reload} t={t} />
       <Rules project={project} reload={reload} t={t} />
       {lists && <Threads project={project} data={data} t={t} {...rest} />}
     </>),

@@ -1429,3 +1429,14 @@ entries:
     threads still report to their coordinator alone; only the branch prefix changed
   evidence: "`node --test plugins/projects/test/coordinator.test.js` 0 failed"
   action: decided
+- n: 153
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T09:17:33Z"
+  attempt: 1
+  claim: |-
+    a start that waits for a repository tells only the coordinator that asked for it
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided

@@ -68,10 +68,11 @@ export function projects(app) {
     const id = slugify(name)
     if (id === '') throw new Error(`project name "${name}" has no letters or digits`)
     if (store.data.projects[id] !== undefined) throw new Error(`project ${id} already exists`)
-    const canonical = checkedDirs(dirs)
+    const { folders, repositories } = app.splitPlaces(dirs)
+    const canonical = checkedDirs(folders, repositories.length > 0)
     if (options.memory !== undefined) app.checkMemoryPath({ id }, options.memory)
     // Made before the project is stored: a home that cannot exist fails the add and leaves nothing behind.
-    const home = await ensureHome({ id })
+    const home = await ensureHome({ id }), made = await app.newClones({ id }, repositories)
     // Checked again after the await: a concurrent add of the same name may have stored it meanwhile.
     if (store.data.projects[id] !== undefined) throw new Error(`project ${id} already exists`)
     const now = Date.now()
@@ -93,11 +94,12 @@ export function projects(app) {
       updatedAt: now,
     }
     store.save()
+    app.takeClones(store.data.projects[id], made)
     // One workspace per project, at its home; its folders get none from Hookah (0113 row 3).
     const notes = await ensureWorkspaces([home])
     return {
       id,
-      text: [`project ${id} added; memory: ${memoryPath(cfg.root, store.data.projects[id])}`, ...notes].join('; '),
+      text: [`project ${id} added; memory: ${memoryPath(cfg.root, store.data.projects[id])}`, ...made.map((clone) => clone.state === 'ready' ? `${clone.name} is cloned already` : `cloning ${clone.name}`), ...notes].join('; '),
       ...(notes.length === 0 ? {} : { warning: notes.join('; ') }),
     }
   }
@@ -153,15 +155,15 @@ export function projects(app) {
     if (projects.length === 0) return 'no projects'
     return projects.map((p) => {
       const thread = app.valueOf(p, 'threadModel'), model = thread.model === '' ? 'inherit' : `${thread.provider}/${thread.model}`
-      return `${p.id}  ${p.dirs.join(', ')}  preset=${app.valueOf(p, 'preset') || 'default'} model=${model}${p.archivedAt === undefined ? '' : '  archived'}`
+      return `${p.id}  ${[...p.dirs, ...app.clonesOf(p).filter((clone) => clone.state !== 'ready').map((clone) => `${clone.name} (${clone.state})`)].join(', ')}  preset=${app.valueOf(p, 'preset') || 'default'} model=${model}${p.archivedAt === undefined ? '' : '  archived'}`
     }).join('\n')
   }
 
   const pick = (options, keys) => Object.fromEntries(Object.entries(keys)
     .filter(([key]) => options[key] !== undefined).map(([key, field]) => [field, options[key]]))
 
-  /** Canonical, existing, absolute dirs, duplicates dropped; at least one. */
-  function checkedDirs(dirs) {
+  /** Canonical, existing, absolute dirs, duplicates dropped; at least one, unless the project has a repository. */
+  function checkedDirs(dirs, none = false) {
     const canonical = [...new Set(dirs.map((dir) => {
       if (!isAbsolute(dir)) throw new Error(`dir must be absolute: ${dir}`)
       if (!statSync(dir, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`not a directory: ${dir}`)
@@ -172,7 +174,7 @@ export function projects(app) {
       if (real === realHomes || real.startsWith(realHomes + sep)) throw new Error(`not a project folder: ${dir} is inside Hookah's data folder ${homes}`)
       return real
     }))]
-    if (canonical.length === 0) throw new Error('a project needs at least one dir')
+    if (canonical.length === 0 && !none) throw new Error('a project needs at least one dir')
     return canonical
   }
 
@@ -187,7 +189,11 @@ export function projects(app) {
     if (options.name?.trim() === '') throw new Error('name cannot be empty')
     if (options.memory === '') throw new Error('memory path cannot be empty')
     if (options.memory !== undefined) app.checkMemoryPath(project, options.memory)
-    const dirs = options.dirs === undefined ? undefined : checkedDirs(options.dirs)
+    const places = options.dirs === undefined ? undefined : app.splitPlaces(options.dirs)
+    // A clone leaves by its own Remove only, so a list that does not know it yet drops nothing (0171 row 7).
+    const cloned = () => (project.clones ?? []).filter((clone) => clone.state === 'ready').map((clone) => clone.dir)
+    const had = cloned()
+    const dirs = places && [...new Set([...checkedDirs(places.folders, places.repositories.length > 0 || project.clones !== undefined), ...cloned()])]
     const checks = options.checks === undefined && dirs === undefined ? undefined : nextChecks(project, dirs ?? project.dirs, options.checks)
     const checkFiles = options.checkFiles === undefined && dirs === undefined ? undefined
       : nextChecks(project, dirs ?? project.dirs, options.checkFiles, 'checkFiles', globList)
@@ -201,7 +207,9 @@ export function projects(app) {
     const before = project.own
     const named = await ownOf(project, options)
     for (const [key, value] of Object.entries(options)) if (isValue(key) && key !== 'preset') named[key] = await app.checkValue(key, value, project)
+    const made = places === undefined ? [] : await app.newClones(project, places.repositories)
     if (Object.keys(named).some((key) => project.own?.[key] !== before?.[key])) throw new Error(`project ${id} changed while this edit was checked; run it again`)
+    app.checkClones(project, made)
     const reviewRules = options.reviewRules?.trim()
     if (reviewRules?.length > REVIEW_RULES_MAX) throw new Error(`the review rules are at most ${REVIEW_RULES_MAX} characters`)
     // Last of the checks and first of the writes: a refused edit writes no rules.
@@ -211,7 +219,9 @@ export function projects(app) {
     const own = Object.fromEntries(Object.entries({ ...project.own, ...named }).filter(([key]) => !follow.includes(key)))
     if (Object.keys(own).length === 0) delete project.own
     else project.own = own
-    if (dirs !== undefined) project.dirs = dirs
+    // One that became whole while this was checked stays too.
+    if (dirs !== undefined) project.dirs = [...new Set([...dirs, ...cloned()])]
+    app.takeClones(project, made)
     if (checks !== undefined) {
       if (Object.keys(checks).length === 0) delete project.checks
       else project.checks = checks
@@ -226,8 +236,11 @@ export function projects(app) {
     }
     if (options.name !== undefined) project.name = options.name
     if (options.memory !== undefined) project.memory = options.memory
+    // A repository that was removed while this was checked does not come back with it.
+    for (const dir of had) if (!cloned().includes(dir)) dropDir(project, dir)
     project.updatedAt = Date.now()
     store.save()
+    if (dirs !== undefined) app.renewSpawnTool(project)
     const notes = [`project ${id} updated: ${[...Object.keys(options), ...follow].join(', ')}`]
     if (options.memory !== undefined) notes.push(`memory is now read from ${memoryPath(cfg.root, project)}, and no file was moved`)
     if (rulesNote !== undefined) notes.push(rulesNote)
@@ -238,7 +251,7 @@ export function projects(app) {
     // dsh changes a session's preset only while it is blank (0112 row 3).
     if (touched('coordinatorPreset') && project.coordinatorSessionId !== undefined) notes.push('the coordinator takes its new preset at the next rollover')
     // As stored: a folder's real path, which may not be the one typed.
-    return { text: notes.join('; '), warning, dirs }
+    return { text: notes.join('; '), warning, dirs: dirs && project.dirs }
   }
 
   /** Globs separated by commas or newlines, trimmed, blanks dropped (0139 row 6). */
@@ -257,6 +270,16 @@ export function projects(app) {
       else next[dir] = value
     }
     return next
+  }
+
+  /** One folder leaves the project, with what is set for it. */
+  function dropDir(project, dir) {
+    project.dirs = project.dirs.filter((one) => one !== dir)
+    for (const key of ['checks', 'checkFiles', 'reviewSkip']) {
+      if (project[key] === undefined) continue
+      delete project[key][dir]
+      if (Object.keys(project[key]).length === 0) delete project[key]
+    }
   }
 
   /** Grow one of a project's counters, which only grow; the caller saves with the event (0122 row 16). */
@@ -281,6 +304,8 @@ export function projects(app) {
     if (store.data.projects[id] === undefined) throw new Error(`unknown project ${id}`)
     if (store.data.projects[id].rollover !== undefined) throw new Error(`project ${id} is rolling over; remove it when that is done`)
     app.dropDraft(store.data.projects[id])
+    const { clones } = store.data.projects[id]
+    app.endClones(store.data.projects[id])
     delete store.data.projects[id]
     app.dropQueued(id)
     const removedAt = new Date().toISOString()
@@ -291,7 +316,7 @@ export function projects(app) {
       if (store.data.threads[sessionId]?.projectId === id) stop(undefined)
     }
     store.save()
-    return `project ${id} removed; its sessions, worktrees, branches, memory file and DSH workspaces are kept`
+    return `project ${id} removed; its sessions, worktrees, branches, memory file and DSH workspaces are kept${clones === undefined ? '' : `, and its clones in ${join(cfg.root, 'repos', id)}`}`
   }
 
   /** Stop every running turn of a project; the pre-step gate holds what would start the next (0126 rows 1-2). */
@@ -420,7 +445,7 @@ export function projects(app) {
   const archivedIds = () => new Set(ctx.get('workspaceRegistry')?.archivedSessionIds ?? [])
 
   Object.assign(app, {
-    cwdOf, homeOf, ensureHome, joinWorkspace, addProject, setDefaults, listProjects, editProject, count,
+    cwdOf, homeOf, ensureHome, joinWorkspace, addProject, setDefaults, listProjects, editProject, dropDir, count,
     projectOf, removeProject, pauseProject, resumeProject, archiveProject, archivedIds, joinEarlier,
   })
 }

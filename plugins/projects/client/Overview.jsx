@@ -4,7 +4,7 @@ import { IconChevronRightOutlineRegular, IconFolderOpenOutlineRegular, IconPlusO
 import { Button } from '../../../kit/kit.jsx'
 import { Cell, Strip, Week } from './numbers.jsx'
 import { List } from './rows.jsx'
-import { isWorking, money, pausedText, shortNames, threadRows, waitsOf } from './state.js'
+import { isWorking, money, pausedText, placesOf, threadRows, waitsOf } from './state.js'
 import { fill, plural } from './words.js'
 
 const sum = (list, of) => list.reduce((total, item) => total + (of(item) ?? 0), 0)
@@ -39,7 +39,7 @@ function Counts({ project, asking, t }) {
 function ProjectRow({ project, asking, onOpen, t }) {
   const daily = project.budget?.daily
   // A click anywhere on the row opens the project; its name is the keyboard's way (0128 rows 1, 8).
-  return <div className="hui-pj-row hui-pj-project" data-click="" title={shortNames(project.dirs).join(', ')} onClick={() => onOpen(project.id)}>
+  return <div className="hui-pj-row hui-pj-project" data-click="" title={placesOf(project).map(place => place.label).join(', ')} onClick={() => onOpen(project.id)}>
     <span className="hui-pj-folder"><IconFolderOpenOutlineRegular size={16} aria-hidden="true" /></span>
     <div className="hui-pj-main"><button type="button" className="hui-pj-name">{project.name}</button><Counts project={project} asking={asking} t={t} /></div>
     <Week days={project.days ?? []} label={t('spend7')} />

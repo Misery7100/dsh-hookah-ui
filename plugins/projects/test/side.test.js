@@ -72,3 +72,10 @@ test('the days of Done are the reader\'s, also after one with 25 hours (0167 row
       ['dayToday', 'dayYesterday', 'dayWeek', 'dayWeek', 'dayEarlier'])
   } finally { if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone }
 })
+
+test('repositories on their way are work, one that failed waits for the owner (0171 row 11)', () => {
+  const of = (...states) => ({ clones: states.map((state, i) => ({ name: `a/${i}`, dir: `/r/${i}`, state })) })
+  assert.deepEqual(row(of('cloning', 'ready')), ['Cloning a/0', 'work', 'c'])
+  assert.deepEqual(row(of('cloning', 'cloning', 'failed')), ['1 needs you · 2 repositories are being cloned', 'ask', 'c'])
+  assert.deepEqual([waitsOf(project(of('failed'))), waitsOf(project(of('stopped', 'cloning')))], [1, 0])
+})

@@ -308,7 +308,7 @@ export function memoryPath(root, project) {
 
 const USAGE = [
   'Usage:',
-  '  /projects project add <name> <dir> [<dir>...] [memory=<path>] [preset=<id>] [provider=<id>] [model=<id>] [effort=<id>] [repos=<owner/repo,...>]',
+  '  /projects project add <name> <dir or repository> [<dir or repository>...] [memory=<path>] [preset=<id>] [provider=<id>] [model=<id>] [effort=<id>] [repos=<owner/repo,...>]',
   '  /projects project list',
   '  /projects project rm <projectId>',
   '  /projects project archive <projectId> [stop]',

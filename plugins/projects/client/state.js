@@ -2,7 +2,7 @@
 import { fill, plural } from './words.js'
 
 // The Needs you states in their order, then In progress (0162 row 1, 0105 p3#2).
-export const NEEDS = ['asksYou', 'readyToMerge', 'ciFailed', 'mergeConflict', 'reviewNotSettled', 'prFailed', 'checkFailed', 'reviewOwed', 'asks', 'blocked', 'ruleProposed', 'paused']
+export const NEEDS = ['asksYou', 'readyToMerge', 'ciFailed', 'mergeConflict', 'reviewNotSettled', 'prFailed', 'notCloned', 'checkFailed', 'reviewOwed', 'asks', 'blocked', 'ruleProposed', 'paused']
 
 // What a thread reports goes to its project's coordinator: these are the owner's only while there is none.
 const REPORTED = ['checkFailed', 'reviewOwed', 'asks', 'blocked']
@@ -104,6 +104,7 @@ export function threadRows(projects, { history, projectRows, asking }) {
     }
     const dialog = led ? dialogOf(project.coordinator.sessionId) : undefined
     if (dialog !== undefined) rows.push({ key: `asks:${project.id}`, kind: 'coordinator', state: 'asksYou', project, question: dialog.questions?.[0]?.question && nameThreads(dialog.questions[0].question, project.threads), at: project.coordinator.lastTurnAt ?? 0 })
+    if (projectRows) for (const clone of clonesIn(project, 'failed')) rows.push({ key: `clone:${clone.dir}`, kind: 'clone', state: 'notCloned', project, clone, at: 0 })
     if (projectRows && project.pausedAt !== undefined) rows.push({ key: `paused:${project.id}`, kind: 'paused', state: 'paused', project, at: Date.parse(project.pausedAt) })
     if (projectRows) for (const proposal of project.ruleProposals ?? []) rows.push({ key: `rule:${project.id}:${proposal.id}`, kind: 'rule', state: 'ruleProposed', project, proposal, at: proposal.at })
   }
@@ -152,24 +153,27 @@ export function sideRow(project, asking, now, t) {
   const led = hasCoordinator(project), sessionId = led ? project.coordinator.sessionId : undefined
   if (project.archivedAt !== undefined) return { words: fill(t('sideArchived'), { ago: ago(Date.parse(project.archivedAt), now, briefly(t)) }) }
   const { needs, progress } = threadRows([project], { history: false, projectRows: false, asking })
-  const need = needs.length + (project.ruleProposals?.length ?? 0), working = progress.filter(isWorking).length
+  const need = needs.length + (project.ruleProposals?.length ?? 0) + clonesIn(project, 'failed').length, cloning = clonesIn(project, 'cloning'), working = progress.filter(isWorking).length
   const leading = led && (project.coordinator.state === 'working' || asking?.get(sessionId)?.running === true)
-  const asks = need > 0 && plural(t, 'needYou', need), works = working > 0 && plural(t, 'threadsWorking', working)
+  const asks = need > 0 && plural(t, 'needYou', need), works = working > 0 && plural(t, 'threadsWorking', working), clones = cloning.length > 0 && (cloning.length === 1 ? fill(t('cloningName'), { name: cloning[0].name }) : plural(t, 'cloningN', cloning.length))
   const rolling = project.rollover !== undefined
   const said = [project.pausedAt !== undefined && t('statePaused'), rolling && t('sideRolling'), asks,
     // Its own turn first, then what it waits on: threads, subagents, jobs.
-    leading && !rolling ? t(need > 0 ? 'working' : 'stateWorking') : works || goingOn(project.coordinator, t), !led && t('sideNoCoordinator')].filter(Boolean)
+    leading && !rolling ? t(need > 0 ? 'working' : 'stateWorking') : works || goingOn(project.coordinator, t), clones, !led && t('sideNoCoordinator')].filter(Boolean)
   const last = Math.max(0, project.coordinator?.lastTurnAt ?? 0, ...project.threads.map((thread) => thread.lastReportAt ?? 0))
-  const tone = need > 0 || project.pausedAt !== undefined ? 'ask' : working > 0 || leading || rolling || project.coordinator?.subagents > 0 ? 'work'
+  const tone = need > 0 || project.pausedAt !== undefined ? 'ask' : working > 0 || cloning.length > 0 || leading || rolling || project.coordinator?.subagents > 0 ? 'work'
     // A coordinator ends a turn after every report; what it says counts once the project rests.
     : asking?.get(sessionId)?.completionUnread === true && !(project.coordinator.jobs > 0) ? 'news' : undefined
   return {
     words: said.join(' · ') || [t(tone === 'news' ? 'sideUnread' : 'sideIdle'), last > 0 && ago(last, now, briefly(t))].filter(Boolean).join(' · '),
     tone, sessionId,
     // Under the coordinator's field, where the project's name and its own work are seen already (0163 row 46).
-    counts: [asks, works].filter(Boolean).join(' · '), need,
+    counts: [asks, works, clones].filter(Boolean).join(' · '), need,
   }
 }
+
+/** What a queued start waits for that is no price: its repository, then a free place (0171 row 5). */
+export const waitOf = (entry, t) => entry.waits !== undefined ? fill(t('waitsFor'), { name: entry.waits }) : entry.once ? t('waitsForPlace') : undefined
 
 /** What a row's signal column says (0128 row 10). */
 export function signalOf(row, now, t) {
@@ -179,7 +183,8 @@ export function signalOf(row, now, t) {
   if (state === 'reviewOwed') return thread.lastReportAt === undefined ? '' : fill(t('doneAgo'), { ago: ago(thread.lastReportAt, now, t) })
   if (state === 'checkFailed') return fill(t('exitAgo'), { code: thread.check.exitCode, ago: ago(thread.check.at, now, t) })
   if (state === 'working') return thread.step === undefined ? '' : fill(t('stepN'), { n: thread.step })
-  if (state === 'queued') return entry.startsAt === undefined ? t('startsUnchecked') : fill(t('startsAt'), { time: clock(entry.startsAt), factor: entry.factor })
+  if (state === 'notCloned') return row.clone.error
+  if (state === 'queued') return waitOf(entry, t) ?? (entry.startsAt === undefined ? t('startsUnchecked') : fill(t('startsAt'), { time: clock(entry.startsAt), factor: entry.factor }))
   if (state === 'asksYou') return ''
   if (state === 'ruleProposed') return row.proposal.at > 0 ? ago(row.proposal.at, now, t) : ''
   if (state === 'paused') return fill(t('since'), { time: clock(project.pausedAt) })
@@ -230,6 +235,24 @@ export const reportBody = (text) => {
 
 // The states whose row action already opens the thread's session.
 export const OPENS_SESSION = new Set(['reviewOwed', 'asks', 'asksYou'])
+
+/** A project's repositories in one state of theirs (0171 row 2). */
+export const clonesIn = (project, state) => (project.clones ?? []).filter(clone => clone.state === state)
+
+/** Where a project's threads can work: its repositories by name, then its folders, each { id, label } (0171). */
+export const placesOf = ({ dirs, clones = [] }) => {
+  const folders = dirs.filter(dir => !clones.some(clone => clone.dir === dir))
+  return [...clones.map(clone => ({ id: clone.dir, label: clone.name })), ...shortNames(folders).map((label, i) => ({ id: folders[i], label }))]
+}
+
+/** What is typed as a place to add, when it is a whole one: a folder's path, or a repository's name or address. The host decides (0171 row 1). */
+export const placeFrom = text => {
+  const id = text.trim()
+  if (id.startsWith('/')) return { id, name: id.split('/').filter(Boolean).at(-1) ?? id, about: id, folder: true }
+  if (!/^(https|ssh):\/\/[^\s/]+\/\S+$|^[\w.-]+@[\w.-]+:\S+$|^\w[\w.-]*\/[\w.-]+$/.test(id)) return undefined
+  const page = /^https:\/\/github\.com\/([^/\s]+\/[^/?#\s]+)/.exec(id)?.[1]
+  return { id, name: (page ?? id.split(/[?#]/)[0].replace(/\/+$/, '').split(/[/:]/).filter(Boolean).slice(-2).join('/')).replace(/\.git$/, '') }
+}
 
 /** Each dir by the shortest tail of its path that no other dir shares: /a/b/c and /a/d/c read b/c and d/c. */
 export const shortNames = (dirs) => {

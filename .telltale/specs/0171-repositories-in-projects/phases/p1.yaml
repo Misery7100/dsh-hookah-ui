@@ -1,0 +1,145 @@
+# telltale: the log of phase 1 of spec 0171: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 171
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-30T08:50:10Z"
+  plan: |-
+    Files: host/clones.js (new: reads a place, clones, stops, retries, removes, checks what a clone holds, lists GitHub repositories, starts cut-off clones again; rows 2-7, 10-11 and 13-15), host/index.js (the part and its start), host/projects.js (addProject, editProject, removeProject and listProjects take repositories; rows 1, 7), host/threads.js (a start for a repository not ready waits; the tool's folder list; rows 5, 6), host/agents.js (the tool is built again; row 6), host/prompts.js (brief; row 6), host/routes.js (state, one route for retry, stop and remove, one for what a clone holds, one for the GitHub list; rows 3, 8), host/store.js (usage text), test/clones.test.js. Not settled by the spec: where a cut-off clone of an archived project goes (it starts again like the rest); whether Hookah's own removal of a project touches its clones (no: they stay, a running one is stopped).
+- n: 2
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T08:55:09Z"
+  attempt: 1
+  claim: |-
+    dsh can end between the rename and the save, which leaves a whole clone at dir under a project that still says cloning; starting it again must not fail on the folder that is there
+  evidence: plugins/projects/host/clones.js:165-172
+  action: departed
+  proposal: |-
+    ASSUMED: a clone that starts again and finds a folder at its dir takes it when its origin is the same repository, and else fails with 'there is another folder at <dir>'
+  options:
+  - "take it when the origin is the same: one more Git call"
+  - "delete it and clone again: could delete work"
+  lean: take it when the origin is the same
+- n: 3
+  decision: 15
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T09:02:08Z"
+  attempt: 1
+  claim: |-
+    'nothing that exists nowhere else' has more to it than the row names: files Git ignores, a branch deleted at the origin since, and another project that has a folder there
+  evidence: plugins/projects/host/clones.js:261
+  action: departed
+  proposal: |-
+    ASSUMED: A clone's files are deleted only by the owner's own request for that one clone, and only when a check right before, after a fetch that prunes, finds no other project's folder in it, no thread's worktree, no local change, new or ignored file or stash, and no branch or HEAD with a commit that no branch of its origin has; a check that fails refuses too. It leaves its place by a rename before its files go. No tool a model can call deletes, adds or stops a clone.
+  options:
+  - |-
+    count ignored files as lost work: a clone with build output is deleted by hand
+  - "leave them out: a local .env could go unseen"
+  lean: count ignored files as lost work
+- n: 4
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T09:02:08Z"
+  attempt: 1
+  claim: |-
+    a start that waited for its repository could meet the cap of open threads the moment the clone is ready, and was then dropped, with only the coordinator told
+  evidence: plugins/projects/host/threads.js:187
+  action: departed
+  proposal: |-
+    ASSUMED: A start of a thread for a repository that is not ready is kept in store.data.queued with waits: <repository name>, whoever asks for it, and is started as soon as the clone is ready and the project has fewer open threads than its cap; a cheap start is then planned by price as before. It goes on waiting after a failed or stopped clone, for Try again. Removing the repository drops it and tells the coordinator, if that is who asked.
+  options:
+  - "wait for a free place: may wait long"
+  - "drop it as a cheap start is: the owner is not told"
+  lean: wait for a free place
+- n: 5
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T09:02:08Z"
+  attempt: 1
+  claim: |-
+    a tool that names which repositories are missing would be built again when each is ready, which costs a running coordinator its prompt cache
+  evidence: plugins/projects/host/threads.js:384
+  action: departed
+  proposal: |-
+    ASSUMED: The coordinator's brief and spawn tool name a repository from the moment it is added. The brief says which are not cloned yet; the tool of a project with repositories says that one just added may still be on its way and that a thread for it waits. The tool is built again when a project's folders or repositories change, not when a clone ends. A failed clone is told to a live coordinator as 'the repository <name> was not cloned: <reason>. Threads for it wait.'; a finished one is not, for nothing is left to do.
+  options:
+  - "one steady sentence in the tool: does not say which"
+  - |-
+    name them and build the tool again at the end of each clone: the prompt cache is lost once more
+  lean: one steady sentence in the tool
+- n: 6
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T09:02:08Z"
+  attempt: 1
+  claim: |-
+    gh lists by default the repositories the account owns, collaborates on or reaches through an organization, and archived ones among them
+  evidence: plugins/projects/host/clones.js:334
+  action: departed
+  proposal: |-
+    ASSUMED: GET /hookah/projects/repositories gives the repositories the owner's GitHub account owns, collaborates on or has through an organization, out of the 300 pushed to last, without archived ones, as { name, about, private, at }, the latest first, read through gh and kept for 5 minutes; without gh, or without its sign-in, { items: [], reason }.
+  options:
+  - "all of them: what one works on is often an organization's"
+  - "only owned ones: an organization's are typed by hand"
+  lean: all of them
+- n: 7
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T09:02:08Z"
+  attempt: 1
+  claim: a clone from a server that stopped answering would never end
+  evidence: plugins/projects/host/clones.js:188
+  action: departed
+  proposal: |-
+    ASSUMED: git clone --progress --no-recurse-submodules -- <address> <dir>.part-<random>, with the owner's hooks off, in a process group of its own, then a rename to <dir>. The whole history and the default branch. An https server that sends nothing for 5 minutes ends it. An empty repository fails with '<name> has no commit yet, so no thread could start from it'. Leftover .part- and .gone- folders of a clone are cleared before it starts again. A clone that dsh's end cut off starts again when dsh is back, also of a paused or archived project; one that finds a folder at its dir takes it when its origin is the same repository, and else fails with 'there is another folder at <dir>'.
+  options:
+  - give up after 5 silent minutes
+  - "wait for ever: Stop is there"
+  lean: give up after 5 silent minutes
+- n: 8
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T09:02:08Z"
+  attempt: 1
+  claim: "'the same address' would miss one repository named by https and by ssh"
+  evidence: plugins/projects/host/clones.js:46
+  action: departed
+  proposal: |-
+    ASSUMED: Two addresses are one repository when host and path are the same, whatever their protocol, user name and capitals. A kept clone at the place a repository would get, whose origin is that repository, is taken as it is instead of cloning again. A plain folder of the project that holds the same repository does not count.
+  options:
+  - "host and path: one repository, one clone"
+  - the text of the address
+  lean: host and path
+- n: 9
+  decision: 14
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T09:02:08Z"
+  attempt: 1
+  claim: |-
+    a token can stand as the user name of an ssh address, and a refusal repeated the text it refused; later fetches could still open a password window
+  evidence: plugins/projects/host/clones.js:12
+  action: departed
+  proposal: |-
+    ASSUMED: Hookah asks for no password, shows none and stores none: Git signs in with what the computer already has, with no prompt, no terminal and no askpass program, in the clone and in every later fetch. An address with a password, a user name in https, or a token as the user name in ssh is refused before anything is stored, and so is any protocol but https and ssh; no refusal repeats what stands before an @ or behind a ?.
+  options:
+  - refuse what looks like a token (20 letters or a known prefix)
+  - take any ssh user name
+  lean: refuse what looks like a token (20 letters or a known prefix)
+- n: 10
+  at: "2026-12-30T09:02:08Z"
+  note: |-
+    Left as it is: a word with = in "/projects project add" is read as an option, so an address copied with ?tab= is refused there; New project takes it. cloneProtocols is read from the config object only for the tests, which clone from this disk; it is in no schema and no page.
+- n: 11
+  at: "2026-12-30T09:02:08Z"
+  review: "25 findings: 17 fixed, 7 logged (p1#3-9) and 1 noted"

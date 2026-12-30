@@ -1,0 +1,58 @@
+# telltale: the log of spec 0171 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 171
+phase: 0
+entries:
+- n: 1
+  decision: 12
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T09:17:33Z"
+  attempt: 1
+  claim: a repository that never arrived has no clone to ask about
+  evidence: plugins/projects/client/fields.jsx:89
+  action: departed
+  proposal: |-
+    ASSUMED: In settings a repository's row says 'Cloned by Hookah', with its place on hover; its Remove… opens a dialog: the clone stays on disk unless 'Delete the clone too' is ticked, which is off with its reason while something in it exists nowhere else. The settings open again once the project is read without it. One that is being cloned shows its bar and Stop; one that failed or was stopped shows that, Try again and a Remove that acts at once.
+  options:
+  - ask before every Remove
+  - act at once where nothing is on disk
+  lean: act at once where nothing is on disk
+- n: 2
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T09:17:33Z"
+  attempt: 1
+  claim: |-
+    a start whose repository is ready waits for a free place, and its row spoke of a price check
+  evidence: plugins/projects/client/state.js:176
+  action: departed
+  proposal: |-
+    ASSUMED: A start of a thread for a repository that is not ready is kept in store.data.queued with waits: <repository name>, whoever asks for it, and is started as soon as the clone is ready and the project has fewer open threads than its cap; a cheap start is then planned by price as before. Its row says 'Waits for <name>', then 'Waits until a thread closes'. It goes on waiting after a failed or stopped clone, for Try again. Removing the repository drops every start for it that has not begun and tells the coordinator, if that is who asked. A new thread works in the project's first ready folder unless another is picked.
+  options:
+  - one text for every queued start
+  - say what it waits for
+  lean: say what it waits for
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-30T09:17:33Z"
+  attempt: 1
+  claim: |-
+    later fetches run in dsh's own process group, so ssh could still ask in the terminal dsh was started from
+  evidence: plugins/projects/host/checkout.js:13
+  action: decided
+  proposal: |-
+    ASSUMED: Only the clone itself runs without a terminal. Later fetches open no password window and end after 30 seconds, but ssh can still ask in a terminal that dsh was started from.
+  options:
+  - "GIT_SSH_COMMAND with BatchMode: replaces the owner's own core.sshCommand"
+  - leave later fetches as they were
+  lean: leave later fetches as they were
+- n: 4
+  at: "2026-12-30T09:17:33Z"
+  note: |-
+    The review of p2 names its logged findings by numbers that moved: they are p2#2, p2#4, p0#1 and p0#3.

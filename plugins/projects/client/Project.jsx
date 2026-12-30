@@ -3,9 +3,9 @@ import { Fragment, useEffect, useLayoutEffect, useState } from 'react'
 import { IconChevronLeftOutlineRegular, IconPlusOutlineRegular, IconSearchOutlineRegular, IconSettingsOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Button, Failed } from '../../../kit/kit.jsx'
 import { getJson, kept, setBulkArchive, setDialog, setProjectArchive } from './api.js'
-import { DeleteProject, NewThread } from './dialogs.jsx'
+import { DeleteProject, NewThread, RemoveRepository } from './dialogs.jsx'
 import { Meter, Week, Weekdays, levelOf } from './numbers.jsx'
-import { Beside, Item, OpenPr, OpenSession, PauseButton, Post, RolloverButton, Rule, StartCoordinator, Track, pullWords, restsSince } from './rows.jsx'
+import { Beside, Clones, Item, OpenPr, OpenSession, PauseButton, Post, RolloverButton, Rule, StartCoordinator, Track, pullWords, restsSince } from './rows.jsx'
 import { ProjectSettings } from './settings.jsx'
 import { contextOf, dayGroup, goingOn, isWorking, kilo, money, pausedText, rolloverLimit, threadRows } from './state.js'
 import { fill, plural } from './words.js'
@@ -153,16 +153,18 @@ function Sections({ of: { needs, progress, history, items, notes, read, opened, 
 export const Threads = props => <Sections {...props} of={useThreads(props)} />
 
 /** `Dialogs` draws them, whichever place they are opened from. */
-export const openDialog = (project, dialog) => setDialog({ projectId: project.id, dialog })
+export const openDialog = (project, dialog, dir) => setDialog({ projectId: project.id, dialog, dir })
 
 /** The dialogs a project's pages open by name: its settings, what those lead to, and a new thread. */
-export function ProjectDialogs({ project, data, dialog, reload, t }) {
+export function ProjectDialogs({ project, data, dialog, dir, reload, t }) {
   const close = () => setDialog(undefined), all = { project, onClose: close, onSaved: reload, t }
   if (dialog === 'delete') return <DeleteProject {...all} />
   if (dialog === 'thread') return <NewThread {...all} />
+  // It was opened from the settings, so it leads back to them.
+  if (dialog === 'repository') return <RemoveRepository {...all} dir={dir} onClose={() => openDialog(project, 'settings')} />
   // Archiving a project runs in `kept`, like a thread's, so dsh unmounting the page keeps it (0128 row 29).
   return dialog === 'settings' && <ProjectSettings shared={data.defaults} forge={data.forge === true} subagentModels={data.subagentModels} {...all}
-    onDialog={name => name === 'archive' ? (close(), setProjectArchive({ projectId: project.id })) : openDialog(project, name)} />
+    onDialog={(name, dir) => name === 'archive' ? (close(), setProjectArchive({ projectId: project.id })) : openDialog(project, name, dir)} />
 }
 
 /** Rules the coordinator proposes, if any. */
@@ -196,7 +198,7 @@ function useWide() {
 /** A project: its threads, and beside them its state or the thread that was clicked (spec 0167). `led` in its coordinator's session. */
 export function Inside({ led, ...props }) {
   const { project, asking, t } = props, { coordinator } = project, [ref, wide] = useWide(), threads = useThreads(props), { question, chosen } = threads
-  const rests = led && !question && !project.pausedAt && !project.archivedAt && !project.rollover && !project.ruleProposals?.length && !project.prWaits
+  const rests = led && !question && !project.pausedAt && !project.archivedAt && !project.rollover && !project.ruleProposals?.length && !project.prWaits && !project.clones?.some(({ state }) => state !== 'ready')
     && !['archived', 'working'].includes(coordinator.state) && asking?.get(coordinator.sessionId)?.running !== true && goingOn(coordinator, t) === undefined
   // The keyboard goes back to the row that was opened.
   const close = event => { event.currentTarget?.closest('.hui-pj-split')?.querySelector('.hui-pj-name[aria-expanded="true"]')?.focus(); threads.toggle(chosen.key) }
@@ -204,6 +206,7 @@ export function Inside({ led, ...props }) {
     {led && <h1 className="hui-pj-sr">{project.name}</h1>}
     <div className="hui-pj-work">
       <Paused {...props} />
+      <Clones {...props} />
       {led && question && <Card ask title={t('stateCoordinatorAsks')} action={t('answerInChat')}>{question.question ?? t('coordinatorWaits')}</Card>}
       <Rules {...props} />
       <Sections {...props} of={threads} beside={wide} first={rests && <Card title={t('nothingAtWork')} action={t('goToChat')}>{t('nothingAtWorkNote')}</Card>} />

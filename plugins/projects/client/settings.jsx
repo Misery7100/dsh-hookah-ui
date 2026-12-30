@@ -1,22 +1,23 @@
 // A project's settings: a window in the form of dsh's own, saved as you go (0162 rows 20, 10; 0165 row 8).
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { IconAgentPresetOutlineRegular, IconBranchOutlineRegular, IconCheckCircleOutlineRegular, IconCloseOutlineRegular, IconDatabaseOutlineRegular, IconListPenOutlineRegular, IconPlayOutlineRegular, IconSettingsOutlineRegular, IconShieldOutlineRegular, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Area, Button, Failed, Field, Group, Row } from '../../../kit/kit.jsx'
 import { post, useChoices } from './api.js'
-import { Folders } from './fields.jsx'
+import { Places } from './fields.jsx'
 import { useForm } from './form.js'
 import { Memory } from './memory.jsx'
 import { RolloverButton } from './rows.jsx'
 import { Rules, withEdit } from './rules.jsx'
 import { Ladder, ModelValue, PresetValue, PullRequests, Reviewer, RolloverAt, Spending, ThreadLimits, Tools, ToolsValue } from './values.jsx'
+import { clonesIn } from './state.js'
 import { fill } from './words.js'
 
-const General = ({ v, typed, setTyped, project, onDialog, t }) => <>
+const General = ({ v, typed, setTyped, project, onSaved, onDialog, t }) => <>
   <Group title={t('projectWord')}>
     <Row title={t('name')}><Field label={t('name')} value={v.form.name} onChange={name => v.set({ name })} onBlur={v.leave('name')} /></Row>
     {project.home !== undefined && <Row title={t('projectFolder')} hint={`${project.home} · ${t('projectFolderHint')}`} />}
   </Group>
-  <Folders dirs={v.form.dirs} min={1} onChange={dirs => v.keep({ dirs })} typed={typed} setTyped={setTyped} t={t} />
+  <Places dirs={v.form.dirs} project={project} min={1} onChange={dirs => v.keep({ dirs })} onRemove={dir => onDialog('repository', dir)} reload={onSaved} typed={typed} setTyped={setTyped} t={t} />
   <Spending v={v} />
   {/* Each opens its own confirmation in place of this window. */}
   <Group title={t('putAway')}>
@@ -69,7 +70,7 @@ function Check({ dir, titled, v, project, runs, setRuns, t }) {
     if (!await leave('checks')()) return tell({})
     try { tell((await post('/hookah/projects/project/check', { id: project.id, dir })).run) } catch (error) { tell({ error: String(error?.message ?? error) }) }
   }
-  return <Group title={titled ? dir : t('checkTitle')} hint={t('checksHint')}>
+  return <Group title={titled ? project.clones?.find(clone => clone.dir === dir)?.name ?? dir : t('checkTitle')} hint={t('checksHint')}>
     <Script label={`${t('checkCommandLabel')}: ${dir}`} placeholder={t('checkPlaceholder')} value={command} onChange={text => edit('checks', text)} onBlur={leave('checks')} />
     <div className="hui-pj-ran">
       <Button icon={<IconPlayOutlineRegular size={14} />} disabled={command.trim() === ''} aria-disabled={ran.busy} aria-label={titled ? `${t('runNow')}: ${dir}` : undefined} onClick={run}>{t('runNow')}</Button>
@@ -102,6 +103,8 @@ export function ProjectSettings({ project, shared, onClose, onSaved, onDialog, f
   const [page, setPage] = useState('generalGroup'), [tools, setTools] = useState(false), [typed, setTyped] = useState(''), [runs, setRuns] = useState({}), [edit, setEdit] = useState(undefined), choices = useChoices()
   const { state, settle, ...form } = useForm({ ...project, shared }, change => post('/hookah/projects/project', { id: project.id, ...change }), onSaved)
   const v = { ...form, ...choices, forge, subagentModels, t }, shown = useRef({}), going = useRef(false), writing = useRef(undefined)
+  const ready = clonesIn(project, 'ready').map(clone => clone.dir).filter(dir => !form.form.dirs.includes(dir))
+  useEffect(() => { if (ready.length > 0) form.grow(ready) }, [ready.join('\n')])
   /** Saves the rule being written, once however often it is asked; false after a refusal, which leaves it to be mended. */
   const write = () => writing.current ??= (async () => {
     if (edit === undefined) return true
@@ -121,7 +124,7 @@ export function ProjectSettings({ project, shared, onClose, onSaved, onDialog, f
     if (unread === undefined || unread === seen.what && Date.now() - seen.at > SEEN_MS) return then()
     if (unread !== seen.what) shown.current = { what: unread, at: Date.now() }
   }
-  const close = () => go(onClose), leaveFor = name => go(() => onDialog(name)), Page = PAGES.find(([id]) => id === page)[2]
+  const close = () => go(onClose), leaveFor = (name, dir) => go(() => onDialog(name, dir)), Page = PAGES.find(([id]) => id === page)[2]
   const message = state.error !== undefined ? fill(t('saveFailed'), { reason: state.error }) : state.warning !== undefined ? fill(t('savedWithWarning'), { warning: state.warning }) : undefined
   return <Modal open headless title={t('projectSettings')} onClose={close} className="hui-kit-dialog hui-pj-window">
     <header className="hui-pj-winhead"><h2>{t('projectSettings')}</h2>

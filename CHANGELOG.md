@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The "/" menu has a row Effort under Model, and the command /effort opens the levels of the model in use.
 
+- A project takes repositories, not only folders. Type a name, paste an address or pick one of your GitHub repositories, and Hookah clones it and keeps it up to date. The project opens at once, and threads for the repository start when it is there.
+
+- A repository on its way shows its progress and Stop in the project. One that could not be cloned says why, waits under Needs you and has Try again.
+
+- Removing a repository from a project can delete its clone too. That is refused while something in it exists nowhere else, such as a changed file or a commit its origin lacks.
+
 ### Changed
 
 - On the start screen of Projects you can write to a coordinator at work: the message is queued or steers it, by dsh's setting for Enter. The Stop button is gone there, and Escape twice stops nothing.
