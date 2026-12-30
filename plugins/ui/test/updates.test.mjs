@@ -87,12 +87,13 @@ test('a plugin updated while it looks is looked at again', async () => {
   assert.equal(source.face.getSnapshot(), false)
 })
 
-test('the Plugins page ends the dot by naming the plugin, also when it is open already', async t => {
+// dsh's page has a button for it; our copy has it in a menu and says when it can (spec 0168).
+for (const ours of [false, true]) test(`${ours ? 'our' : 'dsh\'s'} Plugins page ends the dot by naming the plugin, also when it is open already`, async t => {
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] })
-  const it = world(), source = it.open(), heard = new Set(), gone = [], button = { disabled: false, pressed: 0, getAttribute: () => 'Refresh', click() { this.pressed++ } }
+  const it = world(), source = it.open(), heard = new Set(), gone = [], button = { disabled: false, pressed: 0, getAttribute: () => 'Refresh', click() { this.pressed++ }, dispatchEvent({ type }) { this.pressed += type === 'hui-refresh' } }
   const settle = () => new Promise(done => setImmediate(done))
   let buttons = [], active = 'plugins'
-  Object.assign(globalThis, { document: { querySelectorAll: () => buttons }, window: { addEventListener() {}, removeEventListener: () => gone.push('storage') } })
+  Object.assign(globalThis, { document: { querySelectorAll: () => ours ? [] : buttons, querySelector: () => ours && buttons.find(one => !one.disabled) || null }, window: { addEventListener() {}, removeEventListener: () => gone.push('storage') } })
   const stop = watchUpdates(source, {
     manager: it.manager, changed: () => () => gone.push('changed'), refresh: () => 'Refresh',
     panel: { getSnapshot: () => ({ activePanelId: active }), subscribe: listener => { heard.add(listener); return () => { heard.delete(listener); gone.push('panel') } } },

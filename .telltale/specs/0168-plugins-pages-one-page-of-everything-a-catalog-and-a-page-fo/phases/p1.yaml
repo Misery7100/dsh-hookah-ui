@@ -1,0 +1,144 @@
+# telltale: the log of phase 1 of spec 0168: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 168
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-30T03:02:11Z"
+  plan: |-
+    P1, the lists. Files: plugins/ui/build.mjs (the copy, an .svg loader; row 1), plugins/ui/cordis.patch.yml (rows ui-plugin-manager and its copy; row 1), in the copy: navigation-store (tab all; row 2), index.ts (the two controllers; row 1), PluginManagerPage.tsx (head, groups, tabs; rows 2, 8), new hui-facts.ts (computed parts; rows 3-6), hui-lists.tsx (rows, sections, All, Connectors, Discover; rows 2-8), hui-lists.module.css; client/updates.js (0046 row 7: the page's Refresh is in a menu now); a test for hui-facts, forks.test as is; CHANGELOG, README's list of copies if it has one. Not settled by the spec: how the page's Refresh is reached by updates.js; words of our own are English, as in the other copies.
+- n: 2
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T03:14:35Z"
+  attempt: 1
+  claim: |-
+    taking one offer made the other card vanish and jumped to All, so the second plugin had to be looked for
+  evidence: plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+  action: departed
+  proposal: |-
+    ASSUMED: While neither Connectors nor Custom plugin indexes is on, Installed starts with two cards, one for each, that say what it adds and have a button Turn on. Taking one keeps the reader on Installed and keeps the other card until they leave the Plugins page; with one of the two on from the start there is no card.
+  options:
+  - |-
+    both cards vanish with the first press, as written: the second plugin is only in the list
+  - "a card for each that is off, always: nags someone who wants only one"
+  lean: keep the other card until the page is left
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-30T03:14:35Z"
+  attempt: 1
+  claim: |-
+    dsh's Refresh sits in a menu now, so the sidebar's update dot cannot press it; the copy says when it can refresh and listens for an event
+  evidence: plugins/ui/client/updates.js
+  action: decided
+  proposal: |-
+    ASSUMED: The copied Plugins page carries data-hui-refresh on [data-plugin-panel] while its list is loaded, not refreshing, and the tab is All or Installed; an event hui-refresh on that element does what Check for updates does. On dsh's own page the update dot presses dsh's button as before.
+  options:
+  - |-
+    keep a hidden Refresh button for the script to press: a control nobody sees, read by screen readers
+  lean: an event
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-30T03:14:35Z"
+  attempt: 1
+  claim: |-
+    the custom MCP servers stay dsh's own tab, drawn under our list of connectors with its official list hidden, so the page's search does not filter them
+  evidence: plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+  action: decided
+  proposal: |-
+    ASSUMED: Under the official connectors stand dsh's custom MCP servers as dsh draws them, their two buttons on the line of their heading (below it under 768px). The search does not filter them.
+  options:
+  - |-
+    copy the custom servers section too: about 600 more lines to carry through each dsh update
+  lean: "dsh's own section"
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-30T03:14:35Z"
+  attempt: 1
+  claim: the order of the catalog when a search starts and ends was not written
+  evidence: plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+  action: decided
+  proposal: |-
+    ASSUMED: The catalog is in order of downloads until the reader picks another order. Typing the first words switches to Best match, clearing them goes back to downloads; an order picked while words stand in the field stays until they are cleared or changed by the menu. All shows the whole catalog: opening it drops a category picked on Discover.
+  options:
+  - |-
+    keep downloads for searches too: the plugin named like the words is not first
+  lean: best match for words
+- n: 6
+  at: "2026-12-30T03:14:35Z"
+  note: |-
+    The names of catalog plugins do not open a page in this phase: dsh's Discover tab keeps an opened plugin in its own state, so its page cannot be opened from outside; phase 2 draws ours. Widths: the page is 1056px wide as on the canvas (dsh: 960px). When all of its styles are used again after phase 2, unused rules of dsh's cards stay in the copied stylesheet to keep the patch small.
+- n: 7
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-30T03:22:22Z"
+  attempt: 1
+  claim: |-
+    the design leaves a connector's picture with dsh's own tab, but All and our list of connectors need it while that tab is not drawn
+  evidence: plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+  action: decided
+  proposal: |-
+    ASSUMED: The seven official connectors' pictures (1 to 6 KB each) are bundled into the copy from the installed dsh; their 90 to 175 KB previews are not.
+  options:
+  - "dsh's plug for every connector: seven equal rows"
+  lean: bundle the small pictures
+- n: 8
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-30T03:22:22Z"
+  attempt: 1
+  claim: |-
+    Discover of dsh filters by an index's labels and turns the direction of an order; the index in use declares no labels, and each order has one useful direction
+  evidence: plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+  action: decided
+  proposal: |-
+    ASSUMED: Discover has one filter, the category, in a menu beside the tabs, and no filter by label; an order goes in the direction its index declares, publish date from the newest. With several indexes the heading is the menu that picks one, also while the picked one cannot be read.
+  options:
+  - "labels in the same menu: nothing to show for the index in use"
+  - "a second press turns the order: least downloaded first helps nobody"
+  lean: leave both out
+- n: 9
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T03:22:22Z"
+  attempt: 1
+  claim: |-
+    a search on All must also find what All does not list: parts of dsh that are off, and catalog plugins that do not fit
+  evidence: plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+  action: departed
+  proposal: |-
+    ASSUMED: Without words All shows at most 4 of your plugins (those with a problem first, then those you added, then the parts of dsh that are on), 4 connectors and the 8 most downloaded catalog plugins the running dsh can run (an index without downloads keeps its own order). With words it looks through all parts of dsh and the whole catalog, best match first, and a plugin that does not fit stays in the list and says so. Show all opens the tab with the same search.
+  options:
+  - |-
+    hide what does not fit in a search too: a count above zero over an empty list
+  lean: show it and say why
+- n: 10
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-30T03:22:22Z"
+  attempt: 1
+  claim: |-
+    Check for updates on All and Discover also reads the catalog again; row 2 names only dsh's check
+  evidence: plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+  action: decided
+  proposal: |-
+    ASSUMED: Check for updates looks for new versions of your plugins, as dsh's Refresh does, and on All and Discover also reads the catalog again.
+  options:
+  - "a second menu entry for the catalog: two words for one wish"
+  lean: one entry
+- n: 11
+  at: "2026-12-30T03:22:43Z"
+  review: |-
+    28 findings: 18 fixed, 9 logged (p1#2, p1#4, p1#7-10), 1 of phase 2 (catalog pages); the unknown category's plug is dsh's glyph as we draw it

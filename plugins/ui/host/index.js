@@ -14,8 +14,8 @@ import { sessionFiles } from './session-files.js'
 
 const copies = createRequire(import.meta.url)('./copies.cjs')
 
-const COPIES = ['dsh-client-ui-conversation', 'dsh-client-ui-session-panel', 'dsh-client-ui-user-questions', 'dsh-client-ui-workspace', 'dsh-client-ui-chat', 'dsh-client-ui-deliverables', 'dsh-client-ui-model-selection', 'dsh-client-ui-approval', 'dsh-client-ui-sidebar-browser', 'dsh-client-ui-layout', 'dsh-client-ui-sidebar', 'dsh-client-ui-input-trigger']
-const LOOK = 'so the composer, session panel, question and approval cards, sidebar, turn work and model menu show stock dsh'
+const COPIES = ['dsh-client-ui-conversation', 'dsh-client-ui-plugin-manager', 'dsh-client-ui-session-panel', 'dsh-client-ui-user-questions', 'dsh-client-ui-workspace', 'dsh-client-ui-chat', 'dsh-client-ui-deliverables', 'dsh-client-ui-model-selection', 'dsh-client-ui-approval', 'dsh-client-ui-sidebar-browser', 'dsh-client-ui-layout', 'dsh-client-ui-sidebar', 'dsh-client-ui-input-trigger']
+const LOOK = 'so the composer, session panel, question and approval cards, sidebar, turn work, model menu and Plugins page show stock dsh'
 
 /**
  * The startup warning for the copies in `forks`, or null when all match.

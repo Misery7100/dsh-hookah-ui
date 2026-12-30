@@ -1,0 +1,1792 @@
+diff --git a/src/client/PluginManagerPage.module.css b/src/client/PluginManagerPage.module.css
+index 931e878..7fa7eb4 100644
+--- a/src/client/PluginManagerPage.module.css
++++ b/src/client/PluginManagerPage.module.css
+@@ -38,7 +38,7 @@
+ .page > * {
+   flex: none;
+   width: 100%;
+-  max-width: 960px;
++  max-width: 1056px;
+ }
+ 
+ .pageBody > .pageBar {
+@@ -57,7 +57,7 @@
+ .pageBar > .pageHead {
+   align-self: center;
+   width: 100%;
+-  max-width: 960px;
++  max-width: 1056px;
+ }
+ 
+ /* Spans the page's full width, so its scrollbar sits at the page edge, and re-centres the column inside. */
+@@ -87,7 +87,7 @@
+ .pageBody > * {
+   flex: none;
+   width: 100%;
+-  max-width: 960px;
++  max-width: 1056px;
+ }
+ 
+ /* Endpoint copies never enter the scroll layout or the accessibility tree. */
+@@ -1237,7 +1237,7 @@ label.registryOption {
+ 
+ @media (hover: hover) {
+   .wizardClose:hover {
+-    background: var(--dsw-alias-bg-layer-3);
++    background: var(--dsw-alias-interactive-bg-hover);
+     color: var(--dsw-alias-label-primary);
+   }
+ }
+diff --git a/src/client/PluginManagerPage.tsx b/src/client/PluginManagerPage.tsx
+index ba7703b..8491df8 100644
+--- a/src/client/PluginManagerPage.tsx
++++ b/src/client/PluginManagerPage.tsx
+@@ -30,7 +30,6 @@ import type {
+ import { DESKTOP_ONLY_BUNDLES, EXTENSION_BUNDLES, HIDDEN_BUNDLES, MORE_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
+ import { localizedValues, TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
+ import type { createNavigationStore } from './navigation-store.ts'
+-import type { PluginHeaderLayoutFace } from './header-scroll.ts'
+ import { rowConfigKey, type OfficialItem, type SettingsSectionItem } from './config-ledger.ts'
+ import { INSTALL_GIT_EXAMPLE, INSTALL_PATH_EXAMPLE, type PluginManagerLocaleKey } from './locales.ts'
+ import {
+@@ -46,6 +45,14 @@ import { BuildApproval } from './BuildApproval.tsx'
+ import { BundleDetailSection } from './BundleDetailSection.tsx'
+ import { ClientSyncNotice } from './ClientSyncNotice.tsx'
+ import { FailureNotice } from './FailureNotice.tsx'
++import {
++  CatalogIcon, CategoryMenu, connectorsFor, ConnectorRow, ConnectorsTrouble, Discover, EntryRow, fits, Head, List, Nothing, Offer, Offers, RefreshIcon, Row,
++  Section, Servers, settling, useCatalog, Waiting, CatalogTrouble, type EntryActions,
++} from './hui-lists.tsx'
++import { ConfirmDialog as CatalogConfirm, entryTitle, SourcesDialog } from './hui-dialogs.tsx'
++import { presentedVersion } from '@deepseek-ai/dsh-client-ui-plugin-market/src/client/presentation.ts'
++import { found } from './hui-facts.ts'
++import { CONNECTORS_TAB, DISCOVER_TAB, type HuiFace } from './hui-sources.ts'
+ import css from './PluginManagerPage.module.css'
+ 
+ /** Full component props assembled by the main slot renderer. */
+@@ -58,7 +65,7 @@ export type PluginManagerPageProps =
+     | 'plugins.detail.actions' | 'plugins.detail.badge' | 'plugins.detail.section'
+   >
+   & PropsRenderFactories
+-  & InjectFace<PluginManagerFace & PluginHeaderLayoutFace>
++  & InjectFace<PluginManagerFace & HuiFace>
+   & InjectFace<ClientSyncFace>
+   & PropsStore<ReturnType<typeof createNavigationStore>>
+ 
+@@ -471,65 +478,6 @@ function StatusTag({ status, t }: { readonly status: PackageStatus; readonly t:
+   return key === undefined ? null : <Tag className={css.statusTag} tone="danger">{t(key)}</Tag>
+ }
+ 
+-/** The head every card shares: the artwork, the name that opens the page beside its tags, its one-liner, and what sits at the end. */
+-function CardHead({ title, t, onOpen, icon, tags, description, end }: {
+-  readonly title: string
+-  readonly t: Translate
+-  readonly onOpen: () => void
+-  readonly icon: ReactNode
+-  readonly tags?: ReactNode
+-  readonly description: ReactNode
+-  readonly end: ReactNode
+-}): ReactNode {
+-  const descriptionId = useId()
+-  return (
+-    <div className={css.cardHead}>
+-      <span className={css.cardIcon} aria-hidden="true">{icon}</span>
+-      <div className={css.cardMain}>
+-        <div className={css.titleRow}>
+-          <button type="button" className={`${css.cardTitle} ${css.cardOpen}`} aria-label={t('openDetail', { name: title })} aria-describedby={description === undefined ? undefined : descriptionId} onClick={onOpen}>{title}</button>
+-          {tags}
+-        </div>
+-        {description === undefined ? null : <span className={css.cardDesc} id={descriptionId}>{description}</span>}
+-      </div>
+-      <div className={css.cardEnd}>{end}</div>
+-    </div>
+-  )
+-}
+-
+-/** First-read placeholders share the core configuration group's card and text-line layout. */
+-function ListSkeleton({ label }: { readonly label: string }): ReactNode {
+-  return (
+-    <section className={css.group} role="status" aria-label={label} data-plugin-loading>
+-      <div className={css.groupHead} aria-hidden="true">
+-        <span className={`${css.groupTitle} ${css.skeletonText} ${css.skeletonHeading}`}>
+-          <span className={`${css.skeletonFill} ${css.skeletonBar}`} />
+-        </span>
+-      </div>
+-      <ul className={css.cards} aria-hidden="true">
+-        {[0, 1, 2, 3].map(index => (
+-          <li key={index} className={css.card}>
+-            <div className={css.cardHead}>
+-              <span className={`${css.cardIcon} ${css.skeletonFill} ${css.skeletonIcon}`} />
+-              <div className={css.cardMain}>
+-                <div className={css.titleRow}>
+-                  <span className={`${css.cardTitle} ${css.skeletonText} ${css.skeletonTitle}`}>
+-                    <span className={`${css.skeletonFill} ${css.skeletonBar}`} />
+-                  </span>
+-                </div>
+-                <span className={`${css.cardDesc} ${css.skeletonText} ${css.skeletonDescription}`}>
+-                  <span className={`${css.skeletonFill} ${css.skeletonBar}`} />
+-                </span>
+-              </div>
+-              <div className={`${css.cardEnd} ${css.skeletonActions}`} />
+-            </div>
+-          </li>
+-        ))}
+-      </ul>
+-    </section>
+-  )
+-}
+-
+ /**
+  * The top every page shares: the crumb that leads back, then the icon with the page's actions at its right. A page
+  * without an icon, as a contributed tab's own page is, has the crumb alone.
+@@ -588,11 +536,8 @@ function updateAvailable(pkg: PackageView): boolean {
+     || ((target.spec.startsWith('link:') || pkg.source?.startsWith('link:') === true) && pkg.source !== target.spec)
+ }
+ 
+-/**
+- * One package as a card that opens its page: its name, its one-liner, its tags, its bundle switch, and why the Host
+- * skipped it or does not support its platform.
+- */
+-function PackageCard({ pkg, t, resolveText, busy, highlighted, newer, onOpen, onSetEnabled }: {
++/** hookah-ui: one package as a line that opens its page (spec 0168 row 5), with why the Host skipped it when it did. */
++function PackageRowLine({ pkg, t, resolveText, busy, highlighted, newer, onOpen, onSetEnabled }: {
+   readonly pkg: PackageView
+   /** The newer registry version a version check offers. */
+   readonly newer: string | undefined
+@@ -605,57 +550,29 @@ function PackageCard({ pkg, t, resolveText, busy, highlighted, newer, onOpen, on
+ }): ReactNode {
+   const { title, description, beta } = packageText(pkg, resolveText)
+   const status = packageStatus(pkg)
+-  const open = useCallback((): void => { onOpen(pkg) }, [onOpen, pkg])
+-  const setEnabled = useCallback((enabled: boolean): void => { onSetEnabled(pkg, enabled) }, [onSetEnabled, pkg])
+-  return (
+-    <li
+-      className={`${css.card} ${css.cardLink}`}
+-      data-plugin-package={pkg.name}
+-      data-plugin-status={status}
+-      {...highlighted ? { 'data-plugin-highlight': '' } : {}}
+-    >
+-      <CardHead
+-        title={title}
+-        t={t}
+-        onOpen={open}
+-        icon={<PackageArtwork key={pkg.meta?.icon} src={pkg.meta?.icon} />}
+-        tags={(
+-          <>
+-            {beta ? <Tag className={css.statusTag} tone="info">{t('statusBeta')}</Tag> : null}
+-            <StatusTag status={status} t={t} />
+-            {pkg.availability === 'missing' ? <Tag className={css.statusTag}>{t(pkg.installed ? 'statusMissingFiles' : 'statusNotInstalled')}</Tag> : null}
+-            {updateAvailable(pkg) || newer !== undefined ? <Tag className={css.statusTag} tone="info">{t('statusUpdateAvailable')}</Tag> : null}
+-          </>
+-        )}
+-        description={description}
+-        end={<EnableSwitch pkg={pkg} title={title} t={t} busy={busy} onSetEnabled={setEnabled} />}
+-      />
+-      <MetadataError error={pkg.meta?.error} t={t} />
+-      {/* The card names an incompatibility without its requirement list; the page lists them. */}
+-      {pkg.error !== undefined && (status === 'not-running' || pkg.error.code === 'unsupported-platform')
+-        ? <p className={css.reason} role="status">{managementText({ ...pkg.error, incompatible: [] }, t)}</p>
+-        : null}
+-    </li>
+-  )
+-}
+-
+-/**
+- * One official plugin as a card that opens its page: its icon, its title from
+- * the registration, and the one-liner the entry renders in its summary view.
+- */
+-function ItemCard({ item, icon, t, onOpen, renderSlot }: {
+-  readonly icon?: string | undefined
+-  readonly item: OfficialItem
+-  readonly t: Translate
+-  readonly onOpen: (id: string) => void
+-  readonly renderSlot: RenderConfig
+-}): ReactNode {
+-  const { id } = item
+-  const open = useCallback((): void => { onOpen(id) }, [id, onOpen])
+   return (
+-    <li className={`${css.card} ${css.cardLink}`} data-plugin-item={item.id}>
+-      <CardHead title={item.label} t={t} onOpen={open} icon={itemArtwork(item.id, icon)} end={renderSlot('plugins.item.control', {}, { entryKey: item.id })} description={renderSlot('plugins.item', { view: 'summary' }, { only: item.id })} />
+-    </li>
++    <Row
++      data-plugin-package={pkg.name} data-plugin-status={status} {...highlighted ? { 'data-plugin-highlight': '' } : {}}
++      picture={<PackageArtwork key={pkg.meta?.icon} src={pkg.meta?.icon} size={32} />}
++      title={title} label={t('openDetail', { name: title })} onOpen={() => { onOpen(pkg) }}
++      tags={(
++        <>
++          <StatusTag status={status} t={t} />
++          {pkg.availability === 'missing' ? <Tag className={css.statusTag}>{t(pkg.installed ? 'statusMissingFiles' : 'statusNotInstalled')}</Tag> : null}
++          {updateAvailable(pkg) || newer !== undefined ? <Tag className={css.statusTag} tone="info">{t('statusUpdateAvailable')}</Tag> : null}
++        </>
++      )}
++      description={description}
++      facts={[pkg.official ? 'Part of dsh' : 'Added by you', beta ? t('statusBeta').toLowerCase() : undefined, pkg.official ? undefined : pkg.version].filter(Boolean).join(' · ')}
++      end={<EnableSwitch pkg={pkg} title={title} t={t} busy={busy} onSetEnabled={(enabled) => { onSetEnabled(pkg, enabled) }} />}
++      below={(
++        <>
++          <MetadataError error={pkg.meta?.error} t={t} />
++          {pkg.error !== undefined && (status === 'not-running' || pkg.error.code === 'unsupported-platform')
++            ? <p className={css.reason} role="status">{managementText({ ...pkg.error, incompatible: [] }, t)}</p> : null}
++        </>
++      )}
++    />
+   )
+ }
+ 
+@@ -1020,6 +937,10 @@ const FAILURE_KIND_KEYS = {
+ 
+ /** The navigation value of the page's own tab; contributed tabs use their registration ids. */
+ const INSTALLED_TAB = 'installed'
++/** hookah-ui: everything at once (spec 0168 row 4). */
++const ALL_TAB = 'all'
++const CONNECTORS_BUNDLE = '@deepseek-ai/dsh-client-ui-connectors'
++const CATALOG_BUNDLE = '@deepseek-ai/dsh-experimental-plugin-market-bundle'
+ 
+ /** The heading of each screen past the spec. */
+ const SCREEN_TITLE_KEYS = {
+@@ -1656,11 +1577,21 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+   const language = props.useLocale(snapshot => snapshot.active)
+   const selectedTab = props.useStore(state => state.tab)
+   // A contributed tab that left the ledger falls back to Installed, and stays there when it returns.
+-  const tab = tabs.some(item => item.id === selectedTab) ? selectedTab : INSTALLED_TAB
+-  useEffect(() => { if (tab !== selectedTab) setTab(tab) }, [tab, selectedTab, setTab])
++  // hookah-ui: All waits for the tabs that make it more than Installed, which register after the page.
++  const hasCatalog = tabs.some(item => item.id === DISCOVER_TAB), hasConnectors = tabs.some(item => item.id === CONNECTORS_TAB)
++  const hasAll = hasCatalog || hasConnectors
++  const tab = selectedTab === ALL_TAB && hasAll || tabs.some(item => item.id === selectedTab) ? selectedTab : INSTALLED_TAB
++  useEffect(() => { if (tab !== selectedTab && selectedTab !== ALL_TAB) setTab(tab) }, [tab, selectedTab, setTab])
++  const onAll = tab === ALL_TAB
++  const { market, connected } = props
++  const discover = props.useDiscover(snapshot => snapshot)
++  const connectorState = props.useConnectors(snapshot => snapshot)
++  const [search, setSearch] = useState('')
++  const [choice, setChoice] = useState<Parameters<typeof CatalogConfirm>[0]['choice']>(null)
++  useCatalog(market, discover, { on: hasCatalog && (onAll || tab === DISCOVER_TAB), search, whole: onAll })
++  useEffect(() => { if (hasConnectors && (onAll || tab === CONNECTORS_TAB)) connected.ensure() }, [connected, hasConnectors, onAll, tab])
+   const tabsId = useId()
+   const [activation, setActivation] = useState<string | null>(null)
+-  const [headerRef] = useState(props.createHeaderRef)
+   useEffect(() => { ensure() }, [ensure])
+   // Installation highlights visible cards without changing the user's current page.
+   const { highlight, clearHighlight } = { highlight: state.highlight, clearHighlight: props.clearHighlight }
+@@ -1708,7 +1639,7 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+     && (view.from === 'more' || (openPkg !== undefined && MORE_BUNDLES.includes(view.name) && !pinned.has(view.name)))
+   const showsMoreList = onInstalled && showsCards && (view.kind === 'more' || detailFromMore)
+   // The selected contributed tab. Its own page shows only on the tab that opened it, under a crumb that names the tab.
+-  const contributedTab = onInstalled ? undefined : tabs.find(item => item.id === tab)
++  const contributedTab = onInstalled || onAll ? undefined : tabs.find(item => item.id === tab)
+   const tabPage = view.kind === 'tabPage' && view.tab === tab ? view.page : undefined
+   const showsMainList = showsCards && !showsMoreList && tabPage === undefined
+   const installedCards = onInstalled && showsCards
+@@ -1733,11 +1664,11 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+     /* v8 ignore next -- a row without a live entry has its switch disabled */
+     if (row.entryId !== undefined) props.setRowEnabled(row.entryId, enabled)
+   }, [props])
+-  const backToList = useCallback((): void => { setView({ kind: 'list' }) }, [setView])
++  const backToList = useCallback((): void => { props.actions.leave() }, [props.actions])
+   const backFromPackage = useCallback((): void => {
+-    if (returnTab !== undefined) setTab(returnTab)
+-    setView({ kind: backToMore ? 'more' : 'list' })
+-  }, [backToMore, returnTab, setTab, setView])
++    if (backToMore) setView({ kind: 'more' })
++    else props.actions.leave()
++  }, [backToMore, props.actions, setView])
+   const rowInFlight = useCallback(
+     (row: PackageRow): boolean => row.entryId !== undefined && state.busy.includes(rowKey(row.entryId)),
+     [state.busy],
+@@ -1748,16 +1679,19 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+   }, [props, state.install.installed])
+   const openPackage = useCallback((pkg: PackageView): void => {
+     setActivation(null)
+-    setView({ kind: 'package', name: pkg.name, ...showsMoreList ? { from: 'more' } : {} })
+-  }, [setView, showsMoreList])
++    setTab(INSTALLED_TAB)
++    setView({ kind: 'package', name: pkg.name, ...showsMoreList ? { from: 'more' } : onAll ? { returnTab: ALL_TAB } : {} })
++  }, [onAll, setTab, setView, showsMoreList])
+   const openItemCard = useCallback((id: string): void => { setView({ kind: 'item', id }) }, [setView])
+   const openMoreList = useCallback((): void => { setView({ kind: 'more' }) }, [setView])
+   const backToPackage = useCallback((pkg: PackageView): void => {
+     setView({ kind: 'package', name: pkg.name, ...pkgOrigin })
+   }, [pkgOrigin, setView])
+   const setPackageEnabled = useCallback((pkg: PackageView, enabled: boolean): void => {
++    // On Installed for want of All: the reader stays there when this plugin brings the tabs that make All.
++    if (onInstalled) setTab(INSTALLED_TAB)
+     setBundleEnabled(pkg.name, enabled)
+-  }, [setBundleEnabled])
++  }, [onInstalled, setBundleEnabled, setTab])
+   const uninstallPackage = useCallback((pkg: PackageView): void => { props.uninstall(pkg.name) }, [props])
+   const updatePackage = useCallback((pkg: PackageView): void => { props.update(pkg.name) }, [props])
+   const checkPackageVersions = useCallback((pkg: PackageView): void => { props.checkVersions(pkg.name) }, [props])
+@@ -1772,43 +1706,75 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+   const updatePkg = state.update === null ? undefined : state.packages.find(pkg => pkg.name === state.update?.packageName)
+   const packageBusy = (pkg: PackageView): boolean => bundleBusy(state, pkg.name)
+   const packageCard = (pkg: PackageView): ReactNode => (
+-    <PackageCard
+-      key={pkg.name}
+-      pkg={pkg}
+-      t={t}
+-      resolveText={resolveText}
+-      busy={packageBusy(pkg)}
+-      highlighted={state.highlight === pkg.name}
+-      newer={versionUpdate(state.versions[pkg.name])}
+-      onOpen={openPackage}
+-      onSetEnabled={setPackageEnabled}
++    <PackageRowLine
++      key={pkg.name} pkg={pkg} t={t} resolveText={resolveText} busy={packageBusy(pkg)} highlighted={state.highlight === pkg.name}
++      newer={versionUpdate(state.versions[pkg.name])} onOpen={openPackage} onSetEnabled={setPackageEnabled}
+     />
+   )
+   const rowIcons = new Map(state.packages.flatMap(pkg =>
+     pkg.rows.flatMap(row => row.meta?.icon ? [[row.rowId, row.meta.icon] as const] : [])))
+-  const basicCards = ledger.items.map(item => (
+-    <ItemCard key={`item:${item.id}`} icon={rowIcons.get(item.id)} item={item} t={t} renderSlot={renderSlot} onOpen={openItemCard} />
+-  ))
+-  const renderGroup = (id: 'basic' | 'extensions' | 'bundles', heading: string, cards: readonly ReactNode[]): ReactNode => {
+-    const offersMore = id === 'extensions' && more.length > 0
+-    if (cards.length === 0 && !offersMore) return null
+-    return (
+-      <section className={css.group} data-plugin-scope="global" data-plugin-group={id}>
+-        <div className={css.groupHead}>
+-          <h3 className={css.groupTitle}>{heading}</h3>
+-          {offersMore ? (
+-            <Button size="sm" className={css.groupMore} onClick={openMoreList}>
+-              {t('moreAction')}<IconChevronRightOutlineRegular size={14} aria-hidden="true" />
+-            </Button>
+-          ) : null}
+-        </div>
+-        {cards.length > 0 ? <ul className={css.cards}>{cards}</ul> : null}
+-      </section>
+-    )
++
++  // hookah-ui: what a search keeps, and what stands on All (spec 0168 rows 3, 4).
++  const keeps = (pkg: PackageView): boolean => {
++    const { title, description } = packageText(pkg, resolveText)
++    return found(search, title, description, pkg.name)
+   }
++  const attention = (pkg: PackageView): number => ['not-running', 'problem'].includes(packageStatus(pkg)) ? 0
++    : pkg.official ? 2 : 1
++  const yours = [...mine, ...search === '' ? extensions.filter(pkg => pkg.enabled) : more].filter(keeps).sort((a, b) => attention(a) - attention(b))
++  const myList = mine.filter(keeps)
++  const officialList = (search === '' ? extensions : more).filter(keeps)
++  const itemList = ledger.items.filter(item => found(search, item.label, item.id))
++  const connectorList = hasConnectors ? connectorsFor(connected, language, search) : []
++  const openConnector: Parameters<typeof ConnectorRow>[0]['onOpen'] = ({ id, packageName }, installed) => {
++    const back = onAll ? { returnTab: ALL_TAB } : {}
++    setTab(installed ? INSTALLED_TAB : CONNECTORS_TAB)
++    setView(installed ? { kind: 'package', name: packageName, returnTab: tab } : { kind: 'tabPage', tab: CONNECTORS_TAB, page: `connector:${id}`, ...back })
++  }
++  const connectorRow = (connector: (typeof connectorList)[number]): ReactNode => (
++    <ConnectorRow key={connector.id} connector={connector} state={connectorState} connected={connected} install={props.installFrom} onOpen={openConnector} />
++  )
++  const openByName = (name: string): void => { setTab(INSTALLED_TAB); setView({ kind: 'package', name, returnTab: tab }) }
++  const entryActions: EntryActions = {
++    onInstall: (entry) => { setChoice({ entry, version: presentedVersion(entry) }) },
++    onUpdate: (entry, { version, install }) => { props.openGitUpdate({ packageName: entry.name, version, spec: install.spec }) },
++    openPackage: openByName,
++  }
++  const contributed = (): ReactNode => renderSlot('plugins.tab', {
++    install: props.installFrom,
++    update: props.openGitUpdate,
++    openPackage: openByName,
++    page: tabPage,
++    openPage: (page) => { setView({ kind: 'tabPage', tab, page }) },
++    closePage: backToList,
++  }, { only: tab })
++  const listing = discover.listing
++  // The words the shown answer is for: what is still being typed is not found yet.
++  const answered = listing === null || settling(listing) ? null : listing.answered!.text.trim()
++  const popular = answered === null ? null : listing!.value!.entries.filter(entry => answered !== '' || fits(entry)).slice(0, 8)
++  const offered = [CONNECTORS_BUNDLE, CATALOG_BUNDLE].map(name => state.packages.find(pkg => pkg.name === name && !pkg.enabled && pkg.readOnlyReason === undefined))
++  // Both cards while neither plugin is on; once shown, the other one stays when you take the first, until you leave the page.
++  const [offering, setOffering] = useState(false)
++  const offers = search === '' && (offering || !hasAll && offered.every(pkg => pkg !== undefined))
++  const turnOn = (name: string): void => { setOffering(true); setTab(INSTALLED_TAB); setBundleEnabled(name, true) }
++  const showTab = (id: string): void => { setView({ kind: 'list' }); setTab(id) }
++  const allTabs = hasAll ? [{ id: ALL_TAB, label: 'All' }, { id: INSTALLED_TAB, label: t('installedTab') }, ...tabs]
++    : tabs.length > 0 ? [{ id: INSTALLED_TAB, label: t('installedTab') }, ...tabs] : []
++  const searches = hasCatalog && (onAll || tab === DISCOVER_TAB)
++  const canRefresh = loaded && !refreshing
++
++  // hookah-ui: the dot on the sidebar's row asks the page to look for updates (spec 0046 row 7).
++  const askRefresh = useRef<() => void>(() => {})
++  askRefresh.current = () => { props.refresh() }
++  const panel = useRef<HTMLElement>(null)
++  useEffect(() => {
++    const element = panel.current, run = (): void => { askRefresh.current() }
++    element?.addEventListener('hui-refresh', run)
++    return () => { element?.removeEventListener('hui-refresh', run) }
++  }, [])
+ 
+   return (
+-    <section className={css.page} data-plugin-panel aria-busy={state.status === 'loading' || refreshing}>
++    <section ref={panel} className={css.page} data-plugin-panel {...canRefresh && showsMainList && (onAll || onInstalled) ? { 'data-hui-refresh': '' } : {}} aria-busy={state.status === 'loading' || refreshing}>
+       {showsMoreList ? (
+         <header className={css.moreHead} data-window-drag>
+           <Button size="sm" className={css.moreBack} aria-label={t('backToList')} onClick={backToList}>
+@@ -1818,71 +1784,53 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+         </header>
+       ) : null}
+       <div className={css.pageBody} data-plugin-body>
+-        {showsMainList
+-          && (
+-            <div
+-              className={`${css.pageBar}${tabs.length > 0 ? ` ${css.pageBarWithTabs}` : ''}`}
+-              data-plugin-bar
+-              ref={headerRef}
+-            >
+-              <header className={css.pageHead} data-window-drag>
+-                <div className={css.pageHeading}>
+-                  <h1 className={css.pageTitle} data-plugin-header-part="title">{t('title')}</h1>
+-                  <div className={css.pageIntro} data-plugin-header-part="intro">
+-                    <span>{t('intro')}</span>
+-                    <Tooltip label={t('infoDescription')} side="bottom" delayMs={300} maxWidth={300} portal openOnClick>
+-                      <Button variant="ghost" size="sm" className={css.infoButton} aria-label={t('infoLabel')}>
+-                        <IconInfoOutlineRegular size={11} aria-hidden="true" />
+-                      </Button>
+-                    </Tooltip>
+-                  </div>
+-                </div>
+-                <div className={css.toolbar} data-plugin-toolbar data-plugin-header-part="toolbar" hidden={!onInstalled}>
+-                  {updates === undefined ? null : <span role="status" className={updates.hidden ? css.progressAnnouncement : css.updatesNote} data-tone={updates.tone}>{updates.text}</span>}
+-                  <Tooltip label={t('refresh')} delayMs={500} focusDelayMs={500} side="bottom" portal disabled={!loaded || refreshing}>
+-                    <Button variant="outline" size="sm" className={css.addButton} aria-label={t('refresh')} aria-busy={refreshing}
+-                      disabled={!loaded || refreshing} onClick={props.refresh}
+-                      icon={refreshing ? <StateDot state="ongoing" size={13} /> : <IconRefreshOutlineRegular size={13} />}>
+-                      {state.refreshProgress?.phase === 'checking'
+-                        ? <span className={`${css.toolbarLabel} ${css.refreshCount}`}>{t('refreshCount', { current: String(state.refreshProgress.current), total: String(state.refreshProgress.total) })}</span>
+-                        : <span className={css.toolbarLabel}>{t('refresh')}</span>}
+-                    </Button>
+-                  </Tooltip>
+-                  {state.install.requestId === undefined
+-                    ? <AddPluginMenu t={t} disabled={!loaded} openInstall={props.openInstall} renderSlot={renderSlot} />
+-                    : (
+-                      <Tooltip label={t('installViewTask')} side="bottom" delayMs={500} focusDelayMs={500} portal disabled={!loaded}>
+-                        <Button variant="primary" size="sm" className={css.addButton} icon={<IconPlusOutlineRegular size={13} />}
+-                          aria-label={t('installViewTask')} disabled={!loaded} onClick={props.openInstall}>
+-                          <span className={css.toolbarLabel}>{t('installViewTask')}</span>
+-                        </Button>
+-                      </Tooltip>
+-                    )}
+-                </div>
+-                {tabs.length > 0
+-                  ? (
+-                    <div className={css.pageTabs} data-plugin-header-part="tabs">
+-                      <SegmentedTabs
+-                        size="sm"
+-                        className={css.pageTabList}
+-                        label={t('tabsLabel')}
+-                        value={tab}
+-                        onChange={setTab}
+-                        items={[
+-                          { value: INSTALLED_TAB, label: t('installedTab'), id: `${tabsId}-${INSTALLED_TAB}`, panelId: `${tabsId}-${INSTALLED_TAB}-panel` },
+-                          ...tabs.map(item => ({ value: item.id, label: item.label, id: `${tabsId}-${item.id}`, panelId: `${tabsId}-${item.id}-panel` })),
+-                        ]}
+-                      />
+-                    </div>
+-                  )
+-                  : null}
+-              </header>
+-            </div>
+-          )}
++        {showsMainList ? (
++          <Head title={t('title')} tabsLabel={t('tabsLabel')} tabs={allTabs} tab={tab} onTab={showTab} tabsId={tabsId}
++            search={search} onSearch={setSearch}
++            searchLabel={onAll ? 'Search plugins and connectors' : onInstalled ? 'Search installed plugins' : tab === CONNECTORS_TAB ? 'Search connectors' : tab === DISCOVER_TAB ? 'Search the catalog' : t('title')}
++            menu={[
++              { id: 'refresh', label: 'Check for updates', icon: <RefreshIcon size={14} />, run: () => { props.refresh(); if (searches) market.refresh() }, disabled: !canRefresh },
++              ...hasCatalog ? [{ id: 'sources', label: market.t('manageSources'), icon: <CatalogIcon size={14} />, run: market.toggleSources }] : [],
++            ]}
++            note={state.refreshProgress?.phase === 'checking'
++              ? <span role="status" className={css.updatesNote}>{t('refreshChecking', { current: String(state.refreshProgress.current), total: String(state.refreshProgress.total) })}</span>
++              : updates === undefined || updates.hidden || !(onAll || onInstalled) ? null : <span role="status" className={css.updatesNote} data-tone={updates.tone}>{updates.text}</span>}
++            filter={tab === DISCOVER_TAB && listing !== null ? <CategoryMenu listing={listing} market={market} language={language} /> : null}
++            add={state.install.requestId === undefined
++              ? <AddPluginMenu t={t} disabled={!loaded} openInstall={props.openInstall} renderSlot={renderSlot} />
++              : <Button variant="primary" size="sm" className={css.addButton} disabled={!loaded} onClick={props.openInstall}>{t('installViewTask')}</Button>} />
++        ) : null}
+         <ClientSyncNotice sync={props.useClientSync(snapshot => snapshot)} t={t} retry={props.retryClient} />
++        {onAll && showsMainList ? (
++          <div className={css.installedPanel} role="tabpanel" id={`${tabsId}-${ALL_TAB}-panel`} aria-labelledby={`${tabsId}-${ALL_TAB}`}>
++            <Section title="Your plugins" onAll={() => { showTab(INSTALLED_TAB) }} data-plugin-group="yours">
++              {state.status === 'unavailable' ? <Nothing>{t('unavailable')}</Nothing> : !loaded ? <Waiting label={t('loading')} rows={4} />
++                : yours.length === 0 && state.status === 'error' ? null : yours.length === 0 ? <Nothing>{search === '' ? t('empty') : 'None of yours matches.'}</Nothing>
++                  : <List>{yours.slice(0, 4).map(packageCard)}</List>}
++              {state.status === 'error' && !refreshing
++                ? <FailureNotice message={t(state.refreshStatus === 'failed' ? 'refreshError' : 'error')} retryLabel={t('retry')} onRetry={props.refresh} /> : null}
++            </Section>
++            {!hasConnectors || (search !== '' && connectorList.length === 0) ? null : (
++              <Section title={connected.t('title')} onAll={() => { showTab(CONNECTORS_TAB) }} data-plugin-group="connectors">
++                <ConnectorsTrouble state={connectorState} connected={connected} />
++                <List busy={connectorState.status === 'loading'}>{connectorList.slice(0, 4).map(connectorRow)}</List>
++              </Section>
++            )}
++            {!hasCatalog ? null : (
++              <Section title={answered === null || answered === '' ? 'Popular plugins' : 'In the catalog'} data-plugin-group="catalog"
++                count={answered === null || answered === '' ? undefined : listing!.value!.total.toLocaleString(language)}
++                onAll={popular === null ? undefined : () => { showTab(DISCOVER_TAB) }}>
++                <CatalogTrouble state={discover} market={market} />
++                {popular === null ? discover.status === 'error' || (discover.status === 'ready' && listing === null) || listing?.failure != null ? null : <Waiting label={market.t('loading')} rows={8} />
++                  : popular.length === 0 ? <Nothing>{market.t('noMatches')}</Nothing>
++                    : <List busy={listing!.status === 'loading'}>{popular.map(entry => <EntryRow key={entry.name} entry={entry} value={listing!.value!} market={market} language={language} {...entryActions} />)}</List>}
++              </Section>
++            )}
++          </div>
++        ) : null}
+         {contributedTab !== undefined
+           && (
+-            <div className={tabPage === undefined ? css.tabPanel : css.tabPage} {...tabPanel}>
++            <div className={tabPage === undefined ? css.installedPanel : css.tabPage} {...tabPanel}>
+               {tabPage === undefined
+                 ? null
+                 : (
+@@ -1892,19 +1840,22 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+                     onBack={backToList}
+                   />
+                 )}
+-              {renderSlot('plugins.tab', {
+-                install: props.installFrom,
+-                update: props.openGitUpdate,
+-                openPackage: (name) => { setTab(INSTALLED_TAB); setView({ kind: 'package', name, returnTab: tab }) },
+-                page: tabPage,
+-                openPage: (page) => { setView({ kind: 'tabPage', tab, page }) },
+-                closePage: () => { setView({ kind: 'list' }) },
+-              }, { only: tab })}
++              {tab === DISCOVER_TAB && tabPage === undefined
++                ? <Discover state={discover} market={market} language={language} actions={entryActions} />
++                : null}
++              {tab === CONNECTORS_TAB && tabPage === undefined ? (
++                <Section title={connected.t('official')} count={String(connectorList.length)} data-plugin-group="connectors">
++                  <ConnectorsTrouble state={connectorState} connected={connected} />
++                  {connectorList.length === 0 ? <Nothing>No connector matches.</Nothing> : <List busy={connectorState.status === 'loading'}>{connectorList.map(connectorRow)}</List>}
++                </Section>
++              ) : null}
++              {/* The MCP servers under the connectors, a connector's own page, and every tab hookah-ui does not know stay dsh's. */}
++              {tab === DISCOVER_TAB && tabPage === undefined ? null : tab === CONNECTORS_TAB && tabPage === undefined ? <Servers>{contributed()}</Servers> : contributed()}
+             </div>
+           )}
+         {installedCards && !loaded ? (
+           <div className={css.installedPanel} {...installedPanel}>
+-            {state.status === 'loading' ? <ListSkeleton label={t('loading')} /> : null}
++            {state.status === 'loading' || state.status === 'idle' ? <Waiting label={t('loading')} /> : null}
+             {state.status === 'unavailable' ? (
+               <p className={`${css.status} ${css.statusWithDot}`} role="status">
+                 <StateDot state="idle" />{t('unavailable')}
+@@ -1979,19 +1930,47 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+             t={t} renderSlot={renderSlot} onBack={backToList} />
+           : null}
+         {loaded && installedCards
+-          ? basicCards.length === 0 && official.length === 0 && mine.length === 0 && state.status !== 'error'
++          ? ledger.items.length === 0 && official.length === 0 && mine.length === 0 && state.status !== 'error'
+             ? <div className={css.installedPanel} {...installedPanel}><p className={css.empty}>{t('empty')}</p></div>
+             : (
+               <div className={css.installedPanel} {...installedPanel}>
+                 {showsMoreList ? (
+-                  <section className={css.group} data-plugin-scope="global" data-plugin-group="more">
+-                    <ul className={css.cards}>{more.map(packageCard)}</ul>
+-                  </section>
++                  <Section title={t('moreTitle')} data-plugin-group="more"><List>{more.map(packageCard)}</List></Section>
+                 ) : (
+                   <>
+-                    {renderGroup('basic', t('basicTitle'), basicCards)}
+-                    {renderGroup('extensions', t('extensionsTitle'), extensions.map(packageCard))}
+-                    {renderGroup('bundles', t('bundlesTitle'), mine.map(packageCard))}
++                    {offers && offered.some(pkg => pkg !== undefined) ? (
++                      <Offers>
++                        {offered[0] === undefined ? null : (
++                          <Offer picture={<PackageArtwork src={offered[0].meta?.icon} size={28} />} title="Connectors" words="Notion, Linear, Feishu and your own MCP servers"
++                            action="Turn on" busy={packageBusy(offered[0])} onTurnOn={() => { turnOn(CONNECTORS_BUNDLE) }} />
++                        )}
++                        {offered[1] === undefined ? null : (
++                          <Offer picture={<PackageArtwork src={offered[1].meta?.icon} size={28} />} title="Plugin catalog" words="Search community plugins here. You choose the catalog."
++                            action="Turn on" busy={packageBusy(offered[1])} onTurnOn={() => { turnOn(CATALOG_BUNDLE) }} />
++                        )}
++                      </Offers>
++                    ) : null}
++                    {myList.length + officialList.length + itemList.length === 0 && search !== '' ? <Nothing>None of yours matches.</Nothing> : null}
++                    {myList.length === 0 ? null : (
++                      <Section title="Added by you" count={String(myList.length)} data-plugin-group="bundles"><List>{myList.map(packageCard)}</List></Section>
++                    )}
++                    {officialList.length === 0 ? null : (
++                      <Section title="Part of dsh" count={String(officialList.length)} data-plugin-group="extensions"
++                        end={search === '' && more.length > extensions.length ? undefined : t('statusBeta')}
++                        onAll={search === '' && more.length > extensions.length ? openMoreList : undefined}><List>{officialList.map(packageCard)}</List></Section>
++                    )}
++                    {itemList.length === 0 ? null : (
++                      <Section title="Settings of dsh’s own tools" data-plugin-group="basic">
++                        <List>
++                          {itemList.map(item => (
++                            <Row key={item.id} data-plugin-item={item.id} picture={itemArtwork(item.id, rowIcons.get(item.id))} title={item.label}
++                              label={t('openDetail', { name: item.label })} onOpen={() => { openItemCard(item.id) }}
++                              description={renderSlot('plugins.item', { view: 'summary' }, { only: item.id })}
++                              end={<>{renderSlot('plugins.item.control', {}, { entryKey: item.id })}<IconChevronRightOutlineRegular size={16} aria-hidden="true" /></>} />
++                          ))}
++                        </List>
++                      </Section>
++                    )}
+                   </>
+                 )}
+                 {/* A failed package read trails the groups it left incomplete: right under the groups on a
+@@ -2004,13 +1983,13 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+               </div>
+             )
+           : null}
+-        {onInstalled && activated !== undefined && !state.install.open
++        {(onInstalled || onAll) && activated !== undefined && !state.install.open
+           ? renderSlot('plugins.bundle.activation', {
+             packageName: activated.name,
+             onDismiss: () => { setActivation(null) },
+             onOpenDetails: () => {
+               setActivation(null)
+-              setView({ kind: 'package', name: activated.name, ...showsMoreList ? { from: 'more' } : {} })
++              openPackage(activated)
+             },
+           }, { entryKey: activated.name }) : null}
+       </div>
+@@ -2025,6 +2004,13 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+           onApproveBuilds={props.approveUpdateBuildsAndRetry}
+         />
+       )}
++      {hasCatalog ? (
++        <>
++          <SourcesDialog state={discover} t={market.t} face={market} />
++          <CatalogConfirm choice={choice} t={market.t} face={market} onCancel={() => { setChoice(null) }}
++            onConfirm={({ entry, version }) => { setChoice(null); props.installFrom({ ...version.install, title: entryTitle(entry, market), version: version.version }) }} />
++        </>
++      ) : null}
+       <InstallDialog
+         install={state.install}
+         t={t}
+diff --git a/src/client/hui-dialogs.tsx b/src/client/hui-dialogs.tsx
+new file mode 100644
+index 0000000..e937fcb
+--- /dev/null
++++ b/src/client/hui-dialogs.tsx
+@@ -0,0 +1,194 @@
++/**
++ * The catalog's two dialogs, its sources and the confirmation before an installation, as dsh-client-ui-plugin-market draws
++ * them in DiscoverSection.tsx, which does not export them (spec 0168 rows 2, 12).
++ */
++import { useCallback, useState, type ChangeEvent, type ReactNode } from 'react'
++import {
++  Button, IconPlusOutlineRegular, IconTrashOutlineRegular, IconWarningOutlineRegular, Input, Modal, PluginArtworkDefault, Tooltip,
++} from '@deepseek-ai/dsh-client-ui-primitives/client'
++import type { MarketIndexSummary, MarketListingEntry, MarketListingVersion } from '@deepseek-ai/dsh-api-remotes/client'
++import { isGitMarketIndexSourceAddress } from '@deepseek-ai/dsh-plugin-market-index/source'
++import type { DiscoverFace, DiscoverState, SourceFailure } from '@deepseek-ai/dsh-client-ui-plugin-market/src/client/market-store.ts'
++import { indexLabel, sourceFacts, type SourceFact } from '@deepseek-ai/dsh-client-ui-plugin-market/src/client/presentation.ts'
++import css from '@deepseek-ai/dsh-client-ui-plugin-market/src/client/DiscoverSection.module.css'
++
++type Translate = (key: string, values?: Readonly<Record<string, string>>) => string
++type DiscoverActions = Omit<DiscoverFace, 'hooks'>
++
++const ICON = 36
++
++const FACT_KEYS = {
++  package: 'factPackage',
++  registry: 'factRegistry',
++  repository: 'factRepository',
++  commit: 'factCommit',
++  directory: 'factDirectory',
++} as const satisfies Record<SourceFact['kind'], string>
++
++function MarketIcon({ src, size }: { readonly src: string | undefined; readonly size: number }): ReactNode {
++  const [failed, setFailed] = useState<string>()
++  return src === undefined || src === failed
++    ? <PluginArtworkDefault size={size} />
++    : (
++      <img className={css.image} src={src} width={size} height={size} alt="" loading="lazy" referrerPolicy="no-referrer"
++        onError={() => { setFailed(src) }} />
++    )
++}
++
++function sourceFailureText(failure: SourceFailure, t: Translate): string {
++  switch (failure.kind) {
++    case 'invalid': return t('sourceInvalid')
++    case 'invalid-git': return t('sourceInvalidGit')
++    case 'duplicate': return t('sourceDuplicate')
++    case 'unavailable': return t('sourceUnavailable')
++    case 'other': return t('sourceFailed')
++  }
++}
++
++export function entryTitle(entry: MarketListingEntry, face: DiscoverActions): string {
++  return entry.title === undefined ? entry.name : face.resolveText(entry.title)
++}
++
++/** A version chosen for installation, with the entry it belongs to. */
++export interface InstallChoice {
++  readonly entry: MarketListingEntry
++  readonly version: MarketListingVersion
++}
++
++/** One configured index source, with its remove button. */
++function SourceRow({ index, t, face, saving }: {
++  readonly index: MarketIndexSummary
++  readonly t: Translate
++  readonly face: DiscoverActions
++  readonly saving: boolean
++}) {
++  const remove = useCallback((): void => { face.removeSource(index.url) }, [face, index.url])
++  return (
++    <li className={css.sourceRow}>
++      <div className={css.main}>
++        <span className={css.strong}>{indexLabel(index, face.resolveText)}</span>
++        <span className={css.meta}>{index.url}</span>
++        {index.error === undefined ? null : <span className={css.sourceError}>{index.error}</span>}
++      </div>
++      <Tooltip label={t('removeSource')} side="bottom" portal delayMs={300}>
++        <Button variant="ghost" size="sm" icon={<IconTrashOutlineRegular size={13} />}
++          aria-label={t('removeSourceNamed', { url: index.url })} disabled={saving} onClick={remove} />
++      </Tooltip>
++    </li>
++  )
++}
++
++export function SourcesDialog({ state, t, face }: {
++  readonly state: DiscoverState
++  readonly t: Translate
++  readonly face: DiscoverActions
++}): ReactNode {
++  const git = isGitMarketIndexSourceAddress(state.draft)
++  const editDraft = useCallback((event: ChangeEvent<HTMLInputElement>) => { face.editDraft(event.target.value) }, [face])
++  const editPath = useCallback((event: ChangeEvent<HTMLInputElement>) => {
++    face.editSourceOptions({ path: event.target.value })
++  }, [face])
++  const editRef = useCallback((event: ChangeEvent<HTMLInputElement>) => {
++    face.editSourceOptions({ ref: event.target.value })
++  }, [face])
++  return (
++    <Modal open={state.editing} onClose={face.toggleSources} title={t('sourcesTitle')} closeLabel={t('close')}
++      description={t('sourcesDescription')} className={css.dialog as string}>
++      <div className={css.dialogBody}>
++        {state.indexes.length === 0 ? null : (
++          <ul className={css.sourceList} aria-label={t('sourcesLabel')}>
++            {state.indexes.map(index => (
++              <SourceRow key={index.url} index={index} t={t} face={face} saving={state.saving} />
++            ))}
++          </ul>
++        )}
++        <form className={css.sourceForm} onSubmit={(event) => { event.preventDefault(); face.addSource() }}>
++          <label className={css.sourceField}>
++            {t('sourceUrl')}
++            <Input value={state.draft} placeholder={t(git ? 'sourceRepositoryPlaceholder' : 'sourcePlaceholder')}
++              aria-invalid={state.sourceFailure !== null} disabled={state.saving} autoComplete="off" spellCheck={false} data-modal-autofocus
++              onChange={editDraft} />
++          </label>
++          {git ? (
++            <>
++              <label className={css.sourceField}>
++                {t('sourcePath')}
++                <Input value={state.sourceOptions.path} placeholder={t('sourcePathPlaceholder')} disabled={state.saving} spellCheck={false}
++                  onChange={editPath} />
++              </label>
++              <label className={css.sourceField}>
++                {t('sourceRef')}
++                <Input value={state.sourceOptions.ref} placeholder={t('sourceDefaultRef')} disabled={state.saving} spellCheck={false}
++                  onChange={editRef} />
++              </label>
++            </>
++          ) : null}
++          <div className={css.sourceActions}>
++            <Button type="submit" variant="primary" size="sm" icon={<IconPlusOutlineRegular size={13} />}
++              disabled={state.saving || state.draft.trim() === ''}>
++              {t('addSource')}
++            </Button>
++          </div>
++        </form>
++        {state.sourceFailure === null ? null : <p className={css.error} role="alert">{sourceFailureText(state.sourceFailure, t)}</p>}
++        <p className={css.notice} role="note">
++          <IconWarningOutlineRegular size={14} aria-hidden="true" />
++          <span>{t('sourcesTrust')}</span>
++        </p>
++      </div>
++    </Modal>
++  )
++}
++
++export function ConfirmDialog({ choice, t, face, onCancel, onConfirm }: {
++  readonly choice: InstallChoice | null
++  readonly t: Translate
++  readonly face: DiscoverActions
++  readonly onCancel: () => void
++  readonly onConfirm: (choice: InstallChoice) => void
++}): ReactNode {
++  if (choice === null) return null
++  return <ConfirmBody choice={choice} t={t} face={face} onCancel={onCancel} onConfirm={onConfirm} />
++}
++
++/** The confirmation of one chosen version and title; the click handler reads the choice as a constant. */
++function ConfirmBody({ choice, t, face, onCancel, onConfirm }: {
++  readonly choice: InstallChoice
++  readonly t: Translate
++  readonly face: DiscoverActions
++  readonly onCancel: () => void
++  readonly onConfirm: (choice: InstallChoice) => void
++}) {
++  const { entry, version } = choice
++  const title = entryTitle(entry, face)
++  const confirm = useCallback((): void => { onConfirm(choice) }, [choice, onConfirm])
++  return (
++    <Modal open onClose={onCancel} title={t('confirmTitle', { name: title })} closeLabel={t('close')} className={css.dialog as string}
++      footer={(
++        <>
++          <Button variant="outline" onClick={onCancel}>{t('cancel')}</Button>
++          <Button variant="primary" autoFocus onClick={confirm}>{t('install')}</Button>
++        </>
++      )}>
++      <div className={css.dialogBody}>
++        <div className={css.confirmHead}>
++          <span className={css.icon} aria-hidden="true"><MarketIcon src={entry.icon} size={ICON} /></span>
++          <div className={css.main}>
++            <span className={css.strong}>{title}</span>
++            <span className={css.meta}>{version.version}</span>
++          </div>
++        </div>
++        <dl className={css.facts}>
++          {entry.author === undefined ? null : <div><dt>{t('factAuthor')}</dt><dd>{entry.author}</dd></div>}
++          {sourceFacts(entry.name, version).map(fact => (
++            <div key={fact.kind}><dt>{t(FACT_KEYS[fact.kind])}</dt><dd><code>{fact.value}</code></dd></div>
++          ))}
++        </dl>
++        {version.compatibility.compatible ? null : (
++          <p className={css.notice} role="note"><IconWarningOutlineRegular size={14} aria-hidden="true" /><span>{t('exempted')}</span></p>
++        )}
++        <p className={css.notice} role="note"><IconWarningOutlineRegular size={14} aria-hidden="true" /><span>{t('installTrust')}</span></p>
++      </div>
++    </Modal>
++  )
++}
+diff --git a/src/client/hui-facts.ts b/src/client/hui-facts.ts
+new file mode 100644
+index 0000000..417e423
+--- /dev/null
++++ b/src/client/hui-facts.ts
+@@ -0,0 +1,74 @@
++/** What the Plugins page works out for itself (spec 0168): no React and no request here. */
++
++/** The catalog's order by downloads; an index without this key keeps its own order. */
++export const POPULAR = 'downloads_30d'
++export const STARS = 'github_stars'
++
++type Version = { readonly core: readonly number[]; readonly pre: readonly string[] }
++
++function parse(version: string): Version {
++  const [core = '', ...pre] = version.split('+')[0]!.split('-')
++  return { core: core.split('.').map(Number), pre: pre.length ? pre.join('-').split('.') : [] }
++}
++
++/** SemVer's order of two versions; a prerelease stands before its release. */
++export function compareVersions(a: string, b: string): number {
++  const left = parse(a), right = parse(b)
++  for (let i = 0; i < 3; i++) if (left.core[i] !== right.core[i]) return (left.core[i] ?? 0) - (right.core[i] ?? 0)
++  if (!left.pre.length || !right.pre.length) return right.pre.length - left.pre.length
++  for (let i = 0; i < Math.max(left.pre.length, right.pre.length); i++) {
++    const [x, y] = [left.pre[i], right.pre[i]]
++    if (x === y) continue
++    if (x === undefined || y === undefined) return x === undefined ? -1 : 1
++    const [n, m] = [/^\d+$/.test(x), /^\d+$/.test(y)]
++    if (n && m) return Number(x) - Number(y)
++    if (n !== m) return n ? -1 : 1
++    return x < y ? -1 : 1
++  }
++  return 0
++}
++
++/**
++ * Why the running dsh cannot run a version: the lowest version above it that the plugin accepts, or that there is none.
++ * @param compatibility - what the Host says of one listed version.
++ */
++export function misfit(compatibility: { readonly runtimeVersion: string; readonly requirements: Readonly<Record<string, string>> }): string {
++  const { runtimeVersion, requirements } = compatibility
++  // Lower bounds only: '>=1.2.3', '^1.2', '~1.2.3', '=1.2.3', and a bare version or '1.2.x' at the start of an alternative.
++  const above = (range: string): string | undefined => [...range.matchAll(/(?:>=|\^|~|(?<![<>])=|^|\|\|)\s*v?(\d+(?:\.\d+){0,2}(?:-[\w.-]+)?)/g)]
++    .map(match => match[1]!.replace(/^(\d+)(\.\d+)?(\.\d+)?(-.*)?$/, (_, a, b = '.0', c = '.0', pre = '') => a + b + c + pre))
++    .filter(version => compareVersions(version, runtimeVersion) > 0)
++    .sort(compareVersions)[0]
++  // Several requirements hold at once: the highest of what each asks for.
++  const needed = Object.values(requirements).flatMap(range => above(range) ?? []).sort(compareVersions).at(-1)
++  return needed === undefined ? `Not for dsh ${runtimeVersion}` : `Needs dsh ${needed.replace(/-0$/, '')}`
++}
++
++/**
++ * The name and the author of a catalog plugin. Catalogs title a plugin by its repository, 'owner/name' or
++ * 'owner/name#folder'; a repository with a folder holds several, so there the package's own name says which.
++ */
++export function catalogName(name: string, title: string | undefined, author: string | undefined): { title: string; author: string | undefined } {
++  const repository = title === undefined ? null : /^([\w.-]+)\/([\w.-]+)(#.+)?$/.exec(title)
++  if (repository === null) return { title: title ?? name, author }
++  return { title: repository[3] === undefined ? repository[2]! : name.replace(/^@[^/]+\//, ''), author: author ?? repository[1] }
++}
++
++/** Whether every word of a search stands in one of the texts, whatever the case. */
++export function found(search: string, ...texts: readonly (string | undefined)[]): boolean {
++  const all = texts.join('\n').toLowerCase()
++  return search.toLowerCase().split(/\s+/).every(word => all.includes(word))
++}
++
++/** '175K', in the reader's language. */
++export function short(count: number, language: string): string {
++  return new Intl.NumberFormat(language, { notation: 'compact' }).format(count)
++}
++
++/** Connectors for services with an English side come first, except for a reader in Chinese. */
++export function orderConnectors<T extends { readonly id: string }>(connectors: readonly T[], language: string): readonly T[] {
++  if (language === 'zh') return connectors
++  const first = ['notion', 'linear']
++  const rank = ({ id }: T): number => first.includes(id) ? first.indexOf(id) : first.length
++  return [...connectors].sort((a, b) => rank(a) - rank(b))
++}
+diff --git a/src/client/hui-lists.module.css b/src/client/hui-lists.module.css
+new file mode 100644
+index 0000000..612816a
+--- /dev/null
++++ b/src/client/hui-lists.module.css
+@@ -0,0 +1,166 @@
++/* The lists of the Plugins page (spec 0168). Sizes are the canvas's; colours are the page's own. */
++
++.head {
++  position: sticky;
++  top: 0;
++  z-index: 2;
++  container-type: inline-size;
++  box-sizing: border-box;
++  padding-block: calc(28px + var(--dsh-frame-top-clearance, 0px)) 14px;
++  background: var(--dsw-alias-bg-base);
++}
++
++.titleLine, .bar, .sectionHead, .nameLine, .end, .offer {
++  display: flex;
++  align-items: center;
++}
++
++.titleLine { gap: 12px; min-height: 32px; }
++.title { flex: 1; margin: 0; font-size: 22px; font-weight: 500; line-height: 32px; }
++.bar { gap: 10px; margin-top: 18px; }
++
++.head .search {
++  flex: 1;
++  min-width: 0;
++  height: 32px;
++  border-color: transparent;
++  border-radius: 9px;
++  background: var(--dsw-alias-bg-layer-2);
++  font-size: 14px;
++}
++
++.tabs { flex: none; }
++
++.square { flex: none; width: 32px; height: 32px; padding: 0; color: var(--dsw-alias-label-secondary); }
++.chosen { flex: none; height: 32px; }
++
++.section { min-width: 0; }
++.sectionHead { gap: 8px; min-height: 28px; }
++.sectionTitle { margin: 0; font-size: 14px; font-weight: 500; line-height: 20px; }
++.sectionEnd { flex: 1; display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 13px; color: var(--dsw-alias-label-secondary); }
++.quiet { font-size: 13px; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums; }
++
++.all, .sort, .index {
++  display: inline-flex;
++  align-items: center;
++  gap: 6px;
++  margin: 0;
++  padding: 4px 0;
++  border: 0;
++  background: none;
++  font: inherit;
++  font-size: 13px;
++  color: inherit;
++  cursor: pointer;
++}
++.all svg { transform: rotate(-90deg); }
++.index { font-size: 14px; }
++.sort { color: var(--dsw-alias-label-secondary); }
++
++@media (hover: hover) {
++  .all:hover, .index:hover { text-decoration: underline; text-underline-offset: 3px; }
++  .sort:hover { color: var(--dsw-alias-label-primary); }
++}
++
++.sizer { container-type: inline-size; }
++.list { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 44px; margin: 0; padding: 0; list-style: none; }
++
++/* An answer that takes longer than a moment: what still stands here is for the last question. */
++.list[aria-busy='true'] { opacity: 0.5; transition: opacity 150ms 300ms; }
++
++.row { position: relative; display: flex; gap: 14px; min-width: 0; }
++.picture { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin-top: 16px; }
++.offer .picture { margin-top: 0; }
++.picture > * { max-width: 100%; max-height: 100%; }
++.picture > img { width: 28px; height: 28px; border-radius: 6px; object-fit: contain; }
++.tile {
++  display: grid;
++  place-items: center;
++  width: 100%;
++  height: 100%;
++  border-radius: 25%;
++  background: var(--dsw-alias-interactive-bg-hover);
++  color: var(--dsw-alias-label-secondary);
++}
++
++.body { flex: 1; display: flex; align-items: center; gap: 16px; min-width: 0; padding: 12px 0; border-bottom: 1px solid var(--dsw-alias-border-l1); }
++.row:last-child .body { border-bottom-color: transparent; }
++.main { flex: 1; min-width: 0; }
++.nameLine { gap: 8px; min-width: 0; line-height: 20px; }
++
++.name { overflow: hidden; min-width: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; line-height: 20px; color: inherit; text-align: start; text-overflow: ellipsis; white-space: nowrap; }
++button.name { cursor: pointer; }
++/* The whole line opens the page; what stands at its end stays above. */
++button.name::after { content: ''; position: absolute; inset: 1px -10px; border-radius: 10px; }
++button.name:focus-visible { outline: none; }
++button.name:focus-visible::after { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: -2px; }
++.row::before { content: ''; position: absolute; inset: 1px -10px; border-radius: 10px; }
++.row > * { position: relative; }
++.row > .body { position: static; }
++.main { position: static; }
++@media (hover: hover) {
++  .row:has(button)::before { transition: background-color 120ms; }
++  .row:hover::before { background: var(--dsw-alias-interactive-bg-hover); }
++}
++
++.words, .facts { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-secondary); }
++.words { font-size: 13px; line-height: 20px; }
++.facts { font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; }
++.trouble { font-size: 12px; line-height: 18px; color: var(--dsw-alias-state-error-primary); }
++
++.end { position: relative; z-index: 1; flex: none; gap: 8px; }
++.misfit { font-size: 12px; color: var(--dsw-alias-label-secondary); }
++.state { color: var(--dsw-alias-label-secondary); }
++
++.nothing { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); }
++.more { align-self: center; display: flex; margin: 20px auto 0; }
++
++.menu { width: 260px; }
++.choice { display: flex; gap: 12px; }
++.choice > :first-child { flex: 1; }
++
++.offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; }
++.offer { gap: 14px; padding: 16px 18px; border-radius: 12px; background: var(--dsw-alias-bg-layer-2); }
++.offerWords { font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
++
++.grey, .greyName, .greyWords { background: var(--dsw-alias-bg-skeleton); border-radius: 6px; }
++.grey { border-radius: 8px; }
++.greyName { width: 38%; height: 12px; margin-block: 4px; }
++.greyWords { width: 78%; height: 10px; margin-block: 5px; }
++
++@container (min-width: 760px) {
++  .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++  .row:nth-last-child(2):nth-child(odd) .body { border-bottom-color: transparent; }
++}
++
++/* Too narrow for one line: the search takes a line of its own. */
++@container (max-width: 860px) {
++  .bar { flex-wrap: wrap; }
++  .head .search:not(:only-child) { flex: 1 1 100%; }
++  .tabs { margin-inline-end: auto; }
++}
++
++/* A phone: the button that adds stands beside the title, the tabs take the whole width. */
++@media (max-width: 767px) {
++  .titleLine { padding-inline-end: 0; }
++  .bar { margin-top: 10px; }
++  .head .search:not(:only-child) { flex: 1 1 60%; height: 40px; }
++  .head .tabs { order: 3; flex: 1 1 100%; margin: 0; font-size: 13px; }
++  .add { position: absolute; top: calc(28px + var(--dsh-frame-top-clearance, 0px)); right: 48px; }
++}
++@media (pointer: coarse) {
++  .head .search { font-size: 16px; }
++  .square { width: 44px; height: 44px; }
++}
++
++/* dsh's own connectors tab without its list of the official ones; its two buttons move to the line of the MCP servers. */
++.servers [data-connectors] { display: grid; grid-template-columns: minmax(0, 1fr); }
++.servers [data-connectors] > :is(ul, p) { display: none; }
++.servers [data-connectors] > div:has(> h3) { grid-area: 1 / 1; z-index: 1; align-self: start; justify-self: end; }
++.servers [data-connectors] > div > h3 { display: none; }
++.servers [data-custom-servers] { grid-area: 1 / 1; min-width: 0; margin: 0; padding: 0; }
++.servers [data-custom-servers] > h3 { min-height: 32px; line-height: 32px; color: var(--dsw-alias-label-primary); }
++@media (max-width: 767px) {
++  .servers [data-connectors] > div:has(> h3) { justify-self: start; margin-top: 36px; }
++  .servers [data-custom-servers] > h3 { margin-bottom: 40px; }
++}
+diff --git a/src/client/hui-lists.tsx b/src/client/hui-lists.tsx
+new file mode 100644
+index 0000000..ce94ef3
+--- /dev/null
++++ b/src/client/hui-lists.tsx
+@@ -0,0 +1,512 @@
++/** The lists of the Plugins page (spec 0168): its head, a row, a section, and what the catalog and the connectors put into them. */
++import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
++import {
++  Button, IconChevronDownOutlineRegular, IconEllipsisOutlineRegular, IconPlusOutlineRegular, IconRefreshOutlineRegular, IconSearchOutlineRegular,
++  Input, Menu, SegmentedTabs, StateDot, Switch, Tooltip,
++} from '@deepseek-ai/dsh-client-ui-primitives/client'
++import type { MarketListingEntry, MarketListingVersion, MarketSearchResult, MarketSort } from '@deepseek-ai/dsh-api-remotes/client'
++import dingtalk from '@deepseek-ai/dsh-client-ui-connectors/src/client/assets/dingtalk.svg'
++import feishu from '@deepseek-ai/dsh-client-ui-connectors/src/client/assets/feishu.svg'
++import linear from '@deepseek-ai/dsh-client-ui-connectors/src/client/assets/linear.svg'
++import notion from '@deepseek-ai/dsh-client-ui-connectors/src/client/assets/notion.svg'
++import tencentDocs from '@deepseek-ai/dsh-client-ui-connectors/src/client/assets/tencent-docs.svg'
++import tencentMeeting from '@deepseek-ai/dsh-client-ui-connectors/src/client/assets/tencent-meeting.svg'
++import wecom from '@deepseek-ai/dsh-client-ui-connectors/src/client/assets/wecom.svg'
++import { CONNECTORS, type Connector } from '@deepseek-ai/dsh-client-ui-connectors/src/client/connectors.ts'
++import type { ConnectorsState } from '@deepseek-ai/dsh-client-ui-connectors/src/client/connectors-store.ts'
++import type { DiscoverState, ListingState } from '@deepseek-ai/dsh-client-ui-plugin-market/src/client/market-store.ts'
++import { displayDeclarations, indexMenuItems, INITIAL_QUERY, presentedVersion, type DiscoverQuery } from '@deepseek-ai/dsh-client-ui-plugin-market/src/client/presentation.ts'
++import LUCIDE from 'virtual:lucide/app-window,audio-lines,bell,brain,code,contrast,database,eye,file-text,gauge,git-branch,globe,list-filter,message-square,network,plug,shield,smartphone,sparkles,square-terminal,store,user,workflow,wrench,zap'
++import { catalogName, found, misfit, orderConnectors, POPULAR, short } from './hui-facts.ts'
++import type { HuiFace } from './hui-sources.ts'
++import css from './hui-lists.module.css'
++
++type Market = HuiFace['market']
++type Connected = HuiFace['connected']
++
++/** The pause in typing before the catalog is asked. */
++const TYPING_MS = 250
++
++export const CONNECTOR_ICONS: Readonly<Record<string, string>> = {
++  'feishu': feishu, 'wecom': wecom, 'dingtalk': dingtalk, 'tencent-meeting': tencentMeeting, 'notion': notion, 'tencent-docs': tencentDocs, 'linear': linear,
++}
++
++/** The icon of each category of the Awesome DSH Plugin index (row 7); another index's categories have the plug. */
++const CATEGORY_ICONS: Readonly<Record<string, keyof typeof LUCIDE>> = {
++  ui: 'app-window', tools: 'wrench', session: 'message-square', workflow: 'workflow', dev: 'code', model: 'network', usage: 'gauge', memory: 'database',
++  skill: 'zap', theme: 'contrast', remote: 'smartphone', fun: 'sparkles', notify: 'bell', security: 'shield', docs: 'file-text', browser: 'globe',
++  vision: 'eye', voice: 'audio-lines', git: 'git-branch', identity: 'user', market: 'store', agi: 'brain', wsl: 'square-terminal',
++}
++
++function Glyph({ name, size }: { readonly name: keyof typeof LUCIDE; readonly size: number }): ReactNode {
++  return (
++    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"
++      aria-hidden="true" dangerouslySetInnerHTML={{ __html: LUCIDE[name] }} />
++  )
++}
++
++export function CategoryIcon({ id, size = 18 }: { readonly id: string | undefined; readonly size?: number }): ReactNode {
++  return <Glyph name={CATEGORY_ICONS[id ?? ''] ?? 'plug'} size={size} />
++}
++
++export function CatalogIcon({ size }: { readonly size: number }): ReactNode {
++  return <Glyph name="store" size={size} />
++}
++
++/** A catalog plugin's picture: the one its index supplies, else the icon of what it is for. */
++export function EntryPicture({ entry, big = false }: { readonly entry: MarketListingEntry; readonly big?: boolean }): ReactNode {
++  const [failed, setFailed] = useState<string>()
++  return entry.icon !== undefined && entry.icon !== failed
++    ? <img src={entry.icon} alt="" referrerPolicy="no-referrer" loading="lazy" onError={() => { setFailed(entry.icon) }} />
++    : <span className={css.tile}><CategoryIcon id={entry.metadata.category} size={big ? 26 : 18} /></span>
++}
++
++/** The title, a menu for the page, one search for all tabs, the tabs and the button that adds (row 2). */
++export function Head({ title, tabsLabel, tabs, tab, onTab, tabsId, search, onSearch, searchLabel, menu, note, filter, add }: {
++  readonly title: string
++  readonly tabsLabel: string
++  readonly tabs: readonly { readonly id: string; readonly label: string }[]
++  readonly tab: string
++  readonly onTab: (id: string) => void
++  readonly tabsId: string
++  readonly search: string
++  readonly onSearch: (text: string) => void
++  readonly searchLabel: string
++  readonly menu: readonly { readonly id: string; readonly label: string; readonly icon: ReactNode; readonly run: () => void; readonly disabled?: boolean }[]
++  readonly note: ReactNode
++  readonly filter: ReactNode
++  readonly add: ReactNode
++}): ReactNode {
++  const [open, setOpen] = useState(false)
++  return (
++    <div className={css.head} data-hui-plugins-head>
++      <header className={css.titleLine} data-window-drag>
++        <h1 className={css.title}>{title}</h1>
++        {note}
++        <Menu open={open} onClose={() => { setOpen(false) }} portal autoFocus align="end"
++          items={menu.map(({ id, label, icon, disabled }) => ({ id, label, icon, disabled: disabled === true }))}
++          onSelect={(id) => { setOpen(false); menu.find(item => item.id === id)?.run() }}
++          anchor={(
++            <Button variant="ghost" size="sm" className={css.square} icon={<IconEllipsisOutlineRegular size={16} />}
++              aria-label="More for plugins" aria-haspopup="menu" aria-expanded={open} onClick={() => { setOpen(!open) }} />
++          )} />
++      </header>
++      <div className={css.bar}>
++        <Input className={css.search as string} type="search" icon={<IconSearchOutlineRegular size={15} />} value={search}
++          placeholder={searchLabel} aria-label={searchLabel} onChange={(event) => { onSearch(event.target.value) }} />
++        {tabs.length < 2 ? null : (
++          <SegmentedTabs size="sm" className={css.tabs} label={tabsLabel} value={tab} onChange={onTab}
++            items={tabs.map(({ id, label }) => ({ value: id, label, id: `${tabsId}-${id}`, panelId: `${tabsId}-${id}-panel` }))} />
++        )}
++        {filter}
++        <div className={css.add}>{add}</div>
++      </div>
++    </div>
++  )
++}
++
++/** A heading with its count over a list, and at its end a word, a control or the way to all of it. */
++export function Section({ title, count, end, onAll, children, ...rest }: {
++  readonly title: ReactNode
++  readonly count?: string | undefined
++  readonly end?: ReactNode
++  readonly onAll?: (() => void) | undefined
++  readonly children: ReactNode
++}): ReactNode {
++  const id = useId()
++  return (
++    <section className={css.section} aria-labelledby={id} {...rest}>
++      <div className={css.sectionHead}>
++        <h2 id={id} className={css.sectionTitle}>{title}</h2>
++        {count === undefined ? null : <span className={css.quiet}>{count}</span>}
++        <span className={css.sectionEnd}>{end}</span>
++        {onAll === undefined ? null : (
++          <button type="button" className={css.all} onClick={onAll} aria-describedby={id}>
++            Show all<IconChevronDownOutlineRegular size={14} aria-hidden="true" />
++          </button>
++        )}
++      </div>
++      {children}
++    </section>
++  )
++}
++
++export function List({ children, busy }: { readonly children: ReactNode; readonly busy?: boolean }): ReactNode {
++  return <div className={css.sizer}><ul className={css.list} aria-busy={busy}>{children}</ul></div>
++}
++
++/** One line of a list (row 5): the picture, the name that opens its page, what it is, whose it is, one action. */
++export function Row({ picture, title, label, onOpen, tags, description, facts, end, below, ...rest }: {
++  readonly picture: ReactNode
++  readonly title: string
++  /** What the name says to a screen reader, such as 'View Notion'. */
++  readonly label: string
++  readonly onOpen?: (() => void) | undefined
++  readonly tags?: ReactNode
++  readonly description?: ReactNode
++  readonly facts?: ReactNode
++  readonly end?: ReactNode
++  readonly below?: ReactNode
++}): ReactNode {
++  return (
++    <li className={css.row} {...rest}>
++      <span className={css.picture} aria-hidden="true">{picture}</span>
++      <div className={css.body}>
++        <div className={css.main}>
++          <div className={css.nameLine}>
++            {onOpen === undefined ? <span className={css.name}>{title}</span>
++              : <button type="button" className={css.name} aria-label={label} onClick={onOpen}>{title}</button>}
++            {tags}
++          </div>
++          {description === undefined ? null : <div className={css.words}>{description}</div>}
++          {facts === undefined ? null : <div className={css.facts}>{facts}</div>}
++          {below}
++        </div>
++        {end === undefined ? null : <div className={css.end}>{end}</div>}
++      </div>
++    </li>
++  )
++}
++
++/** The plus of a plugin you do not have. */
++export function Add({ label, onAdd }: { readonly label: string; readonly onAdd: () => void }): ReactNode {
++  return (
++    <Tooltip label={label} side="bottom" portal delayMs={500} focusDelayMs={500}>
++      <Button variant="ghost" size="sm" className={css.square} icon={<IconPlusOutlineRegular size={16} />} aria-label={label} onClick={onAdd} />
++    </Tooltip>
++  )
++}
++
++export function Waiting({ label, rows = 6 }: { readonly label: string; readonly rows?: number }): ReactNode {
++  return (
++    <div role="status" aria-label={label} className={css.sizer}>
++      <ul className={css.list} aria-hidden="true">
++        {Array.from({ length: rows }, (_, index) => (
++          <li key={index} className={css.row}>
++            <span className={`${css.picture} ${css.grey}`} />
++            <div className={css.body}><div className={css.main}><div className={css.greyName} /><div className={css.greyWords} /></div></div>
++          </li>
++        ))}
++      </ul>
++    </div>
++  )
++}
++
++/** dsh's own tab under the connectors, down to the MCP servers: the list above replaces the rest (row 1). */
++export function Servers({ children }: { readonly children: ReactNode }): ReactNode {
++  return <div className={css.servers}>{children}</div>
++}
++
++export function Nothing({ children }: { readonly children: ReactNode }): ReactNode {
++  return <p className={css.nothing}>{children}</p>
++}
++
++// ── Connectors ──
++
++/** The official connectors a search keeps. */
++export function connectorsFor(connected: Connected, language: string, search: string): readonly Connector[] {
++  return orderConnectors(CONNECTORS, language)
++    .filter(({ id }) => found(search, connected.t(`${id}.title` as never), connected.t(`${id}.description` as never)))
++}
++
++export function ConnectorsTrouble({ state, connected }: { readonly state: ConnectorsState; readonly connected: Connected }): ReactNode {
++  return state.status === 'error'
++    ? <p className={css.nothing} role="alert"><StateDot state="error" />{connected.t('loadFailed')}<Button variant="outline" size="sm" onClick={connected.retry}>{connected.t('retry')}</Button></p>
++    : null
++}
++
++export function ConnectorRow({ connector, state, connected, install, onOpen }: {
++  readonly connector: Connector
++  readonly state: ConnectorsState
++  readonly connected: Connected
++  readonly install: (target: { readonly spec: string; readonly title: string; readonly version: string }) => void
++  readonly onOpen: (connector: Connector, installed: boolean) => void
++}): ReactNode {
++  const { id, packageName } = connector
++  const { t, version } = connected
++  const title = t(`${id}.title` as never), status = state.connectors[packageName]
++  const installed = status === 'installed' || status === 'enabled'
++  return (
++    <Row data-connector={id} picture={<img src={CONNECTOR_ICONS[id]} alt="" />} title={title} label={t('openTitle', { name: title })}
++      description={t(`${id}.description` as never)} onOpen={status === undefined ? undefined : () => { onOpen(connector, installed) }}
++      below={state.failed === packageName ? <div className={css.trouble} role="alert">{t('switchFailed', { name: title })}</div> : null}
++      end={installed
++        ? <Switch checked={status === 'enabled'} label={title} disabled={state.busy.includes(packageName)} onChange={(on) => { connected.setEnabled(packageName, on) }} />
++        : status === 'missing' && version !== undefined
++          ? <Add label={t('installTitle', { name: title })} onAdd={() => { install({ spec: `${packageName}@${version}`, title, version }) }} />
++          : null} />
++  )
++}
++
++// ── The catalog ──
++
++/** How Discover asks for a text: the best match for words, the most downloaded without any. */
++function asked(query: DiscoverQuery, text: string, popular: MarketSort): DiscoverQuery {
++  const [was, blank] = [query.text.trim() === '', text.trim() === '']
++  return { ...query, text, sort: was && !blank ? { kind: 'relevance' } : blank && query.sort.kind === 'relevance' ? popular : query.sort }
++}
++
++function popularOf(value: MarketSearchResult | null): MarketSort {
++  return value !== null && Object.hasOwn(value.metadata.sortKeys, POPULAR) ? { kind: 'key', id: POPULAR, direction: 'desc' } : { kind: 'index' }
++}
++
++/** Keeps the catalog on the page's search, and on its most downloaded plugins until the reader sorts them otherwise (row 4). */
++export function useCatalog(market: Market, state: DiscoverState, { on, search, whole }: {
++  readonly on: boolean
++  readonly search: string
++  /** Whether the page shows the whole catalog by downloads or best match, whatever was picked on Discover. */
++  readonly whole: boolean
++}): void {
++  const { listing } = state
++  useEffect(() => { if (on) market.ensure() }, [on, market])
++  useEffect(() => {
++    if (!on || listing === null || listing.value === null || listing.status === 'loading') return undefined
++    const { query, value } = listing, popular = popularOf(value)
++    if (query === INITIAL_QUERY && popular.kind === 'key') { market.search(asked({ ...query, sort: popular }, search, popular)); return undefined }
++    const sort: MarketSort = search.trim() === '' ? popular : { kind: 'relevance' }
++    const other = whole && (query.category !== null || query.labels.length > 0 || JSON.stringify(query.sort) !== JSON.stringify(sort))
++    if (!other && query.text === search) return undefined
++    const timer = setTimeout(() => { market.search(whole ? { text: search, category: null, labels: [], sort } : asked(query, search, popular)) },
++      query.text === search ? 0 : TYPING_MS)
++    return () => { clearTimeout(timer) }
++  }, [on, listing, search, whole, market])
++}
++
++/** Whether the list holds nothing the page asked for yet: no answer, or the index's first one, in its own order. */
++export function settling({ value, answered }: ListingState): boolean {
++  return value === null || answered === null || (answered === INITIAL_QUERY && popularOf(value).kind === 'key')
++}
++
++const runs = ({ compatibility }: MarketListingVersion): boolean => compatibility.compatible || compatibility.exempted
++
++/** Whether the running dsh can run the version a plugin is shown with. */
++export function fits(entry: MarketListingEntry): boolean {
++  return runs(presentedVersion(entry))
++}
++
++/** The version Update offers, by dsh's rule: the one shown when it is newer than yours, else the newest stable one that is. */
++export function updateTarget(entry: MarketListingEntry): MarketListingVersion | undefined {
++  const updates = (version: MarketListingVersion): boolean => version.update && runs(version)
++  const shown = presentedVersion(entry)
++  return updates(shown) ? shown : entry.versions.find(version => updates(version) && !version.version.split('+')[0]!.includes('-'))
++}
++
++export function EntryRow({ entry, value, market, language, onOpen, onInstall, onUpdate, openPackage }: {
++  readonly entry: MarketListingEntry
++  readonly value: MarketSearchResult
++  readonly market: Market
++  readonly language: string
++  /** Opens the plugin's page. */
++  readonly onOpen?: ((entry: MarketListingEntry) => void) | undefined
++  readonly onInstall: (entry: MarketListingEntry) => void
++  readonly onUpdate: (entry: MarketListingEntry, version: MarketListingVersion) => void
++  readonly openPackage: (name: string) => void
++}): ReactNode {
++  const { t, resolveText } = market
++  const { title, author } = catalogName(entry.name, entry.title === undefined ? undefined : resolveText(entry.title), entry.author)
++  const category = value.metadata.categories[entry.metadata.category ?? '']
++  const downloads = entry.metadata.sortKeys[POPULAR]
++  const facts = [
++    category === undefined ? undefined : resolveText(category.title), author === undefined ? undefined : `by ${author}`,
++    typeof downloads === 'number' ? `${short(downloads, language)} downloads a month` : undefined,
++  ].filter(fact => fact !== undefined).join(' · ')
++  return (
++    <Row data-market-entry={entry.name} picture={<EntryPicture entry={entry} />} title={title} label={t('openEntry', { name: title })}
++      onOpen={onOpen === undefined ? undefined : () => { onOpen(entry) }} description={entry.description === undefined ? undefined : resolveText(entry.description)} facts={facts}
++      end={<EntryAction entry={entry} title={title} market={market} onInstall={onInstall} onUpdate={onUpdate} openPackage={openPackage} />} />
++  )
++}
++
++/** Install, or why not, or the state of one you have (row 6). */
++export function EntryAction({ entry, title, market, wide = false, onInstall, onUpdate, openPackage }: {
++  readonly entry: MarketListingEntry
++  readonly title: string
++  readonly market: Market
++  readonly wide?: boolean
++  readonly onInstall: (entry: MarketListingEntry) => void
++  readonly onUpdate: (entry: MarketListingEntry, version: MarketListingVersion) => void
++  readonly openPackage: (name: string) => void
++}): ReactNode {
++  const { t } = market
++  const { compatibility } = presentedVersion(entry), target = updateTarget(entry)
++  const { status } = entry.installation
++  if (target !== undefined) {
++    return (
++      <Button variant={wide ? 'primary' : 'outline'} size="sm" aria-label={t('updateTitle', { name: title, version: target.version })} onClick={() => { onUpdate(entry, target) }}>
++        {t('update')}
++      </Button>
++    )
++  }
++  if (status !== 'not-installed') {
++    return (
++      <Button variant={wide ? 'outline' : 'ghost'} size="sm" className={css.state} aria-label={t('openInstalled', { name: title })} onClick={() => { openPackage(entry.name) }}>
++        {t(status === 'update-available' ? 'statusUpdate' : status === 'provided' ? 'statusProvided' : 'statusInstalled')}
++      </Button>
++    )
++  }
++  if (!fits(entry)) return compatibility.compatible ? null : <span className={css.misfit} title={Object.values(compatibility.requirements).join(' ')}>{misfit(compatibility)}</span>
++  return wide
++    ? <Button variant="primary" size="sm" onClick={() => { onInstall(entry) }}>{t('install')}</Button>
++    : <Add label={t('installTitle', { name: title })} onAdd={() => { onInstall(entry) }} />
++}
++
++const FAILURES = { fetch: 'readFailed', invalid: 'readInvalid', changed: 'readChanged' } as const
++
++/** Why the catalog shows nothing, with what helps; null while it can be shown. */
++export function CatalogTrouble({ state, market }: { readonly state: DiscoverState; readonly market: Market }): ReactNode {
++  const { t } = market
++  if (state.status === 'error') {
++    return <p className={css.nothing} role="alert"><StateDot state="error" />{t('sourcesFailed')}<Button variant="outline" size="sm" onClick={market.reload}>{t('retry')}</Button></p>
++  }
++  if (state.status === 'ready' && state.listing === null) {
++    return (
++      <p className={css.nothing}>{t('emptyDescription')}
++        <Button variant="outline" size="sm" onClick={market.toggleSources}>{t('addFirstSource')}</Button>
++      </p>
++    )
++  }
++  const failure = state.listing?.failure ?? null
++  return failure === null ? null
++    : <p className={css.nothing} role="alert"><StateDot state="error" />{t(FAILURES[failure])}<Button variant="outline" size="sm" onClick={market.retry}>{t('retry')}</Button></p>
++}
++
++/** The categories of the catalog in a menu, each with how many plugins it has. */
++export function CategoryMenu({ listing, market, language }: { readonly listing: ListingState; readonly market: Market; readonly language: string }): ReactNode {
++  const { t, resolveText } = market
++  const { value, query } = listing
++  const [open, setOpen] = useState(false)
++  const [totals, setTotals] = useState<Readonly<Record<string, number>>>({})
++  const categories = useMemo(() => value === null ? [] : displayDeclarations(value.metadata.categories, resolveText, language), [value, resolveText, language])
++  const ids = Object.keys(value?.metadata.categories ?? {}).join(' ')
++  useEffect(() => {
++    if (!open || value === null || ids === '') return undefined
++    let gone = false
++    void market.totals(value.url, value.fetchedAt, ids.split(' ')).then(found => { if (!gone) setTotals(found) })
++    return () => { gone = true }
++  }, [open, value?.url, value?.fetchedAt, ids, market])
++  if (categories.length === 0) return null
++  const chosen = categories.find(({ id }) => id === query.category)
++  const row = (title: string, count?: number): ReactNode => (
++    <span className={css.choice}><span>{title}</span>{count === undefined ? null : <span className={css.quiet}>{count.toLocaleString(language)}</span>}</span>
++  )
++  const ordered = [...categories].sort((a, b) => (totals[b.id] ?? 0) - (totals[a.id] ?? 0))
++  const name = chosen === undefined ? t('categoriesLabel') : `${t('categoriesLabel')}: ${chosen.title}`
++  return (
++    <Menu open={open} onClose={() => { setOpen(false) }} portal autoFocus align="end" selectedId={query.category ?? 'all categories'} maxVisibleRows={14} listClassName={css.menu}
++      items={[{ id: 'all categories', label: row(t('allCategories')) }, ...ordered.map(({ id, title }) => ({ id, label: row(title, totals[id]), icon: <CategoryIcon id={id} size={15} /> }))]}
++      onSelect={(id) => { setOpen(false); market.search({ ...query, category: id === 'all categories' ? null : id }) }}
++      anchor={(
++        <Button variant={chosen === undefined ? 'ghost' : 'outline'} size="sm" className={chosen === undefined ? css.square : css.chosen} icon={<Glyph name="list-filter" size={16} />}
++          aria-label={name} title={name} aria-haspopup="menu" aria-expanded={open} onClick={() => { setOpen(!open) }}>{chosen?.title}</Button>
++      )} />
++  )
++}
++
++/** The order of the catalog. */
++function SortMenu({ listing, value, market, language }: {
++  readonly listing: ListingState
++  readonly value: MarketSearchResult
++  readonly market: Market
++  readonly language: string
++}): ReactNode {
++  const { t, resolveText } = market
++  const { query } = listing, { sort } = query
++  const [open, setOpen] = useState(false)
++  const keys = displayDeclarations(value.metadata.sortKeys, resolveText, language)
++  const items = [
++    ...query.text.trim() === '' ? [] : [{ id: 'relevance', label: t('sortRelevance') }],
++    ...keys.map(({ id, title }) => ({ id: `key:${id}`, label: id === POPULAR ? 'Most downloaded' : title })),
++    { id: 'published', label: t('sortPublished') }, { id: 'index', label: t('sortDefault') },
++  ]
++  const current = sort.kind === 'key' ? `key:${sort.id}` : sort.kind
++  const choose = (id: string): void => {
++    setOpen(false)
++    const key = keys.find(item => `key:${item.id}` === id)
++    market.search({ ...query, sort: key !== undefined ? { kind: 'key', id: key.id, direction: key.declaration.order }
++      : id === 'published' ? { kind: 'published', direction: 'desc' } : { kind: id as 'index' | 'relevance' } })
++  }
++  return (
++    <Menu open={open} onClose={() => { setOpen(false) }} portal autoFocus align="end" selectedId={current} items={items} onSelect={choose}
++      anchor={(
++        <button type="button" className={css.sort} aria-haspopup="menu" aria-expanded={open} onClick={() => { setOpen(!open) }}>
++          {items.find(({ id }) => id === current)?.label ?? t('sortDefault')}<IconChevronDownOutlineRegular size={14} aria-hidden="true" />
++        </button>
++      )} />
++  )
++}
++
++/** The name of the catalog; with several configured, the menu that picks one. */
++function IndexTitle({ state, market }: { readonly state: DiscoverState; readonly market: Market }): ReactNode {
++  const [open, setOpen] = useState(false)
++  const items = indexMenuItems(state.indexes, market.resolveText), url = state.listing?.url
++  const name = items.find(({ id }) => id === url)?.label ?? url
++  if (items.length < 2) return name
++  return (
++    <Menu open={open} onClose={() => { setOpen(false) }} portal autoFocus selectedId={url} items={items}
++      onSelect={(id) => { setOpen(false); market.select(id) }}
++      anchor={(
++        <button type="button" className={css.index} aria-haspopup="menu" aria-expanded={open} onClick={() => { setOpen(!open) }}>
++          {name}<IconChevronDownOutlineRegular size={14} aria-hidden="true" />
++        </button>
++      )} />
++  )
++}
++
++export type EntryActions = Pick<Parameters<typeof EntryRow>[0], 'onOpen' | 'onInstall' | 'onUpdate' | 'openPackage'>
++
++/** The tab Discover (owner's 2A): the whole catalog, two columns. */
++export function Discover({ state, market, language, actions }: {
++  readonly state: DiscoverState
++  readonly market: Market
++  readonly language: string
++  readonly actions: EntryActions
++}): ReactNode {
++  const { t, resolveText } = market, { listing } = state
++  const trouble = <CatalogTrouble state={state} market={market} />
++  if (listing === null) return <>{trouble}{state.status === 'error' || state.status === 'ready' ? null : <Waiting label={t('loading')} rows={12} />}</>
++  // With several catalogs the menu that picks one stands here in every state: another may answer where this one does not.
++  const several = state.indexes.length > 1
++  if (settling(listing)) {
++    return <Section title={<IndexTitle state={state} market={market} />}>{trouble}{listing.failure === null ? <Waiting label={t('loading')} rows={12} /> : null}</Section>
++  }
++  const value = listing.value!, answered = listing.answered!
++  const category = value.metadata.categories[answered.category ?? '']
++  return (
++    <Section title={category === undefined || several ? <IndexTitle state={state} market={market} /> : resolveText(category.title)}
++      count={value.total.toLocaleString(language)} end={<SortMenu listing={listing} value={value} market={market} language={language} />}>
++      {trouble}
++      {value.total === 0 ? <Nothing>{t(answered.text.trim() === '' && answered.category === null ? 'emptyIndex' : 'noMatches')}</Nothing> : (
++        <List busy={listing.status === 'loading'}>
++          {value.entries.map(entry => <EntryRow key={entry.name} entry={entry} value={value} market={market} language={language} {...actions} />)}
++        </List>
++      )}
++      {value.nextOffset === null ? null : (
++        <Button variant="outline" size="sm" className={css.more} disabled={listing.status !== 'ready'} onClick={market.more}>{t('showMore')}</Button>
++      )}
++    </Section>
++  )
++}
++
++/** What one of the two optional plugins would add, with the button that switches it on (row 8). */
++export function Offer({ picture, title, words, action, busy, onTurnOn }: {
++  readonly picture: ReactNode
++  readonly title: string
++  readonly words: string
++  readonly action: string
++  readonly busy: boolean
++  readonly onTurnOn: () => void
++}): ReactNode {
++  return (
++    <div className={css.offer}>
++      <span className={css.picture} aria-hidden="true">{picture}</span>
++      <div className={css.main}><div className={css.name}>{title}</div><div className={css.offerWords}>{words}</div></div>
++      <Button variant="outline" size="sm" disabled={busy} aria-label={`${action}: ${title}`} onClick={onTurnOn}>{action}</Button>
++    </div>
++  )
++}
++
++export function Offers({ children }: { readonly children: ReactNode }): ReactNode {
++  return <div className={css.offers}>{children}</div>
++}
++
++export { IconRefreshOutlineRegular as RefreshIcon }
+diff --git a/src/client/hui-sources.ts b/src/client/hui-sources.ts
+new file mode 100644
+index 0000000..1c0dbd2
+--- /dev/null
++++ b/src/client/hui-sources.ts
+@@ -0,0 +1,70 @@
++/**
++ * The catalog and the connectors for the Plugins page (spec 0168 row 1). Their packages are optional and their rows are
++ * not ours, so the page bundles their controllers and asks them only while they have registered their tabs.
++ */
++import type { Context as ClientContext } from '@deepseek-ai/cordis'
++import { ConnectorsController } from '@deepseek-ai/dsh-client-ui-connectors/src/client/connectors-store.ts'
++import { DiscoverController } from '@deepseek-ai/dsh-client-ui-plugin-market/src/client/market-store.ts'
++
++export const DISCOVER_TAB = 'discover'
++export const CONNECTORS_TAB = 'connectors'
++
++/** The face's part for both, with their dictionaries bound; `follow` keeps them current for as long as the page's plugin lives. */
++export function huiSources(ctx: ClientContext) {
++  // The Remote of the catalog comes with its plugin: calls go through the scope that has it.
++  let scope: ClientContext | undefined
++  const market = new DiscoverController({ locale: ctx.locale, get remote() { return (scope ?? ctx).remote } } as ClientContext, () => document.baseURI)
++  const connectors = new ConnectorsController(ctx)
++  const discover = market.face(text => ctx.locale.resolveText(text))
++  const connected = connectors.face(process.env.DSH_CLIENT_VERSION)
++  const totals = new Map<string, Promise<Readonly<Record<string, number>>>>()
++  return {
++    face: {
++      market: {
++        ...discover,
++        t: ctx.locale.bind('pluginMarket'),
++        /** One page of the catalog beside the list, or null when it cannot be read. */
++        ask: async (url: string, query: object) => {
++          const answer = await scope!.remote.pluginMarket.search(url, { offset: 0, ...query } as never)
++          return answer.ok ? answer.value : null
++        },
++        /** How many plugins each category has; asked once for each reading of the index. */
++        totals: (url: string, fetchedAt: number, categories: readonly string[]) => {
++          const key = `${url} ${fetchedAt}`
++          if (!totals.has(key)) totals.set(key, Promise.all(categories.map(async (category) => {
++            const answer = await scope!.remote.pluginMarket.search(url, { category, sort: { kind: 'index' }, offset: 0, limit: 1 })
++            if (!answer.ok) totals.delete(key)
++            return answer.ok ? [[category, answer.value.total] as const] : []
++          })).then(pairs => Object.fromEntries(pairs.flat()), () => { totals.delete(key); return {} }))
++          return totals.get(key)!
++        },
++      },
++      connected: { ...connected, t: ctx.locale.bind('connectors') },
++    },
++    hooks: { discover: discover.hooks.discover, details: discover.hooks.details, connectors: connected.hooks.connectors },
++    follow() {
++      ctx.effect(() => () => { market.dispose(); connectors.dispose() }, 'hookah-ui plugins: catalog and connectors')
++      ctx.effect(() => {
++        const changed = (): void => { connectors.changed() }
++        const stops = [ctx.remote.$on('plugin-manager/changed', changed), ctx.on('connection/reset', changed)]
++        return () => { for (const stop of stops) stop() }
++      }, 'hookah-ui plugins: connectors')
++      ctx.inject(['remote', 'remote.pluginMarket', 'remote.pluginRegistryProbe'], (found) => {
++        scope = found
++        // Switched on again while the page's plugin lived: what was read before may have changed.
++        market.sourcesChanged()
++        market.bundlesChanged()
++        found.effect(() => {
++          const stops = [
++            found.remote.$on('plugin-market/changed', () => { market.sourcesChanged() }),
++            found.remote.$on('plugin-manager/changed', () => { market.bundlesChanged() }),
++            found.on('connection/reset', () => { market.sourcesChanged(); market.detailsReset() }),
++          ]
++          return () => { scope = undefined; for (const stop of stops) stop() }
++        }, 'hookah-ui plugins: catalog')
++      })
++    },
++  }
++}
++
++export type HuiFace = ReturnType<typeof huiSources>['face']
+diff --git a/src/client/index.ts b/src/client/index.ts
+index 7b6113a..be44b1f 100644
+--- a/src/client/index.ts
++++ b/src/client/index.ts
+@@ -27,7 +27,6 @@ import { installPluginReference } from './plugin-reference.ts'
+ // through the owning package's client-safe types subpath).
+ import type {} from '@deepseek-ai/dsh-plugin-manager/types'
+ import { PluginManagerPage } from './PluginManagerPage.tsx'
+-import { createPluginHeaderRef } from './header-scroll.ts'
+ import { PluginRefreshToast, type PluginRefreshToastFace } from './PluginRefreshToast.tsx'
+ import { PluginsPanelIcon } from './PluginsPanelIcon.tsx'
+ import { configLedgerSource } from './config-ledger.ts'
+@@ -35,6 +34,7 @@ import { tabLedgerSource } from './tab-ledger.ts'
+ import { PluginManagerController } from './manager-store.ts'
+ import { en, ja, es, fr, de, ru, pt, zh, type PluginManagerLocaleKey } from './locales.ts'
+ import { createNavigationStore } from './navigation-store.ts'
++import { huiSources } from './hui-sources.ts'
+ import type {} from './slot-contract.ts'
+ 
+ declare module '@deepseek-ai/cordis' {
+@@ -111,6 +111,8 @@ export function apply(ctx: ClientContext): void {
+   // page declares here, so the page never names a configurable plugin.
+   const configLedger = configLedgerSource(ctx)
+   const face = controller.inject(configLedger, tabLedgerSource(ctx), text => ctx.locale.resolveText(text))
++  const hui = huiSources(ctx)
++  hui.follow()
+   ctx.remoteAccess.whenAccess('pluginManager/listBundles', function* () {
+     // The Host says when what is installed, enabled, or composed changed — from
+     // this page, the CLI, or another browser — and streams install output.
+@@ -144,8 +146,8 @@ export function apply(ctx: ClientContext): void {
+         store,
+         inject: () => ({
+           ...face,
+-          createHeaderRef: createPluginHeaderRef,
+-          hooks: { ...face.hooks, clientSync: ctx.modules.entries.state },
++          ...hui.face,
++          hooks: { ...face.hooks, ...hui.hooks, clientSync: ctx.modules.entries.state },
+           retryClient: () => { void ctx.modules.entries.retry().catch((error: unknown) => { ctx.logger.error(error) }) },
+         }),
+         children: {
+@@ -162,7 +164,7 @@ export function apply(ctx: ClientContext): void {
+         },
+       }, PluginManagerPage)
+       yield ctx.layout.panelInfo.subscribe(() => {
+-        if (ctx.layout.panelInfo.getSnapshot().activePanelId !== PANEL_ID) instance.actions.setView({ kind: 'list' })
++        if (ctx.layout.panelInfo.getSnapshot().activePanelId !== PANEL_ID) instance.actions.leave()
+       })
+       const openList = (): void => {
+         ctx.layout.selectPanel(PANEL_ID)
+diff --git a/src/client/navigation-store.ts b/src/client/navigation-store.ts
+index d904a65..b9693a8 100644
+--- a/src/client/navigation-store.ts
++++ b/src/client/navigation-store.ts
+@@ -13,13 +13,14 @@ type View =
+   | { readonly kind: 'package'; readonly name: string; readonly from?: 'more'; readonly returnTab?: string }
+   | { readonly kind: 'item'; readonly id: string }
+   | { readonly kind: 'row'; readonly name: string; readonly rowId: string; readonly from?: 'more'; readonly returnTab?: string }
+-  | { readonly kind: 'tabPage'; readonly tab: string; readonly page: string }
++  | { readonly kind: 'tabPage'; readonly tab: string; readonly page: string; readonly returnTab?: string }
+ 
+-/** `installed` is the page's own tab; any other value is the id of a `plugins.tab` entry. */
++/** `all` and `installed` are the page's own tabs (hookah-ui, spec 0168); any other value is the id of a `plugins.tab` entry. */
+ type NavigationState = { view: View; tab: string }
+ type NavigationActions = {
+   setView: (draft: NavigationState, view: View) => void
+   setTab: (draft: NavigationState, tab: string) => void
++  leave: (draft: NavigationState) => void
+ }
+ 
+ /**
+@@ -28,10 +29,15 @@ type NavigationActions = {
+  */
+ export function createNavigationStore(): EngineStoreHandle<NavigationState, NavigationActions> {
+   return defineStore({
+-    init: (): NavigationState => ({ view: { kind: 'list' }, tab: 'installed' }),
++    init: (): NavigationState => ({ view: { kind: 'list' }, tab: 'all' }),
+     actions: {
+       setView: (draft, view: View) => { draft.view = view },
+       setTab: (draft, tab: string) => { draft.tab = tab },
++      // hookah-ui: back to the list a page was opened from.
++      leave: (draft) => {
++        if ('returnTab' in draft.view && draft.view.returnTab !== undefined) draft.tab = draft.view.returnTab
++        draft.view = { kind: 'list' }
++      },
+     },
+   })
+ }

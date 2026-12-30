@@ -84,7 +84,7 @@ export function updateSource(storage = () => localStorage, now = Date.now) {
 }
 
 /**
- * Looks from time to time, and ends the dot on the Plugins page: there it presses dsh's own Refresh, so that the page
+ * Looks from time to time, and ends the dot on the Plugins page: there it asks for dsh's own Refresh, so that the page
  * says which plugin the dot was about. Without that button, on the page of one plugin, the dot stays.
  * @param {ReturnType<typeof updateSource>} source
  * @param {{ manager: object, changed: (listener: () => void) => () => void, panel: { getSnapshot(): { activePanelId?: string }, subscribe(listener: () => void): () => void }, refresh: () => string }} dsh -
@@ -96,10 +96,13 @@ export function watchUpdates(source, { manager, changed, panel, refresh }) {
   let pressing
   const rest = () => { clearInterval(pressing); pressing = undefined }
   const press = () => {
+    // Our copy of the page has this in a menu and says when it can (spec 0168); dsh's own page has a button.
+    const page = document.querySelector('[data-plugin-panel][data-hui-refresh]')
     const button = [...document.querySelectorAll('[data-plugin-panel] button')].find(one => one.getAttribute('aria-label') === refresh())
-    if (!button || button.disabled) return
+    if (!page && (!button || button.disabled)) return
     rest()
-    button.click()
+    if (page) page.dispatchEvent(new Event('hui-refresh'))
+    else button.click()
     source.seen()
   }
   const opened = () => {

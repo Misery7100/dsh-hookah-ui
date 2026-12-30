@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Plugins starts with a tab All: your plugins, the connectors and the most downloaded plugins of your catalog on one page, with one search over all three. It needs dsh's Connectors or Custom plugin indexes to be on.
+
+- While neither is on, the Plugins page offers each with a button that turns it on.
+
 - You can hide any mode: Settings, Hookah Harness, Modes has a switch each for Chat, Code and Projects. One always stays on, and alone it needs no switch in the sidebar. The switch of Projects is the plugin's own.
 
 - Hidden, Code keeps its sessions, and the search still finds them. Settings of a mode that is off are disabled and keep their values.
@@ -18,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - To see it, you paste a request copied from the Claude Console's Billing page. Its sign-in part and your organization's id stay with dsh's keys, where dsh runs, and go to platform.claude.com only. Anthropic has no official way to ask, so this can stop working.
 
 ### Changed
+
+- The Plugins page lists plugins in two columns of plain rows, with Added by you and Part of dsh as headings. Check for updates and the catalog's sources are in the menu beside the title.
+
+- Discover lists the most downloaded plugins first. Its categories are in a filter menu with the number of plugins in each, and give each plugin its icon. A plugin that does not fit your dsh says which version it needs.
 
 - On the start screen of Projects, Cache hit and First-try passes show a dash while there is nothing to count.
 

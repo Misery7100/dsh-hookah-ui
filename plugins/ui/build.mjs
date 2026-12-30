@@ -25,6 +25,7 @@ const FORKS = [
   { pkg: 'dsh-client-ui-layout', stubs: [] },
   { pkg: 'dsh-client-ui-sidebar', stubs: [] },
   { pkg: 'dsh-client-ui-input-trigger', stubs: [] },
+  { pkg: 'dsh-client-ui-plugin-manager', stubs: [] },
 ]
 // The upstream bundles' runtime requires: the shell's shared module baseline.
 const SHARED = ['react', 'react-dom', 'react/jsx-runtime', 'zod', '@deepseek-ai/cordis', '@deepseek-ai/dsh-client-store',
@@ -52,6 +53,15 @@ const lucide = {
       }
       return { contents: `export default ${JSON.stringify(icons)}`, loader: 'js' }
     })
+  },
+}
+
+// Icons for a copy that dsh has no glyph for: virtual:lucide/<name>,<name> holds their drawings by name.
+const lucideNamed = {
+  name: 'lucide-named',
+  setup(b) {
+    b.onResolve({ filter: /^virtual:lucide\// }, ({ path }) => ({ path: path.slice(15), namespace: 'lucide-named' }))
+    b.onLoad({ filter: /.*/, namespace: 'lucide-named' }, ({ path }) => ({ contents: JSON.stringify(Object.fromEntries(path.split(',').map(name => [name, iconOf(name)]))), loader: 'json' }))
   },
 }
 
@@ -184,8 +194,9 @@ async function copies() {
         'process.env.DSH_CLIENT_COMMIT_HASH': 'undefined', 'process.env.DSH_CLIENT_GIT_DIRTY': 'undefined',
       },
       nodePaths: [vendor, join(dshRoot, 'node_modules')],
-      // ui-chat's ChatView.module.css masks with a 21 KB PNG; the copy inlines it.
-      loader: { '.module.css': 'local-css', '.png': 'dataurl' },
+      // ui-chat's ChatView.module.css masks with a 21 KB PNG; the copy inlines it. So are the connectors' marks, 1 to 6 KB each.
+      loader: { '.module.css': 'local-css', '.png': 'dataurl', '.svg': 'dataurl' },
+      plugins: [lucideNamed],
       logLevel: 'error',
     })
     // esbuild heads each module with its path; paths outside the repo name the build machine's dsh install.

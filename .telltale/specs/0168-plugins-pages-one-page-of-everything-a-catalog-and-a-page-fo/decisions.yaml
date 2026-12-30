@@ -1,0 +1,103 @@
+# telltale: the graded decision rows of spec 0168. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 168
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    The page is drawn by a copy of dsh-client-ui-plugin-manager under the row ui-plugin-manager-copy, switched as every copy is. dsh-client-ui-plugin-market and dsh-client-ui-connectors are not copied: the page bundles their controllers from the installed dsh and draws their tabs itself while they have registered them (tab ids discover and connectors).
+  paths:
+  - plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+  - plugins/ui/cordis.patch.yml
+- id: 2
+  grade: ASSUMED
+  text: |-
+    Head: the title Plugins in 22px, weight 500, with a menu of three dots at its end (Check for updates, and Plugin catalogs while Discover is there); under it one line of 32px with the search, the tabs All, Installed, Connectors, Discover and the button Add. While a plugin is being installed, Add is dsh's button that shows it. Without a contributed tab there are no tabs and the page is Installed.
+- id: 3
+  grade: ASSUMED
+  text: |-
+    One search text for all tabs. All looks through the plugins you have, the connectors and the catalog; Installed and Connectors through their own list; Discover asks the catalog, 250ms after the last key. A plugin you have is found by title, description or package name, whatever the case.
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Without words All shows at most 4 of your plugins (those with a problem first, then those you added, then the parts of dsh that are on), 4 connectors and the 8 most downloaded catalog plugins the running dsh can run (an index without downloads keeps its own order). With words it looks through all parts of dsh and the whole catalog, best match first, and a plugin that does not fit stays in the list and says so. Show all opens the tab with the same search.
+  history:
+  - at: "2026-12-30T03:22:54Z"
+    field: text
+    was: |-
+      All shows at most 4 of your plugins (those with a problem first, then those you added, then the parts of dsh that are on), 4 connectors and 8 plugins of the catalog, most downloaded first (sort key downloads_30d; an index without it keeps its own order). Popular plugins leaves out what the running dsh cannot run. Show all opens the tab with the same search.
+    why: |-
+      a search on All must also find what All does not list: parts of dsh that are off, and catalog plugins that do not fit
+    from: p1#9
+- id: 5
+  grade: ASSUMED
+  text: |-
+    A row is 32px of picture, the name in weight 500, one line of description and one line of facts, with one action at the end; two columns from 760px of width, one below; a line of the page's edge colour between rows, from the words on. The facts of a catalog plugin are its category, its author and its downloads in a month.
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The action of a plugin you do not have is a plus sign named Install and the plugin's name. A plugin whose offered version the running dsh cannot run has words instead: 'Needs dsh <version>' with the lowest version it accepts above the running one, else 'Not for dsh <running version>'. One you have has its state, which opens its page.
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Icons by category id, quiet, in a 32px square with 8px corners; an unknown category has dsh's plug. A picture the index supplies wins over the icon. No picture is asked from a site the index does not name.
+- id: 8
+  grade: ASSUMED
+  text: |-
+    While neither Connectors nor Custom plugin indexes is on, Installed starts with two cards, one for each, that say what it adds and have a button Turn on. Taking one keeps the reader on Installed and keeps the other card until they leave the Plugins page; with one of the two on from the start there is no card.
+  history:
+  - at: "2026-12-30T03:22:54Z"
+    field: text
+    was: |-
+      While neither Connectors nor Custom plugin indexes is on, Installed starts with two cards that say what they add, each with a button that switches the plugin on; one card while one is off is not shown. Installed has the groups Added by you, Part of dsh and Settings of dsh's own tools.
+    why: |-
+      taking one offer made the other card vanish and jumped to All, so the second plugin had to be looked for
+    from: p1#2
+- id: 9
+  grade: ASSUMED
+  text: |-
+    A plugin's page: a link back, a head of a 48px picture, the title, one line 'By <author> · <description>' and the actions at the end, then the text at the left and 304px of facts at the right; below 860px the facts come first, in a row. Uninstall is in the menu of three dots.
+- id: 10
+  grade: ASSUMED
+  text: |-
+    The facts are those dsh or the catalog supplies: version, author, category, downloads in a month, stars, the index, where it is installed from, its links. For a plugin you have, category, downloads, stars and links come from the catalog's entry with the same package name, when there is one. A fact nobody supplies is left out, not guessed.
+- id: 11
+  grade: ASSUMED
+  text: |-
+    Under a plugin's page stand up to 4 others of its category, most downloaded first, that the running dsh can run and you do not have; under a connector's page 4 other connectors.
+- id: 12
+  grade: ASSUMED
+  text: |-
+    dsh's sentence about trust stands on the page of a catalog plugin you do not have, and again in dsh's confirmation before the installation.
+- id: 13
+  grade: ASSUMED
+  text: |-
+    The copied Plugins page carries data-hui-refresh on [data-plugin-panel] while its list is loaded, not refreshing, and the tab is All or Installed; an event hui-refresh on that element does what Check for updates does. On dsh's own page the update dot presses dsh's button as before.
+  from: p1#3
+- id: 14
+  grade: ASSUMED
+  text: |-
+    Under the official connectors stand dsh's custom MCP servers as dsh draws them, their two buttons on the line of their heading (below it under 768px). The search does not filter them.
+  from: p1#4
+- id: 15
+  grade: ASSUMED
+  text: |-
+    The catalog is in order of downloads until the reader picks another order. Typing the first words switches to Best match, clearing them goes back to downloads; an order picked while words stand in the field stays until they are cleared or changed by the menu. All shows the whole catalog: opening it drops a category picked on Discover.
+  from: p1#5
+- id: 16
+  grade: ASSUMED
+  text: |-
+    The seven official connectors' pictures (1 to 6 KB each) are bundled into the copy from the installed dsh; their 90 to 175 KB previews are not.
+  from: p1#7
+- id: 17
+  grade: ASSUMED
+  text: |-
+    Discover has one filter, the category, in a menu beside the tabs, and no filter by label; an order goes in the direction its index declares, publish date from the newest. With several indexes the heading is the menu that picks one, also while the picked one cannot be read.
+  from: p1#8
+- id: 18
+  grade: ASSUMED
+  text: |-
+    Check for updates looks for new versions of your plugins, as dsh's Refresh does, and on All and Discover also reads the catalog again.
+  from: p1#10

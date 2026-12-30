@@ -3111,3 +3111,23 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/` 426 tests, 0 failed
   action: decided
+- n: 299
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T03:22:22Z"
+  attempt: 1
+  claim: |-
+    the copy of the plugin manager is one more pair of rows in the plugin's own cordis.patch.yml, switched as every copy is
+  evidence: "`node --test plugins/ui/test/forks.test.mjs` 0 failed"
+  action: decided
+- n: 300
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T03:22:22Z"
+  attempt: 1
+  claim: |-
+    updates.js still asks for dsh's own Refresh and presses its button on dsh's own page
+  evidence: "`node --test plugins/ui/test/updates.test.mjs` 0 failed"
+  action: decided
