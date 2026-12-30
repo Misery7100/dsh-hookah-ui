@@ -1984,6 +1984,23 @@ const inLook = async (state, options, body) => over(state, { t: 'en', ...options
   await body(page, { held, given })
 })
 
+test('a proposed rule stands under Needs you on the start screen, opens to its reason and is answered there (0163 row 14)', async () => {
+  const rule = { id: 4, rule: 'Unset every proxy variable\nbefore tests.', why: 'Both threads hit it.', at: Date.now() - 5 * 60000, tasks: ['fix the parser'] }
+  const projects = [projectOf('a', 'Alpha', { coordinator: { sessionId: 'ca', state: 'idle', live: true } }), projectOf('b', 'Bravo', { coordinator: { sessionId: 'cb', state: 'idle', live: true }, ruleProposals: [rule] })]
+  await inLook({ projects }, {}, async (page, { held }) => {
+    assert.deepEqual(held, ['cb'], 'it counts as something to answer')
+    assert.deepEqual(nodes(page.tree).filter((n) => n.type === 'section').map((n) => n.props['aria-label']), ['Needs you'])
+    const [row] = inClass(page.tree, 'hui-pj-row')
+    assert.match(flat(row), /Unset every proxy variable before tests\..*Rule proposed · Bravo · 5 min ago/)
+    await page.press(page.button('Review', row))
+    const [opened] = inClass(page.tree, 'hui-pj-row')
+    assert.match(flat(opened), /For threads · Why: Both threads hit it\. · Seen in: fix the parser/)
+    assert.equal(flat(opened).match(/Unset every proxy/g).length, 1, 'the title is the rule, once')
+    await page.press(page.button('Add to rules', opened))
+    assert.deepEqual(page.posted.filter(([url]) => url.endsWith('/rule')), [['/hookah/projects/rule', { projectId: 'b', id: 4, action: 'add' }]])
+  })
+})
+
 test('the start screen: a field to the coordinator chosen, what waits, what works, the figures (0163 row 14)', async () => {
   const lead = (sessionId) => ({ sessionId, state: 'idle', live: true })
   const projects = [

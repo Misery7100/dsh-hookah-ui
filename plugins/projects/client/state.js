@@ -2,7 +2,7 @@
 import { fill, plural } from './words.js'
 
 // The Needs you states in their order, then In progress (0162 row 1, 0105 p3#2).
-export const NEEDS = ['asksYou', 'readyToMerge', 'ciFailed', 'mergeConflict', 'reviewNotSettled', 'prFailed', 'checkFailed', 'reviewOwed', 'asks', 'blocked', 'paused']
+export const NEEDS = ['asksYou', 'readyToMerge', 'ciFailed', 'mergeConflict', 'reviewNotSettled', 'prFailed', 'checkFailed', 'reviewOwed', 'asks', 'blocked', 'ruleProposed', 'paused']
 
 // What a thread reports goes to its project's coordinator: these are the owner's only while there is none.
 const REPORTED = ['checkFailed', 'reviewOwed', 'asks', 'blocked']
@@ -104,6 +104,7 @@ export function threadRows(projects, { history, projectRows, asking }) {
     const dialog = led ? dialogOf(project.coordinator.sessionId) : undefined
     if (dialog !== undefined) rows.push({ key: `asks:${project.id}`, kind: 'coordinator', state: 'asksYou', project, question: dialog.questions?.[0]?.question && nameThreads(dialog.questions[0].question, project.threads), at: project.coordinator.lastTurnAt ?? 0 })
     if (projectRows && project.pausedAt !== undefined) rows.push({ key: `paused:${project.id}`, kind: 'paused', state: 'paused', project, at: Date.parse(project.pausedAt) })
+    if (projectRows) for (const proposal of project.ruleProposals ?? []) rows.push({ key: `rule:${project.id}:${proposal.id}`, kind: 'rule', state: 'ruleProposed', project, proposal, at: proposal.at })
   }
   if (history) return { history: rows.sort((a, b) => b.at - a.at) }
   const order = (row, list) => list.indexOf(row.state)
@@ -126,7 +127,7 @@ export const dayGroup = (at, now) => {
 }
 
 /** How much of a project waits for the owner, a proposed rule too (0140 row 10). */
-export const waitsOf = (project, asking) => threadRows([project], { history: false, projectRows: true, asking }).needs.length + (project.ruleProposals?.length ?? 0)
+export const waitsOf = (project, asking) => threadRows([project], { history: false, projectRows: true, asking }).needs.length
 
 const BRIEF = { agoNow: 'briefNow', agoMin: 'briefMin', agoHour: 'briefHour', agoDay: 'briefDay' }
 /** An age in as few letters as a hover card has. */
@@ -176,6 +177,7 @@ export function signalOf(row, now, t) {
   if (state === 'working') return thread.step === undefined ? '' : fill(t('stepN'), { n: thread.step })
   if (state === 'queued') return entry.startsAt === undefined ? t('startsUnchecked') : fill(t('startsAt'), { time: clock(entry.startsAt), factor: entry.factor })
   if (state === 'asksYou') return ''
+  if (state === 'ruleProposed') return row.proposal.at > 0 ? ago(row.proposal.at, now, t) : ''
   if (state === 'paused') return fill(t('since'), { time: clock(project.pausedAt) })
   const pr = thread?.pr
   if (state === 'fixing') return fill(t(pr.round !== undefined ? 'roundOf' : 'roundDue'), { k: pr.round?.k ?? (pr.rounds ?? 0) + 1, limit: pr.limit ?? 3 })

@@ -2244,3 +2244,47 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 176 tests, 0 failed
   action: decided
+- n: 214
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T02:44:15Z"
+  attempt: 1
+  claim: |-
+    Proposed rules got a row under Needs you on the start screens, with the answer the view Project already had; what the row decides is unchanged
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
+  action: decided
+- n: 215
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T02:44:15Z"
+  attempt: 1
+  claim: |-
+    Proposed rules got a row under Needs you on the start screens, with the answer the view Project already had; what the row decides is unchanged
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
+  action: decided
+- n: 216
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T02:44:15Z"
+  attempt: 1
+  claim: |-
+    Proposed rules got a row under Needs you on the start screens, with the answer the view Project already had; what the row decides is unchanged
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
+  action: decided
+- n: 217
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T02:44:15Z"
+  attempt: 1
+  claim: |-
+    Proposed rules got a row under Needs you on the start screens, with the answer the view Project already had; what the row decides is unchanged
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
+  action: decided

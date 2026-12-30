@@ -441,3 +441,19 @@ entries:
   action: departed
   proposal: |-
     ASSUMED: The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are Cache hit and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14; no lines stand between the figures, and Today has half as much room again as the others there. Without anything to count these two show a grey dash; why is in its tooltip and for screen readers. The panel of the figures begins and ends with the field, at every width.
+- n: 36
+  decision: 14
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T02:44:14Z"
+  attempt: 1
+  claim: |-
+    The sidebar counts a proposed rule as something that needs the owner, but the start screens did not list it
+  evidence: plugins/projects/client/state.js
+  action: departed
+  proposal: |-
+    ASSUMED: The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now, In review (what Hookah reviews, and threads with an open pull request, also one the coordinator had opened and follows, resolved threads too, until it merges or closes) and the figures of all projects. Needs you has a row for each rule a coordinator proposes, 'Rule proposed' and its project and age under the rule; Review or a click opens it to whom it is for, why and where it was seen, with Add to rules and Dismiss. The start screen of a project without a coordinator shows its proposed rules above its threads. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today with the week's bars, Last 7 days, Cache hit and First-try passes. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. When a coordinator cannot start, the reason stands in the field's place and the chooser stays.
+  options:
+  - |-
+    One row a project, '2 rules proposed', that opens its view Project: shorter, but one more page before the answer
+  lean: A row for each rule, answered in place

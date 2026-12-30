@@ -51,6 +51,8 @@ button.hui-pj-name:focus-visible, .hui-pj-back:focus-visible, .hui-pj-all > butt
 .hui-pj-row[data-click] { cursor: pointer }
 .hui-pj-row[data-click]:hover { background: var(--dsw-alias-interactive-bg-hover) }
 .hui-pj-row[data-open], .hui-pj-row[data-open]:hover { background: var(--dsw-alias-interactive-bg-hover) }
+/* A lit row has the fill of its buttons, so these get a step more. */
+.hui-pj-row[data-open], .hui-pj-row[data-click]:hover { --hui-kit-fill: var(--dsw-alias-interactive-bg-hover) }
 /* The mark and the cost stand on the title's line, whether the row is open or not. */
 .hui-pj-mark { display: grid; place-items: center; width: 14px; height: 20px; color: var(--dsw-alias-label-secondary) }
 .hui-pj-mark > i { width: 6px; height: 6px; border-radius: 50%; background: currentColor }
@@ -66,7 +68,8 @@ button.hui-pj-name:focus-visible, .hui-pj-back:focus-visible, .hui-pj-all > butt
 .hui-pj-main { min-width: 0 }
 .hui-pj-name { display: block; box-sizing: border-box; width: 100%; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 button.hui-pj-name { cursor: pointer }
-.hui-pj-row[data-open] .hui-pj-name { white-space: normal }
+.hui-pj-row[data-open] .hui-pj-name { white-space: pre-wrap; overflow-wrap: anywhere }
+.hui-pj-more > .hui-pj-rule { padding: 0 }
 .hui-pj-sub { display: block; font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .hui-pj-state[data-tone="ask"] { color: var(--hui-kit-ask) }
 .hui-pj-state[data-tone="bad"] { color: var(--dsw-alias-state-error-primary) }

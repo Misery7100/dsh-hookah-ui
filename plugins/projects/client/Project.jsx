@@ -1,11 +1,11 @@
 // One project: its threads, pull requests and what is done, and beside them its state (spec 0167).
 import { Fragment, useEffect, useLayoutEffect, useState } from 'react'
-import { IconCheckOutlineRegular, IconChevronLeftOutlineRegular, IconPlusOutlineRegular, IconSearchOutlineRegular, IconSettingsOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconChevronLeftOutlineRegular, IconPlusOutlineRegular, IconSearchOutlineRegular, IconSettingsOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Button, Failed } from '../../../kit/kit.jsx'
-import { getJson, kept, setBulkArchive, setDialog, setProjectArchive, useSave } from './api.js'
+import { getJson, kept, setBulkArchive, setDialog, setProjectArchive } from './api.js'
 import { DeleteProject, NewThread } from './dialogs.jsx'
 import { Meter, Week, Weekdays, levelOf } from './numbers.jsx'
-import { Beside, Item, OpenPr, OpenSession, PauseButton, Post, RolloverButton, StartCoordinator, Track, pullWords, restsSince } from './rows.jsx'
+import { Beside, Item, OpenPr, OpenSession, PauseButton, Post, RolloverButton, Rule, StartCoordinator, Track, pullWords, restsSince } from './rows.jsx'
 import { ProjectSettings } from './settings.jsx'
 import { contextOf, dayGroup, goingOn, isWorking, kilo, money, pausedText, rolloverLimit, threadRows } from './state.js'
 import { fill, plural } from './words.js'
@@ -65,22 +65,6 @@ function Standing({ project, led, asking, now, openSession, reload, t }) {
     </div>
     <FirstTry project={project} t={t} />
   </>
-}
-
-/** One rule the coordinator proposes: its text, why, where it was seen, and the owner's answer (0140 row 8). */
-function Rule({ project, proposal, reload, t }) {
-  const [state, save] = useSave('/hookah/projects/rule')
-  const answer = async action => { if (await save({ projectId: project.id, id: proposal.id, action }) !== undefined) reload() }
-  const seen = proposal.tasks.map(task => task.length > 60 ? `${task.slice(0, 59)}…` : task).join('; ')
-  return <div className="hui-pj-rule">
-    <p>{proposal.rule}</p>
-    <p className="hui-pj-note">{[t(proposal.for === 'reviews' ? 'ruleForReviews' : 'ruleForThreads'), fill(t('ruleWhy'), { why: proposal.why }), `${t('ruleSeenIn')} ${seen}`].join(' · ')}</p>
-    <div className="hui-pj-buttons">
-      <Button icon={<IconCheckOutlineRegular size={14} />} disabled={state.saving} onClick={() => answer('add')}>{t('ruleAdd')}</Button>
-      <Button kind="quiet" disabled={state.saving} onClick={() => answer('dismiss')}>{t('ruleDismiss')}</Button>
-      {state.error !== undefined && <Failed>{fill(t('ruleFailed'), { reason: state.error })}</Failed>}
-    </div>
-  </div>
 }
 
 /** The open pull requests the owner wrote or is asked to review, read every 60 s while the page shows (0105 row 16). */
@@ -182,7 +166,7 @@ export function ProjectDialogs({ project, data, dialog, reload, t }) {
 }
 
 /** Rules the coordinator proposes, if any. */
-function Rules({ project, reload, t }) {
+export function Rules({ project, reload, t }) {
   const rules = project.ruleProposals ?? []
   return rules.length > 0 && <section aria-label={t('rulesTitle')}><h3 className="hui-pj-head">{t('rulesTitle')} <span>{rules.length}</span></h3>
     <p className="hui-pj-note">{t('rulesCaption')}</p>{rules.map(proposal => <Rule key={proposal.id} project={project} proposal={proposal} reload={reload} t={t} />)}</section>

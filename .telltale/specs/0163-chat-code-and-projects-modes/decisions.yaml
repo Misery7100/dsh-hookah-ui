@@ -217,7 +217,7 @@ decisions:
 - id: 14
   grade: ASSUMED
   text: |-
-    The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now, In review (what Hookah reviews, and threads with an open pull request, also one the coordinator had opened and follows, resolved threads too, until it merges or closes) and the figures of all projects. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today with the week's bars, Last 7 days, Read from the cache, and Passed at the first try, as on the canvas. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. When a coordinator cannot start, the reason stands in the field's place and the chooser stays.
+    The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now, In review (what Hookah reviews, and threads with an open pull request, also one the coordinator had opened and follows, resolved threads too, until it merges or closes) and the figures of all projects. Needs you has a row for each rule a coordinator proposes, 'Rule proposed' and its project and age under the rule; Review or a click opens it to whom it is for, why and where it was seen, with Add to rules and Dismiss. The start screen of a project without a coordinator shows its proposed rules above its threads. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today with the week's bars, Last 7 days, Cache hit and First-try passes. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. When a coordinator cannot start, the reason stands in the field's place and the chooser stays.
   paths:
   - "plugins/ui/client/**"
   - "plugins/projects/client/**"
@@ -235,6 +235,12 @@ decisions:
       The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now and the figures of all projects. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today with the week's bars, Last 7 days, Read from the cache, and Passed at the first try, as on the canvas. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. When a coordinator cannot start, the reason stands in the field's place and the chooser stays.
     why: "owner, 2026-12-29: threads in review just disappear"
     from: p0#30
+  - at: "2026-12-30T02:44:14Z"
+    field: text
+    was: |-
+      The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now, In review (what Hookah reviews, and threads with an open pull request, also one the coordinator had opened and follows, resolved threads too, until it merges or closes) and the figures of all projects. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today with the week's bars, Last 7 days, Read from the cache, and Passed at the first try, as on the canvas. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. When a coordinator cannot start, the reason stands in the field's place and the chooser stays.
+    why: The owner asked for it on 2026-12-30
+    from: p0#36
 - id: 15
   grade: ASSUMED
   text: |-

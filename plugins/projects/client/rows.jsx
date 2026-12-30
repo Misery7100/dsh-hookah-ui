@@ -8,7 +8,7 @@ import { fill } from './words.js'
 
 // Amber waits for the owner, red has failed, grey works, green is ready, a clock waits for its time, a check is done, a dash rests (0162 row 3).
 const TONE = {
-  asksYou: 'ask', reviewOwed: 'ask', asks: 'ask', blocked: 'ask', paused: 'ask', reviewNotSettled: 'ask',
+  asksYou: 'ask', reviewOwed: 'ask', asks: 'ask', blocked: 'ask', paused: 'ask', ruleProposed: 'ask', reviewNotSettled: 'ask',
   checkFailed: 'bad', ciFailed: 'bad', mergeConflict: 'bad', prFailed: 'bad',
   working: 'work', fixing: 'work', prOpening: 'work', checksRunning: 'work',
   readyToMerge: 'good', queued: 'clock', resolved: 'done', merged: 'done',
@@ -108,6 +108,7 @@ function Action({ row, open, openSession, reload, onToggle, onArchive, t }) {
   // A new coordinator's brief names the threads that wait; with an archived one dsh has to unarchive it first.
   if (state === 'blocked' && project.coordinator === undefined) return <StartCoordinator project={project} reload={reload} t={t}>{t('startCoordinator')}</StartCoordinator>
   if (state === 'asks' || state === 'blocked') return <Button aria-label={about('openSessionOf')} onClick={() => openSession(thread.sessionId)}>{t('openSession')}</Button>
+  if (state === 'ruleProposed') return <Button aria-expanded={open} aria-label={fill(t('reviewOf'), { task: row.proposal.rule.replace(/\s+/g, ' ') })} onClick={onToggle}>{t('review')}</Button>
   if (state === 'paused') return <PauseButton project={project} reload={reload} t={t} />
   // A start that waits for its model's cheapest period (0125 row 9).
   if (state === 'queued') return <Post kind="quiet" url="/hookah/projects/queued/cancel" body={{ id: entry.id }} failed="cancelFailed" reload={reload} t={t}
@@ -165,6 +166,22 @@ export function Beside({ row, onClose, t, ...act }) {
   </section>
 }
 
+/** One rule the coordinator proposes: its text, why, where it was seen, and the owner's answer (0140 row 8). Under a row of its own, whose title it is, without the text. */
+export function Rule({ project, proposal, bare, reload, t }) {
+  const [state, save] = useSave('/hookah/projects/rule')
+  const answer = async action => { if (await save({ projectId: project.id, id: proposal.id, action }) !== undefined) reload() }
+  const seen = proposal.tasks.map(task => task.length > 60 ? `${task.slice(0, 59)}…` : task).join('; ')
+  return <div className="hui-pj-rule">
+    {!bare && <p>{proposal.rule}</p>}
+    <p className="hui-pj-note">{[t(proposal.for === 'reviews' ? 'ruleForReviews' : 'ruleForThreads'), fill(t('ruleWhy'), { why: proposal.why }), `${t('ruleSeenIn')} ${seen}`].join(' · ')}</p>
+    <div className="hui-pj-buttons">
+      <Button icon={<IconCheckOutlineRegular size={14} />} disabled={state.saving} onClick={() => answer('add')}>{t('ruleAdd')}</Button>
+      <Button kind="quiet" disabled={state.saving} onClick={() => answer('dismiss')}>{t('ruleDismiss')}</Button>
+      {state.error !== undefined && <Failed>{fill(t('ruleFailed'), { reason: state.error })}</Failed>}
+    </div>
+  </div>
+}
+
 /** What a thread has cost; calls on a model without a price are not free, and the tooltip names no model (0162 row 4, 0128 row 13). */
 const Cost = ({ thread, t }) => thread && (thread.usage?.unpriced !== undefined && thread.usage.cost === undefined
   ? <span className="hui-pj-cost" title={t('unpriced')}>{t('noPrice')}</span> : <span className="hui-pj-cost">{money(thread.usage?.cost ?? 0)}</span>)
@@ -178,12 +195,12 @@ const ageOf = ({ kind, entry, at }, now, t) => kind === 'queued' ? entry.startsA
  */
 export function Item({ row, named, line, beside, open, onToggle, now, t, ...act }) {
   const { kind, thread, project, entry, state } = row, tone = toneOf(row), about = signalOf(row, now, t), pr = thread?.pr?.number ?? row.pull?.number
-  const title = kind === 'thread' ? thread.task : kind === 'queued' ? entry.task.replace(/\s+/g, ' ') : kind === 'paused' ? pausedText(project, t)
+  const title = kind === 'thread' ? thread.task : kind === 'queued' ? entry.task.replace(/\s+/g, ' ') : kind === 'paused' ? pausedText(project, t) : kind === 'rule' ? row.proposal.rule
     : row.question?.replace(/\s+/g, ' ') ?? t('coordinatorWaits')
-  // A click anywhere on a thread's row outside its buttons and its opened part opens or closes it; the title is the keyboard's way.
-  const click = kind === 'thread' ? event => { if (!event.target.closest?.('button, a, input, .hui-pj-more')) onToggle() } : undefined
-  const name = kind === 'thread'
-    ? <button type="button" className="hui-pj-name" aria-expanded={open} title={thread.fullTask ?? thread.task} onClick={onToggle}>{title}</button>
+  // A click anywhere on a thread's or a rule's row outside its buttons and its opened part opens or closes it; the title is the keyboard's way.
+  const opens = kind === 'thread' || kind === 'rule', click = opens ? event => { if (!event.target.closest?.('button, a, input, .hui-pj-more')) onToggle() } : undefined
+  const name = opens
+    ? <button type="button" className="hui-pj-name" aria-expanded={open} title={thread?.fullTask ?? title} onClick={onToggle}>{title}</button>
     : <span className="hui-pj-name" title={entry?.fullTask ?? title}>{title}</span>
   const number = pr !== undefined && fill(t('prNumber'), { n: pr }), action = <span className="hui-pj-act"><Action {...{ row, open, onToggle, t }} {...act} /></span>
   if (line) {
@@ -207,7 +224,7 @@ export function Item({ row, named, line, beside, open, onToggle, now, t, ...act 
     </div>
     <Cost thread={thread} t={t} />
     {action}
-    {open && <Detail {...{ row, now, t }} {...act} />}
+    {open && (kind === 'rule' ? <div className="hui-pj-more"><Rule bare project={project} proposal={row.proposal} reload={act.reload} t={t} /></div> : <Detail {...{ row, now, t }} {...act} />)}
   </div>
 }
 

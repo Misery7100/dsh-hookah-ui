@@ -41,6 +41,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A rule that a coordinator proposes stands under "Needs you" on the start screen of Projects, where you can read why and add or dismiss it. Before, only the sidebar counted it.
+
+- Buttons on an opened or hovered row of Projects stand out from the row again.
+
 - An answered question keeps its place above the reply when you open the turn's work. Before, it moved into the middle of the steps.
 
 - What a plugin's control in the "+" menu opens, such as Tersio's modes, stands beside the menu, on a phone over it. Before, the menu cut it off.

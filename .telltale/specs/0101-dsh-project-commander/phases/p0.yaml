@@ -2459,3 +2459,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 176 tests, 0 failed
   action: decided
+- n: 254
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T02:44:15Z"
+  attempt: 1
+  claim: |-
+    Proposed rules got a row under Needs you on the start screens, with the answer the view Project already had; what the row decides is unchanged
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
+  action: decided

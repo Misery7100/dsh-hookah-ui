@@ -283,6 +283,7 @@ export const EN = {
   answerOf: 'Answer: {task}',
   stateBlocked: 'Blocked',
   statePaused: 'Paused',
+  stateRuleProposed: 'Rule proposed',
   stateWorking: 'Working',
   stateIdle: 'Idle',
   stateDone: 'Done',
