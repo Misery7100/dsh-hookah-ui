@@ -103,9 +103,12 @@ export function reviews(app) {
 
   /** A reviewer's verdict kept on its thread and counted; it ends the review owed (0122 rows 7-8). */
   function keepReview(project, thread, review) {
+    const reviewedBefore = thread.review !== undefined
     thread.review = { at: Date.now(), turn: thread.lastReportedTurn ?? 0, ...review, ...(thread.briefHead === undefined ? {} : { head: thread.briefHead }) }
     // One brief's commit for one record: a second record with no new brief keeps no commit (p1#7).
     delete thread.briefHead
+    // Counted from its first review on: one reviewed before the count began has none to tell (0173 p2).
+    if (thread.reviews !== undefined || !reviewedBefore) thread.reviews = (thread.reviews ?? 0) + 1
     const stored = app.projectOf(project.id)
     app.count(stored, 'reviews')
     app.count(stored, 'broken', review.broken.length)

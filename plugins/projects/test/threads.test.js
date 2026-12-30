@@ -1084,7 +1084,9 @@ test('escalation: a failed thread restarts on the next rung from its branch, wit
   const b = created.at(-1).sessionId
   assert.deepEqual(created.at(-1).agentOptions, { provider: 'p', model: 'cheap', reasoningEffort: 'high' })
   assert.deepEqual(made.at(-1), { name: 'hookah/dot-2', from: 'hookah/dot-1' })
-  assert.equal(firsts[b], handoff('hookah/dot-1', 'p/cheap · default', report))
+  // Without what it cost: this thread writes commits and pull requests (0173 p2).
+  assert.match(report, /\nSo far: 1 turn, 0 reviews\n/)
+  assert.equal(firsts[b], handoff('hookah/dot-1', 'p/cheap · default', report.replace('So far: 1 turn, 0 reviews\n', '')))
   // 0130 row 1: an escalation is a fresh thread, sent the rules too.
   assert.ok(ruled.includes(b))
   let stored = await threads()
@@ -1268,6 +1270,8 @@ test('contract: the spawn tool takes it as fields, refuses a bad one before any 
   const before = created.length
   await assert.rejects(spawn({}), /^Error: criteria must list 1 to 30 items$/)
   await assert.rejects(spawn({ criteria: CRITERIA, decisions: [{ id: 'D1', grade: 'SOFT', text: 'x' }] }), /^Error: decision D1 needs a grade of LOCKED, ASSUMED or OPEN$/)
+  const open = [...CRITERIA, { id: 'A2', text: 'For any call, the reply is typed', check: 'npm test' }]
+  await assert.rejects(spawn({ criteria: open }), /^Error: criterion A2 speaks for any input: name in inputs what really produces them, or state the cases it is for$/)
   await assert.rejects(spawn({ criteria: CRITERIA, scope: 'src' }), /^Error: scope must be a list of globs$/)
   assert.equal(created.length, before)
 

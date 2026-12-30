@@ -221,7 +221,7 @@ export const STATUS_LINE = /^[ \t]*(?:[-*>][ \t]+)?[*_]{0,2}Status:[*_]{0,2}[ \t
 
 // store.js appends these to a report; the opened row shows the same as its criteria and caption.
 // 0137's carried-review line names a commit, which no row shows (0136 row 11).
-export const APPENDED = /^(No result under Verified: |Not named under Verified: |Usage since the last report: |Review: none owed, )/
+export const APPENDED = /^(No result under Verified: |Not named under Verified: |Usage since the last report: |So far: (?:[\d.]+[MK] tokens, (?:\$[\d.]+, )?)?\d+ turns?(?:[,;]|$)|Review: none owed, )/
 
 /**
  * The last report as the owner reads it: no tag lines, not the header's Task line (the row shows it), no Status line,

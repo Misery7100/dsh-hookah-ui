@@ -5,7 +5,7 @@ import {
   CLOSE_TOOL, MESSAGE_TOOL, REVIEW_BRIEF_TOOL, REVIEW_RECORD_TOOL, SPAWN_TOOL, STRING_OUTPUT, openThreadCap, userMessage,
 } from './common.js'
 import { threadProtocol } from './prompts.js'
-import { cheapestStart, checkContract, contractText, nextThreadName, priceAt, prTitle, priceFactor } from './store.js'
+import { withoutFigures, cheapestStart, checkContract, checkInputs, contractText, nextThreadName, priceAt, prTitle, priceFactor } from './store.js'
 
 export function threads(app) {
   const { ctx, cfg, store } = app
@@ -127,6 +127,8 @@ export function threads(app) {
       }
     }
   }
+  /** A thread's record and those it was escalated from, newest first: one task. */
+  const chainOf = (thread) => (thread === undefined ? [] : [thread, ...chainOf(store.data.threads[thread.escalatedFrom])])
   /** Whether a thread is at work: its turn runs, or Hookah stopped it only to have it go on. */
   const atWork = (sessionId) => ctx.agents.get(sessionId)?.status === 'running' || store.data.threads[sessionId]?.goOn !== undefined
 
@@ -175,7 +177,7 @@ export function threads(app) {
 
   /** What an escalated thread is told of the one it replaces (0120 row 9). */
   const handoff = (failed) => `Escalated from thread ${failed.branch}, which ran on ${app.ranOn(failed)} and did not finish. `
-    + `Your worktree starts at its last commit; anything it left uncommitted is not here. Its last report:\n${failed.lastReport ?? 'It sent no report.'}`
+    + `Your worktree starts at its last commit; anything it left uncommitted is not here. Its last report:\n${failed.lastReport === undefined ? 'It sent no report.' : withoutFigures(failed.lastReport)}`
 
   /** A thread started now, or kept in store.json until its model is at its lowest price (0125 rows 2-4). */
   async function startThread(caller, args, start, by) {
@@ -295,6 +297,8 @@ export function threads(app) {
     if (merged !== undefined && merged.criteria === undefined) throw new Error('criteria must list 1 to 30 items')
     const contract = merged === undefined ? undefined
       : { ...(merged.spec === undefined ? {} : { spec: merged.spec }), decisions: merged.decisions ?? [], scope: merged.scope ?? [], criteria: merged.criteria }
+    // An escalation's inherited ones too: it starts the task again (0173 row 9).
+    if (contract !== undefined) checkInputs(contract.criteria)
     // A dry run checks what does not depend on when the thread starts: the cap and budget wait for its start (0125 row 3).
     if (!dryRun) checkOpenThreads(project, failedId)
     if (via === SPAWN_TOOL && !dryRun) {
@@ -470,7 +474,7 @@ export function threads(app) {
             // DSH's tool schemas take no minItems or maxItems: the bound is checked in code (0122 row 1).
             type: 'array',
             description: "Acceptance criteria, A1, A2 and on, 1 to 30 of them, each with the test or command that shows it; written last in the thread's first message. Required unless escalates is set.",
-            items: { type: 'object', properties: { id: { type: 'string' }, text: { type: 'string' }, check: { type: 'string' }, by: { type: 'string', enum: ['reviewer', 'ci', 'owner'], description: 'Who settles it: reviewer, the default; ci, when only CI on the pull request can show it; owner, when only the owner can judge it.' } }, required: ['id', 'text', 'check'], additionalProperties: false },
+            items: { type: 'object', properties: { id: { type: 'string' }, text: { type: 'string' }, check: { type: 'string' }, inputs: { type: 'string', description: 'For a rule about any input: what really produces it, as callers, fields or files. A security rule names who can send it.' }, by: { type: 'string', enum: ['reviewer', 'ci', 'owner'], description: 'Who settles it: reviewer, the default; ci, when only CI on the pull request can show it; owner, when only the owner can judge it.' } }, required: ['id', 'text', 'check'], additionalProperties: false },
           },
           ...(offered === undefined ? {} : {
             preset: { type: 'string', enum: offered.map((p) => p.id), description: "Preset the thread runs on. Omit it for the project's preset." },
@@ -723,7 +727,7 @@ export function threads(app) {
 
   Object.assign(app, {
     checkQueue,
-    followupTo, followupThread, contextFull, goOn, atWork, startThread, cancelQueued, dropQueued, spawnThread, skipLogged, nameSession, spawnTool, projectThread,
+    followupTo, followupThread, contextFull, goOn, atWork, chainOf, startThread, cancelQueued, dropQueued, spawnThread, skipLogged, nameSession, spawnTool, projectThread,
     threadParameter, closeTool, messageTool, threadOf, resolveThread, archiveThread, keepEffort, watchQueue, watchResolved,
   })
 }

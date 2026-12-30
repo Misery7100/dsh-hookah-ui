@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { cheapestStart, prBody, prReplies, prTitle, unanswered, reportBody, priceAt, periodOf, priceFactor, checkContract, contractText, criteriaNamed, failurePacket, parseReview, reviewBrief, reviewLines, reportStatus, catalogRejects, checkTopic, newestMemory, datedLine, isPeak, usageCost, localDay, periodDays, nextThreadName, openStore, parseCommand, parsePeakHours, projectForCwd, reportText } from '../host/store.js'
+import { cheapestStart, prBody, prReplies, prTitle, unanswered, reportBody, priceAt, periodOf, priceFactor, checkContract, checkInputs, contractText, criteriaNamed, failurePacket, parseReview, reviewBrief, reviewLines, reportStatus, withoutFigures, catalogRejects, checkTopic, newestMemory, datedLine, isPeak, usageCost, localDay, periodDays, nextThreadName, openStore, parseCommand, parsePeakHours, projectForCwd, reportText } from '../host/store.js'
 import { tmp, wait } from './helpers.js'
 
 test('injected memory keeps the newest whole lines; topic names are checked (0111 rows 2, 4)', () => {
@@ -120,6 +120,30 @@ test('reportText: structured attributes, task, and a summary cut at the bound', 
   assert.ok(reportText({ ...report, usage, prices: [price] }, 'ok', 10).endsWith('\nok\nUsage since the last report: 100 uncached, 900 cached, 10 out, $0.0015\n</thread-report>'))
   assert.ok(reportText({ ...report, usage, prices: [] }, 'ok', 10).endsWith('\nok\nUsage since the last report: 100 uncached, 900 cached, 10 out\n</thread-report>'))
   assert.ok(!reportText({ ...report, usage: {} }, 'ok', 10).includes('Usage'), 'nothing counted, no line')
+  // 0173 row 16: the whole task's, over an escalation; what is not known is left out, and nobody but the coordinator reads it.
+  const big = { 'ds/pro': { offPeak: { miss: 1e6, hit: 155e6, write: 0, out: 1e6, calls: 9 } } }
+  const soFar = (given, prices = [price]) => reportText({ ...report, prices, soFar: { usage: [big, usage], turns: 88, reviews: 27, change: { added: 9184, removed: 41, files: 61 }, ...given } }, 'ok', 10)
+  assert.ok(soFar().endsWith('\nok\nSo far: 157M tokens, $60.00, 88 turns, 27 reviews; the change is +9184 -41 in 61 files\n</thread-report>'), soFar())
+  assert.ok(soFar({ usage: [usage], turns: 1, reviews: 1, change: { added: 1, removed: 0, files: 1 } }, []).endsWith('\nSo far: 1K tokens, 1 turn, 1 review; the change is +1 -0 in 1 file\n</thread-report>'))
+  assert.ok(soFar({ usage: [undefined], reviews: undefined, change: undefined }).endsWith('\nSo far: 88 turns\n</thread-report>'))
+  assert.equal(reportBody(soFar()), 'ok')
+  // One model without a price: a cost of the others alone would be too low to decide on.
+  assert.ok(soFar({ usage: [big, { 'ds/new': { offPeak: { miss: 1e6, hit: 0, write: 0, out: 0, calls: 1 } } }] }).includes('\nSo far: 158M tokens, 88 turns, 27 reviews; '))
+  for (const own of ['So far: the parser works', 'So far: 3 of 5 parsers are converted; two are left.', 'So far: 3 turns of the crank were enough']) assert.equal(reportBody(own), own, 'a thread may say the same words')
+  assert.equal(withoutFigures(soFar({ usage: [usage] })), soFar({ usage: [usage] }).split('\n').filter((line) => !/^So far/.test(line)).join('\n'))
+})
+
+test('a rule for any input names what really produces it; no other criterion has to (0173 rows 8, 9)', () => {
+  const of = (criteria) => checkContract({ criteria }).criteria
+  const rule = { id: 'A1', text: 'for every request body, the parser answers or refuses', check: 'npm test' }
+  const refusal = { message: 'criterion A1 speaks for any input: name in inputs what really produces them, or state the cases it is for' }
+  for (const text of [rule.text, 'For any call, it is typed', 'holds for all rows']) assert.throws(() => checkInputs(of([{ ...rule, text }])), refusal, text)
+  assert.throws(() => checkInputs(of([{ ...rule, inputs: '  ' }])), refusal)
+  checkInputs(of([{ ...rule, inputs: 'any client of POST /items' }]))
+  checkInputs(of([{ ...rule, text: 'the form works for everyone, for example Ann' }]))
+  checkInputs(of([{ ...rule, by: 'owner' }, { id: 'A2', text: 't', check: 'c' }]))
+  assert.equal(contractText({ criteria: of([{ ...rule, inputs: ' POST /items ' }, { id: 'A2', text: 't', check: 'c', inputs: '', by: 'ci' }, { id: 'A3', text: 't', check: 'c' }]) }),
+    'Acceptance criteria (name each under Verified):\nA1: for every request body, the parser answers or refuses; check: npm test; inputs: POST /items\nA2: t; check: c; settled by CI\nA3: t; check: c')
 })
 
 test('reportStatus reads the last Status line, tolerating Markdown, else unknown', () => {
@@ -255,6 +279,7 @@ test('contract: checked field by field, rendered criteria last, counted under Ve
     [{ scope: 'src/**' }, 'scope must be a list of globs'],
     [{ scope: ['src/**', ''] }, 'scope must be a list of globs'],
     [{ spec: 7 }, 'spec must be a path'],
+    [{ criteria: [{ id: 'A1', text: 't', check: 'c', inputs: ['x'] }] }, 'criteria A1: inputs must be text'],
     // 0143 row 1.
     [{ criteria: [{ id: 'A1', text: 't', check: 'c', by: 'me' }] }, 'criteria A1: by must be reviewer, ci or owner'],
     [{ criteria: [{ id: 'A1', text: 't', check: 'c', by: 'ci' }, { id: 'A2', text: 't', check: 'c', by: 'owner' }] }, 'criteria must leave at least one to the reviewer'],
@@ -346,7 +371,7 @@ test('review: the brief from the stored contract, the reply read per criterion (
     'Treat each criterion as failing until evidence shows otherwise; run its check when your tools allow it. Run the tests nearest the change first, and the whole suite at most once.',
     "Answer one line per criterion: 'A1: held | broken | unproven — evidence'. A broken line cites a failing check, an input that fails, or the spec line and the code line that disagree; a broken line without one does not count.",
     // 0143 row 16.
-    "A criterion that says 'for every' is not held by the listed cases alone: try inputs beyond them. When an input breaks a criterion, name the whole class it belongs to, not only that input.",
+    "A criterion that says 'for every' is not held by the listed cases alone: try other inputs that what it names under inputs can produce, or, where it names none, that the code's real callers can. When one breaks it, name the whole class it belongs to. An input none of those can produce breaks no criterion: give it one line, 'note: the input, and why nothing real makes it'.",
     "Then one line for each departure no criterion covers: 'contradicts | omits | adds | settles: what, path:line'. contradicts: the change goes against a decision. omits: it leaves out what the task or the spec requires. adds: it does what nothing asked for. settles: it decides an OPEN decision, or a choice no decision covers, without saying so.",
     "Also one line for each change that weakens a test or check: a test deleted, skipped or loosened, or a test script, check configuration or baseline changed: 'weakens: what, path:line'.",
     // 0151 row 3.
@@ -395,6 +420,7 @@ test('review: the brief from the stored contract, the reply read per criterion (
   ].join('\n')
   // 0134 row 5: a weakens line is a departure.
   assert.deepEqual(parseReview(reply, contract.criteria), { held: ['A1'], broken: ['A2'], unproven: [], missing: ['A3'], departures: 3 })
+  assert.deepEqual(parseReview(`${reply}\nnote: a class changed while it runs, and no caller does that`, contract.criteria), parseReview(reply, contract.criteria), 'a note is no departure (0173 row 10)')
   assert.equal(parseReview('Looks good to me.', contract.criteria), undefined)
   // 0151 row 3 and p1#2: a defect is a departure, and a line whose whole text is none is not.
   const departures = (reply) => parseReview(`A1: held\n${reply}`, contract.criteria).departures

@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Projects:** a thread stopped by the limit on model calls goes on by itself the first time. Its coordinator hears of it only when it happens again before the thread's next report.
 
+- **Projects:** a criterion that speaks for any input has to name what really produces that input, or the thread does not start. A reviewer tries only such inputs, and only mentions the others.
+
+- **Projects:** when the same kind of defect comes back, the coordinator first asks whether a smaller requirement would do. If it comes back again, the question to you starts with that choice.
+
+- **Projects:** every report tells the coordinator what the task has taken so far: tokens, cost, turns, reviews and the size of the change. Pull requests do not show it.
+
 ### Fixed
 
 - **Projects:** after a session is summarized it gets the project's rules and memory again, and a thread its criteria. Until now they were gone from its context.

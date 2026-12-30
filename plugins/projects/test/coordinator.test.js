@@ -5,7 +5,7 @@ import { mock, test } from 'node:test'
 import { GITHUB_WRITE_TOOLS } from '../host/common.js'
 import { COORDINATOR_HIDDEN_TOOLS } from '../host/values.js'
 import { apply } from '../host/index.js'
-import { CRITERIA, tmp, wait, fakeCtx } from './helpers.js'
+import { CRITERIA, tmp, until, wait, fakeCtx } from './helpers.js'
 // Threads lose session_send_message and rtk_run (0123 row 1) and GitHub's MCP write tools (0105 row 2).
 const THREAD_DENY = ['session_send_message', 'rtk_run', ...GITHUB_WRITE_TOOLS]
 
@@ -98,7 +98,7 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   const end = (sessionId, turn) => ctx.listeners['session/event']({ id: sessionId }, { type: 'turn/end', data: { turn, reason: { kind: 'completed' } } })
   await end(lone, 1)
   await end(lone, 2)
-  await wait(0)
+  await wait(100)
   assert.deepEqual(resolved, [])
   assert.equal(infos.length, 1)
   assert.match(infos[0], /shop has no coordinator/)
@@ -123,7 +123,7 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   // 0143 row 17 rewrites the security list's last item.
   const rewritten = 'never as a reminder in prose.'
   assert.ok(lists.at(-1).endsWith(rewritten))
-  lists[lists.length - 1] = `${lists.at(-1).slice(0, -1)}; one that must hold for any input says 'for every X, Y', and its test generates the inputs.`
+  lists[lists.length - 1] = `${lists.at(-1).slice(0, -1)}; one that must hold for any input says 'for every X, Y', names in inputs who can send X, and its test generates them.`
   assert.deepEqual(await Promise.all(checklist.parameters.properties.type.enum.map((type) => checklist.execute({ type }))), lists)
   assert.match(lists[0], /^## Bug fix\n1\. Reproduce it first/)
   for (const type of ['chore', 'constructor', undefined]) {
@@ -145,6 +145,8 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
     '- When a review sends back an input that fails, fix and test the whole class of inputs it stands for, not that one alone.',
     // 0152 p1: a kind that came back goes to the coordinator, from a pull request round too.
     '- When a review, a bot or CI finds a new case of a kind of defect you already fixed, do not patch it: stop with Status: blocked and name the kind, the case you fixed and the new one. Your coordinator has the whole kind worked out and sends you the design; then fix it as that says.',
+    // 0173 row 11.
+    "- A finding that needs an input your criteria's inputs cannot produce is not yours to fix: name it and the reason under Deviations, and answer the bot with that reason if you were asked to reply.",
     // 0136 row 2, in every thread; row 3 only where the folder has a check, and Shop has none.
     '- While you work, run only the tests for what you changed. Run the whole test suite at most once, after your last change.',
     '- Ask, with Status: question, only before a choice the task does not cover that is hard to undo: a persisted format, a public name, a migration. Otherwise decide.',
@@ -187,10 +189,10 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
     '',
     "A thread's task",
     "- Put the goal and the context in task: what the thread should do and why, and the files and the spec as paths, not copies. Give the rest as the spawn's fields, which Hookah writes after your task, criteria last: decisions, each with its id (D2, or a .telltale/ spec's row number), grade and value; scope, the files and folders the thread may change, as globs from the repository root; spec, the spec's absolute path; and criteria, numbered A1, A2 and on, each with the test or command that shows it, and the baseline and the target when it is a number.",
-    "- Keep it to what the thread needs: a one-file fix is a goal, one criterion and its check, and no task carries more than 30 criteria. The thread sees only the task, its contract, the project's standing rules and its memory.",
+    "- Keep it to what the thread needs: a one-file fix is a goal, one criterion and its check, and a task has seven criteria at most; split a larger one into threads that can each be accepted alone. The thread sees only the task, its contract, the project's standing rules and its memory.",
     // 0143 rows 13, 15.
     "- The reviewer settles each criterion unless you give it by: 'ci', when only the pull request's CI can show it (a coverage service, a job that cannot run here), or by: 'owner', when only the owner can judge it. The thread and the reviewer then leave it; at least one stays with the reviewer.",
-    "- Write a rule that must hold for any input as one criterion, 'for every X, Y', never as a list of cases. Its check generates inputs (a property test) or compares with what the code underneath really does, and keeps the cases already known to fail.",
+    "- Write a rule that must hold for any input as one criterion, 'for every X, Y', never as a list of cases, and name in inputs what really produces X: the callers, fields or files. A type such as Any or object is not a source. When X has no end you can name, have the caller declare what is needed instead of working it out from X. Its check generates such inputs (a property test) or compares with what the code underneath really does, and keeps the cases already known to fail.",
     '- For a bug fix, a new feature, a refactor or architecture change, a migration, performance work or a security fix, read that kind\'s list with projects_checklist before you write its criteria.',
     "- The project's check command, its configuration and baseline files, and the folder's check files are the owner's: list one in a thread's scope only when the owner asked for that change, and send back as rework any other change a thread makes to them.",
   ], [
@@ -200,9 +202,9 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
     // 0143 rows 14, 15.
     "- Not settled yet in a done report names the criteria CI or the owner still settles: read CI's from the pull request watch, ask the owner for theirs, and have both before you call the work finished.",
     // 0152 row 3: a design pass, not another patch.
-    "- When a kind of defect comes back with a new case in work a thread already fixed for it, whether a review, a bot, CI or the owner found it, stop the patching: send no fix for that case, and do not escalate yet. Have one read-only subagent work out the whole kind: every place, state and order of events it can occur in, and the one mechanism that settles them all. Write that into the spec, or into your message when there is none or it is a .telltale/ spec, ask the owner first when it goes beyond the task's scope or a LOCKED decision, and send it to the thread as one round, with a criterion 'for every X, Y' and a check as A thread's task says. If the kind comes back once more after that, ask the owner how to go on. A finding of another kind is a round of its own.",
+    "- When a kind of defect comes back with a new case in work a thread already fixed for it, whether a review, a bot, CI or the owner found it, stop the patching: send no fix for that case, and do not escalate yet. Have one read-only subagent answer in this order: who needs the behaviour the defect is in, and what real caller or data makes the case; whether dropping or narrowing the requirement, or having the caller declare something, removes the whole kind, and what that gives up; and only then every place, state and order of events it can occur in, and the one mechanism that settles them all. When nothing real makes the case, or the smaller requirement would do, ask the owner with that as the first option before any design is built. Otherwise write that into the spec, or into your message when there is none or it is a .telltale/ spec, ask the owner first when it goes beyond the task's scope or a LOCKED decision, and send it to the thread as one round, with a criterion 'for every X, Y' and a check as A thread's task says. If the kind comes back once more after that, ask the owner how to go on. The first option drops or narrows the requirement and says what that gives up; the question quotes the report's So far line; another round is an option only with the reason it would be the last. A finding of another kind is a round of its own.",
     // 0157 row 1: a state-machine test before that design.
-    "- When that kind is about state, the order of events or rollback, have a test look for its cases before that subagent starts. Ask the thread for a state-machine test: random sequences of the real operations, from as many actors as can overlap, each compared with a small model of what must be left. It uses the project's property-testing library, or a seeded random loop when there is none, must find the cases known so far, and runs thousands of sequences. Until the design comes the thread changes no other code and commits nothing; it ends with Status: blocked, the shortest failing sequence of each case, and each rule its model needed that nothing settles. Give the subagent the test's path and that report; the design settles those rules, and the round has a criterion that the test passes. When such a test exists already, have it extended with the new case instead.",
+    "- When that kind is about state, the order of events or rollback and the requirement stays, have a test look for its cases after that subagent's first two answers, before it works out the rest. Ask the thread for a state-machine test: random sequences of the real operations, from as many actors as can overlap, each compared with a small model of what must be left. It uses the project's property-testing library, or a seeded random loop when there is none, must find the cases known so far, and runs thousands of sequences. Until the design comes the thread changes no other code and commits nothing; it ends with Status: blocked, the shortest failing sequence of each case, and each rule its model needed that nothing settles. Give the subagent the test's path and that report; the design settles those rules, and the round has a criterion that the test passes. When such a test exists already, have it extended with the new case instead.",
     "- Each line under a report's Deviations is a choice the thread made for you: accept it, send it back as rework, or ask the owner when it changes a LOCKED decision or the goal. Add each one you accept to the spec's ## Log, dated, with the thread's branch; when it changes a decision, also add the decision that replaces it. For a .telltale/ spec, tell the owner instead: its files change only through telltale.",
   ]]) assert.ok(sections[1][1].text().includes(`\n${passage.join('\n')}\n`), passage[0])
   // 0150 row 4: a merge is no reason to wait, right after the line on size.
@@ -373,22 +375,22 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   await event('assistant/message', { message: { content: [{ type: 'thinking', text: 'hmm' }, { type: 'text', text: 'UI wired; tests pass.' }] } })
   await event('turn/end', { turn: 1, reason: { kind: 'completed' } })
   await event('turn/end', { turn: 1, reason: { kind: 'completed' } })
-  await wait(0)
+  await wait(100)
   const hub = live.get(coordinator.sessionId)
   assert.equal(hub.followups.length, 1, 'one wake per turn')
   assert.deepEqual(resolved, [coordinator.sessionId])
   const report = hub.followups[0]
   assert.equal(report.source.kind, 'projects-report')
-  assert.match(report.content[0].text, new RegExp(`^<thread-report session="${follow.sessionId}" project="shop" turn="1" reason="completed" status="unknown" criteria="0/1" dir="${web}" branch="hookah/shop-2">\nTask: wire the UI\n\nUI wired; tests pass\\.\n\nNo result under Verified: A1\n</thread-report>$`))
+  assert.match(report.content[0].text, new RegExp(`^<thread-report session="${follow.sessionId}" project="shop" turn="1" reason="completed" status="unknown" criteria="0/1" dir="${web}" branch="hookah/shop-2">\nTask: wire the UI\n\nUI wired; tests pass\\.\n\nNo result under Verified: A1\nSo far: 1 turn, 0 reviews\n</thread-report>$`))
   await event('turn/end', { turn: 2, reason: { kind: 'error', error: { code: 'X' } } })
-  await wait(0)
+  await until(() => hub.followups.length === 2)
   assert.equal(hub.followups.length, 2)
   assert.match(hub.followups[1].content[0].text, /reason="error"[^]*no assistant text/)
 
   // A coordinator that is not loaded is resumed through the session controller and woken there.
   live.delete(coordinator.sessionId)
   await event('turn/end', { turn: 3, reason: { kind: 'completed' } })
-  await wait(0)
+  await until(() => live.get(coordinator.sessionId)?.followups.length === 1)
   assert.deepEqual(resolved, [coordinator.sessionId, coordinator.sessionId, coordinator.sessionId])
   assert.equal(live.get(coordinator.sessionId).followups.length, 1, 'the resumed coordinator gets the report')
   assert.equal(live.get(coordinator.sessionId).storedAtWake[0][follow.sessionId].lastReportedTurn, 3, 'store.json holds the turn before the wake is sent')
@@ -403,7 +405,7 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   const [close, brief, record] = ['projects_close_thread', 'projects_review_brief', 'projects_review_record'].map(toolOf)
   await event('assistant/message', { message: { content: [{ type: 'text', text: 'Wired it.\nStatus: done\nVerified: A1 npm test passed' }] } })
   await event('turn/end', { turn: 4, reason: { kind: 'completed' } })
-  await wait(0)
+  await wait(100)
   const owes = new RegExp(`^Error: thread ${follow.sessionId} owes a review of its done report \\(turn 4\\): call projects_review_brief, start the subagent it describes, and record it with projects_review_record; archive discards the work without one$`)
   await assert.rejects(close.execute({ thread: follow.sessionId, action: 'resolve' }), owes)
   const stateOf = async () => (await (await route.resource(new Request('http://x/hookah/projects/state'))).json()).projects[0].threads.find((t) => t.sessionId === follow.sessionId)
@@ -512,23 +514,23 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   // The next done report owes a review again; a report that is not done leaves it owed; a record from a later turn ends it.
   await event('assistant/message', { message: { content: [{ type: 'text', text: 'Fixed.\nStatus: done\nVerified: A1 passed' }] } })
   await event('turn/end', { turn: 5, reason: { kind: 'completed' } })
-  await wait(0)
+  await wait(100)
   assert.equal((await stateOf()).reviewOwed, true)
   await event('assistant/message', { message: { content: [{ type: 'text', text: 'Waiting on the owner.\nStatus: blocked' }] } })
   await event('turn/end', { turn: 6, reason: { kind: 'completed' } })
-  await wait(0)
+  await wait(100)
   assert.equal((await stateOf()).reviewOwed, true)
   assert.equal((await stateOf()).lastStatus, 'blocked')
   await event('assistant/message', { message: { content: [{ type: 'text', text: 'Which port?\nStatus: question' }] } })
   await event('turn/end', { turn: 7, reason: { kind: 'completed' } })
-  await wait(0)
+  await wait(100)
   const asked = await stateOf()
   assert.deepEqual([asked.lastStatus, asked.lastReportAt >= done.lastReportAt], ['question', true])
   // 0128 p1#7: a later turn held as working, a job running, replaces the question, keeping the report's time.
   jobsOf = () => [{ status: 'running' }]
   await event('assistant/message', { message: { content: [{ type: 'text', text: 'On it.\nStatus: working' }] } })
   await event('turn/end', { turn: 8, reason: { kind: 'completed' } })
-  await wait(0)
+  await wait(100)
   jobsOf = () => []
   assert.deepEqual([(await stateOf()).lastStatus, (await stateOf()).lastReportAt], ['working', asked.lastReportAt])
   assert.equal(await record.execute({ thread: follow.sessionId, reply: 'A1: unproven — no test ran' }), 'review of hookah/shop-2 recorded: 1 unproven')
@@ -985,7 +987,8 @@ test('report discipline: mid-task turns are held; a report a crash left pending 
     await event('turn/start', { turn: n })
     await event('assistant/message', { message: { content: [{ type: 'text', text }] } })
     await event('turn/end', { turn: n, reason: { kind: 'completed' } })
-    await wait(0)
+    // git is asked for the size of the change (0173 row 16).
+    await wait(100)
   }
   // What is on disk now; the store writes lazily, and flushes when it records a reported turn.
   const stored = () => { try { return JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).threads[thread] ?? {} } catch { return {} } }
@@ -1025,7 +1028,7 @@ test('report discipline: mid-task turns are held; a report a crash left pending 
   assert.equal(stored().heldTurn, 5)
   ctx = fakeCtx(services())
   apply(ctx, { root })
-  await wait(0)
+  await wait(100)
   // An unowned job, which DSH lists to every caller, starts no turn of the thread's (0141 p1#2).
   jobs = [{ status: 'failed' }, { status: 'running', owner: undefined }, { status: 'running', attached: true }]
   await turn(6, 'Committed; waiting for your grant.\nStatus: working')
@@ -1050,8 +1053,8 @@ test('report discipline: mid-task turns are held; a report a crash left pending 
   reads.length = 0
   ctx = fakeCtx(services())
   apply(ctx, { root })
-  await wait(0)
-  await wait(0)
+  await wait(100)
+  await wait(100)
   assert.deepEqual(live.get(hubId)?.followups.map((m) => [m.id, m.content[0].text, m.source.kind]), [[lost.id, lost.text, 'projects-report']], 'sent once, with its own id')
   assert.deepEqual(live.get(hubId).steered, [lost.id], '0153 row 1: sent again the same way')
   assert.deepEqual(reads, [[hubId, undefined]], 'one page: its records predate the report')
@@ -1068,8 +1071,8 @@ test('report discipline: mid-task turns are held; a report a crash left pending 
   reads.length = 0
   ctx = fakeCtx(services())
   apply(ctx, { root })
-  await wait(0)
-  await wait(0)
+  await wait(100)
+  await wait(100)
   assert.equal(live.get(hubId).followups.length, 0, 'never twice (0102 row 2)')
   assert.equal(JSON.parse(readFileSync(file, 'utf8')).threads[thread].pendingReport, undefined)
   assert.deepEqual(reads, [[hubId, undefined], [hubId, 9]], 'paged back to the report')
@@ -1087,14 +1090,14 @@ test('report discipline: mid-task turns are held; a report a crash left pending 
   }
   resolveError = new Error('gone')
   restart({ ...lost, id: `${lost.id}-a` })
-  await wait(0)
-  await wait(0)
+  await wait(100)
+  await wait(100)
   assert.equal(JSON.parse(readFileSync(file, 'utf8')).threads[thread].pendingReport, undefined, 'a failed resend is not retried')
   resolveError = undefined
   hubArchive.push(hubId)
   restart({ ...lost, id: `${lost.id}-b` })
-  await wait(0)
-  await wait(0)
+  await wait(100)
+  await wait(100)
   assert.equal(live.get(hubId).followups.length, 0, 'an archived coordinator gets nothing')
   assert.equal(JSON.parse(readFileSync(file, 'utf8')).threads[thread].pendingReport, undefined)
   hubArchive.length = 0

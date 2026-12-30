@@ -446,7 +446,7 @@ async function reviewBench(more = {}) {
     await wait(150)
   }
   const reports = (id) => hub.followups.filter((m) => m.source.kind === 'projects-report').map((m) => m.content[0].text).filter((t) => t.includes(`session="${id}"`))
-  const reviewOf = (text) => /\n\n(Review: [^]*?)(?:\n\n|\nUsage|\n<\/thread-report>)/.exec(text)?.[1]
+  const reviewOf = (text) => /\n\n(Review: [^]*?)(?:\n\n|\nUsage|\nSo far|\n<\/thread-report>)/.exec(text)?.[1]
   const store = async () => { await wait(300); return JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')) }
 
   const post = async (path, body) => {
@@ -485,6 +485,7 @@ test('Hookah reviews a done thread itself and sends its report once, with the ve
   const saved = join(home, 'reviews', `${a}.reply.md`)
   assert.equal(readFileSync(saved, 'utf8'), `${reply}\n`)
   assert.equal(reports(a).length, 1)
+  assert.match(reports(a)[0], /\nSo far: 1 turn, 1 review; the change is \+0 -0 in 0 files\n<\/thread-report>$/)
   assert.equal(reviewOf(reports(a)[0]), `Review: 1 held (A1), 1 broken, 1 departure.\nA2: broken — fails on []\nomits: the README, README.md:4\nFull reply: ${saved}`)
   const after = await store()
   assert.deepEqual([after.threads[a].review.turn, after.threads[a].review.broken, after.threads[a].pendingReport, after.threads[a].lastReport === reports(a)[0], after.projects.dot.stats.reviews], [1, ['A2'], undefined, true, 1])

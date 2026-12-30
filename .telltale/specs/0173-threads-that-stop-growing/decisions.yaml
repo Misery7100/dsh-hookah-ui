@@ -179,6 +179,36 @@ decisions:
   text: |-
     The word after the first step cap comes after a summary when the thread is past the context limit, with COMPACTED_LINE before it. The hint of the step cap in Settings reads 'The first time it goes on by itself, the next time its coordinator decides. 0 for no limit.'
   from: p1#9
+- id: 29
+  grade: ASSUMED
+  text: |-
+    The So far line counts the task's whole chain of escalations: tokens and cost of their ledgers, turns reported, reviews, and git diff --numstat from the first thread's base commit, tracked files only. A figure that is not known is left out: no cost without a price, no reviews for a thread reviewed before the count began, no change when git fails. The opened row and the pull request's body leave the line out, as they do the usage line.
+  from: p2#2
+- id: 30
+  grade: ASSUMED
+  text: |-
+    The review test uses six past reviews of threads with such criteria: three whose only findings came from classes nothing real makes, three with real defects. Each is reviewed twice with the brief before row 10 and twice with it and named inputs, 24 reviews, on copies of the code and under names that do not tell the two apart. Row 10 stays if the three real defects are found no less often and the three others are broken less often. The owner starts the runs in their own dsh, as in 0151.
+  from: p2#3
+- id: 31
+  grade: ASSUMED
+  text: |-
+    The review brief's line reads: "A criterion that says 'for every' is not held by the listed cases alone: try other inputs that what it names under inputs can produce, or, where it names none, that the code's real callers can. When one breaks it, name the whole class it belongs to. An input none of those can produce breaks no criterion: give it one line, 'note: the input, and why nothing real makes it'."
+  from: p2#4
+- id: 32
+  grade: ASSUMED
+  text: |-
+    0157 row 1's line begins "- When that kind is about state, the order of events or rollback and the requirement stays, have a test look for its cases after that subagent's first two answers, before it works out the rest." The rest of it is as it was.
+  from: p2#5
+- id: 33
+  grade: ASSUMED
+  text: |-
+    A queued start with such a criterion leaves the queue and its coordinator is told why. The security checklist's last item ends "one that must hold for any input says 'for every X, Y', names in inputs who can send X, and its test generates them."
+  from: p2#6
+- id: 34
+  grade: ASSUMED
+  text: |-
+    In a pull request round a finding whose input the criteria's inputs cannot produce is answered on the pull request with that reason, and the coordinator is not woken for it; it reads it in the thread's next report that is not a round.
+  from: p2#7
 declined:
 - from: p1#2
   at: "2026-12-30T12:35:48Z"

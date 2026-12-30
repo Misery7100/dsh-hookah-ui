@@ -41,6 +41,7 @@ async function bench() {
     },
     sessionController: { resolveAgent: async (id) => ({ agent: live.get(id) ?? newAgent(id) }), events: async () => ({ records: b.log.map((event) => ({ event })), hasMore: false }) },
     workspaceRegistry: { get archivedSessionIds() { return b.archived }, create: async () => ({ attachSession: async () => {} }) },
+    modelController: { catalog: async () => ({ groups: [{ id: 'p', models: [{ id: 'm' }] }] }) },
     tools: {},
     shell: { resolve: (request) => request, execute: async () => ({ result: async () => ({ exitCode: b.exits.shift(), stdout: { text: '' }, stderr: { text: '' } }) }) },
     worktrees: { create: async (_a, { name }) => ({ path: `/w/${name}`, branch: name, baseCommit: 'd'.repeat(40), repositoryRoot: repo }) },
@@ -277,5 +278,29 @@ test('a check that failed before the stop and passes after it is no first-try pa
   await b.end(3, { kind: 'completed' })
   await until(() => b.reports().length === 2)
   assert.equal((await b.stats()).firstTryPasses, 1)
+  b.ctx.dispose()
+})
+
+test('an older thread: its rule for any input is refused when it is escalated, and the totals cover the whole task (0173 rows 9, 16)', async () => {
+  const b = await bench()
+  await b.thread()
+  b.ctx.dispose()
+  // As a version before these rows left it: a rule without inputs, and a review nobody counted.
+  const file = join(b.root, 'store.json'), store = JSON.parse(readFileSync(file, 'utf8')), old = store.threads[b.mine]
+  old.contract = { criteria: [{ id: 'A1', text: 'for every request, it answers', check: 'npm test' }] }
+  old.review = { at: 1, turn: 1, held: [], broken: ['A1'], unproven: [], missing: [], departures: 0 }
+  old.lastReportedTurn = 4
+  old.usage = { 'p/m': { offPeak: { miss: 2e6, hit: 0, write: 0, out: 0, calls: 1 } } }
+  writeFileSync(file, JSON.stringify(store))
+  b.start()
+  await wait(50)
+  const spawn = (args) => b.tool('projects_spawn_thread').execute({ task: 'again', escalates: 'hookah/dot-1', provider: 'p', model: 'm', ...args }, { agent: b.live.get(b.hub), signal: new AbortController().signal })
+  await assert.rejects(spawn({}), /^Error: criterion A1 speaks for any input: /)
+  await spawn({ criteria: CRITERIA })
+  const next = [...b.live.keys()].at(-1), event = (type, data) => b.ctx.listeners['session/event']({ id: next }, { type, data })
+  await event('assistant/message', { message: { content: [{ type: 'text', text: 'Status: blocked' }] } })
+  await event('turn/end', { turn: 3, reason: { kind: 'completed' } })
+  await until(() => b.reports().length === 1)
+  assert.match(b.reports()[0].content[0].text, /\nSo far: 2M tokens, 7 turns\n<\/thread-report>$/)
   b.ctx.dispose()
 })

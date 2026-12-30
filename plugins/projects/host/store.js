@@ -525,7 +525,7 @@ export function reportText(report, summary, max) {
   const stopped = report.stepCap === undefined ? '' : `Stopped: the step cap of ${report.stepCap} model calls in one turn\n`
   // An earlier review that stands for this report (0137 row 5).
   const review = report.reviewLine === undefined ? '' : `\n\n${report.reviewLine}`
-  return `<thread-report ${head}>\n${stopped}Task: ${prTitle(report.task)}\n\n${body}${unnamed}${verdict}${review}${usageLine(report.usage, report.prices)}\n</thread-report>`
+  return `<thread-report ${head}>\n${stopped}Task: ${prTitle(report.task)}\n\n${body}${unnamed}${verdict}${review}${usageLine(report.usage, report.prices)}${soFarLine(report.soFar, report.prices)}\n</thread-report>`
 }
 
 /**
@@ -569,7 +569,8 @@ export function reviewBrief(thread, ran, last, rules = '') {
           `Treat each criterion as failing until evidence shows otherwise; run its check when your tools allow it. ${targeted}`,
           "Answer one line per criterion: 'A1: held | broken | unproven — evidence'. A broken line cites a failing check, an input that fails, or the spec line and the code line that disagree; a broken line without one does not count.",
           ...(contract.criteria.some((c) => c.by !== undefined) ? ['Give no verdict on a criterion settled by CI or the owner, unless you can show it broken.'] : []),
-          "A criterion that says 'for every' is not held by the listed cases alone: try inputs beyond them. When an input breaks a criterion, name the whole class it belongs to, not only that input.",
+          // Without the bound, reviewers of one contract tried classes changed at runtime for ten rounds (0173 row 10).
+          "A criterion that says 'for every' is not held by the listed cases alone: try other inputs that what it names under inputs can produce, or, where it names none, that the code's real callers can. When one breaks it, name the whole class it belongs to. An input none of those can produce breaks no criterion: give it one line, 'note: the input, and why nothing real makes it'.",
         ]),
     `${contract === undefined ? 'Answer one line for each departure from the task' : 'Then one line for each departure no criterion covers'}: 'contradicts | omits | adds | settles: what, path:line'. contradicts: the change goes against a decision. omits: it leaves out what the task or the spec requires. adds: it does what nothing asked for. settles: it decides an OPEN decision, or a choice no decision covers, without saying so.`,
     "Also one line for each change that weakens a test or check: a test deleted, skipped or loosened, or a test script, check configuration or baseline changed: 'weakens: what, path:line'.",
@@ -735,11 +736,18 @@ export function checkContract({ spec, decisions, scope, criteria }) {
     contract.criteria = items(criteria, 'criteria', (c, id) => {
       if (!filled(c.text) || !filled(c.check)) throw new Error(`criteria ${id} needs text and a check`)
       if (![undefined, '', 'reviewer', 'ci', 'owner'].includes(c.by)) throw new Error(`criteria ${id}: by must be reviewer, ci or owner`)
-      return { id, text: c.text.trim(), check: c.check.trim(), ...(c.by === 'ci' || c.by === 'owner' ? { by: c.by } : {}) }
+      if (c.inputs !== undefined && typeof c.inputs !== 'string') throw new Error(`criteria ${id}: inputs must be text`)
+      return { id, text: c.text.trim(), check: c.check.trim(), ...(filled(c.inputs) ? { inputs: c.inputs.trim() } : {}), ...(c.by === 'ci' || c.by === 'owner' ? { by: c.by } : {}) }
     })
     if (contract.criteria.every((c) => c.by !== undefined)) throw new Error('criteria must leave at least one to the reviewer')
   }
   return Object.keys(contract).length === 0 ? undefined : contract
+}
+
+/** Refuses a rule for any input that does not say which inputs are real: no change can be shown to meet it (0173 row 9). */
+export function checkInputs(criteria) {
+  const open = criteria.find((c) => c.by === undefined && c.inputs === undefined && /\bfor (every|any|all)\b/i.test(c.text))
+  if (open !== undefined) throw new Error(`criterion ${open.id} speaks for any input: name in inputs what really produces them, or state the cases it is for`)
 }
 
 const filled = (value) => typeof value === 'string' && value.trim() !== ''
@@ -766,7 +774,7 @@ export function contractText(contract) {
     contract.decisions?.length ? ['Decisions:', ...contract.decisions.map((d) => `${d.id} ${d.grade}: ${d.text}`)].join('\n') : '',
     contract.scope?.length ? `Change only: ${contract.scope.join(', ')}` : '',
     contract.spec ? `Spec: ${contract.spec}` : '',
-    contract.criteria?.length ? ['Acceptance criteria (name each under Verified):', ...contract.criteria.map((c) => `${c.id}: ${c.text}; check: ${c.check}${c.by === undefined ? '' : `; settled by ${SETTLERS[c.by]}`}`)].join('\n') : '',
+    contract.criteria?.length ? ['Acceptance criteria (name each under Verified):', ...contract.criteria.map((c) => `${c.id}: ${c.text}; check: ${c.check}${c.inputs === undefined ? '' : `; inputs: ${c.inputs}`}${c.by === undefined ? '' : `; settled by ${SETTLERS[c.by]}`}`)].join('\n') : '',
   ].filter(Boolean).join('\n')
 }
 
@@ -783,6 +791,27 @@ function usageLine(delta, prices) {
   if (uncached + hit + out === 0) return ''
   const { cost } = usageCost(prices, delta)
   return `\nUsage since the last report: ${uncached} uncached, ${hit} cached, ${out} out${cost === undefined ? '' : `, $${cost.toFixed(4)}`}`
+}
+
+/** 157M, 5.6M or 160K. */
+export const inTokens = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0).replace(/\.0$/, '')}M` : `${Math.round(n / 1000)}K`)
+/** Every token some ledgers count: sent, from the cache or not, and received. */
+export const allTokens = (...ledgers) => ledgers.flatMap((ledger) => Object.values(ledger ?? {}).flatMap((periods) => Object.values(periods)))
+  .reduce((sum, b) => sum + b.miss + b.hit + b.write + b.out, 0)
+
+// The line below as it can read, so that a thread's own words that begin the same stay.
+const SO_FAR = /^So far: (?:[\d.]+[MK] tokens, (?:\$[\d.]+, )?)?\d+ turns?(?:, \d+ reviews?)?(?:; the change is \+\d+ -\d+ in \d+ files?)?$/
+/** A report without what the work has cost: for a thread, whose words reach commits and pull requests. */
+export const withoutFigures = (text) => text.split('\n').filter((line) => !SO_FAR.test(line) && !line.startsWith('Usage since the last report: ')).join('\n')
+
+/** What the task has taken since it began, for whoever weighs one more round (0173 row 16); a figure not known is left out. */
+function soFarLine(soFar, prices) {
+  if (soFar === undefined) return ''
+  const { usage, turns, reviews, change } = soFar
+  const { cost } = usageCost(prices, ...usage)
+  const tokens = allTokens(...usage), many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`
+  const figures = [tokens > 0 && `${inTokens(tokens)} tokens`, tokens > 0 && cost !== undefined && `$${cost.toFixed(2)}`, many(turns, 'turn'), reviews !== undefined && many(reviews, 'review')].filter(Boolean).join(', ')
+  return `\nSo far: ${figures}${change === undefined ? '' : `; the change is +${change.added} -${change.removed} in ${many(change.files, 'file')}`}`
 }
 
 /** A summary cut to `max`, keeping its report block whole: the prose before the last Status line is what gives way. */
@@ -806,7 +835,7 @@ const STATUS_LINE = /^[ \t]*(?:[-*>][ \t]+)?[*_]{0,2}Status:[*_]{0,2}[ \t]*[*_`]
  */
 export function reportBody(text) {
   const lines = String(text ?? '').split('\n')
-    .filter((line) => !/^<\/?thread-report\b/.test(line) && !new RegExp(STATUS_LINE.source, 'i').test(line) && !/^(No result under Verified|Not named under Verified|Usage since the last report): /.test(line))
+    .filter((line) => !/^<\/?thread-report\b/.test(line) && !new RegExp(STATUS_LINE.source, 'i').test(line) && !/^(No result under Verified|Not named under Verified|Usage since the last report): /.test(line) && !SO_FAR.test(line))
   const task = lines.findIndex((line) => line.startsWith('Task: '))
   return lines.filter((_, i) => i !== task).join('\n').replace(/\n\s*\n(\s*\n)+/g, '\n\n').trim()
 }

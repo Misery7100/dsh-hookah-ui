@@ -120,6 +120,9 @@ export function reports(app) {
       app.catchUp(sessionId).then(() => app.alertRunaway(sessionId, thread))
       return
     }
+    const chain = app.chainOf(thread)
+    // Before the usage read and the checks below, which hold only for what has not changed since.
+    const change = await changeOf(sessionId, thread, chain.at(-1).baseCommit)
     // The usage read is whole: the thread's and its subagents' folds, and any recount, even one begun meanwhile, are done (0106 row 10).
     for (let seen = -1; seen !== app.generation;) {
       seen = app.generation
@@ -135,9 +138,14 @@ export function reports(app) {
     const carried = carrying !== undefined && carrying.review === thread.review ? carrying.line : undefined
     if (turn <= (thread.lastReportedTurn ?? 0)) return
     const used = thread.unreported
+    // Read as it is said: the review may come before the report goes out.
+    const soFar = () => ({
+      usage: chain.map((t) => t.usage), change, turns: chain.slice(1).reduce((sum, t) => sum + (t.lastReportedTurn ?? 0), turn),
+      reviews: chain.some((t) => t.review !== undefined && t.reviews === undefined) ? undefined : chain.reduce((sum, t) => sum + (t.reviews ?? 0), 0),
+    })
     const say = (reviewLine) => reportText({
       sessionId, projectId: project.id, turn, reason: reason?.kind ?? String(reason), dir: thread.dir, branch: thread.branch, task: thread.title ?? thread.task, check, contract: thread.contract,
-      outside, usage: used, prices: store.data.prices, stepCap, reviewLine,
+      outside, usage: used, prices: store.data.prices, stepCap, reviewLine, soFar: soFar(),
     }, summary, cfg.wakeSummaryChars)
     const text = say(carried)
     // Counted once, when the report is recorded, as a review is owed (0122 rows 8, 16): a re-send never counts again.
@@ -242,6 +250,20 @@ export function reports(app) {
       return (await changedFiles(thread)).filter((file) => !matchesAny(file, thread.contract.scope))
     } catch (error) {
       ctx.logger?.warn?.(`hookah-projects: scope of ${sessionId} not checked: ${error?.message ?? error}`)
+    }
+  }
+
+  /** How large the task's change is since `base`: lines added and removed, and files. Undefined when git cannot say. */
+  async function changeOf(sessionId, thread, base) {
+    if (base === undefined) return undefined
+    try {
+      const { stdout } = await app.git('git', ['-C', thread.worktree, 'diff', '--numstat', '--no-renames', '-z', base], { timeout: 5000 })
+      const rows = stdout.split('\0').filter(Boolean).map((row) => row.split('\t'))
+      // A binary file has a dash for both.
+      const sum = (at) => rows.reduce((total, row) => total + (Number(row[at]) || 0), 0)
+      return { added: sum(0), removed: sum(1), files: rows.length }
+    } catch (error) {
+      ctx.logger?.warn?.(`hookah-projects: size of the change of ${sessionId} not read: ${error?.message ?? error}`)
     }
   }
 

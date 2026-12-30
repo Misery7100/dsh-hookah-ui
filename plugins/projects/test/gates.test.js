@@ -80,7 +80,7 @@ test('done gate: the owner\'s check runs in the worktree when a thread reports d
   const worktree = `/w/hookah/dot-1`
   const say = (text) => ctx.listeners['session/event']({ id: thread }, { type: 'assistant/message', data: { message: { content: [{ type: 'text', text }] } } })
   const stopping = (turn, signal = new AbortController().signal) => ctx.listeners['agent/turn-stopping']({ agent, turn, signal })
-  const end = async (turn) => { await ctx.listeners['session/event']({ id: thread }, { type: 'turn/end', data: { turn, reason: { kind: 'completed' } } }); await wait(0) }
+  const end = async (turn) => { await ctx.listeners['session/event']({ id: thread }, { type: 'turn/end', data: { turn, reason: { kind: 'completed' } } }); await wait(100) }
   const out = (exitCode, extra = {}) => ({ exitCode, signal: null, timedOut: false, aborted: false, timeoutMs: 600000, stdout: { text: 'ok 1\nnot ok 2' }, stderr: { text: '' }, ...extra })
 
   // Turn 1: three failures. Two go back into the turn; the third is reported; a fourth stop runs nothing (rows 3, 5).
@@ -108,7 +108,7 @@ test('done gate: the owner\'s check runs in the worktree when a thread reports d
   await end(1)
   const report1 = hub.followups.at(-1).content[0].text
   assert.match(report1, /status="done" check="failed" dir=/)
-  assert.match(report1, /\n\nCheck failed: npm test\n\[exit code: 2\]\nFailing lines:\nok 1\nnot ok 2\nLast lines:\nok 1\nnot ok 2\n<\/thread-report>$/)
+  assert.match(report1, /\n\nCheck failed: npm test\n\[exit code: 2\]\nFailing lines:\nok 1\nnot ok 2\nLast lines:\nok 1\nnot ok 2\nSo far: 1 turn, 0 reviews\n<\/thread-report>$/)
   assert.deepEqual((await state()).threads[0].check.exitCode, 2)
 
   // Turn 2: a pass steers nothing and reports passed; other statuses and other agents run nothing.
@@ -145,7 +145,7 @@ test('done gate: the owner\'s check runs in the worktree when a thread reports d
   await say('Status: done')
   await stopping(5)
   await end(5)
-  assert.match(hub.followups.at(-1).content[0].text, /check="not-run"[^]*\n\nCheck not run: no shell service\n<\/thread-report>$/)
+  assert.match(hub.followups.at(-1).content[0].text, /check="not-run"[^]*\n\nCheck not run: no shell service\nSo far: [^\n]*\n<\/thread-report>$/)
   assert.equal((await state()).threads[0].check.exitCode, null, 'the timed-out run is still the last result')
   services.shell = shell
 
@@ -154,7 +154,7 @@ test('done gate: the owner\'s check runs in the worktree when a thread reports d
   await say('Status: done')
   await stopping(6)
   await end(6)
-  assert.match(hub.followups.at(-1).content[0].text, /\n\nCheck not run: sandbox refused\n<\/thread-report>$/)
+  assert.match(hub.followups.at(-1).content[0].text, /\n\nCheck not run: sandbox refused\nSo far: [^\n]*\n<\/thread-report>$/)
   services.shell = shell
   results.push(out(null, { signal: 'SIGKILL', stdout: { text: 'x'.repeat(2500) }, stderr: { text: 'y'.repeat(2500) } }))
   await say('Status: done')
@@ -170,7 +170,7 @@ test('done gate: the owner\'s check runs in the worktree when a thread reports d
   const contracted = (await spawnTool.execute({ dir: repoA, title: 'build it', task: 'build it', criteria: CRITERIA }, { agent: hub })).split(' ')[1]
   const sayTo = (text) => ctx.listeners['session/event']({ id: contracted }, { type: 'assistant/message', data: { message: { content: [{ type: 'text', text }] } } })
   const stopAt = (turn) => ctx.listeners['agent/turn-stopping']({ agent: live.get(contracted), turn, signal: new AbortController().signal })
-  const endAt = async (turn) => { await ctx.listeners['session/event']({ id: contracted }, { type: 'turn/end', data: { turn, reason: { kind: 'completed' } } }); await wait(0) }
+  const endAt = async (turn) => { await ctx.listeners['session/event']({ id: contracted }, { type: 'turn/end', data: { turn, reason: { kind: 'completed' } } }); await wait(100) }
   const owed = async () => (await state()).threads.find((t) => t.sessionId === contracted).reviewOwed
   results.push(out(1), out(1), out(1))
   for (let i = 0; i < 3; i++) { await sayTo('Status: done\nVerified: A1 failed'); await stopAt(1) }
@@ -199,7 +199,7 @@ test('done gate: the owner\'s check runs in the worktree when a thread reports d
   await ctx.listeners['session/event']({ id: discarded }, { type: 'assistant/message', data: { message: { content: [{ type: 'text', text: 'Status: done' }] } } })
   await ctx.listeners['agent/turn-stopping']({ agent: live.get(discarded), turn: 1, signal: new AbortController().signal })
   await ctx.listeners['session/event']({ id: discarded }, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } })
-  await wait(0)
+  await wait(100)
   const closeTool = tools.find(([id, t]) => id === hub.id && t.name === 'projects_close_thread')[1]
   await assert.rejects(closeTool.execute({ thread: discarded, action: 'resolve' }), /owes a review/)
   assert.match(await closeTool.execute({ thread: discarded, action: 'archive' }), /archived/)
@@ -274,13 +274,13 @@ test('a re-send at start leaves alone a report a live wake is still sending', as
   const thread = (await run('thread dot build')).text.split(' ')[1]
   slow = true
   await ctx.listeners['session/event']({ id: thread }, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } })
-  await wait(0)
+  await wait(100)
   const resend = injected.find(([names]) => names.includes('sessionController') && names.includes('workspaceRegistry'))[1]
   resend(ctx)
-  await wait(0)
+  await wait(100)
   release()
-  await wait(0)
-  await wait(0)
+  await wait(100)
+  await wait(100)
   assert.equal(hub.followups.length, 1, 'the report arrives once (0102 row 2)')
   ctx.dispose()
 })
@@ -581,8 +581,9 @@ test('scope: a done report names the files a thread changed outside its scope, t
   assert.equal((await run('project coordinator dot')).kind, 'success')
   const hub = live.get([...live.keys()][0])
   const spawn = tools.find(([id, t]) => id === hub.id && t.name === 'projects_spawn_thread')[1]
-  const report = async (turn, scope, text = 'Status: done\nVerified: A1 passed') => {
-    const thread = (await spawn.execute({ dir: repo, title: 'edit src', task: 'edit src', criteria: CRITERIA, ...(scope === undefined ? {} : { scope }) }, { agent: hub })).split(' ')[1]
+  let last
+  const report = async (turn, scope, text = 'Status: done\nVerified: A1 passed', given = {}) => {
+    const thread = last = (await spawn.execute({ dir: repo, title: 'edit src', task: 'edit src', criteria: CRITERIA, ...(scope === undefined ? {} : { scope }), ...given }, { agent: hub })).split(' ')[1]
     await ctx.listeners['session/event']({ id: thread }, { type: 'assistant/message', data: { message: { content: [{ type: 'text', text }] } } })
     await ctx.listeners['session/event']({ id: thread }, { type: 'turn/end', data: { turn, reason: { kind: 'completed' } } })
     await wait(100)
@@ -610,6 +611,8 @@ test('scope: a done report names the files a thread changed outside its scope, t
   const text = await report(1, ['src/**'])
   assert.match(text, /status="done" criteria="1\/1" scope="4 outside" dir=/)
   assert.match(text, /\n\nChanged outside scope: README\.md, docs\/x\.md, notes\.txt, vendor\/\n/)
+  // 0173 row 16: tracked files, since the commit the thread began at.
+  assert.match(text, /\nSo far: 1 turn, 0 reviews; the change is \+3 -2 in 3 files\n<\/thread-report>$/)
   // A nested glob: only test files anywhere under src are inside.
   const nested = await report(1, ['src/**/*.test.js', 'docs/*.md'])
   assert.match(nested, /scope="7 outside"/)

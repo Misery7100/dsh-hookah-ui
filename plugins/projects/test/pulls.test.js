@@ -515,9 +515,9 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
     const reportedAt = (await thread(a)).lastReportAt
     commit('fix.txt')
     await say(a, 'Fixed.\nReplies:\n- [R1] renamed it\n- [R1] again\n[R7] not a thread\nStatus: done')
-    assert.equal((await thread(a)).state, 'resolved')
     // Replies go out after the push returns.
     await until(async () => replies.length === 1)
+    assert.equal((await thread(a)).state, 'resolved')
     assert.equal(gh.pushes().length, pushed + 1)
     assert.equal(sh(origin, 'rev-parse', branch), sh(repo, 'rev-parse', branch))
     assert.deepEqual(replies, [{ headSha: sh(repo, 'rev-parse', branch), kind: 'reply', thread: 'PRRT_long1', body: 'Hookah (thread hookah/dot-1): renamed it', pending: false }])

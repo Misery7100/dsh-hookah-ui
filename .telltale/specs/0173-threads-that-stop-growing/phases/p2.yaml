@@ -1,0 +1,121 @@
+# telltale: the log of phase 2 of spec 0173: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 173
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-30T12:36:05Z"
+  plan: |-
+    Files: plugins/projects/host/store.js (row 8 contractText and checkContract, row 9 the refusal on the merged contract, row 10 the review line, row 16 the So far line in reportText), threads.js (rows 8-9: the spawn tool's field and the check after an escalation's merge), prompts.js (rows 11-15), reports.js (row 16: totals over the chain, numstat), reviews.js (a count of reviews per thread for row 16), tests, CHANGELOG. Row 22 settled by the owner's yes: the review test runs, on forze reviews that had 'for every' criteria, since the 12 cases of 0151 have none. Not settled by the spec: how a count of reviews is kept for a thread that began before; what the figures show when a thread was escalated.
+- n: 2
+  decision: 16
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T12:46:50Z"
+  attempt: 1
+  claim: |-
+    the spec did not say what the line shows for a thread reviewed before the count began, nor where else a report's text goes
+  evidence: plugins/projects/host/reports.js
+  action: departed
+  proposal: |-
+    ASSUMED: The So far line counts the task's whole chain of escalations: tokens and cost of their ledgers, turns reported, reviews, and git diff --numstat from the first thread's base commit, tracked files only. A figure that is not known is left out: no cost without a price, no reviews for a thread reviewed before the count began, no change when git fails. The opened row and the pull request's body leave the line out, as they do the usage line.
+  options:
+  - |-
+    Count reviews from zero for older threads: a wrong number for the threads that matter most
+  - "Leave the line in the pull request: the owner's spending would be public"
+  lean: Leave out what is not known, and keep it from the pull request
+- n: 3
+  decision: 22
+  grade: OPEN
+  class: discovery
+  at: "2026-12-30T12:46:50Z"
+  attempt: 1
+  claim: |-
+    none of the 12 changes of 0151 has a criterion that says 'for every', so replaying them could not show what row 10 changes
+  evidence: ".telltale/specs/0173-threads-that-stop-growing/design.md:100-110"
+  action: decided
+  proposal: |-
+    ASSUMED: The review test uses six past reviews of threads with such criteria: three whose only findings came from classes nothing real makes, three with real defects. Each is reviewed twice with the brief before row 10 and twice with it and named inputs, 24 reviews, on copies of the code and under names that do not tell the two apart. Row 10 stays if the three real defects are found no less often and the three others are broken less often. The owner starts the runs in their own dsh, as in 0151.
+  options:
+  - "Replay 0151's twelve: no case has the kind of criterion"
+  lean: Six cases that have it
+- n: 4
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T12:53:39Z"
+  attempt: 1
+  claim: |-
+    a contract from before row 8 may hold a rule for any input with no inputs, and then nothing at all would break it
+  evidence: plugins/projects/host/store.js:573
+  action: departed
+  proposal: |-
+    ASSUMED: The review brief's line reads: "A criterion that says 'for every' is not held by the listed cases alone: try other inputs that what it names under inputs can produce, or, where it names none, that the code's real callers can. When one breaks it, name the whole class it belongs to. An input none of those can produce breaks no criterion: give it one line, 'note: the input, and why nothing real makes it'."
+  options:
+  - "The old line for such contracts: two texts to keep"
+  lean: One line for both
+- n: 5
+  decision: 14
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T12:53:39Z"
+  attempt: 1
+  claim: |-
+    0157's line had a test with thousands of sequences built before anyone asked whether the behaviour is needed
+  evidence: plugins/projects/host/prompts.js:66
+  action: departed
+  proposal: |-
+    ASSUMED: 0157 row 1's line begins "- When that kind is about state, the order of events or rollback and the requirement stays, have a test look for its cases after that subagent's first two answers, before it works out the rest." The rest of it is as it was.
+  options:
+  - |-
+    Leave it before the subagent starts: the costly work comes before the question of need
+  lean: After the first two answers
+- n: 6
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T12:53:39Z"
+  attempt: 1
+  claim: |-
+    the check runs where a thread starts, so a start queued by an older version is refused when its time comes, and the security checklist told coordinators to write what the tool now refuses
+  evidence: plugins/projects/host/threads.js:298-304
+  action: departed
+  proposal: |-
+    ASSUMED: A queued start with such a criterion leaves the queue and its coordinator is told why. The security checklist's last item ends "one that must hold for any input says 'for every X, Y', names in inputs who can send X, and its test generates them."
+  options:
+  - "Let queued ones through: they start work that cannot be shown to be done"
+  lean: Refuse and tell
+- n: 7
+  decision: 11
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T12:53:39Z"
+  attempt: 1
+  claim: |-
+    a pull request round that ends done wakes no coordinator, so a finding left alone there is told to the bot only
+  evidence: plugins/projects/host/reports.js:91
+  action: departed
+  proposal: |-
+    ASSUMED: In a pull request round a finding whose input the criteria's inputs cannot produce is answered on the pull request with that reason, and the coordinator is not woken for it; it reads it in the thread's next report that is not a round.
+  options:
+  - |-
+    End the round with question: each such finding would wake the coordinator
+  lean: The answer on the pull request is enough
+- n: 8
+  at: "2026-12-30T12:53:39Z"
+  note: |-
+    Row 16: the current thread counts dsh's turn number, held and stopped turns among them; earlier threads of the chain count to their last reported turn. An escalation's handoff leaves out both lines with figures. Row 14: 'Otherwise' joins the quoted text to the rest of 0152 row 3.
+- n: 9
+  at: "2026-12-30T12:53:52Z"
+  review: "15 findings: 11 fixed, 4 logged (p2#6-8), 1 already logged (p2#3)"
+- n: 10
+  decision: 19
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T12:53:52Z"
+  attempt: 1
+  claim: |-
+    phase 2 touched the same files for contracts, briefs and reports only; no limit on tokens and nothing that lifts one is in it
+  evidence: plugins/projects/host/threads.js
+  action: decided
