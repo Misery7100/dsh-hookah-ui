@@ -1,0 +1,18 @@
+# telltale: the log of spec 0173 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 173
+phase: 0
+entries:
+- n: 1
+  decision: 30
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-30T18:32:20Z"
+  attempt: 1
+  claim: |-
+    The review test ran on dsh 0.4 with subagents, as it has no workflow tool. Far-fetched inputs failed a criterion in 4 of 6 reviews with the old brief and 0 of 6 with the new one. Two of the three real-defect cases leaked their answer through the project's spec log, so they were run again with that log and later commits left out: the known defect was found in 0 of 6 clean reviews with either brief. Row 10 stays: nothing was lost, but the test could not show that nothing can be
+  evidence: |-
+    `python3 -I score.py` 24 + 8 reviews ended completed; clean known-defect finds old 0/6, new 0/6; far-fetched criterion failures old 4/6, new 0/6
+  action: decided

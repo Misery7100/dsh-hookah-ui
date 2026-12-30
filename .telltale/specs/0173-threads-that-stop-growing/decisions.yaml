@@ -140,15 +140,34 @@ decisions:
   paths:
   - plugins/projects/host/prompts.js
 - id: 22
-  grade: OPEN
+  grade: ASSUMED
   text: |-
-    Whether the review replay of 0151 is run with the new brief before phase 2 is done.
-  options:
-  - |-
-    Run it: 24 reviews, about $2 at list prices; shows whether naming inputs costs findings
-  - "Skip it: nothing spent; only later work would show a loss"
-  lean: |-
-    Run it: 24 reviews, about $2 at list prices; shows whether naming inputs costs findings
+    The review replay of 0151 was run with the new brief after phase 3: 24 reviews, and 8 repeated on copies without the answers. Its result is in p0 under row 30.
+  history:
+  - at: "2026-12-30T18:32:20Z"
+    field: grade
+    was: OPEN
+    why: |-
+      The replay was run: 24 reviews and 8 repeated ones, about $3.20 at list prices. Result in p0, citing row 30
+  - at: "2026-12-30T18:32:20Z"
+    field: options
+    was:
+    - |-
+      Run it: 24 reviews, about $2 at list prices; shows whether naming inputs costs findings
+    - "Skip it: nothing spent; only later work would show a loss"
+    why: |-
+      The replay was run: 24 reviews and 8 repeated ones, about $3.20 at list prices. Result in p0, citing row 30
+  - at: "2026-12-30T18:32:20Z"
+    field: lean
+    was: |-
+      Run it: 24 reviews, about $2 at list prices; shows whether naming inputs costs findings
+    why: |-
+      The replay was run: 24 reviews and 8 repeated ones, about $3.20 at list prices. Result in p0, citing row 30
+  - at: "2026-12-30T18:32:34Z"
+    field: text
+    was: |-
+      Whether the review replay of 0151 is run with the new brief before phase 2 is done.
+    why: "The question is settled; the row states the value"
 - id: 23
   grade: ASSUMED
   text: |-
