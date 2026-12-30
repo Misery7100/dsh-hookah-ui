@@ -1,0 +1,78 @@
+# telltale: the log of phase 1 of spec 0170: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 170
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-30T05:50:16Z"
+  plan: |-
+    reply.css: titles, table heads, steps, choices, form labels, dots, slider track. Reply.jsx: Steps on one line, the count and strip beside its title. parse.js: progress(rows) with one test. CHANGELOG. Unsettled: none known.
+- n: 2
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T05:51:36Z"
+  attempt: 1
+  claim: |-
+    A reply is text: once it is written nobody turns a running step or cell into a done one, so a dot that blinks would go on in every old chat
+  evidence: plugins/ui/client/replies/Reply.jsx:88-101
+  action: departed
+  proposal: |-
+    ASSUMED: What runs (a step, its capsule, a cell with (run)) blinks only while the reply is being written; afterwards its mark stands still.
+  options:
+  - "Blink always, as on the canvas: old chats would blink for ever"
+  lean: Only while written
+- n: 3
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T05:54:50Z"
+  attempt: 1
+  claim: |-
+    The names of a chart's series stand inside its drawing with the 11px scale, and a note is a sentence, not a titled part
+  evidence: plugins/ui/client/replies/reply.css:49-63
+  action: departed
+  proposal: |-
+    ASSUMED: Inside a chart the names of series keep 12px and the scale 11px; a note keeps 13px on 20px.
+  options:
+  - |-
+    13px in charts too: names at the lines' ends would take more of the drawing
+  lean: As they are
+- n: 4
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T05:54:50Z"
+  attempt: 1
+  claim: |-
+    Eight capsules and the count take 197px, too much beside a title at 390px
+  evidence: plugins/ui/client/replies/reply.css:132-134
+  action: departed
+  proposal: |-
+    ASSUMED: Where the title and the count with its strip do not fit side by side, these go under the title, at the left.
+  options:
+  - "Leave the strip out on a phone: the state of the steps is lost there"
+  lean: Under the title
+- n: 5
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T05:54:50Z"
+  attempt: 1
+  claim: The rows name no shades and no distance for steps
+  evidence: plugins/ui/client/replies/reply.css:135-147
+  action: departed
+  proposal: |-
+    ASSUMED: The check of a done step is label-tertiary, the running dot label-secondary, the next dot the ink at 24%; 8px between steps. A note's icon and a figure's words with (run) are label-secondary too.
+  options:
+  - "One grey for all three: a running step would not differ from the next"
+  lean: Three greys
+- n: 6
+  at: "2026-12-30T05:54:50Z"
+  note: |-
+    Looked at in dark and light at 680px and in dark at 390px: all kinds of parts, a long detail, a long explanation, a title with code, eight steps. Marks blink with data-live, stand still without it.
+- n: 7
+  at: "2026-12-30T05:54:50Z"
+  review: |-
+    10 findings: 3 fixed (1, 4, 8), 6 logged (p1#3: 3, 5; p1#4: 4; p1#5: 6, 9, 10; note: 7), 1 already logged (2)

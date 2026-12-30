@@ -1,7 +1,7 @@
 // Spec 0031: the hookah-ui format an agent writes and the plugin draws.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { amount, answerBlock, answerRows, askId, axis, cells, change, columnType, every, fields, findAnswer, headed, KINDS, parse, pieces, plain, series, showAs, sorted, step, tabs, ticks, toned, waitingAnswer } from '../client/replies/parse.js'
+import { amount, answerBlock, answerRows, askId, axis, cells, change, columnType, every, fields, findAnswer, headed, KINDS, parse, pieces, plain, progress, series, showAs, sorted, step, tabs, ticks, toned, waitingAnswer } from '../client/replies/parse.js'
 
 const BLOCK = `numbers This week
 Passed | 99.9% | +0.2 good
@@ -212,4 +212,12 @@ test('the agent is told the whole format, in few words', async () => {
   for (const [replies, expected] of [['off', 'off'], ['asked', 'asked'], [undefined, 'useful']]) { sections.length = 0; apply(ctx, { replies }); assert.equal(told2(undefined), instructions(expected)) }
   sections.length = 0; apply(ctx, undefined); assert.equal(told2(undefined), instructions('useful'))
   console.warn = warn
+})
+
+test('beside the title of steps: how many are done and every state, no strip for more than 8, nothing for one (0170 row 3)', () => {
+  const rows = marks => [...marks].map(m => [`[${m}] A step`])
+  assert.deepEqual(progress(rows('x~! ')), { done: 1, of: 4, marks: ['done', 'run', 'bad', 'next'] })
+  assert.deepEqual([progress(rows('xx')).marks.length, progress(rows('xxxxxxxx')).marks.length], [2, 8])
+  assert.deepEqual(progress(rows('xxxxxxxxx')), { done: 9, of: 9, marks: [] })
+  assert.equal(progress(rows('x')), undefined)
 })

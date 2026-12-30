@@ -13,7 +13,6 @@ html[data-hookah-ui] body[data-ds-dark-theme] [data-hui-reply] { --hui-series-2:
 html[data-hookah-ui] [data-hui-reply] > section { padding: 16px 18px }
 html[data-hookah-ui] [data-hui-reply] > section + section { border-top: 1px solid var(--hui-line-card) }
 html[data-hookah-ui] [data-hui-reply] h4 { margin: 0 0 10px; font-size: 13px; line-height: 18px; font-weight: 400 }
-html[data-hookah-ui] [data-hui-reply] > :is([data-kind="numbers"], [data-kind="line"], [data-kind="columns"], [data-kind="bars"]) > h4 { color: var(--dsw-alias-label-secondary) }
 html[data-hookah-ui] [data-hui-reply] strong { font-weight: 500 }
 html[data-hookah-ui] [data-hui-reply] p { margin: 0 }
 html[data-hookah-ui] [data-hui-reply] i { visibility: hidden; font-style: normal }
@@ -24,9 +23,15 @@ html[data-hookah-ui] .hui-r-text { color: var(--dsw-alias-label-secondary) }
 html[data-hookah-ui] [data-hui-reply] [data-tone="ok"] { --hui-tone: var(--dsw-alias-state-success-primary) }
 html[data-hookah-ui] [data-hui-reply] [data-tone="warn"] { --hui-tone: var(--hui-amber) }
 html[data-hookah-ui] [data-hui-reply] [data-tone="bad"] { --hui-tone: var(--hui-red) }
-html[data-hookah-ui] [data-hui-reply] [data-tone="run"] { --hui-tone: var(--dsw-alias-brand-primary) }
+html[data-hookah-ui] [data-hui-reply] [data-tone="run"] { --hui-tone: var(--dsw-alias-label-secondary) }
 html[data-hookah-ui] .hui-r-tone { display: inline-flex; align-items: baseline; gap: 8px }
-html[data-hookah-ui] .hui-r-tone::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; corner-shape: round; background: var(--hui-tone, var(--dsw-alias-label-tertiary)); transform: translateY(-1px) }
+html[data-hookah-ui] .hui-r-tone::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; corner-shape: round; background: var(--hui-tone, var(--dsw-alias-label-tertiary)); transform: translateY(-1.5px) }
+/* What runs blinks, as at a session, while the reply is still written: afterwards nobody would stop it. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-hookah-ui] [data-hui-reply][data-live] .hui-r-tone[data-tone="run"]::before { animation: hookah-ui-pulse 1s ease-in-out infinite alternate }
+  html[data-hookah-ui] [data-hui-reply][data-live] .hui-r-steps > [data-state="run"] > span::before { animation: hookah-ui-pulse 1s ease-in-out infinite alternate }
+  html[data-hookah-ui] [data-hui-reply][data-live] .hui-r-progress [data-state="run"] { animation: hookah-ui-pulse 1s ease-in-out infinite alternate }
+}
 
 /* numbers */
 html[data-hookah-ui] .hui-r-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 16px 28px }
@@ -101,7 +106,7 @@ html[data-hookah-ui] .hui-r-bars [data-series] { display: block; height: 4px; mi
 html[data-hookah-ui] .hui-r-table { overflow-x: auto }
 html[data-hookah-ui] .hui-r-table table { display: table; width: 100%; margin: 0; border: 0; border-collapse: collapse; font-size: 13px; line-height: 20px }
 html[data-hookah-ui] .hui-r-table tr { border: 0; background: none }
-html[data-hookah-ui] .hui-r-table th { padding: 0 24px 8px 0; border: 0; background: none; font-size: 12px; line-height: 16px; font-weight: 400; text-align: left; white-space: nowrap; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-table th { padding: 0 24px 8px 0; border: 0; background: none; font-size: 13px; line-height: 18px; font-weight: 400; text-align: left; white-space: nowrap; color: var(--dsw-alias-label-secondary) }
 html[data-hookah-ui] .hui-r-table td { min-width: 0; max-width: none; padding: 7px 24px 7px 0; border: 0; border-top: 1px solid var(--hui-line-card); text-align: left; vertical-align: top; color: var(--dsw-alias-label-secondary) }
 html[data-hookah-ui] .hui-r-table td:first-child { color: var(--dsw-alias-label-primary) }
 html[data-hookah-ui] .hui-r-table [data-numeric] { padding-right: 36px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
@@ -123,18 +128,25 @@ html[data-hookah-ui] .hui-r-filter:focus-visible { box-shadow: inset 0 0 0 1px v
 html[data-hookah-ui] .hui-r-filter::placeholder { color: var(--dsw-alias-label-tertiary) }
 html[data-hookah-ui] .hui-r-none { padding-top: 7px; color: var(--dsw-alias-label-secondary) }
 
-/* steps */
-html[data-hookah-ui] .hui-r-steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none }
+/* steps: one line each; what a step says stands at the right, or under its name when both do not fit. */
+html[data-hookah-ui] [data-kind="steps"] > h4 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px }
+html[data-hookah-ui] .hui-r-progress { flex: none; display: flex; align-items: center; gap: 10px; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums }
+html[data-hookah-ui] .hui-r-progress > span { display: flex; gap: 3px }
+html[data-hookah-ui] .hui-r-progress [data-state] { width: 16px; height: 4px; border-radius: 2px; background: var(--hui-track) }
+html[data-hookah-ui] .hui-r-progress [data-state="done"] { background: color-mix(in srgb, var(--dsw-alias-label-primary) 39%, transparent) }
+html[data-hookah-ui] .hui-r-progress [data-state="run"] { background: var(--hui-data) }
+html[data-hookah-ui] .hui-r-progress [data-state="bad"] { background: var(--hui-red) }
+html[data-hookah-ui] .hui-r-steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none }
 html[data-hookah-ui] .hui-r-steps > li { display: flex; gap: 12px; margin: 0; padding: 0 }
 html[data-hookah-ui] .hui-r-steps > li::marker { content: none }
 html[data-hookah-ui] .hui-r-steps > li > span { flex: none; display: flex; align-items: center; justify-content: center; width: 15px; height: 20px; color: var(--dsw-alias-label-tertiary) }
-html[data-hookah-ui] .hui-r-steps > li[data-state="done"] > span { color: var(--dsw-alias-state-success-primary) }
-html[data-hookah-ui] .hui-r-steps > li[data-state="run"] > span { color: var(--dsw-alias-brand-primary) }
 html[data-hookah-ui] .hui-r-steps > li[data-state="bad"] > span { color: var(--hui-red) }
-html[data-hookah-ui] .hui-r-steps > li[data-state="next"] > span::before { content: ''; box-sizing: border-box; width: 11px; height: 11px; border: 1.5px solid currentColor; border-radius: 50%; corner-shape: round }
+html[data-hookah-ui] .hui-r-steps > li:is([data-state="run"], [data-state="next"]) > span::before { content: ''; width: 6px; height: 6px; border-radius: 50%; corner-shape: round; background: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-steps > li[data-state="next"] > span::before { background: color-mix(in srgb, var(--dsw-alias-label-primary) 24%, transparent) }
 html[data-hookah-ui] .hui-r-steps > li[data-state="next"] > div { color: var(--dsw-alias-label-secondary) }
-html[data-hookah-ui] .hui-r-steps > li > div { min-width: 0 }
-html[data-hookah-ui] .hui-r-steps > li > div > div + div { font-size: 12px; line-height: 17px; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-steps > li > div { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 16px; min-width: 0 }
+html[data-hookah-ui] .hui-r-steps > li > div > div { min-width: 0; overflow-wrap: anywhere }
+html[data-hookah-ui] .hui-r-steps > li > div > div + div { color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums }
 
 /* facts */
 html[data-hookah-ui] .hui-r-facts { margin: -4px 0 }
@@ -150,7 +162,7 @@ html[data-hookah-ui] .hui-r-panel > button { all: unset; position: absolute; top
 html[data-hookah-ui] .hui-r-panel > button:hover { color: var(--dsw-alias-label-primary); background: var(--hui-hover) }
 html[data-hookah-ui] .hui-r-panel > button:focus-visible { box-shadow: 0 0 0 2px var(--hui-blue) }
 
-/* choice and choices: rows like the question card's. */
+/* choice and choices: rows like the question card's, the explanation beside the name while it fits. */
 html[data-hookah-ui] .hui-r-choice > [role="group"] { display: grid; gap: 2px; margin: 0 -10px }
 html[data-hookah-ui] .hui-r-choice > [role="group"] > button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px; cursor: pointer }
 html[data-hookah-ui] .hui-r-choice > [role="group"] > button:focus-visible { box-shadow: inset 0 0 0 1px var(--hui-blue) }
@@ -164,8 +176,8 @@ html[data-hookah-ui] .hui-r-choice > [role="group"] > button > span.hui-r-box { 
 html[data-hookah-ui] .hui-r-choice .hui-r-box > svg { visibility: hidden }
 html[data-hookah-ui] .hui-r-choice > [role="group"] > button[aria-pressed="true"] > span.hui-r-box { border-color: #2a7bdc; background: #2a7bdc }
 html[data-hookah-ui] .hui-r-choice > [role="group"] > button[aria-pressed="true"] > .hui-r-box > svg { visibility: visible }
-html[data-hookah-ui] .hui-r-choice > [role="group"] > button > span + span { flex: 1; min-width: 0 }
-html[data-hookah-ui] .hui-r-choice small { display: block; font-size: 12px; line-height: 17px; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-choice > [role="group"] > button > span + span { flex: 1; display: flex; flex-wrap: wrap; column-gap: 8px; min-width: 0 }
+html[data-hookah-ui] .hui-r-choice small { font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary) }
 html[data-hookah-ui] .hui-r-choice > [role="group"] > button > svg { flex: none; visibility: hidden; color: var(--hui-blue) }
 html[data-hookah-ui] .hui-r-choice > [role="group"] > button[aria-pressed="true"] > svg { visibility: visible }
 html[data-hookah-ui] .hui-r-choice[data-locked] > [role="group"] > button { cursor: default }
@@ -174,6 +186,7 @@ html[data-hookah-ui] .hui-r-choice[data-locked] > [role="group"] > button[aria-p
 /* form */
 html[data-hookah-ui] .hui-r-form { margin: -6px 0 0 }
 html[data-hookah-ui] .hui-r-form > div:not(.hui-r-send) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; min-height: 44px }
+html[data-hookah-ui] .hui-r-form label { color: var(--dsw-alias-label-secondary) }
 html[data-hookah-ui] .hui-r-form .hui-r-tabs { max-width: 100%; margin: 0 }
 html[data-hookah-ui] .hui-r-form input:not([type="range"]) { box-sizing: border-box; width: 220px; height: 32px; margin: 0; padding: 0 10px; border: 0; border-radius: 9px; outline: none; background: var(--hui-seg); color: inherit; font: inherit }
 html[data-hookah-ui] .hui-r-form input[type="date"] { width: auto }
@@ -184,8 +197,10 @@ html[data-hookah-ui] .hui-r-form select:focus-visible { box-shadow: inset 0 0 0 
 html[data-hookah-ui] .hui-r-form input::placeholder { color: var(--dsw-alias-label-tertiary) }
 html[data-hookah-ui] .hui-r-range { display: flex; align-items: center; gap: 12px }
 html[data-hookah-ui] .hui-r-range output { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums }
-html[data-hookah-ui] .hui-r-form input[type="range"] { appearance: none; width: 160px; height: 24px; margin: 0; background: linear-gradient(90deg, var(--hui-data) var(--at), var(--hui-track) var(--at)) center / 100% 4px no-repeat; cursor: pointer }
-html[data-hookah-ui] .hui-r-form input[type="range"]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; corner-shape: round; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 14%), 0 1px 3px rgb(0 0 0 / 30%) }
+html[data-hookah-ui] .hui-r-form input[type="range"] { appearance: none; width: 160px; height: 24px; margin: 0; background: none; cursor: pointer }
+html[data-hookah-ui] .hui-r-form input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--hui-data) var(--at), var(--hui-track) var(--at)) }
+html[data-hookah-ui] .hui-r-form input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--hui-data) var(--at), var(--hui-track) var(--at)) }
+html[data-hookah-ui] .hui-r-form input[type="range"]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; corner-shape: round; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 14%), 0 1px 3px rgb(0 0 0 / 30%) }
 html[data-hookah-ui] .hui-r-form input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 14%), 0 1px 3px rgb(0 0 0 / 30%) }
 html[data-hookah-ui] .hui-r-form[data-locked] > div:not(.hui-r-send) { opacity: .6 }
 html[data-hookah-ui] .hui-r-send { display: flex; justify-content: flex-end; padding-top: 10px }

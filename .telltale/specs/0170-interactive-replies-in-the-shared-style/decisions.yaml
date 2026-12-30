@@ -1,0 +1,56 @@
+# telltale: the graded decision rows of spec 0170. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 170
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    The card of an interactive reply keeps its outline, its 14px corners and the lines between its parts (0031 row 1). Every part's title is 13px on 18px in label-primary, that of a chart too; names and labels under it are 13px in label-secondary: a table's heads, a form's labels.
+  paths:
+  - plugins/ui/client/replies/reply.css
+- id: 2
+  grade: ASSUMED
+  text: |-
+    A step is one line: its mark, its name, and at the right what it says beside it, which goes under the name where both do not fit. Done is a check and next a dot of 6px, both grey; running is the grey dot of 6px that blinks as elsewhere; failed is a red cross.
+  paths:
+  - plugins/ui/client/replies/Reply.jsx
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Beside the title of 2 to 8 steps stand 'N of M', N being the done ones, and a capsule of 16 by 4px for each step: done in the ink at 39%, running in the blue and blinking, failed in red, next in the track (0169 rows 1, 3). More steps show the count alone; one step, or steps without a title, neither.
+  paths:
+  - plugins/ui/client/replies/Reply.jsx
+- id: 4
+  grade: ASSUMED
+  text: |-
+    An option's explanation stands beside its name, 13px in label-secondary, and goes under it where both do not fit.
+  paths:
+  - plugins/ui/client/replies/reply.css
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The dot of a cell is 6px; (run) is grey and blinks. A slider's track and its filled part are rounded at the ends. With reduced motion nothing blinks.
+  paths:
+  - plugins/ui/client/replies/reply.css
+- id: 6
+  grade: ASSUMED
+  text: |-
+    What runs (a step, its capsule, a cell with (run)) blinks only while the reply is being written; afterwards its mark stands still.
+  from: p1#2
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Inside a chart the names of series keep 12px and the scale 11px; a note keeps 13px on 20px.
+  from: p1#3
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Where the title and the count with its strip do not fit side by side, these go under the title, at the left.
+  from: p1#4
+- id: 9
+  grade: ASSUMED
+  text: |-
+    The check of a done step is label-tertiary, the running dot label-secondary, the next dot the ink at 24%; 8px between steps. A note's icon and a figure's words with (run) are label-secondary too.
+  from: p1#5

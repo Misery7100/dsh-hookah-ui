@@ -3163,3 +3163,13 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/` 433 tests, 0 failed
   action: decided
+- n: 304
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T05:54:51Z"
+  attempt: 1
+  claim: "Spec 0170's styles stand under html[data-hookah-ui] as before"
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/` 434 tests, 0 failed
+  action: decided

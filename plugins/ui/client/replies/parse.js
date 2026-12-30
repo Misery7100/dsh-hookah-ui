@@ -158,6 +158,12 @@ export function step(row) {
   return { state: known ? STATES[name] : 'next', text: known ? mark[2] : row[0], detail: row.slice(1).filter(Boolean).join(' · ') }
 }
 
+/** What stands beside the title of steps: how many are done, and every step's state while there are 2 to 8 (spec 0170 row 3). */
+export function progress(rows) {
+  const states = rows.map(row => step(row).state)
+  return states.length < 2 ? undefined : { done: states.filter(s => s === 'done').length, of: states.length, marks: states.length > 8 ? [] : states }
+}
+
 /** Rows as tabs: '== npm' opens one and the lines under it are its text; or 'npm | npm install x' on one line. */
 export function tabs(part) {
   const out = []

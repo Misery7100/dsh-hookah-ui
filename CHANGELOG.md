@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Projects: in the last eight first-try checks a pass is a tall mark, a failure a short one and no check a dot, so that they differ without their colours.
 
+- Interactive replies: a step is one line, with the number of done steps and a small strip beside the title. An option's explanation stands beside its name, and titles, table heads and form labels have one size.
+
 ### Fixed
 
 - A row on the start screen of Projects has its icon, cost and button on one line again. Before, only the button stood at its middle.

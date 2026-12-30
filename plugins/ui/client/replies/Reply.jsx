@@ -2,11 +2,11 @@
 import { memo, useEffect, useId, useMemo, useState } from 'react'
 import {
   IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconCloseOutlineRegular, IconCopyOutlineRegular, IconInfoOutlineRegular,
-  IconLoadingOutlineRegular, IconWarningOutlineRegular, SegmentedControl, useClipboardCopy,
+  IconWarningOutlineRegular, SegmentedControl, useClipboardCopy,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Answer, Chat, Choice, Form } from './asks.jsx'
 import { Bars, Chart, chartTitle } from './charts.jsx'
-import { change, columnType, headed, parse, plain, showAs, sorted, step, tabs, toned } from './parse.js'
+import { change, columnType, headed, parse, plain, progress, showAs, sorted, step, tabs, toned } from './parse.js'
 import { Cell, Text } from './Text.jsx'
 
 const Numbers = ({ part }) => <div className="hui-r-numbers">{part.rows.filter(row => row[1]).map(([label, value, delta], i) => {
@@ -41,11 +41,16 @@ function Table({ part, plain: compare }) {
   </>
 }
 
-const STEP_ICONS = { done: IconCheckOutlineRegular, run: IconLoadingOutlineRegular, bad: IconCloseOutlineRegular }
+const STEP_ICONS = { done: IconCheckOutlineRegular, bad: IconCloseOutlineRegular }
 const Steps = ({ part }) => <ol className="hui-r-steps">{part.rows.map((row, i) => {
   const { state, text, detail } = step(row), Icon = STEP_ICONS[state]
   return <li key={i} data-state={state}><span aria-label={{ done: 'Done', run: 'Running', bad: 'Failed', next: 'Next' }[state]} role="img">{Icon && <Icon size={15} aria-hidden="true" />}</span><div><div><Text>{text}</Text></div>{detail && <div><Text>{detail}</Text></div>}</div></li>
 })}</ol>
+
+function Progress({ rows }) {
+  const is = progress(rows)
+  return is && <span className="hui-r-progress">{is.done} of {is.of}{is.marks.length > 0 && <span aria-hidden="true">{is.marks.map((state, i) => <span key={i} data-state={state} />)}</span>}</span>
+}
 
 const Facts = ({ part }) => <dl className="hui-r-facts">{part.rows.filter(row => row[1]).map(([name, ...value], i) => <div key={i}><dt><Text>{name}</Text></dt><dd><Cell>{value.join(' · ')}</Cell></dd></div>)}</dl>
 
@@ -79,7 +84,7 @@ const Part = memo(function Part({ part }) {
   const as = showAs(part), View = VIEWS[part.kind]
   if (as !== 'draw') return <section>{as === 'shape' ? <Shape /> : <pre className="hui-r-text">{part.source}</pre>}</section>
   const title = (TITLES[part.kind] ?? (p => p.title))(part)
-  return <section data-kind={part.kind}>{title && <h4><Text>{title}</Text></h4>}<View part={part} /></section>
+  return <section data-kind={part.kind}>{title && <h4><span><Text>{title}</Text></span>{part.kind === 'steps' && <Progress rows={part.rows} />}</h4>}<View part={part} /></section>
 }, (a, b) => a.part.source === b.part.source && a.part.open === b.part.open)
 
 const STILL = 600 // ms
@@ -98,5 +103,5 @@ export function Reply({ code, streaming, children, sessionId, useChat, useProjec
   const parts = useMemo(() => parse(code, open), [code, open])
   const chat = useMemo(() => ({ sessionId, useChat, useProjection, send, streaming }), [sessionId, useChat, useProjection, send, streaming])
   if (parts.length === 0 && !open) return children
-  return <Chat.Provider value={chat}><div data-hui-reply={parts[0]?.kind === 'answer' ? 'answer' : ''}>{parts.map((part, i) => <Part key={i} part={part} />)}{parts.length === 0 && <section><Shape /></section>}</div></Chat.Provider>
+  return <Chat.Provider value={chat}><div data-hui-reply={parts[0]?.kind === 'answer' ? 'answer' : ''} data-live={streaming ? '' : undefined}>{parts.map((part, i) => <Part key={i} part={part} />)}{parts.length === 0 && <section><Shape /></section>}</div></Chat.Provider>
 }
