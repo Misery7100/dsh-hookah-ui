@@ -17,6 +17,7 @@
 .hui-pj-buttons > .hui-pj-note:first-child::first-letter { text-transform: uppercase }
 /* As a view of the coordinator's session it has the whole pane, and the field waits unseen with what was typed (0167 row 1). */
 [data-hookah-whole] :is([data-composer-seat], [data-hui-takeover]) { display: none }
+.hui-pj-view { z-index: 1; flex: 1 1 0; min-height: 0; height: auto }
 .hui-pj-view > .hui-pj-page { display: flex; flex-direction: column; max-width: none; height: 100%; padding: 0 }
 .hui-pj-view > .hui-pj-page > :is(.hui-pj-note, .hui-kit-failed) { margin: 0; padding: 16px 32px 0 }
 .hui-pj-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }

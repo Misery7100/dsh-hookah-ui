@@ -7,26 +7,74 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    The package copies are made from dsh 0.4.0-rc.2 with every change of ours carried over; a change is dropped only where 0.4 does the same by itself, and each drop is logged.
+    The package copies are made from dsh 0.4.0-rc.2 with every change of ours carried over; a change is dropped only where 0.4 does the same by itself, and each drop is logged. These changes of ours are dropped for dsh's own: the marks for the scroll area (0036 row 5), the gap between a turn's parts (0022 row 2), the check of a footer's last content (0043 row 1) and the probe's mark for the panel's reserve. The Project view takes the pane by its own CSS (flex: 1 1 0; min-height: 0). Dropped, because nothing in 0.4 has what they were for: the overlay mark's rules (0036 row 5), the rule for data-forge-row-worktree, the tool names Workflow and Ralph, and the exceptions for data-code-preview.
   paths:
   - "plugins/ui/patches/**"
+  history:
+  - at: "2026-12-30T10:44:37Z"
+    field: text
+    was: |-
+      The package copies are made from dsh 0.4.0-rc.2 with every change of ours carried over; a change is dropped only where 0.4 does the same by itself, and each drop is logged.
+    why: |-
+      dsh 0.4 sets data-conversation-overscroll, data-conversation-scroll-anchor and data-session-panel-moving on the scroll area itself, spaces a turn's parts without :where(div), and decides the branch button's place in turn-tail.ts
+    from: p1#4
+  - at: "2026-12-30T10:44:37Z"
+    field: text
+    was: |-
+      The package copies are made from dsh 0.4.0-rc.2 with every change of ours carried over; a change is dropped only where 0.4 does the same by itself, and each drop is logged. These changes of ours are dropped for dsh's own: the marks for the scroll area (0036 row 5), the gap between a turn's parts (0022 row 2), the check of a footer's last content (0043 row 1) and the probe's mark for the panel's reserve.
+    why: |-
+      0.4 has no mark for a view over the field; a view sets its own height, and dsh forgets forge's row icon, the workflow and ralph tools and the code preview
+    from: p1#7
 - id: 2
   grade: ASSUMED
   text: |-
-    What 0.4 adds to a copied package stays visible in our copy, in our look, unless a decision of an earlier spec hides its like.
+    What 0.4 adds to a copied package stays visible in our copy, in our look, unless a decision of an earlier spec hides its like. The pickers of 0.4's Auxiliary models take the hover of our other settings fields.
   paths:
   - "plugins/ui/patches/**"
+  history:
+  - at: "2026-12-30T10:44:37Z"
+    field: text
+    was: |-
+      What 0.4 adds to a copied package stays visible in our copy, in our look, unless a decision of an earlier spec hides its like.
+    why: |-
+      0.4 gives Models a pair of pickers for the auxiliary model that light up in dsh's own colour under the pointer
+    from: p1#9
 - id: 3
-  grade: OPEN
+  grade: ASSUMED
   text: |-
-    How our changes to the input trigger's controller are carried, now that it is in dsh-client-input-trigger.
+    dsh-client-input-trigger is the 14th package copy: dsh's row input-trigger is off while ours, input-trigger-copy, runs, under the same guards as the other copies. When the lists change while the + card is open, every source of the trigger is asked again.
   paths:
   - plugins/ui/build.mjs
-  options:
-  - "a 14th copy, of dsh-client-input-trigger: one more package to keep"
-  - |-
-    move the change into our own MenuView copy or client code: no more copies, if the service lets us
-  lean: move the change, a copy only if that fails
+  history:
+  - at: "2026-12-30T10:44:37Z"
+    field: grade
+    was: OPEN
+    why: settled while building
+  - at: "2026-12-30T10:44:37Z"
+    field: options
+    was:
+    - "a 14th copy, of dsh-client-input-trigger: one more package to keep"
+    - |-
+      move the change into our own MenuView copy or client code: no more copies, if the service lets us
+    why: settled while building
+  - at: "2026-12-30T10:44:37Z"
+    field: lean
+    was: move the change, a copy only if that fails
+    why: settled while building
+  - at: "2026-12-30T10:44:37Z"
+    field: text
+    was: |-
+      How our changes to the input trigger's controller are carried, now that it is in dsh-client-input-trigger.
+    why: |-
+      what the menus' keys do, the '+' card's list and the '/' it types all live in the controller, which dsh 0.4 keeps in dsh-client-input-trigger
+    from: p1#2
+  - at: "2026-12-30T10:44:37Z"
+    field: text
+    was: |-
+      dsh-client-input-trigger is the 14th package copy: dsh's row input-trigger is off while ours, input-trigger-copy, runs, under the same guards as the other copies.
+    why: |-
+      0.4 fetches an open menu again from the source that opened it; our + card is opened by none and shows every source
+    from: p1#8
 - id: 4
   grade: ASSUMED
   text: |-
@@ -40,9 +88,17 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    The Plugins page keeps the layout the owner chose in spec 0168, built on the new code of 0.4, with what 0.4 added to a plugin's page (versions, overview) in that layout.
+    The Plugins page keeps the layout the owner chose in spec 0168, built on the new code of 0.4, with what 0.4 added to a plugin's page (versions, overview) in that layout. The second tab keeps the name Installed. The Connectors tab is drawn from the section 'connectors': official connectors, then 'Your MCP servers' with one + for Add and Import. A pack's components show their total alone, as in 0.4.
   paths:
   - plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+  history:
+  - at: "2026-12-30T10:44:37Z"
+    field: text
+    was: |-
+      The Plugins page keeps the layout the owner chose in spec 0168, built on the new code of 0.4, with what 0.4 added to a plugin's page (versions, overview) in that layout.
+    why: |-
+      0.4 calls the tab of installed plugins My plugins, and the owner's approved sketch calls it Installed; MCP servers are entries of a section now, no longer a page of their own
+    from: p1#6
 - id: 7
   grade: ASSUMED
   text: |-
@@ -53,3 +109,18 @@ decisions:
   grade: ASSUMED
   text: |-
     Dev moves to 0.4 with an install of its own, since the global dsh command is also the owner's main one: ~/.dsh-dev is copied first, and the global install and ~/.dsh are not touched.
+- id: 9
+  grade: ASSUMED
+  text: |-
+    The session panel, its button and the background line read a session's tool calls from the chat's 'tool-call' nodes: those without a result run, the ended ones are taken by when they ended.
+  from: p1#3
+- id: 10
+  grade: ASSUMED
+  text: |-
+    On a start screen the model's menu is placed with position-area: bottom span-left and flips up where there is no room.
+  from: p1#5
+- id: 11
+  grade: ASSUMED
+  text: |-
+    data-hui-view on a view's frame has the view's id, and only the chat gives up the free height while a question card stands below it.
+  from: p1#10

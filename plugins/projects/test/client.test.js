@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { mock, test } from 'node:test'
 import { hookRuntime, layoutStub, loadClient, menuItems, nodes, pills, settle, textOf } from './helpers.js'
@@ -1936,7 +1937,7 @@ test('the view Project: there only while a coordinator is on screen; no title, n
     assert.match(text, /The coordinator asks you Which one\?/, 'the field that has the question is hidden')
     assert.equal(buttonsIn(tree).some((n) => flat(n) === 'Answer in Chat'), false, 'no look, no way there')
     assert.deepEqual([inClass(tree, 'hui-pj-back').length, inClass(tree, 'hui-pj-to').length, inClass(tree, 'hui-pj-split').length], [0, 0, 1])
-    assert.ok(nodes(tree).some((n) => n.props['data-conversation-composer-overlay'] === ''), 'dsh gives it the height of the pane')
+    assert.match(readFileSync(new URL('../client/page.css', import.meta.url), 'utf8'), /^\.hui-pj-view \{[^}]*flex: 1 1 0; min-height: 0; height: auto \}/m, 'it takes the height of the pane, no more (0172 row 5)')
     assert.equal(opened.length, 0)
 
     // An archive of the project takes the session on screen along: the page comes, with the outcome (0128 row 29).

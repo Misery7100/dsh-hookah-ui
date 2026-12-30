@@ -101,7 +101,7 @@ export function View({ sessionId, openBeside, renderFactorySlot, useSessionStatu
     scrollport?.setAttribute('data-hookah-whole', '')
     return () => scrollport?.removeAttribute('data-hookah-whole')
   }, [])
-  return <FactoryContext.Provider value={renderFactorySlot}><div ref={place} className="hui-kit hui-pj hui-pj-view" data-conversation-composer-overlay=""><div className="hui-pj-page">
+  return <FactoryContext.Provider value={renderFactorySlot}><div ref={place} className="hui-kit hui-pj hui-pj-view"><div className="hui-pj-page">
     {error && <Failed>{fill(t('loadFailed'), { reason: error })}</Failed>}
     {loading && !data && !error && <p className="hui-pj-note">{t('loading')}</p>}
     {data && (project === undefined ? <p className="hui-pj-note">{t('notLeading')}</p>

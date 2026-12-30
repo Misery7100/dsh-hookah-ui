@@ -216,7 +216,7 @@ html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] + [data-chat-flow-key]:no
    (ChatView.module.css), its paragraphs 16px. Running status and steering
    rows keep their own gaps. */
 html[data-hookah-ui] [data-chat-flow-key][data-chat-group-part="response"],
-html[data-hookah-ui] [data-chat-group-part="response"]:not([hidden], :empty) + [data-chat-flow-key]:not([hidden], [class*="running"], :has([data-chat-steering-batch])) {
+html[data-hookah-ui] [data-chat-group-part="response"]:not([hidden], :empty) + [data-chat-flow-key]:not([hidden], [class*="running"], [data-chat-steering-batch]) {
   --dsh-chat-flow-gap: 16px;
 }
 html[data-hookah-ui] [data-chat-flow-kind="turn-tail"] + :is([data-chat-flow-kind="command"], [data-chat-flow-kind="compaction"], [data-chat-flow-kind="manual-compaction"], [data-chat-flow-kind="model-retry"], [data-chat-flow-kind="turn-error"], [data-chat-flow-kind="turn-max-tokens"], [data-chat-flow-kind="turn-trigger"], [data-chat-flow-kind="turn-process"][data-hui-line-state], [data-step-process]):not([data-hui-new]),

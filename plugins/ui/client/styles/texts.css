@@ -100,7 +100,7 @@ html[data-hookah-ui] [data-slot="conversation.chat.markdown.fence"] > div:not([d
   border: 1px solid var(--hui-rail);
   border-radius: 10px;
 }
-html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) {
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *) {
   --dsl-code-block-border-radius: 10px;
   --dsl-code-block-background: transparent;
   --dsl-code-block-content-font: calc(12.5px + var(--dsh-code-font-delta, 0px)) / calc(20px + var(--dsh-code-font-delta, 0px)) var(--ds-font-family-code);
@@ -109,13 +109,13 @@ html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-conte
   border: 1px solid var(--hui-rail);
   border-radius: 10px;
 }
-html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) > [class*="_bannerWrap"],
-html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) > [data-code-block-content] > div,
-html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) > [data-code-block-content] > pre {
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *) > [class*="_bannerWrap"],
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *) > [data-code-block-content] > div,
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *) > [data-code-block-content] > pre {
   grid-area: 1 / 1;
   min-width: 0;
 }
-html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) > [class*="_bannerWrap"] {
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *) > [class*="_bannerWrap"] {
   top: 3px;
   z-index: 2;
   align-self: start;
@@ -123,33 +123,33 @@ html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-conte
   background: none;
   pointer-events: none;
 }
-html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] {
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *) [data-code-block-banner] {
   padding: 7px 7px 7px 0;
   background: none;
 }
-html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] > [class*="_heading"],
-html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] button[aria-pressed] {
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *) [data-code-block-banner] > [class*="_heading"],
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *) [data-code-block-banner] button[aria-pressed] {
   display: none;
 }
 /* Its ground keeps a long line from running through it. */
-html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] button {
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *) [data-code-block-banner] button {
   width: 26px;
   height: 26px;
   border-radius: 7px;
   background: var(--hui-code-ground, var(--dsw-alias-bg-base));
   pointer-events: auto;
 }
-html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *):not([class*="_diffFence"]) pre {
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *):not([class*="_diffFence"]) pre {
   padding: 12px 48px 12px 18px;
 }
-html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *)[class*="_diffFence"] [class*="_diffLine"] {
+html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *)[class*="_diffFence"] [class*="_diffLine"] {
   padding-inline-end: 48px;
 }
 html[data-hookah-ui] [data-message-bubble] {
   --hui-code-ground: var(--dsw-specific-bubble);
 }
 @media (hover: hover) {
-  html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *, [data-code-preview] *) [data-code-block-banner] button:hover {
+  html[data-hookah-ui] .md-code-block[data-code-wrap]:not([data-step-process-content] *) [data-code-block-banner] button:hover {
     background-image: linear-gradient(var(--hui-hover) 0 0);
   }
 }

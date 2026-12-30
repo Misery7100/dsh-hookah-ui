@@ -2507,3 +2507,47 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
   action: decided
+- n: 238
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T10:44:51Z"
+  attempt: 1
+  claim: |-
+    the Project view only takes its height another way on dsh 0.4 (0172 row 1); nothing it shows or does changed
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided
+- n: 239
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T10:44:51Z"
+  attempt: 1
+  claim: |-
+    the Project view only takes its height another way on dsh 0.4 (0172 row 1); nothing it shows or does changed
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided
+- n: 240
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T10:44:51Z"
+  attempt: 1
+  claim: |-
+    the Project view only takes its height another way on dsh 0.4 (0172 row 1); nothing it shows or does changed
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided
+- n: 241
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T10:44:51Z"
+  attempt: 1
+  claim: |-
+    the Project view only takes its height another way on dsh 0.4 (0172 row 1); nothing it shows or does changed
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided

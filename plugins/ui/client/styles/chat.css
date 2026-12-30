@@ -19,14 +19,9 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-chats] [data
    leaves the greeting and Mr. Coal alone; in a window too low for that it goes up, as dsh has it. */
 @media (width >= 480px) {
   html[data-hookah-ui]:not([data-hui-docked]) [data-model-menu] {
-    top: calc(anchor(bottom) + 8px);
-    bottom: 12px;
-    align-self: start;
-    position-try-fallbacks: --hui-model-above;
+    position-area: bottom span-left;
+    margin: 8px 0 12px 12px;
+    align-self: safe start;
+    position-try-fallbacks: flip-block;
   }
-}
-@position-try --hui-model-above {
-  top: 12px;
-  bottom: calc(anchor(top) + 8px);
-  align-self: end;
 }

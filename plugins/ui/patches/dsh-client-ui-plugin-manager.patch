@@ -14,7 +14,7 @@ index 42e752f..2f253bd 100644
            <PackageArtwork key={iconSrc} src={iconSrc} />
          </span>
 diff --git a/src/client/PluginManagerPage.module.css b/src/client/PluginManagerPage.module.css
-index 1261004..44544a2 100644
+index 1261004..092d112 100644
 --- a/src/client/PluginManagerPage.module.css
 +++ b/src/client/PluginManagerPage.module.css
 @@ -42,7 +42,7 @@
@@ -40,6 +40,15 @@ index 1261004..44544a2 100644
  .page > .pageBody {
    flex: 1;
    min-height: 0;
+@@ -74,7 +76,7 @@
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+-  gap: 24px;
++  gap: 32px;
+   box-sizing: border-box;
+   padding: 0 var(--plugin-page-inset) 48px;
+   overflow-x: hidden;
 @@ -90,7 +92,7 @@
  .pageBody > * {
    flex: none;
@@ -130,7 +139,7 @@ index 1261004..44544a2 100644
 +.huiPreview:empty { display: none; }
 +.huiPreview > * { max-width: 720px; }
 diff --git a/src/client/PluginManagerPage.tsx b/src/client/PluginManagerPage.tsx
-index 4abaf53..0c466c6 100644
+index 4abaf53..37e850a 100644
 --- a/src/client/PluginManagerPage.tsx
 +++ b/src/client/PluginManagerPage.tsx
 @@ -8,17 +8,19 @@
@@ -969,8 +978,7 @@ index 4abaf53..0c466c6 100644
 +        {sections.map(section => (
 +          <section key={section.id} className={css.detailSection} data-plugin-config>
 +            {renderFactory('settings.section.view', { id: section.id, close: onBack })}
-           </section>
--        </aside>
++          </section>
 +        ))}
 +        {/* A Host error with no rows can mean the Host never read the patch, so the page does not claim the bundle has no components. */}
 +        {pkg.availability === 'missing' || (pkg.error !== undefined && pkg.rows.length === 0) ? null : renderSlot('plugins.bundle.settings', { subject })}
@@ -985,7 +993,8 @@ index 4abaf53..0c466c6 100644
 +        {pkg.update === 'registry' ? (
 +          <section className={css.detailSection} data-plugin-versions>
 +            <VersionSection pkg={pkg} check={versions} t={t} busy={busy} onEnsure={onEnsureVersions} onCheck={checkVersions} onUpdate={updateVersion} />
-+          </section>
+           </section>
+-        </aside>
 +        ) : null}
 +        {renderSlot('plugins.detail.section', { subject })}
        </div>
@@ -1015,7 +1024,7 @@ index 4abaf53..0c466c6 100644
  export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
    const { t, ensure, renderSlot, resolveText } = props
    const Portal = props.useDocumentPortal()
-@@ -1666,666 +1561,516 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -1666,666 +1561,524 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
      const form = props.configForm<Record<string, unknown>>(id)
      return { state: form.getSnapshot(), mutate: (ops, revision) => form.mutate(ops, revision) }
    }
@@ -1146,6 +1155,12 @@ index 4abaf53..0c466c6 100644
 -  // Official extensions stay ordered consistently between folded and expanded sidebar states.
 -  const ordered = useMemo(() => orderOptionalBundles(official), [official])
 -  const rowModules = useMemo(() => new Set(listed.flatMap(pkg => pkg.rows.map(row => row.moduleName))), [listed])
+-  const sectionsOf = (pkg: PackageView, row: PackageRow): readonly SettingsSectionItem[] =>
+-    ledger.rows.has(rowConfigKey(pkg.name, row.rowId)) ? [] : ledger.sections.filter(section => section.module === row.moduleName)
+-  const bundleSections = (pkg: PackageView): readonly SettingsSectionItem[] => ledger.bundles.has(pkg.name) || rowModules.has(pkg.name)
+-    ? []
+-    : ledger.sections.filter(section => section.module === pkg.name)
+-
 +  const listed = state.packages.filter(pkg => listedInPlugins({ ...pkg, enabled: pkg.enabled || rowsRunning(pkg) }, desktop))
 +  const mine = listed.filter(pkg => !pkg.official)
 +  const official = listed.filter(pkg => pkg.official)
@@ -1156,26 +1171,8 @@ index 4abaf53..0c466c6 100644
 +  const pinned = new Set(official.filter(pinnedToMainList).map(pkg => pkg.name))
 +  const extensions = ordered.filter(pkg => pinned.has(pkg.name))
 +  const more = ordered
-+  const loaded = state.status === 'ready' || state.status === 'error'
-+  const refreshing = state.refreshStatus !== 'idle'
-+  const sectionPackage = view.kind !== 'section' ? undefined
-+    : sections.find(({ id }) => id === view.sectionId)?.snapshot.entries.find(({ id }) => id === view.entryId)?.packageName
-+  const openPkg = view.kind === 'package' || view.kind === 'row' ? listed.find(pkg => pkg.name === view.name)
-+    : sectionPackage === undefined ? undefined : listed.find(pkg => pkg.name === sectionPackage)
-+  // An entry of a part another plugin lists: a connector you do not have, or something of its own such as an MCP server.
-+  const openSection = view.kind === 'section' ? { id: view.sectionId, entryId: view.entryId, part: sections.find(({ id }) => id === view.sectionId)?.snapshot } : undefined
-+  const openItem = view.kind === 'item' ? ledger.items.find(item => item.id === view.id) : undefined
-+  // A plugin's settings page also shows on the listed row whose module registered it, or else on the bundle whose
-+  // package registered it, when that row or bundle registers no configuration of its own; Settings shows it either way.
-+  const rowModules = new Set(listed.flatMap(pkg => pkg.rows.map(row => row.moduleName)))
-   const sectionsOf = (pkg: PackageView, row: PackageRow): readonly SettingsSectionItem[] =>
-     ledger.rows.has(rowConfigKey(pkg.name, row.rowId)) ? [] : ledger.sections.filter(section => section.module === row.moduleName)
-   const bundleSections = (pkg: PackageView): readonly SettingsSectionItem[] => ledger.bundles.has(pkg.name) || rowModules.has(pkg.name)
-     ? []
-     : ledger.sections.filter(section => section.module === pkg.name)
--
--  const loaded = state.status === 'ready' || state.status === 'error'
--  const refreshing = state.refreshStatus !== 'idle'
+   const loaded = state.status === 'ready' || state.status === 'error'
+   const refreshing = state.refreshStatus !== 'idle'
 -  const retrying = state.refreshStatus === 'retrying'
 -  const onInstalled = tab === INSTALLED_TAB
 -
@@ -1211,22 +1208,41 @@ index 4abaf53..0c466c6 100644
 -    ? listedByName.get(view.name)
 -    : activeSectionPkg
 -  const openItem = view.kind === 'item' ? ledger.items.find(item => item.id === view.id) : undefined
-   const openRow = view.kind === 'row' && openPkg !== undefined ? openPkg.rows.find(row => row.rowId === view.rowId) : undefined
+-  const openRow = view.kind === 'row' && openPkg !== undefined ? openPkg.rows.find(row => row.rowId === view.rowId) : undefined
 -  const openSection = view.kind === 'section' && activeSection !== undefined && activeSectionPkg === undefined
 -    ? { sectionId: activeSection.id, entryId: view.entryId }
 -    : undefined
 -
 -  // Trigger initial version checks for unselected installed registry plugins so pending-update dots appear promptly.
--  useEffect(() => {
--    if (!loaded || state.status !== 'ready' || state.install.open) return
--    for (const pkg of mine) {
++  const sectionPackage = view.kind !== 'section' ? undefined
++    : sections.find(({ id }) => id === view.sectionId)?.snapshot.entries.find(({ id }) => id === view.entryId)?.packageName
++  const openPkg = view.kind === 'package' || view.kind === 'row' ? listed.find(pkg => pkg.name === view.name)
++    : sectionPackage === undefined ? undefined : listed.find(pkg => pkg.name === sectionPackage)
++  // An entry of a part another plugin lists: a connector you do not have, or something of its own such as an MCP server.
++  const part = view.kind === 'section' ? sections.find(({ id }) => id === view.sectionId)?.snapshot : undefined
++  const openSection = view.kind === 'section' && part !== undefined ? { id: view.sectionId, entryId: view.entryId, part } : undefined
++  // dsh's own: asks for the versions of installed registry plugins, so that pending updates show at once.
+   useEffect(() => {
+     if (!loaded || state.status !== 'ready' || state.install.open) return
+     for (const pkg of mine) {
 -      if (pkg.name !== openPkg?.name && pkg.installed && pkg.update === 'registry' && state.versions[pkg.name] === undefined) {
 -        props.ensureVersions(pkg.name)
 -      }
--    }
--  }, [loaded, state.status, state.install.open, state.versions, mine, openPkg?.name, props.ensureVersions])
++      if (pkg.name !== openPkg?.name && pkg.installed && pkg.update === 'registry' && state.versions[pkg.name] === undefined) props.ensureVersions(pkg.name)
+     }
+   }, [loaded, state.status, state.install.open, state.versions, mine, openPkg?.name, props.ensureVersions])
 -
 -  const contributedTab = onInstalled ? undefined : tabs.find(item => item.id === tab)
++  const openItem = view.kind === 'item' ? ledger.items.find(item => item.id === view.id) : undefined
++  // A plugin's settings page also shows on the listed row whose module registered it, or else on the bundle whose
++  // package registered it, when that row or bundle registers no configuration of its own; Settings shows it either way.
++  const rowModules = new Set(listed.flatMap(pkg => pkg.rows.map(row => row.moduleName)))
++  const sectionsOf = (pkg: PackageView, row: PackageRow): readonly SettingsSectionItem[] =>
++    ledger.rows.has(rowConfigKey(pkg.name, row.rowId)) ? [] : ledger.sections.filter(section => section.module === row.moduleName)
++  const bundleSections = (pkg: PackageView): readonly SettingsSectionItem[] => ledger.bundles.has(pkg.name) || rowModules.has(pkg.name)
++    ? []
++    : ledger.sections.filter(section => section.module === pkg.name)
++  const openRow = view.kind === 'row' && openPkg !== undefined ? openPkg.rows.find(row => row.rowId === view.rowId) : undefined
 +  const onInstalled = tab === INSTALLED_TAB
 +  const showsCards = openSection === undefined && (!onInstalled || (openPkg === undefined && openItem === undefined))
 +  const detailFromMore = (view.kind === 'package' || view.kind === 'row')
@@ -1686,8 +1702,8 @@ index 4abaf53..0c466c6 100644
 +  const offers = search === '' && (offering || !hasAll && offered.every(pkg => pkg !== undefined))
 +  const turnOn = (name: string): void => { setOffering(true); setTab(INSTALLED_TAB); setBundleEnabled(name, true) }
 +  const showTab = (id: string): void => { setView({ kind: 'list' }); setTab(id) }
-+  const allTabs = hasAll ? [{ id: ALL_TAB, label: 'All' }, { id: INSTALLED_TAB, label: t('installedTab') }, ...tabs]
-+    : tabs.length > 0 ? [{ id: INSTALLED_TAB, label: t('installedTab') }, ...tabs] : []
++  const allTabs = hasAll ? [{ id: ALL_TAB, label: 'All' }, { id: INSTALLED_TAB, label: t('bundlesTitle') }, ...tabs]
++    : tabs.length > 0 ? [{ id: INSTALLED_TAB, label: t('bundlesTitle') }, ...tabs] : []
 +  const searches = hasCatalog && (onAll || tab === DISCOVER_TAB)
 +  const canRefresh = loaded && !refreshing
 +  const failure = state.notice?.kind === 'failed' ? state.notice : undefined
@@ -1867,7 +1883,7 @@ index 4abaf53..0c466c6 100644
 -                loading={state.status === 'loading' && state.packages.length === 0}
 -                notices={(
 +        {openSection === undefined || openPkg !== undefined || connectorPage !== undefined ? null : (
-+          <SectionDetail crumb={openSection.part?.label ?? t('crumbRoot')} crumbLabel={t('backToList')} onBack={backToList}>{sectionDetail()}</SectionDetail>
++          <SectionDetail crumb={openSection.part.label} crumbLabel={t('backToList')} onBack={backToList}>{sectionDetail()}</SectionDetail>
 +        )}
 +        {contributedTab !== undefined && openSection === undefined
 +          && (
@@ -2133,7 +2149,7 @@ index 4abaf53..0c466c6 100644
        {state.update === null ? null : (
          <UpdateDialog
            update={state.update}
-@@ -2337,6 +2082,13 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -2337,6 +2090,13 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
            onApproveBuilds={props.approveUpdateBuildsAndRetry}
          />
        )}
@@ -2147,7 +2163,7 @@ index 4abaf53..0c466c6 100644
        <InstallDialog
          install={state.install}
          t={t}
-@@ -2347,24 +2099,26 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -2347,24 +2107,26 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
          onCancel={props.cancelInstall}
          onReconcile={props.reconcileInstall}
          onToggleDetails={props.toggleInstallDetails}

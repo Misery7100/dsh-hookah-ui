@@ -3184,3 +3184,23 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/` 438 tests, 0 failed
   action: decided
+- n: 306
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T10:34:54Z"
+  attempt: 1
+  claim: |-
+    the copies are still swapped in by ui's cordis.patch.yml under the stock names, one more of them; no dsh file is changed (spec 0172 phase 1)
+  evidence: "`node --test plugins/ui/test/forks.test.mjs` 14 tests, 0 failed"
+  action: decided
+- n: 307
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T10:34:54Z"
+  attempt: 1
+  claim: |-
+    the changed rules in settings.css, chat.css, sidebar.css and messages.css stand under html[data-hookah-ui] (spec 0172 phase 1)
+  evidence: "`node --test plugins/ui/test/css.test.mjs` 0 failed"
+  action: decided

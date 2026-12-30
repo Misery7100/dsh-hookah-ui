@@ -8,3 +8,150 @@ entries:
   at: "2026-12-30T10:10:56Z"
   plan: |-
     Merge each of the 13 copies three ways (0.3.0-rc.2, ours, 0.4.0-rc.2) into plugins/ui/.forks and so into plugins/ui/patches/*.patch (rows 1, 2); mend conflicts by hand, plugin-manager anew on the new page (row 6); input-trigger: find where the controller change can live (row 3); package.json config.dsh so the build accepts 0.4 (row 7). Not settled by the spec: where dsh rewrote a part both ways, which of its new controls keep their place; logged as met.
+- n: 2
+  decision: 3
+  grade: OPEN
+  class: discovery
+  at: "2026-12-30T10:34:06Z"
+  attempt: 1
+  claim: |-
+    what the menus' keys do, the '+' card's list and the '/' it types all live in the controller, which dsh 0.4 keeps in dsh-client-input-trigger
+  evidence: plugins/ui/patches/dsh-client-input-trigger.patch:1
+  action: decided
+  proposal: |-
+    ASSUMED: dsh-client-input-trigger is the 14th package copy: dsh's row input-trigger is off while ours, input-trigger-copy, runs, under the same guards as the other copies.
+  options:
+  - "wrap the service from our own plugin: its lists are private"
+  - "a 14th copy: one more patch to carry"
+  lean: a 14th copy
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-30T10:34:06Z"
+  attempt: 1
+  claim: ChatSnapshot.legacy, with a list of the running calls, is gone in 0.4
+  evidence: plugins/ui/patches/dsh-client-ui-session-panel.patch:2989
+  action: decided
+  proposal: |-
+    ASSUMED: The session panel, its button and the background line read a session's tool calls from the chat's 'tool-call' nodes: those without a result run, the ended ones are taken by when they ended.
+  options:
+  - "the Trajectory's snapshot: only there once that view was opened"
+  - "the chat's nodes"
+  lean: "the chat's nodes"
+- n: 4
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T10:34:06Z"
+  attempt: 1
+  claim: |-
+    dsh 0.4 sets data-conversation-overscroll, data-conversation-scroll-anchor and data-session-panel-moving on the scroll area itself, spaces a turn's parts without :where(div), and decides the branch button's place in turn-tail.ts
+  evidence: plugins/ui/patches/dsh-client-ui-conversation.patch:1
+  action: departed
+  proposal: |-
+    ASSUMED: These changes of ours are dropped for dsh's own: the marks for the scroll area (0036 row 5), the gap between a turn's parts (0022 row 2), the check of a footer's last content (0043 row 1) and the probe's mark for the panel's reserve.
+  options:
+  - "keep ours beside dsh's"
+  - "take dsh's"
+  lean: "take dsh's"
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-30T10:34:06Z"
+  attempt: 1
+  claim: |-
+    0.4 places the model's menu by position-area, so our insets no longer moved it below the field
+  evidence: plugins/ui/client/styles/chat.css:22
+  action: decided
+  proposal: |-
+    ASSUMED: On a start screen the model's menu is placed with position-area: bottom span-left and flips up where there is no room.
+  options:
+  - "anchor() insets: WebKit leaves them behind"
+  - position-area
+  lean: position-area
+- n: 6
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T10:34:06Z"
+  attempt: 1
+  claim: |-
+    0.4 calls the tab of installed plugins My plugins, and the owner's approved sketch calls it Installed; MCP servers are entries of a section now, no longer a page of their own
+  evidence: plugins/ui/patches/dsh-client-ui-plugin-manager.patch:1389
+  action: departed
+  proposal: |-
+    ASSUMED: The second tab keeps the name Installed. The Connectors tab is drawn from the section 'connectors': official connectors, then 'Your MCP servers' with one + for Add and Import. A pack's components show their total alone, as in 0.4.
+  options:
+  - take My plugins
+  - keep Installed
+  lean: keep Installed
+- n: 7
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T10:44:23Z"
+  attempt: 1
+  claim: |-
+    0.4 has no mark for a view over the field; a view sets its own height, and dsh forgets forge's row icon, the workflow and ralph tools and the code preview
+  evidence: plugins/projects/client/page.css:20
+  action: departed
+  proposal: |-
+    ASSUMED: The Project view takes the pane by its own CSS (flex: 1 1 0; min-height: 0). Dropped, because nothing in 0.4 has what they were for: the overlay mark's rules (0036 row 5), the rule for data-forge-row-worktree, the tool names Workflow and Ralph, and the exceptions for data-code-preview.
+  options:
+  - keep the mark in our copy for our own view
+  - "the view's own CSS, as dsh's Trajectory"
+  lean: "the view's own CSS, as dsh's Trajectory"
+- n: 8
+  decision: 3
+  grade: OPEN
+  class: discovery
+  at: "2026-12-30T10:44:23Z"
+  attempt: 1
+  claim: |-
+    0.4 fetches an open menu again from the source that opened it; our + card is opened by none and shows every source
+  evidence: plugins/ui/patches/dsh-client-input-trigger.patch:138
+  action: decided
+  proposal: |-
+    ASSUMED: When the lists change while the + card is open, every source of the trigger is asked again.
+  options:
+  - "ask only the launcher: the card would go empty"
+  - ask every source
+  lean: ask every source
+- n: 9
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T10:44:23Z"
+  attempt: 1
+  claim: |-
+    0.4 gives Models a pair of pickers for the auxiliary model that light up in dsh's own colour under the pointer
+  evidence: plugins/ui/client/styles/settings.css:634
+  action: departed
+  proposal: |-
+    ASSUMED: The pickers of 0.4's Auxiliary models take the hover of our other settings fields.
+  options:
+  - "leave dsh's hover"
+  - our hover
+  lean: our hover
+- n: 10
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-30T10:44:24Z"
+  attempt: 1
+  claim: |-
+    the rule for a question card below a short transcript asked for a view without the overlay mark, which is gone
+  evidence: plugins/ui/client/styles/messages.css:458
+  action: decided
+  proposal: |-
+    ASSUMED: data-hui-view on a view's frame has the view's id, and only the chat gives up the free height while a question card stands below it.
+  options:
+  - "every view: a plugin's own view would shrink"
+  - the chat alone
+  lean: the chat alone
+- n: 11
+  at: "2026-12-30T10:44:24Z"
+  review: |-
+    11 findings: 5 fixed (the view's height, the steering gap, versions asked at once, a section that left, the test of the height) and 2 leftovers removed, 4 logged (p1#7-10)
