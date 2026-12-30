@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- On the Plugins page the tabs, the search and the Add button are flat and of one height. Add opens a menu with both ways to add a plugin. The filter by category keeps its place on every tab and works on Discover.
+
 - A plugin's page has its text at the left and facts at the right: version, category, downloads, stars, where it is from. Below stand others of its category that you can add. Uninstall is in the menu of three dots.
 
 - A plugin of the catalog opens such a page too, with its versions and what dsh says about trust. A long text shows its beginning first.

@@ -14,7 +14,14 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    Head: the title Plugins in 22px, weight 500, with a menu of three dots at its end (Check for updates, and Plugin catalogs while Discover is there); under it one line of 32px with the search, the tabs All, Installed, Connectors, Discover and the button Add. While a plugin is being installed, Add is dsh's button that shows it. Without a contributed tab there are no tabs and the page is Installed.
+    Head: the title Plugins in 22px, weight 500, with a menu of three dots at its end (Check for updates, and Plugin catalogs while Discover is there); under it one line of 32px, corners of 9px: the search and the tabs All, Installed, Connectors, Discover on one flat fill (--hui-seg), each tab as wide as its word and the chosen one filled at the full height without an outline (in light a hairline), the filter by category, and one button Add that opens the menu of ways to add. The filter stands on every tab while Discover is there and is disabled off Discover; with a category chosen it is filled and the category's name stands in the list's heading. While a plugin is being installed, Add is dsh's button that shows it. Without a contributed tab there are no tabs and the page is Installed.
+  history:
+  - at: "2026-12-30T03:47:52Z"
+    field: text
+    was: |-
+      Head: the title Plugins in 22px, weight 500, with a menu of three dots at its end (Check for updates, and Plugin catalogs while Discover is there); under it one line of 32px with the search, the tabs All, Installed, Connectors, Discover and the button Add. While a plugin is being installed, Add is dsh's button that shows it. Without a contributed tab there are no tabs and the page is Installed.
+    why: "the owner's correction against the reference"
+    from: p0#1
 - id: 3
   grade: ASSUMED
   text: |-

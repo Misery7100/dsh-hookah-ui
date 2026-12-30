@@ -1,0 +1,23 @@
+# telltale: the log of spec 0168 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 168
+phase: 0
+entries:
+- n: 1
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T03:47:52Z"
+  attempt: 1
+  claim: |-
+    the owner asked for the bar of the reference: a flat track, the chosen tab at its full height, one Add button with a menu, and a filter that does not move the bar when the tab changes
+  evidence: plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+  action: departed
+  proposal: |-
+    ASSUMED: Head: the title Plugins in 22px, weight 500, with a menu of three dots at its end (Check for updates, and Plugin catalogs while Discover is there); under it one line of 32px, corners of 9px: the search and the tabs All, Installed, Connectors, Discover on one flat fill (--hui-seg), each tab as wide as its word and the chosen one filled at the full height without an outline (in light a hairline), the filter by category, and one button Add that opens the menu of ways to add. The filter stands on every tab while Discover is there and is disabled off Discover; with a category chosen it is filled and the category's name stands in the list's heading. While a plugin is being installed, Add is dsh's button that shows it. Without a contributed tab there are no tabs and the page is Installed.
+  options:
+  - |-
+    move the filter into Discover's heading line: it would leave the bar the reference has
+  lean: disabled off Discover, as the owner named first

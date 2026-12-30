@@ -1,5 +1,5 @@
 diff --git a/src/client/PluginManagerPage.module.css b/src/client/PluginManagerPage.module.css
-index 931e878..8c5bb75 100644
+index 931e878..a944d69 100644
 --- a/src/client/PluginManagerPage.module.css
 +++ b/src/client/PluginManagerPage.module.css
 @@ -38,7 +38,7 @@
@@ -34,7 +34,45 @@ index 931e878..8c5bb75 100644
  }
  
  /* Endpoint copies never enter the scroll layout or the accessibility tree. */
-@@ -1237,7 +1239,7 @@ label.registryOption {
+@@ -673,8 +675,7 @@
+ 
+ /* The toolbar's Add plugin action, one step up from the 28px sm capsule. */
+ .addButton,
+-.addPrimary,
+-.addMore {
++.addPrimary {
+   height: 32px;
+   font-size: 13px;
+   line-height: 20px;
+@@ -682,23 +683,11 @@
+   border-radius: var(--dsw-radius-md);
+ }
+ 
+-.addGroup {
+-  display: inline-flex;
+-  flex: none;
+-  align-items: stretch;
+-}
+-
+ .addPrimary {
+-  border-top-right-radius: 0;
+-  border-bottom-right-radius: 0;
+-}
+-
+-.addMore {
+-  width: 32px;
+-  padding: 0;
+-  border-left: 0.5px solid color-mix(in srgb, var(--dsw-alias-label-primary-foreground) 30%, transparent);
+-  border-top-left-radius: 0;
+-  border-bottom-left-radius: 0;
++  gap: 6px;
++  padding: 0 10px;
++  border-radius: 9px;
++  font-size: 14px;
+ }
+ 
+ .iconWrap {
+@@ -1237,7 +1226,7 @@ label.registryOption {
  
  @media (hover: hover) {
    .wizardClose:hover {
@@ -43,7 +81,7 @@ index 931e878..8c5bb75 100644
      color: var(--dsw-alias-label-primary);
    }
  }
-@@ -1520,13 +1522,13 @@ label.registryOption {
+@@ -1520,13 +1509,13 @@ label.registryOption {
  .crumb {
    display: inline-flex;
    align-items: center;
@@ -60,7 +98,7 @@ index 931e878..8c5bb75 100644
    cursor: pointer;
  }
  
-@@ -1605,7 +1607,6 @@ label.registryOption {
+@@ -1605,7 +1594,6 @@ label.registryOption {
    display: flex;
    flex-direction: column;
    gap: 32px;
@@ -69,10 +107,10 @@ index 931e878..8c5bb75 100644
  
  .detailSection {
 diff --git a/src/client/PluginManagerPage.tsx b/src/client/PluginManagerPage.tsx
-index ba7703b..2bf584c 100644
+index ba7703b..5cf1268 100644
 --- a/src/client/PluginManagerPage.tsx
 +++ b/src/client/PluginManagerPage.tsx
-@@ -9,7 +9,7 @@
+@@ -9,17 +9,17 @@
   */
  
  import {
@@ -81,6 +119,18 @@ index ba7703b..2bf584c 100644
    type ChangeEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode,
  } from 'react'
  import type { PluginInstallFailureKind, Registry } from '@deepseek-ai/dsh-api-remotes/client'
+ import {
+   Button, IconCheckCircleFillRegular, IconChevronDownOutlineRegular, IconChevronLeftOutlineMedium,
+   IconChevronRightOutlineRegular, IconCloseOutlineMedium,
+-  IconDownloadOutlineRegular, IconInfoOutlineRegular, IconPlusOutlineRegular, IconRefreshOutlineRegular, IconTrashOutlineRegular,
++  IconDownloadOutlineRegular, IconInfoOutlineRegular, IconRefreshOutlineRegular, IconTrashOutlineRegular,
+   IconWarningOutlineRegular, Input, Menu, MenuItemButton, Modal, pointerModality,
+   PluginArtworkDefault, PluginArtworkLoop, PluginArtworkSearch, PluginArtworkSubagent, PluginArtworkTerminal,
+-  SegmentedTabs, StateDot, Switch, Tag, TerminalBlock, Toast, Tooltip, useDismissOnOutsidePointer,
++  SegmentedTabs, StateDot, Switch, Tag, TerminalBlock, Toast, useDismissOnOutsidePointer,
+   type IconProps, type StateDotState, type TerminalBlockLabels,
+ } from '@deepseek-ai/dsh-client-ui-primitives/client'
+ import type { ClientEntryState } from '@deepseek-ai/dsh-client-modules/client'
 @@ -30,7 +30,6 @@ import type {
  import { DESKTOP_ONLY_BUNDLES, EXTENSION_BUNDLES, HIDDEN_BUNDLES, MORE_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
  import { localizedValues, TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
@@ -116,7 +166,48 @@ index ba7703b..2bf584c 100644
    & InjectFace<ClientSyncFace>
    & PropsStore<ReturnType<typeof createNavigationStore>>
  
-@@ -317,7 +327,7 @@ function RowsSection({ rows, t, resolveText, toggle, configure }: {
+@@ -91,22 +101,15 @@ function AddPluginMenu({ t, disabled, openInstall, renderSlot }: {
+     if (!open && event.key === 'ArrowDown') { event.preventDefault(); setOpen(true) }
+   }, [open])
+   return (
+-    <span className={css.addGroup} role="group" aria-label={t('addPlugin')}>
+-      <Tooltip label={t('addPlugin')} side="bottom" delayMs={500} focusDelayMs={500} portal disabled={disabled}>
+-        <Button variant="primary" size="sm" className={css.addPrimary} icon={<IconPlusOutlineRegular size={13} />}
+-          aria-label={t('addPlugin')} disabled={disabled} onClick={addPlugin}>
+-          <span className={css.toolbarLabel}>{t('addPlugin')}</span>
++    <Menu open={open} onClose={onDismiss} align="end" portal autoFocus listClassName={css.addMenu}
++      anchor={(
++        <Button variant="primary" size="sm" className={css.addPrimary}
++          disabled={disabled} aria-label={t('addPlugin')} aria-haspopup="menu" aria-expanded={open}
++          onClick={toggleMenu}
++          onKeyDown={openMenuOnArrowDown}>
++          Add<IconChevronDownOutlineRegular size={14} aria-hidden="true" />
+         </Button>
+-      </Tooltip>
+-      <Menu open={open} onClose={onDismiss} align="end" portal autoFocus listClassName={css.addMenu}
+-        anchor={(
+-          <Button variant="primary" size="sm" className={css.addMore}
+-            disabled={disabled} aria-label={t('chooseAddMethod')} aria-haspopup="menu" aria-expanded={open}
+-            onClick={toggleMenu}
+-            onKeyDown={openMenuOnArrowDown}>
+-            <IconChevronDownOutlineRegular size={12} aria-hidden="true" />
+-          </Button>
+-        )}>
++      )}>
+         <MenuItemButton icon={<IconDownloadOutlineRegular size={14} />} onSelect={addPlugin}>
+           <span className={css.addMenuItem}>
+             <span>{t('installExisting')}</span>
+@@ -114,8 +117,7 @@ function AddPluginMenu({ t, disabled, openInstall, renderSlot }: {
+           </span>
+         </MenuItemButton>
+         {renderSlot('plugins.add.actions', { onDismiss })}
+-      </Menu>
+-    </span>
++    </Menu>
+   )
+ }
+ 
+@@ -317,7 +319,7 @@ function RowsSection({ rows, t, resolveText, toggle, configure }: {
    return (
      <section className={css.detailSection} data-plugin-rows>
        <div className={css.sectionHead}>
@@ -125,7 +216,7 @@ index ba7703b..2bf584c 100644
          {rows.length === 0 ? null : <span className={css.sectionCount}>{partsSummary(rows, t)}</span>}
        </div>
        {rows.length === 0 ? <p className={css.status}>{t('partsEmpty')}</p> : null}
-@@ -381,41 +391,21 @@ function RowsSection({ rows, t, resolveText, toggle, configure }: {
+@@ -381,41 +383,21 @@ function RowsSection({ rows, t, resolveText, toggle, configure }: {
    )
  }
  
@@ -182,7 +273,7 @@ index ba7703b..2bf584c 100644
  }
  
  /**
-@@ -471,90 +461,21 @@ function StatusTag({ status, t }: { readonly status: PackageStatus; readonly t:
+@@ -471,90 +453,21 @@ function StatusTag({ status, t }: { readonly status: PackageStatus; readonly t:
    return key === undefined ? null : <Tag className={css.statusTag} tone="danger">{t(key)}</Tag>
  }
  
@@ -275,7 +366,7 @@ index ba7703b..2bf584c 100644
      </div>
    )
  }
-@@ -588,11 +509,8 @@ function updateAvailable(pkg: PackageView): boolean {
+@@ -588,11 +501,8 @@ function updateAvailable(pkg: PackageView): boolean {
      || ((target.spec.startsWith('link:') || pkg.source?.startsWith('link:') === true) && pkg.source !== target.spec)
  }
  
@@ -289,7 +380,7 @@ index ba7703b..2bf584c 100644
    readonly pkg: PackageView
    /** The newer registry version a version check offers. */
    readonly newer: string | undefined
-@@ -605,57 +523,29 @@ function PackageCard({ pkg, t, resolveText, busy, highlighted, newer, onOpen, on
+@@ -605,57 +515,29 @@ function PackageCard({ pkg, t, resolveText, busy, highlighted, newer, onOpen, on
  }): ReactNode {
    const { title, description, beta } = packageText(pkg, resolveText)
    const status = packageStatus(pkg)
@@ -369,7 +460,7 @@ index ba7703b..2bf584c 100644
    )
  }
  
-@@ -692,28 +582,17 @@ function ItemDetail({ item, icon, t, onBack, renderSlot, form }: {
+@@ -692,28 +574,17 @@ function ItemDetail({ item, icon, t, onBack, renderSlot, form }: {
  }): ReactNode {
    const subject: PluginsSubject = { kind: 'item', id: item.id }
    return (
@@ -403,7 +494,7 @@ index ba7703b..2bf584c 100644
    )
  }
  
-@@ -739,23 +618,14 @@ function RowDetail({ pkg, row, t, resolveText, onBack, renderSlot, renderFactory
+@@ -739,23 +610,14 @@ function RowDetail({ pkg, row, t, resolveText, onBack, renderSlot, renderFactory
    const subject: PluginsSubject = { kind: 'row', pkg: packageRef(pkg), row: rowRef(row) }
    const back = useCallback((): void => { onBack(pkg) }, [onBack, pkg])
    return (
@@ -435,7 +526,7 @@ index ba7703b..2bf584c 100644
        <MetadataError error={row.meta?.error} t={t} />
        <RuntimeError error={row.diagnostic} t={t} />
        <div className={css.detailSections} data-plugin-config>
-@@ -763,7 +633,7 @@ function RowDetail({ pkg, row, t, resolveText, onBack, renderSlot, renderFactory
+@@ -763,7 +625,7 @@ function RowDetail({ pkg, row, t, resolveText, onBack, renderSlot, renderFactory
          {sections.map(section => <Fragment key={section.id}>{renderFactory('settings.section.view', { id: section.id, close: back })}</Fragment>)}
          {renderSlot('plugins.detail.section', { subject })}
        </div>
@@ -444,7 +535,7 @@ index ba7703b..2bf584c 100644
    )
  }
  
-@@ -792,10 +662,15 @@ function UpdateVersionButton({ version, t, busy, onUpdate }: {
+@@ -792,10 +654,15 @@ function UpdateVersionButton({ version, t, busy, onUpdate }: {
   * and configure controls, unless the Host reports an error and no rows; and where it comes from.
   */
  function PackageDetail({
@@ -461,7 +552,7 @@ index ba7703b..2bf584c 100644
    /** The package's version check, when one started. */
    readonly versions: VersionCheck | undefined
    /** The bundle's detail document section, shown first among the page's sections. */
-@@ -836,57 +711,45 @@ function PackageDetail({
+@@ -836,57 +703,45 @@ function PackageDetail({
    const update = useCallback((): void => { onUpdate(pkg) }, [onUpdate, pkg])
    const checkVersions = useCallback((): void => { onCheckVersions(pkg) }, [onCheckVersions, pkg])
    const updateVersion = useCallback((version: string): void => { onUpdateVersion(pkg, version) }, [onUpdateVersion, pkg])
@@ -552,7 +643,7 @@ index ba7703b..2bf584c 100644
        <MetadataError error={pkg.meta?.error} t={t} />
        {pkg.error === undefined ? null : <p className={css.reason} role="status">{t('reasonLabel')}: {managementText(pkg.error, t)}</p>}
        {pkg.readOnlyReason === undefined ? null : <p className={css.reason} role="status">{managementText({ code: pkg.readOnlyReason }, t)}</p>}
-@@ -915,10 +778,9 @@ function PackageDetail({
+@@ -915,10 +770,9 @@ function PackageDetail({
          <VersionSection
            pkg={pkg} check={versions} t={t} busy={busy} onEnsure={onEnsureVersions} onCheck={checkVersions} onUpdate={updateVersion}
          />
@@ -564,7 +655,7 @@ index ba7703b..2bf584c 100644
    )
  }
  
-@@ -1020,6 +882,10 @@ const FAILURE_KIND_KEYS = {
+@@ -1020,6 +874,10 @@ const FAILURE_KIND_KEYS = {
  
  /** The navigation value of the page's own tab; contributed tabs use their registration ids. */
  const INSTALLED_TAB = 'installed'
@@ -575,7 +666,7 @@ index ba7703b..2bf584c 100644
  
  /** The heading of each screen past the spec. */
  const SCREEN_TITLE_KEYS = {
-@@ -1656,11 +1522,21 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -1656,11 +1514,21 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
    const language = props.useLocale(snapshot => snapshot.active)
    const selectedTab = props.useStore(state => state.tab)
    // A contributed tab that left the ledger falls back to Installed, and stays there when it returns.
@@ -600,7 +691,7 @@ index ba7703b..2bf584c 100644
    useEffect(() => { ensure() }, [ensure])
    // Installation highlights visible cards without changing the user's current page.
    const { highlight, clearHighlight } = { highlight: state.highlight, clearHighlight: props.clearHighlight }
-@@ -1708,7 +1584,7 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -1708,7 +1576,7 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
      && (view.from === 'more' || (openPkg !== undefined && MORE_BUNDLES.includes(view.name) && !pinned.has(view.name)))
    const showsMoreList = onInstalled && showsCards && (view.kind === 'more' || detailFromMore)
    // The selected contributed tab. Its own page shows only on the tab that opened it, under a crumb that names the tab.
@@ -609,7 +700,7 @@ index ba7703b..2bf584c 100644
    const tabPage = view.kind === 'tabPage' && view.tab === tab ? view.page : undefined
    const showsMainList = showsCards && !showsMoreList && tabPage === undefined
    const installedCards = onInstalled && showsCards
-@@ -1733,11 +1609,11 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -1733,11 +1601,11 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
      /* v8 ignore next -- a row without a live entry has its switch disabled */
      if (row.entryId !== undefined) props.setRowEnabled(row.entryId, enabled)
    }, [props])
@@ -625,7 +716,7 @@ index ba7703b..2bf584c 100644
    const rowInFlight = useCallback(
      (row: PackageRow): boolean => row.entryId !== undefined && state.busy.includes(rowKey(row.entryId)),
      [state.busy],
-@@ -1748,16 +1624,19 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -1748,16 +1616,19 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
    }, [props, state.install.installed])
    const openPackage = useCallback((pkg: PackageView): void => {
      setActivation(null)
@@ -648,7 +739,7 @@ index ba7703b..2bf584c 100644
    const uninstallPackage = useCallback((pkg: PackageView): void => { props.uninstall(pkg.name) }, [props])
    const updatePackage = useCallback((pkg: PackageView): void => { props.update(pkg.name) }, [props])
    const checkPackageVersions = useCallback((pkg: PackageView): void => { props.checkVersions(pkg.name) }, [props])
-@@ -1772,43 +1651,99 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -1772,43 +1643,99 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
    const updatePkg = state.update === null ? undefined : state.packages.find(pkg => pkg.name === state.update?.packageName)
    const packageBusy = (pkg: PackageView): boolean => bundleBusy(state, pkg.name)
    const packageCard = (pkg: PackageView): ReactNode => (
@@ -693,7 +784,7 @@ index ba7703b..2bf584c 100644
 +  const keeps = (pkg: PackageView): boolean => {
 +    const { title, description } = packageText(pkg, resolveText)
 +    return found(search, title, description, pkg.name)
-   }
++  }
 +  const attention = (pkg: PackageView): number => ['not-running', 'problem'].includes(packageStatus(pkg)) ? 0
 +    : pkg.official ? 2 : 1
 +  const yours = [...mine, ...search === '' ? extensions.filter(pkg => pkg.enabled) : more].filter(keeps).sort((a, b) => attention(a) - attention(b))
@@ -714,7 +805,7 @@ index ba7703b..2bf584c 100644
 +    onInstall: (entry) => { setChoice({ entry, version: presentedVersion(entry) }) },
 +    onUpdate: (entry, { version, install }) => { props.openGitUpdate({ packageName: entry.name, version, spec: install.spec }) },
 +    openPackage: openByName,
-+  }
+   }
 +  // Where Back leads from a page that another page opened: to the list the first one came from.
 +  const origin = view.kind === 'more' || backToMore ? MORE : view.kind === 'tabPage' || view.kind === 'package' || view.kind === 'row' ? view.returnTab ?? tab : tab
 +  const openEntry = (entry: Found['entry']): void => { setTab(DISCOVER_TAB); setView({ kind: 'tabPage', tab: DISCOVER_TAB, page: `entry:${entry.name}`, returnTab: origin }) }
@@ -778,7 +869,7 @@ index ba7703b..2bf584c 100644
        {showsMoreList ? (
          <header className={css.moreHead} data-window-drag>
            <Button size="sm" className={css.moreBack} aria-label={t('backToList')} onClick={backToList}>
-@@ -1817,73 +1752,63 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -1817,73 +1744,63 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
            <h1 className={css.pageTitle}>{t('moreTitle')}</h1>
          </header>
        ) : null}
@@ -856,7 +947,7 @@ index ba7703b..2bf584c 100644
 +            note={state.refreshProgress?.phase === 'checking'
 +              ? <span role="status" className={css.updatesNote}>{t('refreshChecking', { current: String(state.refreshProgress.current), total: String(state.refreshProgress.total) })}</span>
 +              : updates === undefined || updates.hidden || !(onAll || onInstalled) ? null : <span role="status" className={css.updatesNote} data-tone={updates.tone}>{updates.text}</span>}
-+            filter={tab === DISCOVER_TAB && listing !== null ? <CategoryMenu listing={listing} market={market} language={language} /> : null}
++            filter={hasCatalog ? <CategoryMenu listing={listing} disabled={tab !== DISCOVER_TAB} market={market} language={language} /> : null}
 +            add={state.install.requestId === undefined
 +              ? <AddPluginMenu t={t} disabled={!loaded} openInstall={props.openInstall} renderSlot={renderSlot} />
 +              : <Button variant="primary" size="sm" className={css.addButton} disabled={!loaded} onClick={props.openInstall}>{t('installViewTask')}</Button>} />
@@ -906,7 +997,7 @@ index ba7703b..2bf584c 100644
                  ? null
                  : (
                    <DetailTop
-@@ -1892,19 +1817,22 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -1892,19 +1809,22 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
                      onBack={backToList}
                    />
                  )}
@@ -938,7 +1029,7 @@ index ba7703b..2bf584c 100644
              {state.status === 'unavailable' ? (
                <p className={`${css.status} ${css.statusWithDot}`} role="status">
                  <StateDot state="idle" />{t('unavailable')}
-@@ -1946,7 +1874,13 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -1946,7 +1866,13 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
          {onInstalled && loaded && openPkg !== undefined && openRow === undefined
            ? (
              <PackageDetail
@@ -952,7 +1043,7 @@ index ba7703b..2bf584c 100644
                t={t}
                resolveText={resolveText}
                busy={packageBusy(openPkg)}
-@@ -1956,11 +1890,11 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -1956,11 +1882,11 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
                sections={bundleSections(openPkg)}
                renderFactory={props.renderFactorySlot}
                renderSlot={renderSlot}
@@ -967,7 +1058,7 @@ index ba7703b..2bf584c 100644
                )}
                onBack={backFromPackage}
                onSetEnabled={setPackageEnabled}
-@@ -1979,19 +1913,47 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -1979,19 +1905,47 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
              t={t} renderSlot={renderSlot} onBack={backToList} />
            : null}
          {loaded && installedCards
@@ -1022,7 +1113,7 @@ index ba7703b..2bf584c 100644
                    </>
                  )}
                  {/* A failed package read trails the groups it left incomplete: right under the groups on a
-@@ -2004,13 +1966,13 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -2004,13 +1958,13 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
                </div>
              )
            : null}
@@ -1038,7 +1129,7 @@ index ba7703b..2bf584c 100644
              },
            }, { entryKey: activated.name }) : null}
        </div>
-@@ -2025,6 +1987,13 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -2025,6 +1979,13 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
            onApproveBuilds={props.approveUpdateBuildsAndRetry}
          />
        )}
@@ -1334,10 +1425,10 @@ index 0000000..417e423
 +}
 diff --git a/src/client/hui-lists.module.css b/src/client/hui-lists.module.css
 new file mode 100644
-index 0000000..612816a
+index 0000000..ebe46d1
 --- /dev/null
 +++ b/src/client/hui-lists.module.css
-@@ -0,0 +1,166 @@
+@@ -0,0 +1,178 @@
 +/* The lists of the Plugins page (spec 0168). Sizes are the canvas's; colours are the page's own. */
 +
 +.head {
@@ -1360,24 +1451,35 @@ index 0000000..612816a
 +.bar { gap: 10px; margin-top: 18px; }
 +
 +.head .search {
++  box-sizing: border-box;
 +  flex: 1;
 +  min-width: 0;
 +  height: 32px;
 +  border-color: transparent;
 +  border-radius: 9px;
-+  background: var(--dsw-alias-bg-layer-2);
++  padding-inline: 12px;
++  background: var(--hui-seg, var(--dsw-alias-bg-layer-2));
 +  font-size: 14px;
 +}
++.head .search:focus-within { border-color: var(--dsw-alias-border-l4); }
 +
-+.tabs { flex: none; }
++/* One flat track as high as the search; the chosen tab fills its height, and each is as wide as its word. */
++.head .tabs { flex: none; display: flex; padding: 0; border-radius: 9px; background: var(--hui-seg, var(--dsw-alias-bg-layer-2)); }
++.head .tabs > span { display: none; }
++.head .tabs > [role='tab'] { height: 32px; padding: 0 13px; border-radius: 9px; font-weight: 400; color: var(--dsw-alias-label-primary); }
++.head .tabs > [role='tab'][aria-selected='true'] { background: var(--hui-seg-on, var(--dsw-alias-bg-layer-3)); }
++/* A white tab on a white page needs its edge. */
++:global(body:not([data-ds-dark-theme])) :is(.tabs > [role='tab'][aria-selected='true'], .square[data-chosen]) { box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2); }
 +
 +.square { flex: none; width: 32px; height: 32px; padding: 0; color: var(--dsw-alias-label-secondary); }
-+.chosen { flex: none; height: 32px; }
++.square[data-chosen] { background: var(--hui-seg-on, var(--dsw-alias-bg-layer-3)); color: var(--dsw-alias-label-primary); }
 +
 +.section { min-width: 0; }
 +.sectionHead { gap: 8px; min-height: 28px; }
 +.sectionTitle { margin: 0; font-size: 14px; font-weight: 500; line-height: 20px; }
-+.sectionEnd { flex: 1; display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 13px; color: var(--dsw-alias-label-secondary); }
++.sectionEnd { flex: 1 0 auto; display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 13px; color: var(--dsw-alias-label-secondary); }
++.sectionHead > * { white-space: nowrap; }
++.sectionHead > .quiet { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 +.quiet { font-size: 13px; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums; }
 +
 +.all, .sort, .index {
@@ -1485,7 +1587,8 @@ index 0000000..612816a
 +  .titleLine { padding-inline-end: 0; }
 +  .bar { margin-top: 10px; }
 +  .head .search:not(:only-child) { flex: 1 1 60%; height: 40px; }
-+  .head .tabs { order: 3; flex: 1 1 100%; margin: 0; font-size: 13px; }
++  .head .tabs { order: 3; flex: 1 1 100%; margin: 0; }
++  .head .tabs > [role='tab'] { flex: 1 1 auto; height: 36px; padding: 0 8px; font-size: 13px; }
 +  .add { position: absolute; top: calc(28px + var(--dsh-frame-top-clearance, 0px)); right: 48px; }
 +}
 +@media (pointer: coarse) {
@@ -1506,7 +1609,7 @@ index 0000000..612816a
 +}
 diff --git a/src/client/hui-lists.tsx b/src/client/hui-lists.tsx
 new file mode 100644
-index 0000000..ac3a273
+index 0000000..73a9153
 --- /dev/null
 +++ b/src/client/hui-lists.tsx
 @@ -0,0 +1,513 @@
@@ -1883,10 +1986,10 @@ index 0000000..ac3a273
 +    : <p className={css.nothing} role="alert"><StateDot state="error" />{t(FAILURES[failure])}<Button variant="outline" size="sm" onClick={market.retry}>{t('retry')}</Button></p>
 +}
 +
-+/** The categories of the catalog in a menu, each with how many plugins it has. */
-+export function CategoryMenu({ listing, market, language }: { readonly listing: ListingState; readonly market: Market; readonly language: string }): ReactNode {
++/** The categories of the catalog in a menu, each with how many plugins it has. Off Discover the button stands there disabled, so nothing beside it moves. */
++export function CategoryMenu({ listing, disabled, market, language }: { readonly listing: ListingState | null; readonly disabled: boolean; readonly market: Market; readonly language: string }): ReactNode {
 +  const { t, resolveText } = market
-+  const { value, query } = listing
++  const value = listing?.value ?? null, query = listing?.query
 +  const [open, setOpen] = useState(false)
 +  const [totals, setTotals] = useState<Readonly<Record<string, number>>>({})
 +  const categories = useMemo(() => value === null ? [] : displayDeclarations(value.metadata.categories, resolveText, language), [value, resolveText, language])
@@ -1897,20 +2000,20 @@ index 0000000..ac3a273
 +    void market.totals(value.url, value.fetchedAt, ids.split(' ')).then(found => { if (!gone) setTotals(found) })
 +    return () => { gone = true }
 +  }, [open, value?.url, value?.fetchedAt, ids, market])
-+  if (categories.length === 0) return null
-+  const chosen = categories.find(({ id }) => id === query.category)
++  const off = disabled || query === undefined || categories.length === 0
++  const chosen = off ? undefined : categories.find(({ id }) => id === query.category)
 +  const row = (title: string, count?: number): ReactNode => (
 +    <span className={css.choice}><span>{title}</span>{count === undefined ? null : <span className={css.quiet}>{count.toLocaleString(language)}</span>}</span>
 +  )
 +  const ordered = [...categories].sort((a, b) => (totals[b.id] ?? 0) - (totals[a.id] ?? 0))
 +  const name = chosen === undefined ? t('categoriesLabel') : `${t('categoriesLabel')}: ${chosen.title}`
 +  return (
-+    <Menu open={open} onClose={() => { setOpen(false) }} portal autoFocus align="end" selectedId={query.category ?? 'all categories'} maxVisibleRows={14} listClassName={css.menu}
++    <Menu open={open && !off} onClose={() => { setOpen(false) }} portal autoFocus align="end" selectedId={query?.category ?? 'all categories'} maxVisibleRows={14} listClassName={css.menu}
 +      items={[{ id: 'all categories', label: row(t('allCategories')) }, ...ordered.map(({ id, title }) => ({ id, label: row(title, totals[id]), icon: <CategoryIcon id={id} size={15} /> }))]}
-+      onSelect={(id) => { setOpen(false); market.search({ ...query, category: id === 'all categories' ? null : id }) }}
++      onSelect={(id) => { setOpen(false); if (query !== undefined) market.search({ ...query, category: id === 'all categories' ? null : id }) }}
 +      anchor={(
-+        <Button variant={chosen === undefined ? 'ghost' : 'outline'} size="sm" className={chosen === undefined ? css.square : css.chosen} icon={<Glyph name="list-filter" size={16} />}
-+          aria-label={name} title={name} aria-haspopup="menu" aria-expanded={open} onClick={() => { setOpen(!open) }}>{chosen?.title}</Button>
++        <Button variant="ghost" size="sm" className={css.square} icon={<Glyph name="list-filter" size={16} />} disabled={off} data-chosen={chosen === undefined ? undefined : ''}
++          aria-label={name} title={name} aria-haspopup="menu" aria-expanded={open && !off} onClick={() => { setOpen(!open) }} />
 +      )} />
 +  )
 +}
@@ -1986,7 +2089,7 @@ index 0000000..ac3a273
 +  const category = value.metadata.categories[answered.category ?? '']
 +  return (
 +    <Section title={category === undefined || several ? <IndexTitle state={state} market={market} /> : resolveText(category.title)}
-+      count={value.total.toLocaleString(language)} end={<SortMenu listing={listing} value={value} market={market} language={language} />}>
++      count={`${category !== undefined && several ? `${resolveText(category.title)} · ` : ''}${value.total.toLocaleString(language)}`} end={<SortMenu listing={listing} value={value} market={market} language={language} />}>
 +      {trouble}
 +      {value.total === 0 ? <Nothing>{t(answered.text.trim() === '' && answered.category === null ? 'emptyIndex' : 'noMatches')}</Nothing> : (
 +        <List busy={listing.status === 'loading'}>
