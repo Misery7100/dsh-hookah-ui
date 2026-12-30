@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-30
+
 ### Added
 
 - Plugins starts with a tab All: your plugins, the connectors and the most downloaded plugins of your catalog on one page, with one search over all three. It needs dsh's Connectors or Custom plugin indexes to be on.
@@ -727,7 +729,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The composer, session panel, question card and sidebar come from copies of dsh's packages built for dsh 0.3.0-rc.2. On another dsh they show stock dsh and dsh prints a warning at startup.
 
-[unreleased]: https://github.com/Misery7100/hookah-harness/compare/v0.8.0...HEAD
+[unreleased]: https://github.com/Misery7100/hookah-harness/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/Misery7100/hookah-harness/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Misery7100/hookah-harness/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Misery7100/hookah-harness/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Misery7100/hookah-harness/compare/v0.5.0...v0.6.0
