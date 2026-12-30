@@ -33,8 +33,8 @@ export const USUAL = {
   maxStepsPerTurn: 100,
   // A coordinator past this many tokens of context is due a rollover; 0 is never (0127 row 2).
   rolloverTokens: 150000,
-  // An idle thread past this many tokens of context is summarized before its next message; 0 is never (0135 row 1).
-  threadCompactTokens: 150000,
+  // A thread past this many tokens of context is summarized, also in the middle of a turn; 0 is never (0135 row 1, 0173 row 1).
+  threadCompactTokens: 120000,
   // The rungs an escalation climbs, in order (0120 row 4).
   ladder: [],
   // The tools a coordinator does without (0148 row 1).

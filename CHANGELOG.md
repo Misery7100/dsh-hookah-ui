@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Projects:** a thread is summarized as soon as its context passes the limit, also in the middle of its work, and goes on by itself. The limit is 120,000 tokens unless you have saved your own.
+
+- **Projects:** a thread stopped by the limit on model calls goes on by itself the first time. Its coordinator hears of it only when it happens again before the thread's next report.
+
+### Fixed
+
+- **Projects:** after a session is summarized it gets the project's rules and memory again, and a thread its criteria. Until now they were gone from its context.
+
 ## [0.10.0] - 2026-12-30
 
 ### Added

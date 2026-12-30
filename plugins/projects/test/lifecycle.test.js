@@ -127,12 +127,21 @@ test('pause: stops the project\'s running turns, holds every message that would 
   const stepOf = async (id) => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json())
     .projects.find((p) => p.id === 'dot').threads.find((t) => t.sessionId === id)?.step
   assert.equal(await stepOf(busy), 100)
-  // Row 10: the turn it stopped reports with the Stopped line first, as working whatever its text said (p2#7), and counts.
+  // 0173 row 7: the first cap since its last report is no report: Hookah has the thread go on.
   const event = (id, type, data) => ctx.listeners['session/event']({ id }, { type, data })
+  const reports = () => live.get(hubId).followups.filter((m) => m.source.kind === 'projects-report').map((m) => m.content[0].text)
+  const before = reports().length
+  live.get(busy).followups.length = 0
+  await event(busy, 'turn/end', { turn: 3, reason: { kind: 'blocked' } })
+  await until(() => live.get(busy).followups.length > 0)
+  assert.deepEqual(live.get(busy).followups.map((m) => m.content[0].text),
+    ['<projects-notice project="Dot">\nHookah stopped this turn after 100 model calls. Go on from where you are. If the same thing keeps failing, end with Status: blocked and say what fails.\n</projects-notice>'])
+  assert.equal(reports().length, before)
+  // The next cap before a report is its coordinator's. Row 10: the turn it stopped reports with the Stopped line first, as working whatever its text said (p2#7), and counts.
+  assert.deepEqual(await step(live.get(busy), 101), { kind: 'reject' })
   await event(busy, 'turn/start', { turn: 3 })
   await event(busy, 'assistant/message', { message: { content: [{ type: 'text', text: `${'All set. '.repeat(700)}\nStatus: done` }] } })
   await event(busy, 'turn/end', { turn: 3, reason: { kind: 'blocked' } })
-  const reports = () => live.get(hubId).followups.filter((m) => m.source.kind === 'projects-report').map((m) => m.content[0].text)
   await until(() => reports().at(-1)?.includes('turn="3"'))
   assert.match(reports().at(-1), /^<thread-report [^>]*turn="3" reason="blocked" status="working"[^>]*>\nStopped: the step cap of 100 model calls in one turn\nTask: Busy thread\n\nAll set\. /)
   assert.match(reports().at(-1), /\n\[summary cut at 5988 characters\]\nStatus: done\n/, 'the title, and 6000 characters of the text by default (0156 rows 1-2)')
@@ -154,7 +163,7 @@ test('pause: stops the project\'s running turns, holds every message that would 
   assert.equal((await post('/hookah/projects/project', { id: 'dot', changes: { maxStepsPerTurn: 3 } })).ok, true, 'its own beside 0 for all projects (0165 row 5)')
   assert.deepEqual([await step(live.get(quiet), 3), await step(live.get(quiet), 4)], ['next', { kind: 'reject' }])
   await wait(300)
-  assert.deepEqual([stored().projects.dot.stats.stepCaps, stored().projects.dot.stats.doneReports], [1, undefined])
+  assert.deepEqual([stored().projects.dot.stats.stepCaps, stored().projects.dot.stats.doneReports], [2, undefined])
 
   // Row 7: the owner's route; row 8: archiving a paused project clears its pause and what it held.
   assert.deepEqual(await post('/hookah/projects/project/pause', { projectId: 'dot', paused: 'yes' }), { error: 'body must be { projectId, paused }' })

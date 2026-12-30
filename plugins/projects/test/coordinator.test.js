@@ -744,7 +744,7 @@ test('compaction between rounds: an idle thread past the limit is summarized bef
   // The store writes 250 ms after a change.
   const stats = async () => { await wait(300); return JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).projects.dot.stats?.compactions }
 
-  // Past the default 150000: compacted before the steer, not waited for, and the message says so (rows 2-4).
+  // Past the default 120000: compacted before the steer, not waited for, and the message says so (rows 2-4).
   pressure.set(mine, 160000)
   assert.equal(await send('fix the review'), `message sent to thread ${mine}; its context (160K tokens) is being summarized first`)
   assert.deepEqual(compactions, [[mine, '/compact', [], true, 0]], 'the compact command started before the message was steered')
@@ -752,7 +752,7 @@ test('compaction between rounds: an idle thread past the limit is summarized bef
   assert.equal(await stats(), 1, 'a compaction that left a summary is counted (row 6)')
 
   // Below the limit, a running thread, and a limit of 0: nothing is compacted (rows 2, 7).
-  pressure.set(mine, 140000)
+  pressure.set(mine, 119000)
   assert.equal(await send('a'), `message sent to thread ${mine}`)
   assert.equal(lastText(), 'Your coordinator sent a message:\na')
   pressure.set(mine, 160000)
@@ -765,7 +765,7 @@ test('compaction between rounds: an idle thread past the limit is summarized bef
     await routes[path].handler(req, res, { principal: { kind: 'owner' } })
     return res.status
   }
-  // The project's own, beside 150000 for all projects (0165 row 5).
+  // The project's own, beside 120000 for all projects (0165 row 5).
   assert.equal(await post({ threadCompactTokens: 0 }, '/hookah/projects/project', { id: 'dot', changes: { threadCompactTokens: 0 } }), 200)
   assert.equal(await send('c'), `message sent to thread ${mine}`)
   assert.equal(await post({}, '/hookah/projects/project', { id: 'dot', changes: {}, follow: ['threadCompactTokens'] }), 200)

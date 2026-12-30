@@ -1,0 +1,154 @@
+# telltale: the log of phase 1 of spec 0173: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 173
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-30T12:19:52Z"
+  plan: |-
+    Files: plugins/projects/host/values.js (row 1), agents.js::guardSteps (rows 2, 6, 7), threads.js (rows 3, 4: one goOn() that waits for idle, compacts, sends), reports.js (rows 5, 7), recovery.js (row 5, a stop kept over a reload), pulls.js, routes.js, coordinator.js (a thread between its stop and its next turn counts as working), client text of the hint, tests, CHANGELOG. Not settled by the spec: how the kept messages are sent (steer, as dsh hands out one follow-up a turn); what a pause, an archive or a resolve between stop and go-on does; whether close and escalate are refused meanwhile.
+- n: 2
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T12:23:57Z"
+  attempt: 1
+  claim: |-
+    a summary drops the project's rules and memory as well as the contract, whoever starts it, and dsh sends no signal of source compact that would bring them back
+  evidence: plugins/projects/host/memory.js:52-75
+  action: departed
+  proposal: |-
+    ASSUMED: After every compaction/end without an error in a session of a project, dsh's own and the owner's /compact included, Hookah injects the project's rules and memory as at a session's start, and into a thread also its protocol and contractText(thread.contract). The message of row 3 is '{COMPACTED_LINE}', a blank line and 'Go on with your task from where you stopped.', the first line only after a summary; it is sent once the injected messages are queued.
+  options:
+  - |-
+    The contract in the message alone: the rules and memory stay lost, as today
+  - "All of it after every summary: about 3k tokens each time"
+  lean: "All of it after every summary: about 3k tokens each time"
+- n: 3
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T12:23:57Z"
+  attempt: 1
+  claim: |-
+    dsh hands out one follow-up message a turn, so kept messages sent as follow-ups would each wait for a turn of their own
+  evidence: plugins/projects/host/threads.js
+  action: departed
+  proposal: |-
+    ASSUMED: The message that continues a thread and the kept messages are all steered, in that order, so the next turn's first steps read them.
+  options:
+  - "Followups: each kept message waits until the turn before it has ended"
+  lean: Steered
+- n: 4
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T12:35:16Z"
+  attempt: 1
+  claim: |-
+    pressureTokens is what the last request sent, so right after a summary it still reads as full and the next turn was stopped again
+  evidence: plugins/projects/host/threads.js:20-40
+  action: departed
+  proposal: |-
+    ASSUMED: A thread is past the limit when tokenMeter.contextPressure(session).pressureTokens and tokenMeter.measure(session).totalTokens are both at or above threadCompactTokens; the second counts a summary since the last request and is read only when the first is past the limit. It holds for the summary before a message (0135 row 2) too.
+  options:
+  - |-
+    Remember in memory that a session was just summarized: one more thing to keep right
+  - |-
+    Read measure alone at every step: dsh does so once a step already, and it walks the whole context
+  lean: Both, the cheap one first
+- n: 5
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T12:35:16Z"
+  attempt: 1
+  claim: |-
+    a message steered to an idle agent starts its turn at once, so the kept messages missed the first call
+  evidence: plugins/projects/host/threads.js
+  action: departed
+  proposal: |-
+    ASSUMED: The word and the kept messages are queued with agent.inject, in that order, and only the last one is steered, so the first call of the turn reads them all. When the thread cannot be reached, its coordinator gets a report with reason blocked, 'Hookah stopped this turn and could not have the thread go on: {error}.' and how many messages it has not read.
+  options:
+  - "Steer each: the first call reads the word alone"
+  lean: Only the last one wakes it
+- n: 6
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T12:35:16Z"
+  attempt: 1
+  claim: |-
+    rules injected after a summary made inside a turn could cost the finished turn one more call, whose text would replace its report
+  evidence: plugins/projects/host/memory.js:60-84
+  action: departed
+  proposal: |-
+    ASSUMED: After a compaction/end without an error in any session, the session's next step brings, before what it reads anyway, a thread's protocol and contractText(thread.contract) as one message, and the rules and memory of the project whose folder it works in as another. A turn with nothing to read stays empty. Kept in memory only. The word of row 3 is COMPACTED_LINE, when there was a summary, a blank line and 'Go on with your task from where you stopped.'
+  options:
+  - "Inject them when the summary ends: may add a call after a finished turn"
+  - "The contract in the word alone: rules and memory stay lost"
+  lean: With the next step
+- n: 7
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T12:35:16Z"
+  attempt: 1
+  claim: |-
+    a thread between its stop and the word reads as idle to dsh, and its check's count of runs would start again
+  evidence: plugins/projects/host/checks.js:20-32
+  action: departed
+  proposal: |-
+    ASSUMED: Between the stop and the word a thread counts as working: resolve, escalate and an archive without stop are refused and the panel shows it at work. The check's runs count on in the next turn, so a pass after an earlier failure is no first-try pass. A pause: no summary, and the word waits for Resume. An archive with stop: no word. The owner's own stop at that moment stands, and a step cap it met is not counted as the first.
+  options:
+  - |-
+    Leave dsh's idle as it is: an archive takes the worktree of a thread in mid-task
+  lean: Counts as working
+- n: 8
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T12:35:16Z"
+  attempt: 1
+  claim: |-
+    one step that reads below the limit shows the summary helped, so the next time it is full is a new one
+  evidence: plugins/projects/test/goon.test.js
+  action: departed
+  proposal: |-
+    ASSUMED: After a stop for its context a thread is not stopped for it again until a step finds it below the limit or it has reported. At the step cap too, a summary that did not help is not tried again.
+  options:
+  - |-
+    Until the report whatever happens: a long turn would fill up a second time unchecked
+  lean: Until it was below the limit once
+- n: 9
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T12:35:16Z"
+  attempt: 1
+  claim: a thread stopped at the step cap may be past the context limit as well
+  evidence: plugins/projects/host/threads.js
+  action: departed
+  proposal: |-
+    ASSUMED: The word after the first step cap comes after a summary when the thread is past the context limit, with COMPACTED_LINE before it. The hint of the step cap in Settings reads 'The first time it goes on by itself, the next time its coordinator decides. 0 for no limit.'
+  options:
+  - "No summary at the cap: the next step would stop it again"
+  lean: Summary first
+- n: 10
+  at: "2026-12-30T12:35:38Z"
+  note: |-
+    Live on dsh 0.4 with a scripted model: a thread stopped in mid-turn after tool results was summarized and went on; the first cap went on and the second was reported; a finished thread past the limit got its coordinator's rework after one summary and was not stopped again. A stop for the context starts the step count of the turn again; the limit on tokens in phase 3 bounds that.
+- n: 11
+  at: "2026-12-30T12:35:38Z"
+  review: "22 findings: 12 fixed, 10 logged (p1#2-9)"
+- n: 12
+  decision: 19
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T12:35:48Z"
+  attempt: 1
+  claim: |-
+    phase 1 has no limit on a thread's tokens yet; it touched the same files for the summary and the step cap only, and no route or tool of it lifts anything
+  evidence: plugins/projects/host/threads.js
+  action: decided

@@ -18,20 +18,43 @@ export function threads(app) {
 
   // Compaction between rounds (0135): an idle thread past threadCompactTokens is summarized before its next message.
   const COMPACTED_LINE = 'Your earlier work in this session was summarized to save context; read files again before you edit them.'
-  /**
-   * Start DSH's compaction of an idle thread past the limit, without waiting for it: DSH holds a message sent meanwhile
-   * until it settles (0135 rows 2-3). Returns the context it started from, or undefined when nothing was started.
-   */
-  function startCompaction(sessionId, agent, project) {
+  /** A thread's context when it is at or past the limit, else undefined. */
+  function pastLimit(agent, project) {
     const limit = app.valueOf(project, 'threadCompactTokens')
-    if (limit <= 0 || ctx.agents.get(sessionId)?.status === 'running') return undefined
-    let used
+    if (!(limit > 0)) return undefined
     try {
-      used = ctx.get('tokenMeter')?.contextPressure(agent.session)?.pressureTokens
+      const meter = ctx.get('tokenMeter')
+      const sent = meter?.contextPressure(agent.session)?.pressureTokens
+      if (!Number.isFinite(sent) || sent < limit) return undefined
+      // That is what the last request sent, which a summary since then does not change; dsh's measure counts it.
+      const used = meter.measure?.(agent.session)?.totalTokens ?? sent
+      return used >= limit ? used : undefined
     } catch {
       // A meter that fails gives no figure, and no figure compacts nothing (0135 row 2).
+      return undefined
     }
-    if (!Number.isFinite(used) || used < limit) return undefined
+  }
+  /**
+   * Whether a thread's next step waits for a summary. One attempt that did not bring it below the limit is the last until
+   * its next report, so a limit below a fresh context does not stop every step (0173 row 6).
+   */
+  function contextFull(agent, thread) {
+    if (pastLimit(agent, store.data.projects[thread.projectId]) === undefined) {
+      delete thread.full
+      return false
+    }
+    if (thread.full === true) return false
+    return thread.full = true
+  }
+  /** DSH's compaction before a message, unless the thread is already being summarized to go on (0173 row 3). */
+  const startCompaction = (sessionId, agent, project) => store.data.threads[sessionId]?.goOn === undefined ? compact(sessionId, agent, project)?.used : undefined
+  /**
+   * Start DSH's compaction of an idle thread past the limit: DSH holds a message sent meanwhile until it settles (0135
+   * rows 2-3). Returns the context it started from and whether it leaves a summary, or undefined when nothing was started.
+   */
+  function compact(sessionId, agent, project) {
+    const used = ctx.agents.get(sessionId)?.status === 'running' ? undefined : pastLimit(agent, project)
+    if (used === undefined) return undefined
     const failed = (error) => ctx.logger?.warn?.(`hookah-projects: thread ${sessionId} not compacted, its message was delivered as it is: ${error?.message ?? error}`)
     let running
     try {
@@ -43,16 +66,69 @@ export function threads(app) {
       failed(error)
       return undefined
     }
-    Promise.resolve(running).then((settled) => {
+    const summarized = Promise.resolve(running).then((settled) => {
       // A busy agent or a failed summary comes back as an error result (0135 row 5); only a summary has a place in the log.
       if (settled?.result?.kind === 'error') return failed(settled.result.text)
       if (settled?.result?.sourceEventSeq === undefined) return
       // Looked up again: a project removed meanwhile counts nothing.
       app.count(store.data.projects[project.id], 'compactions')
       store.save()
-    }, failed)
-    return used
+      return true
+    }, failed).then((summary) => summary === true)
+    return { used, summarized }
   }
+
+  /** Threads that go on just now; a second call for one does nothing. */
+  const goingOn = new Set()
+  /** Whether this instance is over: the next one sends the word, from what store.json kept (0173 row 5). */
+  let gone = false
+  ctx.effect(() => () => { gone = true }, 'hookah-projects: threads that go on')
+  /**
+   * Have a thread go on after Hookah stopped its turn, for its context or the first time at the step cap: summarize it
+   * when it is past the limit, then send the word and what the stopped step would have read (0173 rows 3, 4, 7).
+   */
+  async function goOn(sessionId) {
+    const thread = store.data.threads[sessionId]
+    const stop = thread?.goOn
+    if (stop === undefined || goingOn.has(sessionId)) return
+    goingOn.add(sessionId)
+    try {
+      const project = store.data.projects[thread.projectId]
+      // Closed or removed meanwhile, or its project is gone: nothing is left to go on with.
+      const over = () => gone || project === undefined || store.data.projects[project.id] !== project || project.archivedAt !== undefined || thread.removedAt !== undefined || app.archivedIds().has(sessionId)
+      if (over()) return
+      const resolved = await ctx.get('sessionController')?.resolveAgent(sessionId)
+      if (resolved?.agent === undefined) throw resolved?.error ?? new Error('it could not be resolved')
+      const { agent } = resolved
+      await agent.whenIdle?.()
+      // A paused project starts no model call; its gate holds the messages until Resume. At the step cap a summary that
+      // did not help is not tried again (row 6).
+      const summary = project.pausedAt === undefined && !(stop.cap !== undefined && thread.full) && await compact(sessionId, agent, project)?.summarized
+      if (over()) return
+      const text = stop.cap === undefined ? 'Go on with your task from where you stopped.'
+        : `Hookah stopped this turn after ${stop.cap} model calls. Go on from where you are. If the same thing keeps failing, end with Status: blocked and say what fails.`
+      // All in DSH's queue for the next step, and only the last one wakes the thread: its first call reads them all.
+      const messages = [app.notice(project, summary ? `${COMPACTED_LINE}\n\n${text}` : text), ...stop.messages]
+      const last = messages.pop()
+      for (const message of messages) agent.inject(message)
+      agent.steer(last)
+    } catch (error) {
+      ctx.logger?.warn?.(`hookah-projects: thread ${sessionId} did not go on by itself: ${error?.message ?? error}`)
+      if (gone) return
+      // Nothing else would tell its coordinator that it stands still.
+      app.reportTurn(sessionId, thread, { turn: stop.turn, reason: { kind: 'blocked' } },
+        `Hookah stopped this turn and could not have the thread go on: ${error?.message ?? error}.${stop.messages.length === 0 ? '' : ` Messages it has not read: ${stop.messages.length}.`} Send it a message to go on.`)
+    } finally {
+      goingOn.delete(sessionId)
+      if (!gone) {
+        delete thread.goOn
+        store.save()
+        store.flush()
+      }
+    }
+  }
+  /** Whether a thread is at work: its turn runs, or Hookah stopped it only to have it go on. */
+  const atWork = (sessionId) => ctx.agents.get(sessionId)?.status === 'running' || store.data.threads[sessionId]?.goOn !== undefined
 
   function keepEffort() {
     // DSH's summary request names no effort and runs on the model's default. With the effort of the thread's last request it
@@ -88,7 +164,7 @@ export function threads(app) {
     if (found === undefined) throw new Error(`no thread ${value} in project ${project.id}`)
     const [id, thread] = found
     if (app.archivedIds().has(id)) throw new Error(`thread ${thread.branch} is archived; only the owner can unarchive it`)
-    if (ctx.agents.get(id)?.status === 'running') throw new Error(`thread ${thread.branch} is working; escalate it once its turn ends`)
+    if (atWork(id)) throw new Error(`thread ${thread.branch} is working; escalate it once its turn ends`)
     // Its replacement carries the task on: a second escalation would run it twice.
     if (thread.escalatedTo !== undefined) {
       throw new Error(`thread ${thread.branch} was already escalated to ${store.data.threads[thread.escalatedTo]?.branch ?? thread.escalatedTo}; escalate that one`)
@@ -607,7 +683,7 @@ export function threads(app) {
   function resolveThread(sessionId) {
     const thread = threadOf(sessionId)
     // A running thread is open by the same rule that reopens a resolved one at its next turn.
-    if (ctx.agents.get(sessionId)?.status === 'running') throw new Error(`thread ${sessionId} is working; resolve it once its turn ends`)
+    if (atWork(sessionId)) throw new Error(`thread ${sessionId} is working; resolve it once its turn ends`)
     thread.state = 'resolved'
     thread.resolvedAt = Date.now()
     // Resolving ends a round in flight; the next poll starts the next one (0105 p2#10).
@@ -630,6 +706,8 @@ export function threads(app) {
     if (app.archivedIds().has(sessionId)) return `thread ${sessionId} was already archived; ${await app.cleanupReport(sessionId, thread)}`
     // Its worktree goes with it, so a reviewer reading it counts as its work (0147 p1#9).
     if (app.reviewing.has(sessionId) && !stop) throw new Error(`thread ${sessionId} is still working (review); ${busyHint}`)
+    // Idle to DSH, but only until it goes on (0173).
+    if (thread.goOn !== undefined && !stop) throw new Error(`thread ${sessionId} is still working (turn); ${busyHint}`)
     const review = app.reviewing.get(sessionId)
     review?.stop(app.notRun('it was stopped to archive the thread'))
     // A reviewer that does not go holds the archive up for 10 seconds at most.
@@ -645,7 +723,7 @@ export function threads(app) {
 
   Object.assign(app, {
     checkQueue,
-    followupTo, followupThread, startThread, cancelQueued, dropQueued, spawnThread, skipLogged, nameSession, spawnTool, projectThread,
+    followupTo, followupThread, contextFull, goOn, atWork, startThread, cancelQueued, dropQueued, spawnThread, skipLogged, nameSession, spawnTool, projectThread,
     threadParameter, closeTool, messageTool, threadOf, resolveThread, archiveThread, keepEffort, watchQueue, watchResolved,
   })
 }

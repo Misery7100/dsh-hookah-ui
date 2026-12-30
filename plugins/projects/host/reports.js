@@ -46,6 +46,23 @@ export function reports(app) {
         lastText.delete(session.id)
         const gate = app.gates.get(session.id)
         app.gates.delete(session.id)
+        // Stopped by Hookah only to go on: no report, and its coordinator hears nothing (0173 rows 5, 7).
+        const stop = thread.goOn
+        if (stop?.turn === event.data.turn) {
+          if (event.data.reason?.kind === 'blocked') {
+            if (stop.cap !== undefined) app.count(store.data.projects[thread.projectId], 'stepCaps')
+            if (gate !== undefined) app.gates.set(session.id, { ...gate, goesOn: true })
+            thread.lastStatus = 'working'
+            store.save()
+            app.catchUp(session.id).then(() => app.alertRunaway(session.id, thread))
+            app.goOn(session.id)
+            return
+          }
+          // Its owner stopped it at the same moment.
+          delete thread.goOn
+          if (stop.cap !== undefined) delete thread.capped
+          store.save()
+        }
         const capped = app.stepCapped.get(session.id)
         app.stepCapped.delete(session.id)
         const stepCap = event.data.reason?.kind === 'blocked' && capped?.turn === event.data.turn ? capped.cap : undefined
@@ -88,6 +105,8 @@ export function reports(app) {
       // Skipped, yet the panel still shows what it said (0128 p1#7).
       thread.lastStatus = stepCap === undefined ? reportStatus(summary) : 'working'
       thread.lastReportAt = Date.now()
+      delete thread.capped
+      delete thread.full
       store.save()
       return
     }
@@ -155,6 +174,9 @@ export function reports(app) {
     // What this report counted is spent: the next counts from where each of the thread's logs stands now.
     delete thread.unreported
     delete thread.runawayAlerted
+    // The next step cap or full context is its first again (0173 rows 6, 7).
+    delete thread.capped
+    delete thread.full
     for (const cursor of Object.values(store.data.usageCursors)) if (cursor.root === sessionId) cursor.reported = cursor.seq
     if (round) {
       store.save()
@@ -305,7 +327,11 @@ export function reports(app) {
       ctx.logger?.warn?.(`hookah-projects: pending reports not re-sent: ${error?.message ?? error}`)))
   }
 
+  /** Report a turn that ended without a word of its own; a failure is logged. */
+  const reportTurn = (sessionId, thread, turn, summary) => wake(sessionId, thread, turn, summary)
+    .catch((error) => ctx.logger?.warn?.(`hookah-projects: report of ${sessionId} turn ${turn.turn} not delivered: ${error?.message ?? error}`))
+
   Object.assign(app, {
-    lastText, inFlight, runningChildren, changedFiles, matchesAny, joinTurn, watchThreads, sendPending,
+    reportTurn, lastText, inFlight, runningChildren, changedFiles, matchesAny, joinTurn, watchThreads, sendPending,
   })
 }

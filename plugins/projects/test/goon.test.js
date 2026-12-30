@@ -1,0 +1,281 @@
+import assert from 'node:assert/strict'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { apply } from '../host/index.js'
+import { CRITERIA, fakeCtx, tmp, until, wait } from './helpers.js'
+
+const LINE = 'Your earlier work in this session was summarized to save context; read files again before you edit them.'
+const CONTRACT = 'Acceptance criteria (name each under Verified):\nA1: it works; check: npm test'
+const notice = (text) => `<projects-notice project="Dot">\n${text}\n</projects-notice>`
+const said = (id, text) => ({ id, role: 'user', content: [{ type: 'text', text }], source: { kind: 'user' } })
+
+/** One project with a coordinator and a thread with a contract, on a dsh whose /compact and meter the test holds. */
+async function bench() {
+  const root = tmp(), repo = tmp()
+  const live = new Map(), tools = [], routes = {}, order = []
+  const b = { root, live, order, pressure: 1000, archived: [], log: [], exits: [], compact: async () => ({ result: { kind: 'success', sourceEventSeq: 7 } }) }
+  const newAgent = (id, cwd) => {
+    const agent = {
+      id, status: 'idle', session: { id, header: { cwd } }, got: [], model: { current: () => undefined, select: () => {} },
+      followup(m) { this.got.push(m) }, steer(m) { this.got.push(m); order.push('woken') }, inject(m) { this.got.push(m) }, cancel() {}, whenIdle: async () => { order.push('idle') },
+      ctx: { effect: (fn) => fn(), tools: { register: (tool) => { tools.push([id, tool]); return () => {} }, restrict: () => () => {} } },
+    }
+    live.set(id, agent)
+    return agent
+  }
+  const services = {
+    commands: {
+      register: (def) => { b.command = def; return () => {} },
+      find: (_agent, name) => (name === 'compact' ? {} : undefined),
+      execute: async (_agent, line) => { order.push(line); return b.compact() },
+    },
+    webServer: { register: (r) => { routes[r.path] = r; return () => {} } },
+    agents: {
+      create: async (options) => {
+        const agent = newAgent(options.sessionId, repo)
+        await b.ctx.listeners['agent/created']({ agent, source: 'startup' })
+        return { agent, dispose: async () => {} }
+      },
+      get: (id) => live.get(id), list: () => [...live.values()],
+    },
+    sessionController: { resolveAgent: async (id) => ({ agent: live.get(id) ?? newAgent(id) }), events: async () => ({ records: b.log.map((event) => ({ event })), hasMore: false }) },
+    workspaceRegistry: { get archivedSessionIds() { return b.archived }, create: async () => ({ attachSession: async () => {} }) },
+    tools: {},
+    shell: { resolve: (request) => request, execute: async () => ({ result: async () => ({ exitCode: b.exits.shift(), stdout: { text: '' }, stderr: { text: '' } }) }) },
+    worktrees: { create: async (_a, { name }) => ({ path: `/w/${name}`, branch: name, baseCommit: 'd'.repeat(40), repositoryRoot: repo }) },
+    // As dsh's: the first says what the last request sent, and only the second counts a summary since then.
+    tokenMeter: { contextPressure: () => ({ pressureTokens: b.sent ?? b.pressure, contextWindow: 1000000 }), measure: () => ({ totalTokens: b.pressure }) },
+  }
+  b.start = () => { b.ctx = fakeCtx(services); b.warned = []; b.ctx.logger = { warn: (line) => b.warned.push(line), info: () => {} }; apply(b.ctx, { root }) }
+  b.start()
+  b.run = async (rawInput) => (await b.command.handler({ agent: { id: 'user' }, rawInput })).text
+  await b.run(`project add Dot ${repo}`)
+  await b.run('project coordinator dot')
+  b.hub = tools[0][0]
+  b.tool = (name) => tools.findLast(([, t]) => t.name === name)[1]
+  await b.tool('projects_spawn_thread').execute({ dir: repo, title: 'One', task: 'do it', criteria: CRITERIA }, { agent: live.get(b.hub), signal: new AbortController().signal })
+  b.mine = [...live.keys()].find((id) => id !== b.hub)
+  b.step = (n, messages = [], turn = 1) => b.ctx.handlers['agent/pre-step'][0]({ agent: live.get(b.mine), messages, turn, step: n }, async () => 'next')
+  b.event = (type, data) => b.ctx.listeners['session/event']({ id: b.mine }, { type, data })
+  b.end = (turn = 1, reason = { kind: 'blocked' }) => b.event('turn/end', { turn, reason })
+  b.texts = () => live.get(b.mine).got.map((m) => m.content[0].text)
+  b.reports = () => live.get(b.hub).got.filter((m) => m.source.kind === 'projects-report')
+  b.clear = () => { live.get(b.mine).got.length = 0; order.length = 0 }
+  b.thread = async () => { await wait(300); return JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).threads[b.mine] }
+  b.state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()).projects[0].threads[0]
+  b.check = async (command) => {
+    const req = { method: 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify({ id: 'dot', changes: { checks: { [repo]: command } } })) } }
+    await routes['/hookah/projects/project'].handler(req, { setHeader() {}, writeHead() {}, end() {} }, { principal: { kind: 'owner' } })
+  }
+  b.stats = async () => { await wait(300); return JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).projects.dot.stats }
+  b.clear()
+  return b
+}
+
+test('a thread past the context limit is summarized in the middle of its turn and goes on, and its coordinator hears nothing (0173 rows 1-5)', async () => {
+  const b = await bench()
+  b.pressure = 119999
+  assert.equal(await b.step(5), 'next', 'below 120000 unless changed')
+  b.pressure = 120000
+  assert.deepEqual(await b.step(6, [said('k1', 'also this'), said('k2', 'and this')]), { kind: 'reject' })
+  let summarized
+  b.compact = () => new Promise((resolve) => { summarized = () => { b.sent = 120000; b.pressure = 40000; resolve({ result: { kind: 'success', sourceEventSeq: 7 } }) } })
+  await b.end()
+  await until(() => summarized)
+  // Between the stop and the word it is at work: not closed, not escalated, and its panel says so.
+  assert.equal((await b.state()).state, 'working')
+  assert.match(await b.run(`thread resolve ${b.mine}`), /is working; resolve it once its turn ends$/)
+  assert.match(await b.run(`thread archive ${b.mine}`), /is still working \(turn\); add stop to stop it and archive$/)
+  assert.deepEqual(b.texts(), [], 'nothing before the summary is there')
+  summarized()
+  await until(() => b.texts().length === 3)
+  assert.deepEqual(b.texts(), [notice(`${LINE}\n\nGo on with your task from where you stopped.`), 'also this', 'and this'])
+  assert.deepEqual(b.order, ['idle', '/compact', 'woken'], 'the turn is over first, and only the last message wakes the thread')
+  const thread = await b.thread()
+  assert.deepEqual([thread.goOn, thread.lastStatus, thread.lastReportedTurn], [undefined, 'working', undefined])
+  assert.equal(b.reports().length, 0)
+  assert.equal(await b.step(1, [], 2), 'next')
+  // Full again later: stopped again, as often as it takes.
+  b.sent = undefined
+  b.pressure = 130000
+  assert.deepEqual(await b.step(9, [], 2), { kind: 'reject' })
+  b.ctx.dispose()
+})
+
+test('a thread summarized before a message is not stopped again for the request before the summary (0173 p1)', async () => {
+  const b = await bench()
+  b.pressure = 150000
+  b.compact = async () => { b.sent = 150000; b.pressure = 40000; return { result: { kind: 'success', sourceEventSeq: 7 } } }
+  await b.tool('projects_message_thread').execute({ thread: b.mine, text: 'rework' }, { agent: b.live.get(b.hub) })
+  await wait(20)
+  assert.equal(await b.step(1, b.live.get(b.mine).got), 'next')
+  assert.equal(b.order.filter((o) => o === '/compact').length, 1)
+  await b.tool('projects_message_thread').execute({ thread: b.mine, text: 'more' }, { agent: b.live.get(b.hub) })
+  assert.equal(b.order.filter((o) => o === '/compact').length, 1)
+  b.ctx.dispose()
+})
+
+test('the first step cap after each report goes on by itself, without a second try at a summary that failed (0173 rows 6-7)', async () => {
+  const b = await bench()
+  const done = async (turn) => {
+    await b.event('assistant/message', { message: { content: [{ type: 'text', text: 'Status: blocked' }] } })
+    await b.end(turn, { kind: 'completed' })
+  }
+  assert.deepEqual(await b.step(101), { kind: 'reject' })
+  await b.end()
+  await until(() => b.texts().length === 1)
+  assert.deepEqual(await b.step(101, [], 2), { kind: 'reject' })
+  await b.end(2)
+  await until(() => b.reports().length === 1)
+  assert.match(b.reports()[0].content[0].text, /Stopped: the step cap of 100 model calls in one turn/)
+  b.clear()
+  b.pressure = 200000
+  b.compact = async () => ({ result: { kind: 'error', text: 'no use' } })
+  assert.deepEqual(await b.step(7, [], 3), { kind: 'reject' }, 'full, for the first time since the report')
+  await b.end(3)
+  await until(() => b.texts().length === 1)
+  assert.deepEqual(await b.step(101, [], 4), { kind: 'reject' })
+  await b.end(4)
+  await until(() => b.texts().length === 2)
+  assert.match(b.texts()[1], /^<projects-notice project="Dot">\nHookah stopped this turn after 100 model calls\./)
+  assert.equal(b.order.filter((o) => o === '/compact').length, 1)
+  assert.equal(b.reports().length, 1)
+  await done(5)
+  await until(() => b.reports().length === 2)
+  b.ctx.dispose()
+})
+
+test('a thread that cannot be sent the word is reported, with what it has not read (0173 p1)', async () => {
+  const b = await bench()
+  b.pressure = 150000
+  await b.step(3, [said('k1', 'also this')])
+  b.live.get(b.mine).whenIdle = async () => { throw new Error('the session is gone') }
+  await b.end()
+  await until(() => b.reports().length === 1)
+  assert.match(b.reports()[0].content[0].text, /Hookah stopped this turn and could not have the thread go on: the session is gone\. Messages it has not read: 1\. Send it a message to go on\./)
+  assert.equal((await b.thread()).goOn, undefined)
+  b.ctx.dispose()
+})
+
+test('a summary that fails or frees too little lets the turn go on, once until the next report (0173 rows 3, 6)', async () => {
+  const b = await bench()
+  b.pressure = 200000
+  b.compact = async () => { throw new Error('summarizer down') }
+  assert.deepEqual(await b.step(3, [said('k1', 'also this')]), { kind: 'reject' })
+  await b.end()
+  await until(() => b.texts().length === 2)
+  assert.deepEqual(b.texts(), [notice('Go on with your task from where you stopped.'), 'also this'])
+  assert.match(b.warned.join('\n'), /not compacted, its message was delivered as it is: summarizer down/)
+  assert.equal(await b.step(1, [], 2), 'next', 'not stopped again for it')
+  assert.equal(await b.step(2, [], 2), 'next')
+  await b.event('assistant/message', { message: { content: [{ type: 'text', text: 'Status: blocked' }] } })
+  await b.end(2, { kind: 'completed' })
+  await until(() => b.reports().length === 1)
+  assert.deepEqual(await b.step(1, [], 3), { kind: 'reject' }, 'its report starts the count again')
+  // The owner's own stop at that moment is a stop.
+  b.clear()
+  await b.end(3, { kind: 'aborted', reason: { kind: 'user' } })
+  await wait(30)
+  assert.deepEqual(b.texts(), [])
+  assert.equal((await b.thread()).goOn, undefined)
+  b.ctx.dispose()
+})
+
+test('a reload between the stop and the word sends the word at start, once (0173 row 5)', async () => {
+  const b = await bench()
+  b.pressure = 150000
+  await b.step(3, [said('k1', 'also this')])
+  assert.equal((await b.thread()).goOn.turn, 1, 'on disk before the turn has ended')
+  b.ctx.dispose()
+  b.log = [{ seq: 1, type: 'turn/start', data: { turn: 1 } }, { seq: 2, type: 'turn/end', data: { turn: 1, reason: { kind: 'blocked' } } }]
+  b.start()
+  await until(() => b.texts().length === 2)
+  assert.deepEqual(b.texts(), [notice(`${LINE}\n\nGo on with your task from where you stopped.`), 'also this'])
+  // Its log has a later turn: it had the word already.
+  b.clear()
+  b.ctx.handlers['agent/pre-step'][0]({ agent: b.live.get(b.mine), messages: [], turn: 1, step: 9 }, async () => 'next')
+  await wait(300)
+  b.ctx.dispose()
+  b.log.push({ seq: 3, type: 'turn/start', data: { turn: 2 } }, { seq: 4, type: 'turn/end', data: { turn: 2, reason: { kind: 'completed' } } })
+  b.start()
+  await wait(50)
+  assert.deepEqual(b.texts(), [])
+  b.ctx.dispose()
+})
+
+test('a pause or an archive between the stop and the word: no summary, or no word at all (0173 p1)', async () => {
+  const b = await bench()
+  b.pressure = 150000
+  await b.step(3)
+  await b.run('project pause dot')
+  await b.end()
+  await until(() => b.texts().length === 1)
+  assert.ok(!b.order.includes('/compact'), 'a paused project makes no model call')
+  await b.run('project resume dot')
+  b.clear()
+  b.pressure = 1000
+  await b.step(1, [], 2)
+  b.pressure = 150000
+  await b.step(2, [], 2)
+  b.archived = [b.mine]
+  await b.end(2)
+  await wait(30)
+  assert.deepEqual(b.texts(), [])
+  assert.equal((await b.thread()).goOn, undefined)
+  b.ctx.dispose()
+})
+
+test('after any summary a thread gets its protocol and contract again, and the project\'s rules and memory; a failed one gives nothing (0173 p1)', async () => {
+  const b = await bench()
+  writeFileSync(join(b.root, 'projects', 'dot', 'rules.md'), 'Run make lint.')
+  await b.run('memory set dot The port is 4000.')
+  // As dsh runs a step's listeners: each is the next of the one before it.
+  const read = async (id, step = 1, messages = [said('m1', 'go')], during = () => {}) => {
+    const payload = { agent: b.live.get(id), messages, turn: 2, step }
+    const call = (i) => (i < b.ctx.handlers['agent/pre-step'].length ? b.ctx.handlers['agent/pre-step'][i](payload, () => call(i + 1)) : (during(), Promise.resolve({ kind: 'enter', messages })))
+    return (await call(0)).messages.map((m) => m.content[0].text)
+  }
+  const summarized = (id, data = {}) => b.ctx.listeners['session/event']({ id }, { type: 'compaction/end', data })
+  await summarized(b.mine, { error: 'summarizer down' })
+  assert.deepEqual(await read(b.mine), ['go'])
+  await summarized(b.mine)
+  assert.deepEqual(await read(b.mine, 1, []), [], 'a turn with nothing to read stays empty')
+  const [protocol, memory, word] = await read(b.mine)
+  assert.match(protocol, /^You are a thread of the project Dot: /)
+  assert.ok(protocol.endsWith(`\n\n${CONTRACT}`))
+  assert.match(memory, /^<project-rules project="Dot">\nRun make lint\.\n<\/project-rules>\n\n<project-memory project="Dot">\n.*The port is 4000/s)
+  assert.equal(word, 'go')
+  assert.deepEqual(await read(b.mine), ['go'], 'once')
+  // DSH's own summary, made while a step is about to start, is in time for that step.
+  assert.equal((await read(b.mine, 4, [], () => { b.ctx.handlers['session/event'].forEach((h) => h({ id: b.mine }, { type: 'compaction/end', data: {} })) })).length, 2)
+  await summarized(b.hub)
+  const hub = await read(b.hub)
+  assert.deepEqual([hub.length, /^<project-rules/.test(hub[0])], [2, true], 'a coordinator keeps its protocol in the system prompt')
+  b.ctx.dispose()
+})
+
+test('a check that failed before the stop and passes after it is no first-try pass (0173 row 5)', async () => {
+  const b = await bench()
+  await b.check('npm test')
+  const stopping = async (turn) => {
+    await b.event('assistant/message', { message: { content: [{ type: 'text', text: 'Status: done' }] } })
+    await b.ctx.listeners['agent/turn-stopping']({ agent: b.live.get(b.mine), turn, signal: new AbortController().signal })
+  }
+  b.exits.push(1, 0, 0)
+  await stopping(1)
+  b.pressure = 150000
+  assert.deepEqual(await b.step(5), { kind: 'reject' })
+  await b.end(1)
+  await until(() => b.texts().some((text) => text.includes('Go on with your task')))
+  await stopping(2)
+  await b.end(2, { kind: 'completed' })
+  await until(() => b.reports().length === 1)
+  assert.deepEqual((({ doneReports, firstTryPasses, checkRetries }) => [doneReports, firstTryPasses, checkRetries])(await b.stats()), [1, undefined, 1])
+  // The next turn is a count of its own.
+  await stopping(3)
+  await b.end(3, { kind: 'completed' })
+  await until(() => b.reports().length === 2)
+  assert.equal((await b.stats()).firstTryPasses, 1)
+  b.ctx.dispose()
+})

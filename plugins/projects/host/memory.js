@@ -5,8 +5,9 @@ import { basename, dirname, join, resolve } from 'node:path'
 import {
   MEMORY_READ_TOOL, MEMORY_REWRITE_TOOL, MEMORY_SOURCES, MEMORY_TOOL, PROPOSE_RULE_TOOL, REVIEW_RULES_MAX, STRING_OUTPUT, userMessage,
 } from './common.js'
+import { threadProtocol } from './prompts.js'
 import {
-  checkTopic, cutMemory, datedLine, memoryPath, newestMemory, normalizeRule, projectForCwd, projectHome, ruleKey, writeAtomic,
+  checkTopic, contractText, cutMemory, datedLine, memoryPath, newestMemory, normalizeRule, projectForCwd, projectHome, ruleKey, writeAtomic,
 } from './store.js'
 
 export function memory(app) {
@@ -52,26 +53,50 @@ export function memory(app) {
   function giveMemory() {
     // Rules, then memory, once per fresh context, in one message so their order holds (0111 row 7); a resumed session
     // already holds them in its log.
-    ctx.on('agent/created', async ({ agent, source }) => {
-      if (!MEMORY_SOURCES.has(source)) return
-      const project = projectForCwd(store.data.projects, app.cwdOf(agent.session), app.homeOf)
-      if (project === undefined) return
-      // Each read fails alone: unreadable rules still let the memory in, and the other way round.
-      const blocks = []
-      try {
-        const rules = readRules(project)
-        if (rules) blocks.push(`<project-rules project="${project.name}">\n${cutMemory(rules, cfg.rulesMaxChars, 'rules')}\n</project-rules>`)
-      } catch (error) {
-        ctx.logger?.warn?.(`hookah-projects: rules of ${project.id} not injected into ${agent.id}: ${error?.message ?? error}`)
-      }
-      try {
-        const memory = await memoryText(project)
-        if (memory !== undefined) blocks.push(memory)
-      } catch (error) {
-        ctx.logger?.warn?.(`hookah-projects: memory of ${project.id} not injected into ${agent.id}: ${error?.message ?? error}`)
-      }
-      if (blocks.length > 0) agent.inject(userMessage(blocks.join('\n\n'), 'projects-memory'))
+    ctx.on('agent/created', async ({ agent, source }) => { if (MEMORY_SOURCES.has(source)) for (const message of await rulesOf(agent)) agent.inject(message) })
+  }
+  /** Rules, memory, and a thread's protocol and contract, once more after a summary; the gate of steps comes before it. */
+  function giveAfterSummary() {
+    // DSH's summary drops them, whoever asked for it, and creates no agent that would get them anew: the next step brings
+    // them, before what it reads anyway. Injected, they could cost a finished turn one more call (0173 p1).
+    ctx.on('session/event', (session, event) => {
+      if (event.type === 'compaction/end' && event.data?.error === undefined) dropped.add(session.id)
     })
+    ctx.on('agent/pre-step', async (payload, next) => {
+      const decision = await next(), id = payload.agent?.id
+      if (decision?.kind !== 'enter' || !dropped.has(id) || (payload.step === 1 && decision.messages.length === 0)) return decision
+      dropped.delete(id)
+      return { ...decision, messages: [...await droppedRules(payload.agent), ...decision.messages] }
+    })
+  }
+  // ponytail: in memory only; a restart between a summary and the next step leaves the rules out until the next summary.
+  /** Sessions whose last summary dropped their rules. */
+  const dropped = new Set()
+  async function droppedRules(agent) {
+    const thread = store.data.threads[agent.id], project = store.data.projects[thread?.projectId]
+    const own = project === undefined || thread.removedAt !== undefined ? []
+      : [userMessage([threadProtocol(project, thread, app.pullsOn(project)), contractText(thread.contract)].filter(Boolean).join('\n\n'), 'projects-protocol')]
+    return [...own, ...await rulesOf(agent)]
+  }
+  /** A project's rules and memory as one message, or none, for a session in its folder. */
+  async function rulesOf(agent) {
+    const project = projectForCwd(store.data.projects, app.cwdOf(agent.session), app.homeOf)
+    if (project === undefined) return []
+    // Each read fails alone: unreadable rules still let the memory in, and the other way round.
+    const blocks = []
+    try {
+      const rules = readRules(project)
+      if (rules) blocks.push(`<project-rules project="${project.name}">\n${cutMemory(rules, cfg.rulesMaxChars, 'rules')}\n</project-rules>`)
+    } catch (error) {
+      ctx.logger?.warn?.(`hookah-projects: rules of ${project.id} not injected into ${agent.id}: ${error?.message ?? error}`)
+    }
+    try {
+      const memory = await memoryText(project)
+      if (memory !== undefined) blocks.push(memory)
+    } catch (error) {
+      ctx.logger?.warn?.(`hookah-projects: memory of ${project.id} not injected into ${agent.id}: ${error?.message ?? error}`)
+    }
+    return blocks.length > 0 ? [userMessage(blocks.join('\n\n'), 'projects-memory')] : []
   }
 
   function setMemory(project, text) {
@@ -397,6 +422,6 @@ export function memory(app) {
 
   Object.assign(app, {
     checkMemoryPath, polledRules, setMemory, appendMemory, setRules, memoryTool, memoryRewriteTool, memoryReadTool, proposeRuleTool,
-    answerRule, giveMemory, memoryFiles,
+    answerRule, giveMemory, giveAfterSummary, memoryFiles,
   })
 }

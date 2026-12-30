@@ -23,7 +23,8 @@ export function checks(app) {
       const command = checkOf(store.data.projects[thread.projectId], thread.dir)
       if (command === undefined || reportStatus(app.lastText.get(agent.id)) !== 'done') return
       let gate = gates.get(agent.id)
-      if (gate?.turn !== turn) gates.set(agent.id, gate = { turn, runs: 0 })
+      // A turn Hookah stopped only to go on counts its runs on in the next one (0173 row 5).
+      if (gate?.turn !== turn) gates.set(agent.id, gate = gate?.goesOn ? { ...gate, turn, goesOn: false } : { turn, runs: 0 })
       if (gate.runs > cfg.checkRetries) return
       // A change to the files the check depends on stops it before it runs (0134 row 3).
       const edited = await checkFilesEdited(agent.id, thread)

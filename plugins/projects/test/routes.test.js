@@ -261,7 +261,7 @@ test('global defaults: checked like a project, followed by every project without
   const state = async () => (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()
   assert.equal(routes['/hookah/projects/defaults'].auth, 'required')
   assert.deepEqual((({ coordinatorHiddenTools, ...rest }) => rest)((await state()).defaults),
-    { threadModel: { provider: '', model: '', effort: '' }, coordinatorModel: { provider: '', model: '', effort: '' }, reviewerModel: { provider: '', model: '', effort: '' }, preset: '', coordinatorPreset: '', runawayUsd: 1, maxStepsPerTurn: 100, rolloverTokens: 150000, threadCompactTokens: 150000, ladder: [], budgetDaily: null, budgetWeekly: null, pauseAtBudget: false, maxThreadsPerDay: null, pullRequests: false })
+    { threadModel: { provider: '', model: '', effort: '' }, coordinatorModel: { provider: '', model: '', effort: '' }, reviewerModel: { provider: '', model: '', effort: '' }, preset: '', coordinatorPreset: '', runawayUsd: 1, maxStepsPerTurn: 100, rolloverTokens: 150000, threadCompactTokens: 120000, ladder: [], budgetDaily: null, budgetWeekly: null, pauseAtBudget: false, maxThreadsPerDay: null, pullRequests: false })
   // Each refusal names what is wrong, and leaves the store alone.
   for (const [changes, message] of [
     // Prices live in Providers (0158 row 7).

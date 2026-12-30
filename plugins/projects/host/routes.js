@@ -44,7 +44,7 @@ export function routes(app) {
       const agent = ctx.agents.get(sessionId)
       const pressure = agent === undefined ? undefined : ctx.get('tokenMeter')?.contextPressure(agent.session)
       return {
-        state: agent?.status === 'running' ? 'working' : 'idle',
+        state: app.atWork(sessionId) ? 'working' : 'idle',
         live: agent !== undefined,
         model: label(shownModel(agent?.model.current(), stored)),
         // Before a session's first turn the meter has no counts yet.

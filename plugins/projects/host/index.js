@@ -92,6 +92,7 @@ function start(ctx, cfg, lock) {
   app.watchRollovers()
   app.watchResolved()
   app.guardSteps()
+  app.giveAfterSummary()
   app.watchTurns()
   app.watchThreads()
   app.guardStops()

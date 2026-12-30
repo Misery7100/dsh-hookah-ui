@@ -99,11 +99,35 @@ export function recovery(app) {
   }
   /** The coordinators' messages no thread had read when Hookah loaded. */
   let unreadAtStart
+  /**
+   * Threads a reload caught between Hookah's stop and the word to go on: each gets it now (0173 row 5). Returns them with
+   * the ids of the messages that go with it. One whose log has a later turn had the word already.
+   */
+  async function finishStops() {
+    const kept = new Map()
+    for (const [id, thread] of Object.entries(store.data.threads)) {
+      if (thread.goOn === undefined) continue
+      try {
+        const { end, open } = await lastTurn({ kind: 'session', sessionId: id })
+        if ((open ?? end?.data?.turn ?? 0) > thread.goOn.turn) {
+          delete thread.goOn
+          store.save()
+          continue
+        }
+      } catch (error) {
+        ctx.logger?.warn?.(`hookah-projects: log of ${id} not read, it goes on all the same: ${error?.message ?? error}`)
+      }
+      kept.set(id, new Set(thread.goOn.messages.map((m) => m.id)))
+      app.goOn(id)
+    }
+    return kept
+  }
   /** Once at start: each open thread and current coordinator whose last turn a disposal cut off is resumed (0132 rows 1, 6). */
   async function resumeCutTurns() {
     const archived = app.archivedIds()
+    const kept = await finishStops()
     const sessions = Object.entries(store.data.threads)
-      .filter(([id, t]) => t.removedAt === undefined && t.state !== 'resolved' && !archived.has(id))
+      .filter(([id, t]) => !kept.has(id) && t.removedAt === undefined && t.state !== 'resolved' && !archived.has(id))
       .map(([id, t]) => [id, store.data.projects[t.projectId], t, 'resumedTurn'])
     for (const project of Object.values(store.data.projects)) {
       // Not mid-rollover: the gate would hold the notice for the successor, and the rollover goes on without a handoff (p1#9).
@@ -137,10 +161,10 @@ export function recovery(app) {
       // One the owner took out of DSH's queue is never read, so none is kept past a day.
       if (t.unread?.some((m) => m.at < since)) t.unread = t.unread.filter((m) => m.at >= since)
       // Resume sends what a pause holds.
-      const kept = (t.unread ?? []).filter((m) => unreadAtStart.delete(m) && !project?.held?.some((h) => h.message.id === m.id))
-      if (kept.length === 0 || t.removedAt !== undefined || archived.has(id) || project === undefined || project.archivedAt !== undefined) continue
-      const message = app.notice(project, `A reload came before you read this, so it may reach you twice.\n\n${kept.map((m) => m.text).join('\n\n')}`)
-      for (const m of kept) m.id = message.id
+      const unread = (t.unread ?? []).filter((m) => unreadAtStart.delete(m) && !kept.get(id)?.has(m.id) && !project?.held?.some((h) => h.message.id === m.id))
+      if (unread.length === 0 || t.removedAt !== undefined || archived.has(id) || project === undefined || project.archivedAt !== undefined) continue
+      const message = app.notice(project, `A reload came before you read this, so it may reach you twice.\n\n${unread.map((m) => m.text).join('\n\n')}`)
+      for (const m of unread) m.id = message.id
       store.save()
       await app.followupTo(id, message)
         .catch((error) => ctx.logger?.warn?.(`hookah-projects: message for ${id} not sent again after a reload: ${error?.message ?? error}`))

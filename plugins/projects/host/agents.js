@@ -229,12 +229,25 @@ export function agents(app) {
       const thread = own ?? (root?.kind === 'thread' ? store.data.threads[root.id] : undefined)
       const cap = thread === undefined ? 0 : app.valueOf(store.data.projects[thread.projectId], 'maxStepsPerTurn')
       if (!(cap > 0) || !(payload.step > cap)) {
+        // Past the context limit the turn ends here, and goes on once the thread is summarized (0173 row 2).
+        if (own !== undefined && own.removedAt === undefined && app.contextFull(agent, own)) {
+          own.goOn = { turn: payload.turn, messages: payload.messages ?? [] }
+          store.save()
+          store.flush()
+          return { kind: 'reject' }
+        }
         // A thread's own step the cap let through, for the panel; kept in memory only (0128 row 21, p1#8).
         if (own !== undefined) liveSteps.set(agent.id, payload.step)
         return next()
       }
       if (thread.removedAt !== undefined) return next()
-      if (own !== undefined) stepCapped.set(agent.id, { turn: payload.turn, cap })
+      // The first cap since its last report: Hookah has it go on; the next one is its coordinator's (0173 row 7).
+      if (own !== undefined && own.capped !== true) {
+        own.capped = true
+        own.goOn = { turn: payload.turn, messages: payload.messages ?? [], cap }
+        store.save()
+        store.flush()
+      } else if (own !== undefined) stepCapped.set(agent.id, { turn: payload.turn, cap })
       return { kind: 'reject' }
     })
   }

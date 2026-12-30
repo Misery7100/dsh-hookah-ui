@@ -68,7 +68,7 @@ export function coordinator(app) {
       .filter(([id, t]) => t.projectId === project.id && t.removedAt === undefined && !archived.has(id))
       .sort(([, a], [, b]) => a.createdAt - b.createdAt)
       .map(([id, t]) => {
-        const state = t.state === 'resolved' ? 'resolved' : ctx.agents.get(id)?.status === 'running' ? 'working' : 'idle'
+        const state = t.state === 'resolved' ? 'resolved' : app.atWork(id) ? 'working' : 'idle'
         const status = /\bstatus="([^"]*)"/.exec(t.lastReport ?? '')?.[1]
         const report = status === undefined ? 'no report yet' : `last report ${status} on turn ${t.lastReportedTurn}`
         return `- ${t.branch} (${id})${t.title === undefined ? '' : ` "${t.title}"`}: ${state}, ${report}${app.reviewing.has(id) ? ', under review, its report comes to you' : state !== 'resolved' && app.reviewOwed(t) ? ', review owed' : ''}${t.check?.passed === false ? ', check failed' : ''}`
