@@ -3230,3 +3230,13 @@ entries:
   - "one release for both: two sets of copies"
   - "0.4 only, as the owner chose on 2026-12-30"
   lean: "0.4 only, as the owner chose on 2026-12-30"
+- n: 310
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T11:17:51Z"
+  attempt: 1
+  claim: |-
+    release 0.10.0: only the version changed in package.json; name and the range of dsh stay as decided
+  evidence: "`node build/index.mjs --check` exit 0"
+  action: decided
