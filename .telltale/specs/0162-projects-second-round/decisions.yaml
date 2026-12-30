@@ -42,9 +42,16 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    No accent colour on the pages: bars, meters and switches are the look's blue #2a7bdc, amber near a limit, red at it; other days' bars are grey.
+    No accent colour on the pages: bars, meters and switches are the look's blue #2a7bdc, amber near a limit, red at it; other days' bars are grey. The greys are those of spec 0169 row 1.
   paths:
   - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-30T05:42:24Z"
+    field: text
+    was: |-
+      No accent colour on the pages: bars, meters and switches are the look's blue #2a7bdc, amber near a limit, red at it; other days' bars are grey.
+    why: |-
+      Owner, 2026-12-30: 1A, and 2A without its chart, on the canvas of figures and charts (spec 0169)
 - id: 6
   grade: ASSUMED
   text: |-

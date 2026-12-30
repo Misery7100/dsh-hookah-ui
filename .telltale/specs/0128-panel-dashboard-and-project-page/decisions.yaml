@@ -463,7 +463,7 @@ decisions:
 - id: 17
   grade: ASSUMED
   text: |-
-    What passed at the first try stands beside a project's threads and in the strip of the start screen, with the last eight squares: 0167 row 3, 0162 row 6.
+    What passed at the first try stands beside a project's threads and in the strip of the start screen, with the last eight marks (0169 row 4): 0167 row 3, 0162 row 6.
   paths:
   - "plugins/projects/client/**"
   history:
@@ -490,6 +490,12 @@ decisions:
       What passed at the first try stands in the project page's strip of figures, with the last eight squares: 0162 row 6.
     why: |-
       Owner, 2026-12-29, picked A on the canvas "Project tab, full width" (spec 0167)
+  - at: "2026-12-30T05:42:24Z"
+    field: text
+    was: |-
+      What passed at the first try stands beside a project's threads and in the strip of the start screen, with the last eight squares: 0167 row 3, 0162 row 6.
+    why: |-
+      Owner, 2026-12-30: 1A, and 2A without its chart, on the canvas of figures and charts (spec 0169)
 - id: 18
   grade: ASSUMED
   text: |-
@@ -627,7 +633,7 @@ decisions:
 - id: 23
   grade: ASSUMED
   text: |-
-    The charts are small bars without axes or gridlines, in dsh's colours: today's bar and the threads' part in the accent, other days and the coordinator's part in the border grey. The day columns name their days by their initials and tell the day and its two costs in a tooltip; every chart reads its values out as one image.
+    The charts are small capsules on tracks (0169 row 3) without axes or gridlines: today's bar and the threads' part in the accent, other days and the coordinator's part in the grey of 0169 row 1. The day columns name their days by their initials and tell the day and its two costs in a tooltip; every chart reads its values out as one image.
   paths:
   - "plugins/projects/client/**"
   history:
@@ -649,6 +655,12 @@ decisions:
     - plugins/projects/client/index.js
     why: |-
       0051 P5 redrew the Projects pages as approved in 0051 p0#3 (1A, 2A, 3A, 4); the row now says what is built.
+  - at: "2026-12-30T05:42:24Z"
+    field: text
+    was: |-
+      The charts are small bars without axes or gridlines, in dsh's colours: today's bar and the threads' part in the accent, other days and the coordinator's part in the border grey. The day columns name their days by their initials and tell the day and its two costs in a tooltip; every chart reads its values out as one image.
+    why: |-
+      Owner, 2026-12-30: 1A, and 2A without its chart, on the canvas of figures and charts (spec 0169)
 - id: 24
   grade: ASSUMED
   text: |-
@@ -1067,7 +1079,7 @@ decisions:
 - id: 50
   grade: ASSUMED
   text: |-
-    the Quality card's squares run oldest to newest, left to right, as the charts' days do; each tooltip reads '<task>: check passed|check failed|no check · turn <n>', with '?' for a turn not recorded.
+    the marks of First-try passes run oldest to newest, left to right, as the charts' days do; each tooltip reads '<task>: check passed|check failed|no check · turn <n>', with '?' for a turn not recorded.
   paths:
   - "plugins/projects/client/**"
   from: p3#10
@@ -1077,6 +1089,12 @@ decisions:
     was:
     - plugins/projects/client/index.js
     why: "0051 P5 cut client/index.js into parts; the row now names their folder."
+  - at: "2026-12-30T05:42:24Z"
+    field: text
+    was: |-
+      the Quality card's squares run oldest to newest, left to right, as the charts' days do; each tooltip reads '<task>: check passed|check failed|no check · turn <n>', with '?' for a turn not recorded.
+    why: |-
+      Owner, 2026-12-30: 1A, and 2A without its chart, on the canvas of figures and charts (spec 0169)
 - id: 51
   grade: ASSUMED
   text: |-

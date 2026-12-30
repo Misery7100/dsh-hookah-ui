@@ -122,7 +122,7 @@ function Provider({ provider, source }) {
     <button ref={line} type="button" className="hui-pv-line" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
       <span className="hui-pv-letter" aria-hidden="true">{provider.name.slice(0, 1).toUpperCase()}</span>
       <span className="hui-pv-name">{provider.name}<span className="hui-kit-hint" data-bad={left.error || left.state === 'signed-out' ? '' : undefined}>{about(provider)}</span></span>
-      <span className="hui-pv-left" data-low={low(said?.percent)}>{said?.text}{said?.percent !== undefined && <span className="hui-pv-meter"><span style={{ width: `${said.percent}%` }} /></span>}</span>
+      <span className="hui-pv-left" data-low={low(said?.percent)}>{said?.text}{said?.percent !== undefined && <span className="hui-pv-meter">{said.percent > 0 && <span style={{ width: `${said.percent}%` }} />}</span>}</span>
       <IconChevronRightOutlineRegular aria-hidden="true" />
     </button>
     {open && <div id={id} className="hui-pv-open">

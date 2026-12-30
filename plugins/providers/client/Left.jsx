@@ -3,11 +3,12 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { IconRefreshOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { ago, gauge, inFoot, low, when } from './say.js'
 
-const TURN = 2 * Math.PI * 5.5
+// The round ends add the line's 2px to its length.
+const TURN = 2 * Math.PI * 6
 
-const Ring = ({ percent }) => <svg className="hui-pv-ring" viewBox="0 0 13 13" aria-hidden="true" data-low={low(percent)} data-blank={percent === undefined ? '' : undefined}>
-  <circle cx="6.5" cy="6.5" r="5.5" />
-  {percent > 0 && <circle cx="6.5" cy="6.5" r="5.5" strokeDasharray={`${(TURN * percent / 100).toFixed(2)} ${TURN.toFixed(2)}`} />}
+const Ring = ({ percent }) => <svg className="hui-pv-ring" viewBox="0 0 16 16" aria-hidden="true" data-low={low(percent)} data-blank={percent === undefined ? '' : undefined}>
+  <circle cx="8" cy="8" r="6" />
+  {percent > 0 && <circle cx="8" cy="8" r="6" strokeDasharray={percent < 100 ? `${Math.max(0.1, TURN * percent / 100 - 2).toFixed(2)} ${TURN.toFixed(2)}` : undefined} />}
 </svg>
 
 const Arrow = () => <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9.2 4.2 13 8l-3.8 3.8" /></svg>
@@ -17,7 +18,7 @@ const Wallet = () => <svg className="hui-pv-wallet" viewBox="0 0 16 16" aria-hid
 const One = ({ name, sum, bonus, expires, windows = [], bad, signIn, toPage }) => <li>
   <div className="hui-pv-foot-name"><span>{name}</span>{bonus && <span>{bonus} bonus</span>}{expires && <span>{expires}</span>}{sum && <span>{sum}</span>}</div>
   {windows.map(({ name, left, resetsAt }) => <div key={name} className="hui-pv-foot-line" data-low={low(100 - left)}>
-    <span>{name}</span><span>{resetsAt > Date.now() && `Resets ${when(resetsAt)}`}</span><span>{100 - left}% used</span><span className="hui-pv-meter"><span style={{ width: `${100 - left}%` }} /></span>
+    <span>{name}</span><span>{resetsAt > Date.now() && `Resets ${when(resetsAt)}`}</span><span>{100 - left}% used</span><span className="hui-pv-meter">{left < 100 && <span style={{ width: `${100 - left}%` }} />}</span>
   </div>)}
   {bad && <p data-bad="">{bad}{signIn && toPage && <> · <button type="button" onClick={toPage}>Sign in again</button></>}</p>}
 </li>

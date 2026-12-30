@@ -5605,10 +5605,10 @@ index 0000000..72f2088
 +}
 diff --git a/src/client/skeleton/SessionMeter.module.css b/src/client/skeleton/SessionMeter.module.css
 new file mode 100644
-index 0000000..18ead3c
+index 0000000..3373395
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.module.css
-@@ -0,0 +1,233 @@
+@@ -0,0 +1,244 @@
 +/* hookah-harness (spec 0028): the context reading and the session card. */
 +
 +.trigger {
@@ -5648,11 +5648,12 @@ index 0000000..18ead3c
 +}
 +
 +.ring > circle {
-+  stroke: var(--dsw-alias-border-l3);
++  stroke: var(--hui-track, var(--dsw-alias-border-l3));
 +}
 +
 +.ring > circle + circle {
-+  stroke: var(--dsw-alias-label-secondary);
++  stroke: var(--hui-data, var(--dsw-alias-label-secondary));
++  stroke-linecap: round;
 +}
 +
 +.trigger[data-level='warn'] .ring > circle + circle {
@@ -5730,17 +5731,27 @@ index 0000000..18ead3c
 +.parts {
 +  display: flex;
 +  gap: 2px;
-+  height: 6px;
-+  margin-bottom: 10px;
-+  border-radius: 3px;
++  height: 4px;
++  margin-bottom: 12px;
++  border-radius: 2px;
 +  overflow: hidden;
-+  background: var(--dsw-alias-border-l3);
++  background: var(--hui-track, var(--dsw-alias-border-l3));
 +}
 +
 +.parts > span {
 +  flex: none;
-+  min-width: 2px;
-+  background: var(--meter-tint, var(--dsw-alias-label-tertiary));
++  min-width: 4px;
++  border-radius: 2px;
++  background: var(--meter-tint, var(--hui-data, var(--dsw-alias-label-tertiary)));
++}
++
++/* Before the parts are known one bar stands for all of them, in the ring's colour. */
++.title[data-level='warn'] + .parts > span {
++  background: var(--meter-tint, var(--hui-amber, var(--dsw-alias-label-tertiary)));
++}
++
++.title[data-level='high'] + .parts > span {
++  background: var(--meter-tint, var(--dsw-alias-state-error-primary));
 +}
 +
 +.rows {
@@ -5763,11 +5774,11 @@ index 0000000..18ead3c
 +}
 +
 +.rows dt > span {
-+  width: 7px;
-+  height: 7px;
++  width: 4px;
++  height: 12px;
 +  border-radius: 2px;
 +  /* The free space has the empty bar's colour. */
-+  background: var(--meter-tint, var(--dsw-alias-border-l3));
++  background: var(--meter-tint, var(--hui-track, var(--dsw-alias-border-l3)));
 +}
 +
 +.rows dd {
@@ -5844,10 +5855,10 @@ index 0000000..18ead3c
 +}
 diff --git a/src/client/skeleton/SessionMeter.tsx b/src/client/skeleton/SessionMeter.tsx
 new file mode 100644
-index 0000000..2db247f
+index 0000000..8d46b93
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.tsx
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,155 @@
 +/**
 + * hookah-harness (specs 0028, 0035, 0161): the context bar at the end of the composer's row, its reading as a
 + * tooltip, and the session card a click opens: context and dsh's counters.
@@ -5947,7 +5958,8 @@ index 0000000..2db247f
 +          {context === null ? <IconSlidersTwoOutlineRegular size={14} /> : (
 +            <svg className={css.ring} viewBox="0 0 16 16" width={16} height={16} aria-hidden>
 +              <circle cx="8" cy="8" r="6" />
-+              {context.percent > 0 && <circle cx="8" cy="8" r="6" pathLength="100" strokeDasharray={`${Math.min(100, context.percent)} 100`} />}
++              {/* The round ends add 5.3 of 100 to a line. */}
++              {context.percent > 0 && <circle cx="8" cy="8" r="6" pathLength="100" strokeDasharray={context.percent >= 100 ? undefined : `${Math.max(0.1, context.percent - 5.3)} 100`} />}
 +            </svg>
 +          )}
 +        </button>

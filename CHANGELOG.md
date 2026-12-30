@@ -9,7 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- On the start screen of Projects the small bars of the week stand beside Last 7 days, not beside Today.
+- Figures, bars, meters, rings and charts have one style in Projects, Providers, interactive replies, the context card and Context Insights: numbers of one size, rounded bars on one grey track, one blue.
+
+- Projects: the start screen shows its four figures as numbers only. The week's bars stay in the Project view and in the list of projects.
+
+- Projects: in the last eight first-try checks a pass is a tall mark, a failure a short one and no check a dot, so that they differ without their colours.
 
 ### Fixed
 

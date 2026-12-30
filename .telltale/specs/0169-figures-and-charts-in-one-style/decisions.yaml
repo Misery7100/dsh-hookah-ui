@@ -1,0 +1,69 @@
+# telltale: the graded decision rows of spec 0169. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 169
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Three colours for every mark. What is filled is the blue #2a7bdc, unless a state gives it amber, red or green. The track, which shows how much there could be, is the ink at 12%. What is past or rests (earlier days, steps behind, no check) is the ink at 39%. Links and focus keep their own blue.
+- id: 2
+  grade: ASSUMED
+  text: |-
+    A figure has one form: its name 13px on 18px in the secondary colour, the number 20px on 28px at weight 500 with tabular digits, the words beside it 13px in the secondary colour. So in the start screen of Projects, the view Project, a reply's numbers and the tiles of Context Insights, also on a phone.
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Every bar is a capsule, rounded at both ends, on a track. Lying ones are 4px high: budgets, a plan's use, the context's parts, a reply's bars, the steps of a thread. Standing ones are 4px wide for a small week, 6px for the week in the view Project and 8px in a reply; where they stand no gridlines are drawn, except the zero line when a value is negative. A day or value of nothing has the bare track; any other is at least as high as it is wide.
+- id: 4
+  grade: ASSUMED
+  text: |-
+    First-try passes are eight upright marks 4px wide: a pass is 16px high and green, a failure 8px and red, no check 4px and grey, so that they differ without their colours. Each has 8px of room to point at.
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Rings are 16px with a line of 2px and round ends on the track: the usage at dsh's account row and the context at the input field, both blue, then amber, then red at the limits they have.
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The start screen of Projects shows its four figures as numbers, in four equal cells of one panel, without the week's bars; under 900px two by two. The bars stay in the view Project and in the list of projects.
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Context Insights: its tiles are filled panels (3.5% of the ink, 12px corners, 14px 16px inside); the heatmap is the blue at 30, 52, 76 and 100% on the track, corners 4px; the donut's line is 2 of 42 units; its legend and that of the session card have marks of 4 by 12px; its usage bars are rounded at both ends.
+- id: 8
+  grade: ASSUMED
+  text: |-
+    The donut's segments end straight, with dsh-context's own gap between them; only its line is thinner.
+  from: p1#2
+- id: 9
+  grade: ASSUMED
+  text: |-
+    The drawing of a reply's charts is looked at, not tested; what is computed for it is tested.
+  from: p1#3
+- id: 10
+  grade: ASSUMED
+  text: |-
+    The values of standing bars are in one row above the tracks; the scale at the left stays.
+  from: p1#4
+- id: 11
+  grade: ASSUMED
+  text: |-
+    Under 620px the view Project shows its figures without the words beside them; a bar says how much is used.
+  from: p1#5
+- id: 12
+  grade: ASSUMED
+  text: |-
+    The usage bars of Context Insights keep dsh-context's gridlines and have no track, and the underlines of its ranked lists stay; row 3 does not hold for them. Its small bars of agents and of the context's ranking are 4px high; its stacked bar keeps its height, only its track changes.
+  from: p1#6
+- id: 13
+  grade: ASSUMED
+  text: |-
+    The filled tiles are those of the page Context Insights; the figures in the views Context and Fleet stay flat (0009 rows 13, 16).
+  from: p1#7
+- id: 14
+  grade: ASSUMED
+  text: |-
+    Charts with several series keep their colours: the second grey and dashed, then orange and teal (0031 row 9). Parts of a whole keep dsh's chart colours. A slider has the blue and the track of the bars.
+  from: p1#8

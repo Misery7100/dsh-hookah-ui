@@ -46,12 +46,12 @@ export function Chart({ part }) {
       <div className="hui-r-scale" aria-hidden="true">{scale.map((v, i) => <span key={v} style={{ top: `${y(v)}%` }}>{marks[i]}</span>)}<i>{longest(marks)}</i></div>
       <div className="hui-r-plot" role="group" tabIndex={0} aria-label={`${title && title + '. '}${points.map(point => `${point.x}: ${point.texts.join(', ')}`).join('; ')}`}
         onPointerMove={near} onPointerDown={near} onPointerLeave={event => { if (event.pointerType === 'mouse') setAt(undefined) }} onKeyDown={step} onBlur={() => setAt(undefined)}>
-        {scale.map(v => <span key={v} className="hui-r-grid" style={{ top: `${y(v)}%` }} />)}
+        {(columns ? scale.filter(v => v === 0 && low < 0) : scale).map(v => <span key={v} className="hui-r-grid" style={{ top: `${y(v)}%` }} />)}
         {shown && !columns && <span className="hui-r-at" style={{ left: `${x(at)}%` }} />}
         {columns ? <div className="hui-r-columns" aria-hidden="true">{points.map((point, i) => <div key={i} data-off={shown && i !== at ? '' : undefined}>
           {names.map((_, s) => { const v = point.values[s]
-            return <span key={s} data-series={s} data-below={v < 0 ? '' : undefined} style={{ width: `min(28px, ${72 / names.length}%)`, top: `${y(Math.max(v || 0, 0))}%`, height: `${Math.abs(v || 0) / (high - low) * 100}%` }} /> })}
-          {topped && has(point.values[0]) && <b data-few={every(tops, 230) === 1 ? '' : undefined} style={{ top: `${y(Math.max(point.values[0], 0))}%` }}>{tops[i]}</b>}
+            return <span key={s} style={{ width: `min(8px, ${72 / names.length}%)` }}>{has(v) && v !== 0 && <span data-series={s} style={{ [v < 0 ? 'top' : 'bottom']: `${v < 0 ? y(0) : 100 - y(0)}%`, height: `${Math.abs(v) / (high - low) * 100}%` }} />}</span> })}
+          {topped && has(point.values[0]) && <b data-few={every(tops, 230) === 1 ? '' : undefined}>{tops[i]}</b>}
         </div>)}</div> : <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {names.map((_, s) => <path key={s} data-series={s} d={path(s)} vectorEffect="non-scaling-stroke" />).reverse()}
         </svg>}
@@ -77,7 +77,7 @@ export function Bars({ part }) {
     <div className="hui-r-bars">{points.map((point, i) => <div key={i} role="group" aria-label={point.x}>
       <span title={point.x} style={{ gridRow: `span ${names.length}` }}>{point.x}</span>
       {names.map((_, s) => { const v = point.values[s]
-        return <div key={s}><span>{has(v) && v !== 0 && <span data-series={s} style={{ marginLeft: `${(Math.min(v, 0) - low) / range * 100}%`, width: `${Math.abs(v) / range * 100}%` }} />}</span><span>{point.texts[s]}</span></div> })}
+        return <div key={s}><span>{has(v) && v !== 0 && <span data-series={s} style={{ marginLeft: `min(${(Math.min(v, 0) - low) / range * 100}%, 100% - 4px)`, width: `${Math.abs(v) / range * 100}%` }} />}</span><span>{point.texts[s]}</span></div> })}
     </div>)}</div>
   </>
 }

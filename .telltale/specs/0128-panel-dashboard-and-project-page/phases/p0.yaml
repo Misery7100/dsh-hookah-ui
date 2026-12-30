@@ -2376,3 +2376,47 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
   action: decided
+- n: 226
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T05:42:46Z"
+  attempt: 1
+  claim: |-
+    Spec 0169 changed how figures and bars are drawn, not what is shown or done; the row held
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
+  action: decided
+- n: 227
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T05:42:46Z"
+  attempt: 1
+  claim: |-
+    Spec 0169 changed how figures and bars are drawn, not what is shown or done; the row held
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
+  action: decided
+- n: 228
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T05:42:46Z"
+  attempt: 1
+  claim: |-
+    Spec 0169 changed how figures and bars are drawn, not what is shown or done; the row held
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
+  action: decided
+- n: 229
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T05:42:46Z"
+  attempt: 1
+  claim: |-
+    Spec 0169 changed how figures and bars are drawn, not what is shown or done; the row held
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
+  action: decided

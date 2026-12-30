@@ -1,0 +1,122 @@
+# telltale: the log of phase 1 of spec 0169: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 169
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-30T05:31:53Z"
+  plan: |-
+    Files: kit/kit.css and plugins/ui/client/styles/tokens.css (row 1); plugins/projects/client/{numbers,Overview,Project}.jsx and page.css (rows 2,3,4,6); plugins/providers/client/{Left.jsx,page.css} (rows 3,5); plugins/ui/client/replies/{charts.jsx,reply.css} (rows 1,2,3); SessionMeter in the conversation copy (rows 3,5,7); plugins/ui/client/styles/panels.css (row 7); tests and CHANGELOG. Not settled by the spec: whether the donut's ends can be round (its segments are dsh-context's own dash lengths, so CSS cannot shorten them); lean: straight ends.
+- n: 2
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T05:37:08Z"
+  attempt: 1
+  claim: |-
+    The donut's segments end straight, not round as in the canvas: dsh-context writes each dash length into the page and leaves 0.5 of 100 between them, so round ends of a 2-unit line would overlap
+  evidence: plugins/ui/client/styles/panels.css:44-52
+  action: departed
+  proposal: |-
+    ASSUMED: The donut's segments end straight, with dsh-context's own gap between them; only its line is thinner.
+  options:
+  - "Round ends: neighbours overlap by about a unit"
+  - "Redraw the donut by script: 0009 row 1 forbids it"
+  lean: Straight ends
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-30T05:37:08Z"
+  attempt: 1
+  claim: |-
+    The reply's columns were looked at in a test page in both themes and at 390px, with several series, zero and negative values, but no test draws them: the tests of replies read the parser only
+  evidence: plugins/ui/test/replies.test.mjs:1-20
+  action: decided
+  proposal: |-
+    ASSUMED: The drawing of a reply's charts is looked at, not tested; what is computed for it is tested.
+  options:
+  - "Bundle charts.jsx in a test: a build of React for one check"
+  - Look at it
+  lean: Look at it
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-30T05:37:08Z"
+  attempt: 1
+  claim: |-
+    In a reply, the values over standing bars are in one row above the tracks instead of on top of each bar, and the scale beside them stays
+  evidence: plugins/ui/client/replies/reply.css:78-92
+  action: decided
+  proposal: |-
+    ASSUMED: The values of standing bars are in one row above the tracks; the scale at the left stays.
+  options:
+  - "On top of each bar: the numbers would stand on the track"
+  - In one row above
+  lean: In one row above
+- n: 5
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T05:42:12Z"
+  attempt: 1
+  claim: |-
+    In the view Project under 620px the words beside a figure have no room in its three columns and stay hidden, as before
+  evidence: plugins/projects/client/page.css:290-312
+  action: departed
+  proposal: |-
+    ASSUMED: Under 620px the view Project shows its figures without the words beside them; a bar says how much is used.
+  options:
+  - "Show them: they are cut off"
+  - "One column: three times the height"
+  lean: Hidden
+- n: 6
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T05:42:12Z"
+  attempt: 1
+  claim: |-
+    Context Insights' usage bars have two scales side by side and gridlines that dsh-context draws, and its ranked lists have an underline in place of a bar; neither has room for a track
+  evidence: plugins/ui/client/styles/panels.css:36-50
+  action: departed
+  proposal: |-
+    ASSUMED: The usage bars of Context Insights keep dsh-context's gridlines and have no track, and the underlines of its ranked lists stay; row 3 does not hold for them. Its small bars of agents and of the context's ranking are 4px high; its stacked bar keeps its height, only its track changes.
+  options:
+  - "A track per day: two scales would share it"
+  lean: As they are
+- n: 7
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T05:42:12Z"
+  attempt: 1
+  claim: |-
+    dsh-context's views Context and Fleet and its dialog have tiles of another class, which spec 0009 rows 13 and 16 keep flat
+  evidence: plugins/ui/client/styles/panels.css:52-66
+  action: departed
+  proposal: |-
+    ASSUMED: The filled tiles are those of the page Context Insights; the figures in the views Context and Fleet stay flat (0009 rows 13, 16).
+  options:
+  - "Fill them too: up to nine boxes in a narrow panel"
+  lean: Only the page
+- n: 8
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T05:42:12Z"
+  attempt: 1
+  claim: The spec names no colours for a second series or for parts of a whole
+  evidence: plugins/ui/client/replies/reply.css:40-48
+  action: departed
+  proposal: |-
+    ASSUMED: Charts with several series keep their colours: the second grey and dashed, then orange and teal (0031 row 9). Parts of a whole keep dsh's chart colours. A slider has the blue and the track of the bars.
+  options:
+  - "The 39% grey for the second series: too faint for a line"
+  lean: As they were
+- n: 9
+  at: "2026-12-30T05:42:12Z"
+  review: |-
+    23 findings: 11 fixed (2-5, 10-12, 14, 20-22), 5 logged (p1#5-8: 6, 7, 8, 9, 13), 3 already logged (1, 17, 18), 3 follow a row as written (15, 16, 19), older rows (23) amended after the phase

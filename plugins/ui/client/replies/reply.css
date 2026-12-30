@@ -13,6 +13,7 @@ html[data-hookah-ui] body[data-ds-dark-theme] [data-hui-reply] { --hui-series-2:
 html[data-hookah-ui] [data-hui-reply] > section { padding: 16px 18px }
 html[data-hookah-ui] [data-hui-reply] > section + section { border-top: 1px solid var(--hui-line-card) }
 html[data-hookah-ui] [data-hui-reply] h4 { margin: 0 0 10px; font-size: 13px; line-height: 18px; font-weight: 400 }
+html[data-hookah-ui] [data-hui-reply] > :is([data-kind="numbers"], [data-kind="line"], [data-kind="columns"], [data-kind="bars"]) > h4 { color: var(--dsw-alias-label-secondary) }
 html[data-hookah-ui] [data-hui-reply] strong { font-weight: 500 }
 html[data-hookah-ui] [data-hui-reply] p { margin: 0 }
 html[data-hookah-ui] [data-hui-reply] i { visibility: hidden; font-style: normal }
@@ -30,13 +31,13 @@ html[data-hookah-ui] .hui-r-tone::before { content: ''; flex: none; width: 7px; 
 /* numbers */
 html[data-hookah-ui] .hui-r-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 16px 28px }
 html[data-hookah-ui] .hui-r-numbers > div { min-width: 0 }
-html[data-hookah-ui] .hui-r-numbers > div > span { display: block; font-size: 12px; line-height: 16px; color: var(--dsw-alias-label-secondary) }
-html[data-hookah-ui] .hui-r-numbers > div > div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; margin-top: 4px; font-size: 12px }
-html[data-hookah-ui] .hui-r-numbers > div > div > span:first-child { font-size: 22px; line-height: 28px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+html[data-hookah-ui] .hui-r-numbers > div > span { display: block; font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-numbers > div > div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; margin-top: 2px }
+html[data-hookah-ui] .hui-r-numbers > div > div > span:first-child { font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
 html[data-hookah-ui] .hui-r-numbers > div > div > span + span { color: var(--hui-tone, var(--dsw-alias-label-secondary)); white-space: nowrap }
 
-/* Series: blue, dashed grey to compare with, then two more. */
-html[data-hookah-ui] [data-hui-reply] [data-series="0"] { --hui-series: var(--hui-blue) }
+/* Series: blue, dashed grey to compare with, then two more. Bars are capsules on a track (spec 0169 row 3). */
+html[data-hookah-ui] [data-hui-reply] [data-series="0"] { --hui-series: var(--hui-data) }
 html[data-hookah-ui] [data-hui-reply] [data-series="1"] { --hui-series: var(--dsw-alias-label-tertiary) }
 html[data-hookah-ui] [data-hui-reply] [data-series="2"] { --hui-series: var(--hui-series-2) }
 html[data-hookah-ui] [data-hui-reply] [data-series="3"] { --hui-series: var(--hui-series-3) }
@@ -76,9 +77,9 @@ html[data-hookah-ui] .hui-r-line[data-topped] { padding-top: 18px }
 html[data-hookah-ui] .hui-r-columns { position: absolute; inset: 0; display: flex }
 html[data-hookah-ui] .hui-r-columns > div { position: relative; flex: 1; display: flex; justify-content: center; gap: 2px; min-width: 0; transition: opacity .12s }
 html[data-hookah-ui] .hui-r-columns > div[data-off] { opacity: .45 }
-html[data-hookah-ui] .hui-r-columns > div > span { position: relative; flex: none; border-radius: 4px 4px 0 0; background: var(--hui-series) }
-html[data-hookah-ui] .hui-r-columns > div > span[data-below] { border-radius: 0 0 4px 4px }
-html[data-hookah-ui] .hui-r-columns > div > b { position: absolute; left: 50%; transform: translate(-50%, calc(-100% - 2px)); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--dsw-alias-label-secondary) }
+html[data-hookah-ui] .hui-r-columns > div > span { position: relative; flex: none; border-radius: 4px; overflow: hidden; background: var(--hui-track) }
+html[data-hookah-ui] .hui-r-columns [data-series] { position: absolute; left: 0; right: 0; min-height: 8px; border-radius: 4px; background: var(--hui-series) }
+html[data-hookah-ui] .hui-r-columns > div > b { position: absolute; top: 0; left: 50%; transform: translate(-50%, calc(-100% - 2px)); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--dsw-alias-label-secondary) }
 html[data-hookah-ui] .hui-r-below > span { position: absolute; transform: translateX(-50%); white-space: nowrap }
 html[data-hookah-ui] .hui-r-below > span[data-edge="start"] { transform: none }
 html[data-hookah-ui] .hui-r-below > span[data-edge="end"] { transform: translateX(-100%) }
@@ -92,8 +93,9 @@ html[data-hookah-ui] .hui-r-bars { display: grid; grid-template-columns: fit-con
 html[data-hookah-ui] .hui-r-bars > div { display: contents }
 html[data-hookah-ui] .hui-r-bars > div > div { display: contents }
 html[data-hookah-ui] .hui-r-bars > div > span { overflow: hidden; padding: 4px 0; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-secondary) }
-html[data-hookah-ui] .hui-r-bars > div > div > span + span { font-size: 12px; line-height: 16px }
-html[data-hookah-ui] .hui-r-bars [data-series] { display: block; height: 8px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--hui-series) }
+html[data-hookah-ui] .hui-r-bars > div > div > span:first-child { height: 4px; border-radius: 2px; overflow: hidden; background: var(--hui-track) }
+html[data-hookah-ui] .hui-r-bars > div > div > span + span { text-align: end }
+html[data-hookah-ui] .hui-r-bars [data-series] { display: block; height: 4px; min-width: 4px; border-radius: 2px; background: var(--hui-series) }
 
 /* table and compare */
 html[data-hookah-ui] .hui-r-table { overflow-x: auto }
@@ -182,7 +184,7 @@ html[data-hookah-ui] .hui-r-form select:focus-visible { box-shadow: inset 0 0 0 
 html[data-hookah-ui] .hui-r-form input::placeholder { color: var(--dsw-alias-label-tertiary) }
 html[data-hookah-ui] .hui-r-range { display: flex; align-items: center; gap: 12px }
 html[data-hookah-ui] .hui-r-range output { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums }
-html[data-hookah-ui] .hui-r-form input[type="range"] { appearance: none; width: 160px; height: 24px; margin: 0; background: linear-gradient(90deg, #2a7bdc var(--at), color-mix(in srgb, currentColor 20%, transparent) var(--at)) center / 100% 4px no-repeat; cursor: pointer }
+html[data-hookah-ui] .hui-r-form input[type="range"] { appearance: none; width: 160px; height: 24px; margin: 0; background: linear-gradient(90deg, var(--hui-data) var(--at), var(--hui-track) var(--at)) center / 100% 4px no-repeat; cursor: pointer }
 html[data-hookah-ui] .hui-r-form input[type="range"]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; corner-shape: round; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 14%), 0 1px 3px rgb(0 0 0 / 30%) }
 html[data-hookah-ui] .hui-r-form input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 14%), 0 1px 3px rgb(0 0 0 / 30%) }
 html[data-hookah-ui] .hui-r-form[data-locked] > div:not(.hui-r-send) { opacity: .6 }

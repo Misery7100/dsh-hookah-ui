@@ -19,7 +19,7 @@ export function Figures({ projects, t }) {
   const reports = sum(projects, p => p.stats?.doneReports)
   return <Strip label={t('figures')}>
     <Cell name={t('today')} value={money(today?.cost ?? 0)} />
-    <Cell name={t('week')} value={money(sum(days, day => day.cost))}>{days.length > 0 && <Week days={days} label={t('spend7')} />}</Cell>
+    <Cell name={t('week')} value={money(sum(days, day => day.cost))} />
     <Cell name={t('cached')} value={today?.input > 0 ? `${Math.floor(100 * today.hit / today.input)}%` : <None why={t('nothingRead')} />} words={today?.input > 0 && t('thatDay')} />
     <Cell name={t('firstTry')} value={reports > 0 ? sum(projects, p => p.stats?.firstTryPasses) : <None why={t('noReports')} />} words={reports > 0 && fill(t('ofN'), { n: reports })} />
   </Strip>

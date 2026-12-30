@@ -177,6 +177,12 @@ html[data-hookah-ui] body {
   --dsw-alias-state-business-tertiary: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, var(--dsw-alias-bg-base));
 }
 
+/* Figures and charts, in both themes (spec 0169 row 1): what is filled and its track, as in the kit. */
+html[data-hookah-ui] body {
+  --hui-data: #2a7bdc;
+  --hui-track: color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
+}
+
 /* Dark roles, measured from the reference (spec 0024 §3). */
 html[data-hookah-ui] body[data-ds-dark-theme] {
   --dsw-static-neutral-bluish-60: #f7f7f7;

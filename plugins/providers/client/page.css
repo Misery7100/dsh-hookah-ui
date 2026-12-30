@@ -11,8 +11,8 @@
 .hui-pv-name > .hui-kit-hint, .hui-pv-radio .hui-kit-hint { display: block }
 .hui-pv-name > [data-bad] { color: var(--hui-amber, var(--dsw-alias-state-warn-primary)) }
 .hui-pv-left { text-align: end; font-variant-numeric: tabular-nums }
-.hui-pv-meter { display: block; height: 4px; margin-top: 6px; border-radius: 2px; overflow: hidden; background: var(--dsw-alias-border-l2) }
-.hui-pv-meter > span { display: block; height: 100%; border-radius: 2px; background: #2a7bdc }
+.hui-pv-meter { display: block; height: 4px; margin-top: 6px; border-radius: 2px; overflow: hidden; background: var(--hui-kit-track) }
+.hui-pv-meter > span { display: block; min-width: 4px; height: 100%; border-radius: 2px; background: var(--hui-kit-blue) }
 .hui-pv-left[data-low=amber] { color: var(--hui-amber, var(--dsw-alias-state-warn-primary)) }
 .hui-pv-left[data-low=red] { color: var(--hui-red, var(--dsw-alias-state-error-primary)) }
 .hui-pv-left[data-low] > .hui-pv-meter > span { background: currentColor }
@@ -54,11 +54,10 @@ div[data-hui-left] { position: relative; display: grid; grid-template: auto auto
 .hui-pv-foot-open { position: relative; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--dsw-alias-label-secondary); cursor: pointer }
 .hui-pv-foot-open:is(:hover, [aria-expanded=true]) { background: var(--dsw-alias-interactive-bg-hover) }
 :is(.hui-pv-foot-open, .hui-pv-card button):focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 1px }
-.hui-pv-ring { width: 13px; height: 13px; fill: none; stroke-width: 1.9; transform: rotate(-90deg); color: #2a7bdc }
-.hui-pv-ring > circle { stroke: var(--dsw-alias-border-l3, var(--dsw-alias-border-l2)) }
+.hui-pv-ring { width: 16px; height: 16px; fill: none; stroke-width: 2; transform: rotate(-90deg); color: var(--hui-kit-blue) }
+.hui-pv-ring > circle { stroke: var(--hui-kit-track) }
 .hui-pv-ring > circle + circle { stroke: currentColor; stroke-linecap: round }
-.hui-pv-ring[data-blank] > circle { stroke: var(--dsw-alias-label-tertiary); stroke-dasharray: 1.9 1.94 }
-.hui-pv-ring[data-low] > circle:first-child { stroke: currentColor; stroke-opacity: .38 }
+.hui-pv-ring[data-blank] > circle { stroke: var(--dsw-alias-label-tertiary); stroke-dasharray: 1.9 1.87 }
 [data-low=amber]:is(.hui-pv-ring, .hui-pv-foot-line) { color: var(--hui-amber, var(--dsw-alias-state-warn-primary)) }
 [data-low=red]:is(.hui-pv-ring, .hui-pv-foot-line) { color: var(--hui-red, var(--dsw-alias-state-error-primary)) }
 .hui-pv-wallet { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round }

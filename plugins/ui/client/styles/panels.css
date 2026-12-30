@@ -4,18 +4,18 @@
 
 /* Palette (row 2): dsh-context's Tailwind 500s, toned down and colour-blind
    checked in its three colour orders, set on its own elements so dsh's stay.
-   Heatmap A (row 3): the theme's clay. */
+   The heatmap is the blue of every other chart (spec 0169 row 7). */
 html[data-hookah-ui~="insights"] body[data-ds-dark-theme] :is([class^="lc-"], [class*=" lc-"]) {
   --color-indigo-500: #4e61d2; --color-amber-500: #b17000; --color-green-500: #43b966; --color-purple-500: #9d4bb5;
   --color-orange-500: #d75a07; --color-blue-500: #1174b4; --color-teal-500: #15b898; --color-pink-500: #be3c7a;
   --color-violet-500: #aa83fd; --color-red-500: var(--dsw-alias-state-error-primary);
-  --hui-heat: var(--dsw-alias-brand-primary);
+  --hui-heat: var(--hui-data);
 }
 html[data-hookah-ui~="insights"] body:not([data-ds-dark-theme]) :is([class^="lc-"], [class*=" lc-"]) {
   --color-indigo-500: #586dd4; --color-amber-500: #cd8301; --color-green-500: #0d7435; --color-purple-500: #782f8d;
   --color-orange-500: #c05008; --color-blue-500: #005ba9; --color-teal-500: #0ba694; --color-pink-500: #a7336b;
   --color-violet-500: #9f7deb; --color-red-500: var(--dsw-alias-state-error-primary);
-  --hui-heat: var(--dsw-alias-brand-primary);
+  --hui-heat: var(--hui-data);
 }
 html[data-hookah-ui~="insights"] body {
   /* Its pages are grey in light, meant for white cards; ours are flat. */
@@ -23,8 +23,8 @@ html[data-hookah-ui~="insights"] body {
   --lc-shadow-card: none; --lc-shadow-tile: none; --lc-shadow-hover: none;
   --lc-control-track: var(--dsw-alias-bg-layer-2);
 }
-html[data-hookah-ui~="insights"] .lc-heat-cell { border-radius: 5px }
-html[data-hookah-ui~="insights"] .lc-heat-0 { background: color-mix(in srgb, var(--dsw-alias-label-secondary) 12%, transparent) }
+html[data-hookah-ui~="insights"] .lc-heat-cell { border-radius: 4px }
+html[data-hookah-ui~="insights"] .lc-heat-0 { background: var(--hui-track) }
 html[data-hookah-ui~="insights"] .lc-heat-1 { background: color-mix(in srgb, var(--hui-heat) 30%, transparent) }
 html[data-hookah-ui~="insights"] .lc-heat-2 { background: color-mix(in srgb, var(--hui-heat) 52%, transparent) }
 html[data-hookah-ui~="insights"] .lc-heat-3 { background: color-mix(in srgb, var(--hui-heat) 76%, transparent) }
@@ -41,12 +41,16 @@ html[data-hookah-ui~="insights"] body:not([data-ds-dark-theme]) :is(.lc-ov-chip-
 }
 html[data-hookah-ui~="insights"] .lc-grid { border-top: 1px solid color-mix(in srgb, var(--dsw-alias-border-l2) 70%, transparent) }
 html[data-hookah-ui~="insights"] :is(.lc-axis, .lc-ov-usage-tick, .lc-tstrip-axis) { color: var(--dsw-alias-label-tertiary) }
-html[data-hookah-ui~="insights"] .lc-ov-usage-bar { border-radius: 3px 3px 0 0; max-width: 8px }
-html[data-hookah-ui~="insights"] .lc-ov-usage-tokens { background: var(--color-blue-500) }
+html[data-hookah-ui~="insights"] .lc-ov-usage-bar { border-radius: 4px; max-width: 8px }
+html[data-hookah-ui~="insights"] .lc-ov-usage-tokens { background: var(--hui-data) }
 html[data-hookah-ui~="insights"] .lc-ov-usage-cost { background: var(--color-teal-500) }
 html[data-hookah-ui~="insights"] .lc-ov-usage-swatch { border-radius: 2px }
-html[data-hookah-ui~="insights"] .lc-donut-seg { stroke-width: 3 }
-html[data-hookah-ui~="insights"] :is(.lc-sl-dot, .lc-ov-tally-dot) { border-radius: 50% }
+html[data-hookah-ui~="insights"] .lc-donut-seg { stroke-width: 2 }
+html[data-hookah-ui~="insights"] .lc-donut-track { stroke-width: 2; stroke: var(--hui-track) }
+html[data-hookah-ui~="insights"] :is(.lc-stacked, .lc-agent-bar, .lc-psec-rank-track) { background: var(--hui-track) }
+html[data-hookah-ui~="insights"] :is(.lc-agent-bar, .lc-psec-rank-track) { height: 4px; border-radius: 2px }
+html[data-hookah-ui~="insights"] .lc-sl-dot { width: 4px; height: 12px; border-radius: 2px }
+html[data-hookah-ui~="insights"] .lc-ov-tally-dot { border-radius: 50% }
 
 /* Cards and stat tiles: base shape; outside .lc-root (the /context modal)
    stat tiles keep an outline (row 13). Context and Fleet are flat (row 16). */
@@ -62,7 +66,7 @@ html[data-hookah-ui~="insights"] .lc-duration { opacity: .6 }
 /* Insights (row 4), Context and Fleet (row 16): flat sections 32px apart,
    each anchored by a hairline under its title; 32px side gutters. */
 html[data-hookah-ui~="insights"] .lc-ov-pagecontent { padding: 0 32px 32px }
-html[data-hookah-ui~="insights"] :is(.lc-ov-page .lc-card, .lc-ov-kpi, .lc-root .lc-card, .lc-root .lc-stat, .lc-root .lc-core-kv) { background: transparent; border-color: transparent; box-shadow: none; padding-left: 0; padding-right: 0 }
+html[data-hookah-ui~="insights"] :is(.lc-ov-page .lc-card, .lc-root .lc-card, .lc-root .lc-stat, .lc-root .lc-core-kv) { background: transparent; border-color: transparent; box-shadow: none; padding-left: 0; padding-right: 0 }
 /* Page rhythm only where Context and Fleet are a conversation view, not in
    dsh-context's narrow right-pane tab; light-theme cards keep dark's 16px. */
 html[data-hookah-ui~="insights"] [data-slot="conversation.view"] .lc-root { padding: 24px 32px 32px }
@@ -73,12 +77,12 @@ html[data-hookah-ui~="insights"] :is(.lc-ov-page, .lc-root) .lc-card-title { pad
 html[data-hookah-ui~="insights"] :is(.lc-ov-first, .lc-ov-stats, .lc-ov-body) { gap: 32px }
 html[data-hookah-ui~="insights"] :is(.lc-ov-first, .lc-ov-stats) { margin-bottom: 32px }
 
-/* Stat tiles (row 5): grey label, large figure, the note pinned to the bottom. */
-html[data-hookah-ui~="insights"] .lc-ov-kpis { gap: 16px }
-html[data-hookah-ui~="insights"] .lc-ov-kpi { align-items: flex-start; justify-content: flex-start; gap: 6px; padding-top: 14px; padding-bottom: 14px }
+/* Stat tiles (row 5; spec 0169 rows 2 and 7): filled panels, one form of figure, the note pinned to the bottom. */
+html[data-hookah-ui~="insights"] .lc-ov-kpis { gap: 12px }
+html[data-hookah-ui~="insights"] .lc-ov-kpi { align-items: flex-start; justify-content: flex-start; gap: 2px; padding: 14px 16px; border-color: transparent; border-radius: 12px; background: color-mix(in srgb, var(--dsw-alias-label-primary) 3.5%, transparent) }
 html[data-hookah-ui~="insights"] .lc-ov-kpi .lc-stat-label { font-size: 13px; line-height: 18px; font-weight: 400; color: var(--dsw-alias-label-secondary) }
-html[data-hookah-ui~="insights"] .lc-ov-kpi .lc-stat-value { font-size: 26px; line-height: 32px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums }
-html[data-hookah-ui~="insights"] .lc-ov-kpi .lc-stat-sub { margin-top: auto; font-size: 12px; line-height: 16px; color: var(--dsw-alias-label-tertiary); white-space: normal }
+html[data-hookah-ui~="insights"] .lc-ov-kpi .lc-stat-value { font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums }
+html[data-hookah-ui~="insights"] .lc-ov-kpi .lc-stat-sub { margin-top: auto; font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-secondary); white-space: normal }
 
 /* Breakdown cards (row 6): a 176px thin donut and a one-line legend: dot,
    name, amount, share. The sizes beat dsh-context's inline styles. */

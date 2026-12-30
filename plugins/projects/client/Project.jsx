@@ -25,7 +25,7 @@ function aboutCoordinator(project, coordinator, asking, limit, now, t) {
 const Part = ({ name, value, words, level, children }) => <section className="hui-pj-part"><h3>{name}</h3>
   <p className="hui-pj-figure"><b data-level={level}>{value}</b>{words && <> <span>{words}</span></>}</p>{children}</section>
 
-/** The last 8 done reports as squares (0128 row 17). */
+/** The last 8 done reports as marks: a pass is tall, a failure short (0169 row 4). */
 function FirstTry({ project, t }) {
   const { firstTryPasses = 0, doneReports = 0 } = project.stats ?? {}
   if (!Object.values(project.checks ?? {}).some(command => command.trim()) || doneReports === 0) return null

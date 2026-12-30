@@ -57,7 +57,7 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    What the browser can do alone needs no request and no library: a click on a table heading sorts (largest first, smallest first, as written), a table of 10 rows or more has a filter, charts show their values on hover and on a tap, tabs switch. Charts are SVG drawn by the plugin: one value axis, up to four series, the first in blue, a second in dashed grey.
+    What the browser can do alone needs no request and no library: a click on a table heading sorts (largest first, smallest first, as written), a table of 10 rows or more has a filter, charts show their values on hover and on a tap, tabs switch. Charts are SVG drawn by the plugin: one value axis, up to four series, the first in #2a7bdc, a second in dashed grey. Bars are capsules on a track (spec 0169 row 3).
   paths:
   - "plugins/ui/client/replies/**"
   - "plugins/ui/client/styles/**"
@@ -69,6 +69,12 @@ decisions:
     - plugins/ui/client/styles.css
     why: |-
       0051 P6 cut client/styles.css into files; the row now names their folder.
+  - at: "2026-12-30T05:42:24Z"
+    field: text
+    was: |-
+      What the browser can do alone needs no request and no library: a click on a table heading sorts (largest first, smallest first, as written), a table of 10 rows or more has a filter, charts show their values on hover and on a tap, tabs switch. Charts are SVG drawn by the plugin: one value axis, up to four series, the first in blue, a second in dashed grey.
+    why: |-
+      Owner, 2026-12-30: 1A, and 2A without its chart, on the canvas of figures and charts (spec 0169)
 - id: 5
   grade: ASSUMED
   text: |-

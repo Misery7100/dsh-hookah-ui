@@ -1008,9 +1008,12 @@ test('the overview: figures, only what the owner can do under Needs you, the pro
     assert.deepEqual(buttonsIn(inClass(page.tree, 'hui-pj-top')[0]).map(flat), ['Add project'])
     // Cached: today's share over every project's input. First try: every project's reports (0163 row 14).
     assert.deepEqual(page.cells(), ['Today $6.00', 'Last 7 days $18.00', 'Cache hit 60% today', 'First-try passes 5 of 8'])
-    const week = nodes(inClass(page.tree, 'hui-pj-strip')[0]).find((n) => n.props.role === 'img')
-    assert.equal(nodes(week).filter((n) => n.type === 'i').length, 7)
-    assert.ok(week.props['aria-label'].endsWith('$6.00'), 'the values are read out')
+    // 0169 rows 3, 6: numbers only above; each project's row has the week, a capsule for each day and nothing in one that cost nothing.
+    assert.equal(inClass(inClass(page.tree, 'hui-pj-strip')[0], 'hui-pj-week').length, 0)
+    const week = inClass(page.tree, 'hui-pj-week')[0], days = nodes(week).filter((n) => n.type === 'i')
+    assert.equal(days.length, 7)
+    assert.deepEqual(days.map((n) => nodes(n).some((m) => m.type === 'b')), days.map((n) => !n.props.title.endsWith('$0.00')))
+    assert.ok(week.props['aria-label'].includes('$'), 'the values are read out')
 
     assert.deepEqual(nodes(page.tree).filter((n) => n.type === 'section').map((n) => n.props['aria-label']), ['Needs you', 'Projects', 'Working now'])
     // In its order, oldest first within a state; the project named; the state in words and colour.

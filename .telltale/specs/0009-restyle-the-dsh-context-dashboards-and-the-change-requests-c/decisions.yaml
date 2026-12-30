@@ -39,7 +39,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    Heatmap A, the clay ramp: --hui-heat is var(--dsw-alias-brand-primary); .lc-heat-0 is label-secondary at 12%, .lc-heat-1 to -3 are --hui-heat at 30%, 52%, 76% (color-mix in srgb with transparent), .lc-heat-4 is --hui-heat; cells have 5px corners
+    Heatmap A, the clay ramp: --hui-heat is var(--dsw-alias-brand-primary); .lc-heat-0 is label-secondary at 12%, .lc-heat-1 to -3 are --hui-heat at 30%, 52%, 76% (color-mix in srgb with transparent), .lc-heat-4 is --hui-heat; cells have 5px corners Since 2026-12-30 (spec 0169 row 7) --hui-heat is the blue #2a7bdc, the empty cell the ink at 12%, corners 4px.
   paths:
   - "plugins/ui/client/styles/**"
   history:
@@ -49,10 +49,16 @@ decisions:
     - plugins/ui/client/styles.css
     why: |-
       0051 P6 cut client/styles.css into files; the row now names their folder.
+  - at: "2026-12-30T05:42:24Z"
+    field: text
+    was: |-
+      Heatmap A, the clay ramp: --hui-heat is var(--dsw-alias-brand-primary); .lc-heat-0 is label-secondary at 12%, .lc-heat-1 to -3 are --hui-heat at 30%, 52%, 76% (color-mix in srgb with transparent), .lc-heat-4 is --hui-heat; cells have 5px corners
+    why: |-
+      Owner, 2026-12-30: 1A, and 2A without its chart, on the canvas of figures and charts (spec 0169)
 - id: 4
   grade: ASSUMED
   text: |-
-    Insights page is flat: .lc-ov-page .lc-card and .lc-ov-kpi have no fill, no border colour, no shadow and no side padding; each .lc-ov-page .lc-card-title gets a 1px border-l2 hairline under it with 10px above and below; .lc-ov-first, .lc-ov-stats and .lc-ov-body have 32px gaps, and .lc-ov-first and .lc-ov-stats a 32px margin-bottom; the page content has 32px side and bottom padding
+    Insights page is flat: .lc-ov-page .lc-card and .lc-ov-kpi have no fill, no border colour, no shadow and no side padding; each .lc-ov-page .lc-card-title gets a 1px border-l2 hairline under it with 10px above and below; .lc-ov-first, .lc-ov-stats and .lc-ov-body have 32px gaps, and .lc-ov-first and .lc-ov-stats a 32px margin-bottom; the page content has 32px side and bottom padding Since 2026-12-30 (spec 0169 row 7) .lc-ov-kpi is a filled panel with 14px 16px inside.
   paths:
   - "plugins/ui/client/styles/**"
   history:
@@ -68,10 +74,16 @@ decisions:
     - plugins/ui/client/styles.css
     why: |-
       0051 P6 cut client/styles.css into files; the row now names their folder.
+  - at: "2026-12-30T05:42:24Z"
+    field: text
+    was: |-
+      Insights page is flat: .lc-ov-page .lc-card and .lc-ov-kpi have no fill, no border colour, no shadow and no side padding; each .lc-ov-page .lc-card-title gets a 1px border-l2 hairline under it with 10px above and below; .lc-ov-first, .lc-ov-stats and .lc-ov-body have 32px gaps, and .lc-ov-first and .lc-ov-stats a 32px margin-bottom; the page content has 32px side and bottom padding
+    why: |-
+      Owner, 2026-12-30: 1A, and 2A without its chart, on the canvas of figures and charts (spec 0169)
 - id: 5
   grade: ASSUMED
   text: |-
-    Stat tiles: label 13/18 weight 400 label-secondary, figure 26/32 weight 600 tabular and left-aligned, note 12/16 label-tertiary pinned to the bottom (margin-top auto) and allowed to wrap; 16px between tiles
+    Stat tiles: label 13/18 weight 400 label-secondary, figure 26/32 weight 600 tabular and left-aligned, note 12/16 label-tertiary pinned to the bottom (margin-top auto) and allowed to wrap; 16px between tiles Since 2026-12-30 (spec 0169 rows 2, 7): figure 20/28 weight 500, note 13/18 label-secondary, 12px between tiles.
   paths:
   - "plugins/ui/client/styles/**"
   history:
@@ -81,10 +93,16 @@ decisions:
     - plugins/ui/client/styles.css
     why: |-
       0051 P6 cut client/styles.css into files; the row now names their folder.
+  - at: "2026-12-30T05:42:24Z"
+    field: text
+    was: |-
+      Stat tiles: label 13/18 weight 400 label-secondary, figure 26/32 weight 600 tabular and left-aligned, note 12/16 label-tertiary pinned to the bottom (margin-top auto) and allowed to wrap; 16px between tiles
+    why: |-
+      Owner, 2026-12-30: 1A, and 2A without its chart, on the canvas of figures and charts (spec 0169)
 - id: 6
   grade: ASSUMED
   text: |-
-    Breakdown cards: the donut box is 176px (!important over the inline 96px) with the svg at 100%; centre figure 20px weight 500, its caption 12px label-tertiary; ring stroke-width 3; the legend is one line per part on a grid 8px dot, name (400, label-primary), amount (12px label-tertiary, right-aligned), share (48px, 500, label-secondary), rows 28px min, 32px between donut and legend, legend max-width 460px
+    Breakdown cards: the donut box is 176px (!important over the inline 96px) with the svg at 100%; centre figure 20px weight 500, its caption 12px label-tertiary; ring stroke-width 3; the legend is one line per part on a grid 8px dot, name (400, label-primary), amount (12px label-tertiary, right-aligned), share (48px, 500, label-secondary), rows 28px min, 32px between donut and legend, legend max-width 460px Since 2026-12-30 (spec 0169 row 7): stroke-width 2, and marks of 4 by 12px in the legend.
   paths:
   - "plugins/ui/client/styles/**"
   history:
@@ -94,6 +112,12 @@ decisions:
     - plugins/ui/client/styles.css
     why: |-
       0051 P6 cut client/styles.css into files; the row now names their folder.
+  - at: "2026-12-30T05:42:24Z"
+    field: text
+    was: |-
+      Breakdown cards: the donut box is 176px (!important over the inline 96px) with the svg at 100%; centre figure 20px weight 500, its caption 12px label-tertiary; ring stroke-width 3; the legend is one line per part on a grid 8px dot, name (400, label-primary), amount (12px label-tertiary, right-aligned), share (48px, 500, label-secondary), rows 28px min, 32px between donut and legend, legend max-width 460px
+    why: |-
+      Owner, 2026-12-30: 1A, and 2A without its chart, on the canvas of figures and charts (spec 0169)
 - id: 7
   grade: ASSUMED
   text: |-
@@ -147,7 +171,7 @@ decisions:
 - id: 10
   grade: ASSUMED
   text: |-
-    Chrome: segmented controls (.lc-gran, .lc-kinds) are a bg-layer-2 track with 2px padding and 8px corners, the chosen segment label-primary at 13% over layer-2; the light-theme .lc-ov-chip-on filter chip gets the same chosen-segment fill instead of the inverted button fill; plot grid lines are solid border-l2 at 70%; axis labels label-tertiary; usage bars have 3px rounded tops, max 8px wide; dsh-context's shadow variables are none
+    Chrome: segmented controls (.lc-gran, .lc-kinds) are a bg-layer-2 track with 2px padding and 8px corners, the chosen segment label-primary at 13% over layer-2; the light-theme .lc-ov-chip-on filter chip gets the same chosen-segment fill instead of the inverted button fill; plot grid lines are solid border-l2 at 70%; axis labels label-tertiary; usage bars have 3px rounded tops, max 8px wide; dsh-context's shadow variables are none Since 2026-12-30 (spec 0169): usage bars are rounded at both ends, the tokens in #2a7bdc.
   paths:
   - "plugins/ui/client/styles/**"
   history:
@@ -157,6 +181,12 @@ decisions:
     - plugins/ui/client/styles.css
     why: |-
       0051 P6 cut client/styles.css into files; the row now names their folder.
+  - at: "2026-12-30T05:42:24Z"
+    field: text
+    was: |-
+      Chrome: segmented controls (.lc-gran, .lc-kinds) are a bg-layer-2 track with 2px padding and 8px corners, the chosen segment label-primary at 13% over layer-2; the light-theme .lc-ov-chip-on filter chip gets the same chosen-segment fill instead of the inverted button fill; plot grid lines are solid border-l2 at 70%; axis labels label-tertiary; usage bars have 3px rounded tops, max 8px wide; dsh-context's shadow variables are none
+    why: |-
+      Owner, 2026-12-30: 1A, and 2A without its chart, on the canvas of figures and charts (spec 0169)
 - id: 11
   grade: ASSUMED
   text: |-

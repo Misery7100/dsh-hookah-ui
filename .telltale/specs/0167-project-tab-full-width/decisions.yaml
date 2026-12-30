@@ -26,7 +26,7 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    The aside has three parts. Spent today: the sum, 'of <budget>' with a bar or 'no daily budget', the last seven days as bars with their weekdays, the sum of 7 days and the coordinator's part. Coordinator: its context 'of <limit> context' with a bar, amber from 80% and red at it, a sentence on what it does or waits for and when a new one takes over; then, outside its session, Open session; Roll over while one is due; and Pause project, Resume project or Unarchive. First-try passes: the share of the done reports and the last eight squares, only with a check command. Without a coordinator its part says so and starts one; one archived in dsh reads 'Archived'.
+    The aside has three parts. Spent today: the sum, 'of <budget>' with a bar or 'no daily budget', the last seven days as bars with their weekdays, the sum of 7 days and the coordinator's part. Coordinator: its context 'of <limit> context' with a bar, amber from 80% and red at it, a sentence on what it does or waits for and when a new one takes over; then, outside its session, Open session; Roll over while one is due; and Pause project, Resume project or Unarchive. First-try passes: the share of the done reports and the last eight marks (0169 row 4), only with a check command. Without a coordinator its part says so and starts one; one archived in dsh reads 'Archived'.
   paths:
   - "plugins/projects/client/**"
   history:
@@ -36,6 +36,12 @@ decisions:
       The aside has three parts. Spent today: the sum, 'of <budget>' with a bar or 'no daily budget', the last seven days as bars with their weekdays, the sum of 7 days and the coordinator's part. Coordinator: its context 'of <limit> context' with a bar, amber from 80% and red at it, a sentence on what it does or waits for and when a new one takes over, then Roll over while one is due and Pause project, Resume project or Unarchive. First-try passes: the share of the done reports and the last eight squares, only with a check command. Without a coordinator its part says so and starts one.
     why: Found in the review of phase 1
     from: p1#3
+  - at: "2026-12-30T05:42:25Z"
+    field: text
+    was: |-
+      The aside has three parts. Spent today: the sum, 'of <budget>' with a bar or 'no daily budget', the last seven days as bars with their weekdays, the sum of 7 days and the coordinator's part. Coordinator: its context 'of <limit> context' with a bar, amber from 80% and red at it, a sentence on what it does or waits for and when a new one takes over; then, outside its session, Open session; Roll over while one is due; and Pause project, Resume project or Unarchive. First-try passes: the share of the done reports and the last eight squares, only with a check command. Without a coordinator its part says so and starts one; one archived in dsh reads 'Archived'.
+    why: |-
+      Owner, 2026-12-30: 1A, and 2A without its chart, on the canvas of figures and charts (spec 0169)
 - id: 4
   grade: ASSUMED
   text: |-
