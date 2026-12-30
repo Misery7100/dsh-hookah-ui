@@ -177,3 +177,21 @@ entries:
   options:
   - leave them
   lean: one word
+- n: 15
+  decision: 17
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T02:22:28Z"
+  attempt: 1
+  claim: |-
+    Owner 2026-12-30 (screenshots): opening the line moves the answered card into the middle of the work, so what stood above the reply jumps and turns into a step
+  evidence: plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/ChatNodeSeat.tsx
+  action: departed
+  proposal: |-
+    ASSUMED: In a closed turn an answered question card stands under the work its line folds, right above the first text that stays, with the line open or closed, and is not nested. Several cards keep their order. A turn that does not fold (running, stopped, failed, with a message in between, Verbose) keeps its cards where they were asked, and so does the latest exchange while Collapse work details is On next message: there they are drawn nested (data-hui-nested).
+  options:
+  - |-
+    Keep the card nested where the question was asked: true to time, but it moves when the line opens
+  - |-
+    Hide the card while the line is open and show the answer inside the Question step: the answer is one press further away
+  lean: The card under the work

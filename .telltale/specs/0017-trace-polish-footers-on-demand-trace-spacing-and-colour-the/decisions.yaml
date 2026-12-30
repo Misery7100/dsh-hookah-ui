@@ -259,10 +259,26 @@ decisions:
 - id: 17
   grade: ASSUMED
   text: |-
-    While a closed turn's line is open, an answered question card inside what the line folds (anchored from the process start to before the first kept reply, or the answer with Final answer only) is drawn nested like the work around it (data-hui-nested: 21px in, behind the rail).
+    In a closed turn an answered question card stands under the work its line folds, right above the first text that stays, with the line open or closed, and is not nested. Several cards keep their order. A turn that does not fold (running, stopped, failed, with a message in between, Verbose) keeps its cards where they were asked, and so does the latest exchange while Collapse work details is On next message: there they are drawn nested (data-hui-nested).
   paths:
+  - plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/answers-last.ts
   - plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/ChatNodeSeat.tsx
   from: p0#5
+  history:
+  - at: "2026-12-30T02:22:58Z"
+    field: text
+    was: |-
+      While a closed turn's line is open, an answered question card inside what the line folds (anchored from the process start to before the first kept reply, or the answer with Final answer only) is drawn nested like the work around it (data-hui-nested: 21px in, behind the rail).
+    why: |-
+      Owner 2026-12-30: opening the line put the answer in the middle of the work
+    from: p0#15
+  - at: "2026-12-30T02:22:58Z"
+    field: paths
+    was:
+    - plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/ChatNodeSeat.tsx
+    why: |-
+      Owner 2026-12-30: opening the line put the answer in the middle of the work
+    from: p0#15
 - id: 18
   grade: ASSUMED
   text: |-

@@ -444,29 +444,39 @@ index 3904d13..e25146e 100644
        reasoningHidden={reasoningHidden}
        useGroupAction={useGroupAction}
 diff --git a/src/client/chat/ChatFlow.tsx b/src/client/chat/ChatFlow.tsx
-index 2c169ba..f2d626c 100644
+index 2c169ba..f2d7d4a 100644
 --- a/src/client/chat/ChatFlow.tsx
 +++ b/src/client/chat/ChatFlow.tsx
-@@ -8,6 +8,9 @@ import { ChatGroupSeat } from './ChatGroupSeat.tsx'
+@@ -1,5 +1,5 @@
+ /** Ordered Chat rows, local echoes, and running status share the flow slot's parent. */
+-import { memo, type ReactElement } from 'react'
++import { memo, useMemo, type ReactElement } from 'react'
+ import type { PendingSubmission } from '@deepseek-ai/dsh-api-session-controller/client'
+ import { assertNever } from '@deepseek-ai/dsh-util-values'
+ import type { ChatFlowSlotProps } from '../contract/slots.ts'
+@@ -8,6 +8,10 @@ import { ChatGroupSeat } from './ChatGroupSeat.tsx'
  import { PendingSteeringBubble, PendingSubmissionBubble } from './MessageItem.tsx'
  import { chatRenderKey } from './render-entry.ts'
  import { RunningStatus } from './RunningStatus.tsx'
 +import { runningPhase } from './running-phase.ts'
 +import { asksFor } from './asks.ts'
++import { answerMoves, moveAnswers } from './answers-last.ts'
 +import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
  
  /** A local submission echo, or a Host-pending steering item without a local submission. */
  type PendingInput = ChatFlowSlotProps['pendingInputs'][number]
-@@ -25,7 +28,7 @@ function isTranscriptEcho(item: PendingInput): boolean {
+@@ -24,8 +28,8 @@ function isTranscriptEcho(item: PendingInput): boolean {
+ 
  /** Render the flow without adding a DOM parent or changing keyed row positions. */
  export const ChatFlow = memo(function ChatFlow({
-   entries, pendingInputs, lastInputTurn, deferCollapse,
+-  entries, pendingInputs, lastInputTurn, deferCollapse,
 -  useSession, useChat, useChatNode, useChatNodeBottom, useChatNodeProcess, useChatGroup, usePresentation, useConnectionState,
++  entries: loaded, pendingInputs, lastInputTurn, deferCollapse,
 +  sessionId, useSessionStatus, useSessions, useSession, useChat, useChatNode, useChatNodeBottom, useChatNodeProcess, useChatGroup, usePresentation, useConnectionState,
    useStore, actions, renderSlot, renderFactorySlot, t, useGroupAction, useGroupHeaderAction,
    cwd, openFile, inspectCall, inspectRequest, forkAt, loadImage,
  }: ChatFlowSlotProps) {
-@@ -33,21 +36,21 @@ export const ChatFlow = memo(function ChatFlow({
+@@ -33,21 +37,26 @@ export const ChatFlow = memo(function ChatFlow({
    const running = useSession(snapshot => snapshot.running)
    const disconnected = useConnectionState(state => state === 'disconnected' || state === 'connecting')
    const latestTurnAnchor = useChat(snapshot => snapshot.navigation.items().at(-1)?.anchorKey)
@@ -485,6 +495,11 @@ index 2c169ba..f2d626c 100644
 +  const phase = useChat(runningPhase)
 +  // hookah-harness (spec 0033 row 2)
 +  const asks = useSessionStatus(sessions => asksFor(sessions.get(sessionId)?.pendingInteraction))
++  // hookah-harness (spec 0017 row 17): an answered question stands under the work that folds.
++  const folds = usePresentation(policy => policy.foldCompletedTurns)
++  const keepReplies = usePresentation(policy => policy.foldedReplies === 'all')
++  const moves = useChat(snapshot => folds ? answerMoves(loaded, snapshot.nodes, keepReplies, deferCollapse) : '')
++  const entries = useMemo(() => moveAnswers(loaded, moves), [loaded, moves])
 +  // hookah-harness (spec 0047 row 3)
 +  const directory = useSessions(state => selectSessionDirectory(state, sessionId))
    const seatProps = {
@@ -495,7 +510,7 @@ index 2c169ba..f2d626c 100644
    }
    const rows = entries.map((entry) => {
      switch (entry.kind) {
-@@ -55,7 +58,7 @@ export const ChatFlow = memo(function ChatFlow({
+@@ -55,7 +64,7 @@ export const ChatFlow = memo(function ChatFlow({
          return <ChatNodeSeat {...seatProps} key={chatRenderKey(entry)} nodeKey={entry.key}
            {...entry.groupPart === undefined ? {} : { groupPart: entry.groupPart }} />
        case 'group':
@@ -504,7 +519,7 @@ index 2c169ba..f2d626c 100644
            useChatGroup={useChatGroup} useGroupHeaderAction={useGroupHeaderAction} />
        default:
          return assertNever(entry)
-@@ -93,7 +96,7 @@ export const ChatFlow = memo(function ChatFlow({
+@@ -93,7 +102,7 @@ export const ChatFlow = memo(function ChatFlow({
    // the status slot (hidden) until its actions row takes the slot in the same commit.
    return [
      ...rows, ...leadingRows, ...openingRows,
@@ -701,7 +716,7 @@ index ba9f481..df170cd 100644
        </div>
        <div ref={bodyRef} id={bodyId} className={classes.join(' ')} data-step-process-body
 diff --git a/src/client/chat/ChatNodeSeat.tsx b/src/client/chat/ChatNodeSeat.tsx
-index 748f73b..927b549 100644
+index 748f73b..fc642ad 100644
 --- a/src/client/chat/ChatNodeSeat.tsx
 +++ b/src/client/chat/ChatNodeSeat.tsx
 @@ -4,13 +4,16 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
@@ -760,7 +775,7 @@ index 748f73b..927b549 100644
    const foldable = processWindowReady
      && (liveProcess || processMember || ownsDisclosure)
    const turnProcess = useMemo(() => processSpec === undefined
-@@ -104,18 +113,29 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -104,18 +113,30 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
      : {
        spec: processSpec,
        foldable,
@@ -781,9 +796,10 @@ index 748f73b..927b549 100644
    const controllerInactive = routedNode?.kind === 'turn-process'
      && foldCompleted && !foldable
    const processHidden = controllerInactive || (foldable && processMember && !processOpen)
-+  // hookah-harness (spec 0017 row 17): an answered question card inside what an open Turn line folds is
-+  // drawn nested with the work around it.
++  // hookah-harness (spec 0017 row 17): the latest Turn, open until the next input, keeps an answered question where
++  // it was asked, nested with the work around it. In every other Turn the card stands under that work.
 +  const nestedCard = routedNode?.kind === 'question-reply' && processSpec !== undefined && processWindowReady
++    && deferCollapse && bottom === true
 +    && processPresentation?.turnClosed === true && !alwaysOpen && processOpen
 +    && routedNode.anchorSeq >= processSpec.processStartSeq
 +    && (keepReplies
@@ -792,7 +808,7 @@ index 748f73b..927b549 100644
    const revealProcess = useCallback(() => {
      if (processMember) setOpen(true)
    }, [processMember, setOpen])
-@@ -132,11 +152,6 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -132,11 +153,6 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
        disclosureReset.set(disclosureReset.getSnapshot() + 1)
      }
    }, [processMember, processHidden, wrapperRef, disclosureReset])
@@ -804,7 +820,7 @@ index 748f73b..927b549 100644
    const owner = useMemo<ChatNodeOwnerProps | null>(() => node === undefined
      ? null
      : {
-@@ -148,16 +163,18 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -148,16 +164,18 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
        forkAt,
        loadImage,
        turnProcess,
@@ -825,7 +841,7 @@ index 748f73b..927b549 100644
    const flowKey = groupPart === undefined || groupPart === 'response' ? routedNode.key : JSON.stringify([routedNode.key, groupPart])
    return (
      <div
-@@ -168,10 +185,17 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -168,10 +186,17 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
        data-chat-paging-anchor={routedNode.kind !== 'turn-process' || undefined}
        data-chat-node-key={routedNode.key}
        data-chat-group-part={groupPart}
@@ -2998,6 +3014,84 @@ index ee5638e..37a3908 100644
        </UserMessageBubble>}
        {referenceLabels.length > 0 && (
          <div className={css.referenceSummary}>
+diff --git a/src/client/chat/answers-last.ts b/src/client/chat/answers-last.ts
+new file mode 100644
+index 0000000..dc10093
+--- /dev/null
++++ b/src/client/chat/answers-last.ts
+@@ -0,0 +1,72 @@
++/**
++ * hookah-harness (spec 0017 row 17): an answered question stands under the work its closed Turn's line folds, right
++ * above the first text that stays. The card shows while the line is closed; drawn where the question was asked, it
++ * would move into the middle of that work each time the line opens.
++ */
++import type { RenderEntry } from '@deepseek-ai/dsh-client-ui-conversation/client'
++import type { ChatNode } from '../contract/chat-nodes.ts'
++import type { ChatNodeStore } from '../contract/snapshot.ts'
++import { hasAssistantReplyContent } from '../contract/assistant-content.ts'
++import { isAtOrOutside } from '../contract/group-tree.ts'
++import { turnProcessAlwaysOpen } from '../contract/turn-process.ts'
++import { foldedByTurnLine } from '../conversation-nodes/turn-process-presentation.ts'
++
++/**
++ * Find the answered questions with folded work after them.
++ * @param entries - the transcript's rows, in order.
++ * @param nodes - the current Chat Nodes.
++ * @param keepReplies - whether every reply stays in view when a Turn folds.
++ * @param deferCollapse - whether the latest exchange waits for the next input to fold; its cards stay in place.
++ * @returns 'from:before' row numbers joined by spaces, one value that stays equal; empty when nothing moves.
++ */
++export function answerMoves(
++  entries: readonly RenderEntry[], nodes: ChatNodeStore, keepReplies: boolean, deferCollapse: boolean,
++): string {
++  const nodeAt = (at: number): ChatNode | undefined => {
++    const entry = entries[at]
++    return entry?.kind === 'node' ? nodes.get(entry.key) as ChatNode | undefined : undefined
++  }
++  const moves: string[] = []
++  for (let from = 0; from < entries.length; from++) {
++    const card = nodeAt(from)
++    if (card?.kind !== 'question-reply') continue
++    const turn = nodes.processSource(card.key).getSnapshot()
++    if (turn === undefined || !turn.turnClosed || turn.hasInterleavedInput || turnProcessAlwaysOpen(card)
++      || (deferCollapse && nodes.bottomSource(card.key).getSnapshot())
++      || card.anchorSeq < turn.spec.processStartSeq
++      || (turn.spec.answerAnchorSeq !== null && card.anchorSeq >= turn.spec.answerAnchorSeq)
++      || (keepReplies && !foldedByTurnLine(card.anchorSeq, false, turn.firstReplyAnchorSeq))) continue
++    let before = from + 1
++    for (let at = before; at < entries.length; at++) {
++      const entry = entries[at]
++      if (entry?.kind === 'node') {
++        const node = nodeAt(at)
++        // Another answered question of this work moves too.
++        if (node?.kind === 'question-reply') continue
++        const reply = node?.kind === 'assistant-step' && entry.groupPart !== 'reasoning'
++          && (node.data.step === turn.spec.answerStep || (keepReplies && hasAssistantReplyContent(node.data.blocks)))
++        if (node === undefined || reply || isAtOrOutside(node, 'turn')) break
++      }
++      before = at + 1
++    }
++    if (before > from + 1) moves.push(`${from}:${before}`)
++  }
++  return moves.join(' ')
++}
++
++/**
++ * Draw the rows with those cards moved.
++ * @param entries - the transcript's rows, in order.
++ * @param moves - what `answerMoves` found for them.
++ * @returns the rows in the order to draw.
++ */
++export function moveAnswers(entries: readonly RenderEntry[], moves: string): readonly RenderEntry[] {
++  if (moves === '') return entries
++  const to = new Map(moves.split(' ').map(move => move.split(':').map(Number) as [number, number]))
++  const rows: RenderEntry[] = []
++  for (let at = 0; at <= entries.length; at++) {
++    for (const [from, before] of to) if (before === at) rows.push(entries[from] as RenderEntry)
++    if (at < entries.length && !to.has(at)) rows.push(entries[at] as RenderEntry)
++  }
++  return rows
++}
 diff --git a/src/client/chat/artifact-links.ts b/src/client/chat/artifact-links.ts
 new file mode 100644
 index 0000000..c874afe

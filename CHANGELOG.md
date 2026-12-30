@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- An answered question keeps its place above the reply when you open the turn's work. Before, it moved into the middle of the steps.
+
 - What a plugin's control in the "+" menu opens, such as Tersio's modes, stands beside the menu, on a phone over it. Before, the menu cut it off.
 
 - In dialogs a text field takes the whole width and the hint under it keeps its distance, as when you rename a provider or add a project.

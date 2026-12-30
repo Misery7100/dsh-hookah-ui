@@ -279,3 +279,45 @@ test('a compaction and a command stand outside step groups', async () => {
   assert.equal(command('compact').kind, 'manual-compaction')
   assert.deepEqual([running, landed, command('compact'), command('goal')].map(node => node.groupTree), Array(4).fill('process'))
 })
+
+// Spec 0017 row 17: opening a folded turn's line must not put its work around the answered question.
+const { answerMoves, moveAnswers } = await load(`${chat}/chat/answers-last.ts`)
+
+test('an answered question stands under the work its closed turn folds, above the text that stays', () => {
+  const text = [{ kind: 'text', text: 'Hi' }]
+  const row = {
+    user: { kind: 'user', groupTree: 'exchange', anchorSeq: 1 },
+    line: { kind: 'turn-process', groupTree: 'turn', anchorSeq: 2 },
+    q1: { kind: 'question-reply', groupTree: 'turn', anchorSeq: 5 },
+    note: { kind: 'assistant-step', anchorSeq: 6, data: { step: 2, blocks: text } },
+    q2: { kind: 'question-reply', groupTree: 'turn', anchorSeq: 8 },
+    answer: { kind: 'assistant-step', anchorSeq: 10, data: { step: 4, blocks: text } },
+    tail: { kind: 'turn-tail', groupTree: 'turn', anchorSeq: 11 },
+  }
+  const drawn = (list, { keep = false, defer = false, status = 'closed', reason = 'completed', latest = true, answered = true, firstReply = null } = {}) => {
+    const location = { kind: 'turn', turn: { turn: 1, status, end: { data: { reason: { kind: reason } } } } }
+    const turn = { turnClosed: status === 'closed', hasInterleavedInput: false, firstReplyAnchorSeq: firstReply,
+      spec: { processStartSeq: 3, answerStep: answered ? 4 : null, answerAnchorSeq: answered ? 10 : null } }
+    const nodes = {
+      get: key => row[key] && { key, location, ...row[key] },
+      processSource: () => ({ getSnapshot: () => turn }), bottomSource: () => ({ getSnapshot: () => latest }),
+    }
+    const entries = list.split(' ').map(name => name.startsWith('work') ? { kind: 'group', key: name }
+      : name.startsWith('thought') ? { kind: 'node', key: 'answer', groupPart: 'reasoning', name } : { kind: 'node', key: name })
+    return moveAnswers(entries, answerMoves(entries, nodes, keep, defer)).map(entry => entry.name ?? entry.key).join(' ')
+  }
+  const turn = 'user line work1 q1 work2 answer tail'
+  assert.equal(drawn(turn), 'user line work1 work2 q1 answer tail')
+  assert.equal(drawn('user line work1 q1 thought answer tail'), 'user line work1 thought q1 answer tail')
+  assert.equal(drawn('user line work1 q1 work2 q2 work3 answer tail'), 'user line work1 work2 work3 q1 q2 answer tail')
+  assert.equal(drawn('user line work1 q1 work2 tail', { answered: false }), 'user line work1 work2 q1 tail')
+  // Another reply folds with the work, or stays with the card above it; what follows a kept reply never folds.
+  const two = 'user line work1 q1 work2 note work3 q2 work4 answer tail'
+  assert.equal(drawn(two), 'user line work1 work2 note work3 work4 q1 q2 answer tail')
+  assert.equal(drawn(two, { keep: true, firstReply: 6 }), 'user line work1 work2 q1 note work3 q2 work4 answer tail')
+  // Work that does not fold: a running turn, a stopped one, the latest one until the next message.
+  assert.equal(drawn(turn, { status: 'open' }), turn)
+  assert.equal(drawn(turn, { reason: 'aborted' }), turn)
+  assert.equal(drawn(turn, { defer: true }), turn)
+  assert.equal(drawn(turn, { defer: true, latest: false }), 'user line work1 work2 q1 answer tail')
+})
