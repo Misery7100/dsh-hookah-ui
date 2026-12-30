@@ -162,6 +162,8 @@ export const Config = z?.object({
   environment: z.boolean().volatile(),
   /** Whether the sidebar's mode Code shows the sessions of projects too (spec 0163 row 13). */
   projectSessions: z.boolean().volatile(),
+  /** Whether there is the mode Code (spec 0163 row 13); it is there anyway while it would be the only one. */
+  code: z.boolean().volatile(),
   /** The mode Chat (spec 0163 rows 12, 13; host/chat.js): there unless it is off, its folders, that of new chats first. */
   chat: z.boolean().volatile(),
   chatFolders: z.array(z.string()).volatile(),

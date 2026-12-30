@@ -151,10 +151,10 @@ test('the page lists each plugin with its switch, and opens what the plugin put 
   assert.equal(now.find('slot').props.only, 'hookah-projects')
 })
 
-test('the row of project sessions is there with the look and Projects on, and says when a change was not saved (0163 row 13)', async () => {
+test('the row of project sessions counts with Projects on, and says when a change was not saved (0163 row 13)', async () => {
   const modes = { status: 'ready', writable: true, value: {}, refuses: true }, p = page(true, undefined, modes), LABEL = 'Show project sessions in Code'
   await p.settle()
-  assert.equal(p.draw().find('Switch', LABEL), undefined, 'Projects is off')
+  assert.equal(p.draw().find('Switch', LABEL).props.disabled, true, 'Projects is off')
   p.draw().find('Switch', 'Projects').props.onChange(true); await p.settle()
   let now = p.draw().find('Switch', LABEL)
   assert.deepEqual([now.props.checked, now.props.disabled], [false, false])
@@ -181,7 +181,22 @@ test('Modes: Chat with its folder, and Open at offers only what is on (0163 row 
   p.draw().find('Switch', 'Chat').props.onChange(false); await p.settle()
   assert.deepEqual(modes.sent, ['chat', false])
   modes.value = { chat: false, openAt: 'chat' }
-  assert.deepEqual([openAt(), folder()], [['last', 'last', 'code'], undefined])
+  assert.deepEqual(openAt(), ['last', 'last', 'code'])
+  assert.match(folder(), /\/home\/chats/, 'kept for when Chat is back')
+})
+
+test('Modes: one always stays on, and what belongs to a mode that is off cannot be changed (0163 row 13)', async () => {
+  const modes = { status: 'ready', writable: true, value: {} }, p = page(true, undefined, modes, { chat: true, folders: ['/home/chats'] })
+  await p.settle()
+  const NAMES = ['Chat', 'Code', 'Files and commands in chats', 'Show project sessions in Code']
+  // '+' is on, '-' off, and '!' cannot be changed.
+  const look = () => { const now = p.draw(); return NAMES.map(name => { const { checked, disabled } = now.find('Switch', name).props; return (checked ? '+' : '-') + (disabled ? '!' : '') }).join(' ') }
+  assert.equal(look(), '+ + - -!')
+  modes.value = { code: false }; assert.equal(look(), '+! - - -!', 'Chat is the last one')
+  modes.value = { chat: false, chatTools: true }; assert.equal(look(), '- +! +! -!', 'Code is the last one')
+  modes.value = { chat: false, code: false }; assert.equal(look(), '- +! -! -!', 'without another mode Code is there')
+  modes.value = {}; p.draw().find('Switch', 'Code').props.onChange(false); await p.settle()
+  assert.deepEqual(modes.sent, ['code', false])
 })
 
 test('who may not manage plugins has no such page, and its styles reach no other plugin', () => {

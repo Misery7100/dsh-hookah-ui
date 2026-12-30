@@ -27,7 +27,7 @@ button.hui-pj-name:focus-visible, .hui-pj-back:focus-visible, .hui-pj-all > butt
 .hui-pj-said { flex: 1; min-width: 0; font-size: 12px; line-height: 26px; color: var(--dsw-alias-label-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .hui-pj-what { flex: 1 0 100%; min-width: 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .hui-pj-said b { font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-primary) }
-.hui-pj-said b > small { font-size: 14px; font-weight: 400 }
+.hui-pj-said b > small { font-weight: 400; font-size: inherit; color: var(--dsw-alias-label-secondary) }
 .hui-pj-said b[data-level="soft"] { color: var(--hui-kit-ask) }
 .hui-pj-said b[data-level="cap"] { color: var(--dsw-alias-state-error-primary) }
 .hui-pj-cell > .hui-kit-button { position: relative; margin: 0 -8px -3px 0; padding: 0 8px }

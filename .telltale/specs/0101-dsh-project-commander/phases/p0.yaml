@@ -2448,3 +2448,14 @@ entries:
     The new layout of the view Project is in the same factory; the bundle requires only React and the shared controls
   evidence: "`node build/index.mjs --check` 0 failed"
   action: decided
+- n: 253
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T02:37:40Z"
+  attempt: 1
+  claim: |-
+    Only a dash in place of two phrases in the figures of the start screen; what the row decides is unchanged
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 176 tests, 0 failed
+  action: decided

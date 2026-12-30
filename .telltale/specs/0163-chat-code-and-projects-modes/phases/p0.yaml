@@ -411,3 +411,33 @@ entries:
   at: "2026-12-29T15:05:07Z"
   note: |-
     Session panel, owner 2026-12-29: the running line says '1 thread, 1 subagent working' (what the next part does as well is said once), and a change request's dot is 6px like a session's and pulses while its checks run.
+- n: 34
+  decision: 13
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T02:37:39Z"
+  attempt: 1
+  claim: |-
+    The owner wants to hide any of the three modes, Code too, with one always left, and the settings of a hidden mode disabled until it is back
+  evidence: plugins/ui/client/modes.js
+  action: departed
+  proposal: |-
+    ASSUMED: Settings, Hookah Harness has a group Modes: a switch each for Chat, Code and Projects, then Files and commands in chats (off; counts for new chats), Show project sessions in Code (off), Folder for chats, Open at (last used). The switch of Projects is the plugin's own, a second time. The last mode that is on cannot be switched off, and Code is there whatever was chosen while no other mode is (Chat without its folder is none). With one mode there is no switch in the sidebar. What belongs to a mode that is off keeps its value and is disabled; Open at leaves such a mode out and then reads as Last used. Hidden, Code keeps its sessions: the search finds them in every mode, and one that is opened stands in the main view while the sidebar stays. What a hidden mode leaves in the main view gives way to a mode that is on, once the settings are closed; with Code hidden a new session nobody named a workspace for is a chat in Chat and the overview in Projects, and the shortcut for a workspace does nothing. Open at counts once for each browser tab, before the session dsh brings back. A window waits 10 seconds for a mode that does not come and then is in Code, or in the first mode that is on.
+  options:
+  - |-
+    Hide Projects from the switch and leave the plugin on: its coordinators would go on spending where nobody sees them
+  - |-
+    Leave the rows of a hidden mode out, as before: the page jumps, and what was chosen is out of sight
+  lean: "The plugin's switch, and disabled rows"
+- n: 35
+  decision: 43
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T02:37:40Z"
+  attempt: 1
+  claim: |-
+    Cache hit and First-try passes said in words that there is nothing yet, and the panel cut them off
+  evidence: plugins/projects/client/Overview.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are Cache hit and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14; no lines stand between the figures, and Today has half as much room again as the others there. Without anything to count these two show a grey dash; why is in its tooltip and for screen readers. The panel of the figures begins and ends with the field, at every width.

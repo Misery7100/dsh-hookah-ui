@@ -2200,3 +2200,47 @@ entries:
     The aside and the opened row show no branch, path, id or model; the canvas drew branch and model, and they were left out
   evidence: "`node --test plugins/projects/test/client.test.js` 0 failed"
   action: decided
+- n: 210
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T02:37:40Z"
+  attempt: 1
+  claim: |-
+    Only a dash in place of two phrases in the figures of the start screen; what the row decides is unchanged
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 176 tests, 0 failed
+  action: decided
+- n: 211
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T02:37:40Z"
+  attempt: 1
+  claim: |-
+    Only a dash in place of two phrases in the figures of the start screen; what the row decides is unchanged
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 176 tests, 0 failed
+  action: decided
+- n: 212
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T02:37:40Z"
+  attempt: 1
+  claim: |-
+    Only a dash in place of two phrases in the figures of the start screen; what the row decides is unchanged
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 176 tests, 0 failed
+  action: decided
+- n: 213
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T02:37:40Z"
+  attempt: 1
+  claim: |-
+    Only a dash in place of two phrases in the figures of the start screen; what the row decides is unchanged
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 176 tests, 0 failed
+  action: decided

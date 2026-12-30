@@ -260,7 +260,7 @@ index d1a99e1..a4d0a55 100644
              <nav className={css.panelList} aria-label={t('panels.label')}>
                {panels.filter(({ id }) => id === FIXED_PANEL_ID || !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index 30be94c..cde907b 100644
+index 30be94c..c516dda 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -7,6 +7,7 @@
@@ -296,13 +296,13 @@ index 30be94c..cde907b 100644
      entryPins: ObservableSnapshot<readonly string[]>
      /** Whether `sidebar.panellist.actions` has registrations. */
      entryActions: ObservableSnapshot<boolean>
-+    /** hookah-harness (spec 0163): the modes but Code, and the one that is on (client/modes.js). */
-+    modes: ObservableSnapshot<{ mode: string, modes: readonly HuiMode[] }>
++    /** hookah-harness (spec 0163): the modes but Code, whether Code is one, and the mode that is on (client/modes.js). */
++    modes: ObservableSnapshot<{ mode: string, code: boolean, modes: readonly HuiMode[] }>
    }
  }
  
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 878f3b5..3577809 100644
+index 878f3b5..2ae4318 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
 @@ -40,6 +40,10 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
@@ -310,7 +310,7 @@ index 878f3b5..3577809 100644
  const NS = 'sidebar'
  
 +type HuiModesService = SidebarRootInjected['hooks']['modes'] & { pick: SidebarRootInjected['pickMode'] }
-+const ONLY_CODE = { mode: 'code', modes: [] }
++const ONLY_CODE = { mode: 'code', code: true, modes: [] }
 +const NO_MODES: HuiModesService = { getSnapshot: () => ONLY_CODE, subscribe: () => () => {}, pick: () => {} }
 +
  interface WorkspaceNavigation {

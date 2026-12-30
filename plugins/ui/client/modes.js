@@ -12,10 +12,10 @@ const PATIENCE = 10000
 /** The mode a window is to start in, by the look's setting: once for each window, so a reload stays where it was (row 13). */
 export function opens(page = globalThis) {
   try {
-    const { openAt, chat } = page.__HOOKAH_UI_MODES__ ?? {}
+    const { openAt, chat, code } = page.__HOOKAH_UI_MODES__ ?? {}
     if (page.sessionStorage.getItem(KEY) !== null) return undefined
     page.sessionStorage.setItem(KEY, '')
-    return ['code', chat !== false && 'chat', 'projects'].includes(openAt) ? openAt : undefined
+    return [code !== false && 'code', chat !== false && 'chat', 'projects'].includes(openAt) ? openAt : undefined
   } catch { return undefined }
 }
 
@@ -27,10 +27,13 @@ export function opens(page = globalThis) {
  * @param {() => boolean} page.all - whether Code shows the sessions of the other modes too.
  * @param {(session: string | undefined) => void} page.show - brings a session of Code to the main view, or a new one.
  * @param {(session: string) => boolean} [page.astray] - whether a new session stands where Code has no row.
+ * @param {{ getSnapshot(): boolean, subscribe(listener: () => void): () => void }} [page.hidden] - whether the reader has hidden Code; it stands in
+ *   all the same while there is no other mode.
+ * @param {(run: () => void) => void} [page.calm] - runs it once nothing stands over the main view that a change there would close.
  * @param {string} [page.opens] - the mode this window is to start in, whatever it was the last time.
  * @param {() => number} [page.now]
  */
-export function createModes({ storage, screen, all, show, astray = () => false, opens, now = () => performance.now() }) {
+export function createModes({ storage, screen, all, show, astray = () => false, hidden = { getSnapshot: () => false, subscribe: () => () => {} }, calm = run => run(), opens, now = () => performance.now() }) {
   const entries = new Map(), listeners = new Set(), learners = new Set(), last = new Map()
   const born = now()
   let wanted = opens ?? CODE, seen, snapshot, arrived = false, first, homed, paged = false
@@ -40,9 +43,13 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
     const { session, blank = session } = screen.getSnapshot(), of = blank && [...entries.values()].find(entry => entry.home && entry.holds(blank) === true)?.home
     return homed = of && (homed?.of === of && homed.session === blank ? homed : { ...of, of, session: blank })
   }
+  const sorted = () => [...entries.values()].sort((a, b) => a.order - b.order)
+  const codeless = () => entries.size > 0 && hidden.getSnapshot()
+  /** The mode wanted, or where that is not there, the first one there is. */
+  const current = () => entries.has(wanted) ? wanted : codeless() ? sorted()[0].id : CODE
   const make = () => {
-    const modes = [...entries.values()].sort((a, b) => a.order - b.order)
-    snapshot = { mode: entries.has(wanted) ? wanted : CODE, modes: modes.map(entry => ({ ...entry, waits: entry.waits.getSnapshot() })), home: homeNow() }
+    const modes = sorted()
+    snapshot = { mode: current(), code: !codeless(), modes: modes.map(entry => ({ ...entry, waits: entry.waits.getSnapshot() })), home: homeNow() }
   }
   const tell = () => {
     make()
@@ -74,12 +81,13 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
     }
     if (session === undefined && blank === undefined && panel === null) return false
     if (panel !== null) { arrived = true; return false }
-    if (opens !== undefined || (blank !== undefined && wanted !== CODE)) {
+    const to = current()
+    if (opens !== undefined || (blank !== undefined && to !== CODE)) {
       const at = modeOf(session ?? blank)
       if (at === undefined) return false
       arrived = true
-      const away = at !== wanted || (session === undefined && at === CODE && astray(blank))
-      if (away) pick(wanted)
+      const away = at !== to || (session === undefined && at === CODE && astray(blank))
+      if (away) pick(to)
       return away
     }
     first ??= blank
@@ -96,7 +104,8 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
     if (wanted !== CODE && !entries.has(wanted)) {
       if (now() - born < PATIENCE) return
       arrived = true
-      go(CODE)
+      if (codeless()) settle()
+      else go(CODE)
     }
     const leaves = !arrived && arrive(screen.getSnapshot())
     const { session, blank, panel } = screen.getSnapshot()
@@ -123,10 +132,13 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
     seen = shown
     // Where Code has the sessions of the others as well, opening one there is no reason to leave it.
     if (panel === null && to !== CODE && snapshot.mode === CODE && all()) return
+    // A session of a hidden Code, found by the search or a link, stands in the main view and the sidebar stays.
+    if (to === CODE && codeless()) return
     go(to)
   }
   /** The reader picked a mode; `quiet` changes the list only, unless it is that mode's already. */
   const pick = (id, quiet = false) => {
+    if (id === CODE && codeless()) return
     const already = snapshot.mode === id
     go(id)
     if (quiet && !already) return
@@ -135,6 +147,13 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
     // Asked again: a session kept before its mode was here may turn out to be that mode's.
     show([session, last.get(CODE)].find(one => one !== undefined && [CODE, undefined].includes(modeOf(one))))
   }
+  /** A mode went while Code is hidden, or Code itself: what it leaves in the main view gives way to a mode that is there. */
+  const settle = () => { calm(() => {
+    if (!codeless()) return
+    const { session, blank, panel } = screen.getSnapshot(), there = session ?? blank, to = current()
+    if (panel === null && there !== undefined && modeOf(there) === CODE) pick(to)
+    else go(to)
+  }) }
   make()
   return {
     getSnapshot: () => snapshot,
@@ -164,15 +183,23 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
         seen = undefined
         tell()
         learn()
+        settle()
       }
     },
     pick,
     modeOf,
+    /** Opens the mode's own start screen where a new session would be one of a hidden Code; returns whether it did. */
+    instead: () => {
+      const entry = entries.get(snapshot.mode)
+      if (!codeless() || entry === undefined || entry.start !== undefined) return false
+      entry.open(undefined, true)
+      return true
+    },
     /** Whether another mode has a session and Code no row for it; null while a mode cannot say yet. */
     elsewhere: (session) => { if (all()) return false; const at = modeOf(session); return at === undefined ? null : at !== CODE },
     /** Calls back when what `elsewhere` says may have changed. */
     learnt: (listener) => { learners.add(listener); return () => { learners.delete(listener) } },
     /** Follow the main view from now on; returns the stop. */
-    start: () => { const stop = screen.subscribe(follow); follow(); return stop },
+    start: () => { const stops = [screen.subscribe(follow), hidden.subscribe(() => { tell(); settle() })]; follow(); return () => { for (const stop of stops) stop() } },
   }
 }

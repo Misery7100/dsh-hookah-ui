@@ -4,7 +4,7 @@ import { Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { SettingsRow } from './replies/SettingsRow.jsx'
 import { RESTYLED, switched } from './restyle.js'
 import { placeOf } from './dock.js'
-import { CODE, CODE_ORDER } from './modes.js'
+import { CODE } from './modes.js'
 
 function Choice({ title, about, on, disabled, set }) {
   const [failed, setFailed] = useState(false)
@@ -19,17 +19,19 @@ function Choice({ title, about, on, disabled, set }) {
   </div>
 }
 
-/** Spec 0166 row 10: a switch for each place of the dock, the same the field's "+" card has there. */
+const MODES = [['chat', 'Chat'], [CODE, 'Code'], ['projects', 'Projects']]
+
+/** Spec 0166 row 10: a switch for each place of the dock, the same the field's "+" card has there. A mode that is off keeps its row and what was chosen. */
 function Dock({ useDock, setDock, modes }) {
   const away = useDock(places => places).split(' ')
-  const rows = [...modes(), { id: CODE, order: CODE_ORDER, label: () => 'Code' }].sort((a, b) => a.order - b.order)
+  const there = modes(), on = id => id === CODE ? there.code : there.modes.some(mode => mode.id === id)
   return <>
     <h3 className="hui-r-group">Dock</h3>
     <div className="hui-r-dock" role="group" aria-label="Dock">
       <div>The row under the input field, in this browser</div><span>Start screen</span><span>Session</span>
-      {rows.map(({ id, label }) => <Fragment key={id}>
-        <div>{label()}</div>
-        {[true, false].map(start => <Switch key={start} checked={!away.includes(placeOf(id, start))} label={`${label()}, ${start ? 'start screen' : 'session'}`}
+      {MODES.map(([id, label]) => <Fragment key={id}>
+        <div data-off={on(id) ? undefined : ''}>{label}</div>
+        {[true, false].map(start => <Switch key={start} checked={!away.includes(placeOf(id, start))} disabled={!on(id)} label={`${label}, ${start ? 'start screen' : 'session'}`}
           onChange={on => { setDock(placeOf(id, start), !on) }} />)}
       </Fragment>)}
     </div>

@@ -30,7 +30,7 @@ index 8545997..4fc9856 100644
    const [query, setQuery] = useState('')
    if ((!open || !showSearch) && query !== '') setQuery('')
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index 7cba1a7..246eac8 100644
+index 7cba1a7..541aeac 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -141,6 +141,9 @@ export interface SessionRowTrailingOwnerProps {
@@ -38,7 +38,7 @@ index 7cba1a7..246eac8 100644
  }
  
 +/** hookah-harness (spec 0163): what `hookahModes` tells (client/modes.js). */
-+export interface HuiModes { mode: string, modes: readonly { id: string, label: () => string }[] }
++export interface HuiModes { mode: string, code: boolean, modes: readonly { id: string, label: () => string }[] }
 +
  declare module '@deepseek-ai/dsh-client-ui-slots/client' {
    interface SlotMap {
@@ -106,7 +106,7 @@ index 9dedc8d..110c993 100644
  }
  /** Pure localized display mapping owned by a keyed notice registration. */
 diff --git a/src/client/index.ts b/src/client/index.ts
-index dabb0b8..1bee9a4 100644
+index dabb0b8..93fcdd5 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
 @@ -25,7 +25,7 @@ import type { WorkspaceNavigationConfig } from '../types.ts'
@@ -142,7 +142,7 @@ index dabb0b8..1bee9a4 100644
  export type {
    DirectoryFlowOwnerProps, DirectoryFlowSlotName, DirectoryPickingHooks, DirectoryPickingInjected,
    MenuOpenState, RowToast, SessionDragType, SessionRenameTarget, SessionRowOwnerProps, UseMenuOpenState, WorkspaceBrowserInjected,
-@@ -169,12 +174,63 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -169,12 +174,78 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
    const viewHandle = createWorkspaceViewStore()
    const viewInstance = viewHandle.create()
    const viewStore: typeof viewHandle = { ...viewHandle, create: () => viewInstance }
@@ -152,9 +152,15 @@ index dabb0b8..1bee9a4 100644
 +  ctx.provide('sessionOwners', sessionOwners)
 +  // hookah-harness (spec 0163 row 13): whether Code shows the sessions of the other modes too, one of the look's settings.
 +  const everywhere = createSnapshotStore(false)
++  // hookah-harness (spec 0163 row 13): whether the reader has hidden Code; the host told the page before its settings come.
++  const codeHidden = createSnapshotStore((globalThis as { __HOOKAH_UI_MODES__?: { code?: boolean } }).__HOOKAH_UI_MODES__?.code === false)
 +  ctx.inject(['configForms'] as never, (c: any) => {
 +    const form = c.configForms.get('hookah-ui')
-+    const take = (): void => { everywhere.set(form.getSnapshot().value?.projectSessions === true) }
++    const take = (): void => {
++      const { status, value } = form.getSnapshot()
++      everywhere.set(value?.projectSessions === true)
++      if (status === 'ready' && codeHidden.getSnapshot() !== (value?.code === false)) codeHidden.set(value?.code === false)
++    }
 +    c.effect(() => { const stop = form.subscribe(take); take(); return () => { stop(); everywhere.set(false) } }, 'ui-workspace: project sessions in Code')
 +  })
 +  const rowToast = createSnapshotStore<readonly RowToastState[]>([])
@@ -164,10 +170,11 @@ index dabb0b8..1bee9a4 100644
 +  const offered = (items: readonly WorkspaceView[]): readonly WorkspaceView[] =>
 +    huiOffered(items.filter(item => !huiOwn.keeps(item)), sessions.list.getSnapshot(), ownersNow(), workspaces.list.getSnapshot().archivedSessionIds)
 +  let startOf = (): WorkspaceId | undefined => undefined
++  let instead = (): boolean => false
 +  let presetOf = (_workspace: WorkspaceView): string | undefined => undefined
    const uiWorkspace = new UiWorkspaceService(
      ctx, ctx.remote.directoryPicker, workspaces, sessions, viewInstance.actions, notify, config.recentViewLimit,
-+    offered, () => startOf(), workspace => presetOf(workspace),
++    offered, () => startOf(), workspace => presetOf(workspace), () => instead(),
    )
 +  // hookah-harness (spec 0163 rows 8 to 11): the sidebar's modes, for the copy of ui-sidebar and for the plugins that bring one.
 +  const modes = createModes({
@@ -187,6 +194,13 @@ index dabb0b8..1bee9a4 100644
 +      const at = workspaces.list.getSnapshot().items.find(({ sessionIds }) => sessionIds.includes(id as SessionId))
 +      return at !== undefined && offered([at]).length === 0 && !document.querySelector('[data-composer-card] [contenteditable="true"]')?.textContent?.trim()
 +    },
++    hidden: codeHidden,
++    // The switches of the modes stand in dsh's settings, which close when the main view changes.
++    calm: (run) => {
++      const open = (): boolean => document.querySelector('[data-shortcut-modal=settings]') !== null
++      if (!open()) { run(); return }
++      const timer = setInterval(() => { if (!open()) { clearInterval(timer); run() } }, 100)
++    },
 +    opens: huiOpens(),
 +    show: (id) => {
 +      const known = id !== undefined && sessions.list.getSnapshot().byId[id as SessionId] !== undefined && !workspaces.list.getSnapshot().archivedSessionIds.includes(id as SessionId)
@@ -194,6 +208,7 @@ index dabb0b8..1bee9a4 100644
 +      else uiWorkspace.startSession()
 +    },
 +  })
++  instead = modes.instead
 +  startOf = () => { const { mode, modes: all } = modes.getSnapshot(); return all.find(({ id }) => id === mode)?.start?.() as WorkspaceId | undefined }
 +  presetOf = (workspace) => {
 +    const mode = modes.getSnapshot().modes.find(({ keeps }) => keeps?.(workspace) === true) as { preset?: () => string } | undefined
@@ -208,7 +223,7 @@ index dabb0b8..1bee9a4 100644
    ctx.slots.provideRoot({
      hooks: { workspaces: workspaces.list },
      keyedHooks: {
-@@ -327,7 +383,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -327,7 +398,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
    registerToasts(ctx, viewStore, toastActions)
    const rowToastInjected = (): Pick<RowToastInjected, 'hooks' | 'dismissToast'> => ({
      hooks: { toast: rowToast },
@@ -217,7 +232,7 @@ index dabb0b8..1bee9a4 100644
    })
    const workspaceActionRequest = createSnapshotStore<WorkspaceActionRequest | null>(null)
    const requestWorkspaceAction = (workspaceId: WorkspaceId, displayTitle: string, action: 'rename' | 'delete'): void => {
-@@ -392,6 +448,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -392,6 +463,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
      // the current Session Workspace before the recent-Workspace fallback.
      startSession: (workspaceId, options) => { uiWorkspace.startSession(workspaceId, options) },
      open: openSession,
@@ -225,7 +240,7 @@ index dabb0b8..1bee9a4 100644
      searchSessions,
      searchResultLimit: sessions.searchResultLimit,
      requestSessionRename,
-@@ -408,7 +465,9 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -408,7 +480,9 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
      closeAddWorkspace: shortcutControls.closeAdd,
      setDirectoryBusy: shortcutControls.directoryBusy,
      hooks: { workspaceActionRequest, contextMenuOpener: ctx.contextMenus.opener, directoryFlow: browserFlowSource, hostInfo,
@@ -236,7 +251,7 @@ index dabb0b8..1bee9a4 100644
    })
    const pickerInjected = (directoryFlow: HostObservable<boolean>) => (): WorkspacePickerInjected => ({
      createWorkspace: input => workspaces.create(input),
-@@ -425,6 +484,8 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -425,6 +499,8 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
          'sidebar.session.row.leading': { kind: 'list', scope: 'root', inline: true },
          'sidebar.session.row.trailing': { kind: 'list', scope: 'root', inline: true },
          'sidebar.session.row.hover': { kind: 'list', scope: 'root' },
@@ -571,7 +586,7 @@ index f47ef97..37ca998 100644
    'toast.unpinFailed': 'Não foi possível desafixar. Tente novamente mais tarde.',
    'toast.createFailed': 'Falha na nova sessão: {message}',
 diff --git a/src/client/navigation.ts b/src/client/navigation.ts
-index 4a7051e..94657a9 100644
+index 4a7051e..5769e11 100644
 --- a/src/client/navigation.ts
 +++ b/src/client/navigation.ts
 @@ -171,6 +171,12 @@ export class DirectoryBrowseError extends Error {
@@ -587,7 +602,7 @@ index 4a7051e..94657a9 100644
  /** Implements Workspace archive and directory UI operations. */
  class UiWorkspaceService extends Service implements UiWorkspace {
    /** The latest in-flight connection per Workspace; a request joins it only when both name the same preset. */
-@@ -204,6 +210,11 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -204,6 +210,13 @@ class UiWorkspaceService extends Service implements UiWorkspace {
      private readonly view: Pick<WorkspaceViewStoreActions, 'pinSessionOrder' | 'placeForkOrder'>,
      private readonly notify: (toast: RowToast) => void,
      recentViewLimit: ObservableSnapshot<number | undefined>,
@@ -596,10 +611,12 @@ index 4a7051e..94657a9 100644
 +    private readonly huiStart: () => WorkspaceId | undefined = () => undefined,
 +    /** hookah-harness (spec 0163 row 12): the preset new sessions of a workspace get when none is asked for; undefined for dsh's default. */
 +    private readonly huiPreset: (workspace: WorkspaceView) => string | undefined = () => undefined,
++    /** hookah-harness (spec 0163 row 13): opens something else than a new session of the hidden mode Code; whether it did. */
++    private readonly huiInstead: () => boolean = () => false,
    ) {
      super(ctx, 'uiWorkspace')
      this.recentViews = new RecentSessionViews(sessions, workspaces, ctx.uiSession.sessionStatus, recentViewLimit)
-@@ -249,6 +260,16 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -249,6 +262,16 @@ class UiWorkspaceService extends Service implements UiWorkspace {
  
    /** Name the first reusable member blank; a requested preset also skips blanks listing another preset. */
    private createInWorkspace(workspace: WorkspaceView, options: Pick<StartSessionOptions, 'agentPreset'>): Promise<SessionId> {
@@ -616,7 +633,7 @@ index 4a7051e..94657a9 100644
      const archived = this.workspaces.list.getSnapshot().archivedSessionIds
      const sessions = this.sessions.list.getSnapshot()
      const blank = sessions.ids.find((id) => {
-@@ -296,12 +317,14 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -296,12 +319,14 @@ class UiWorkspaceService extends Service implements UiWorkspace {
      await this.sessions.refreshProjections(sessionId)
      const recorded = this.sessions.list.getSnapshot().byId[sessionId]?.projectionValues?.agentPreset
      const request = { workspaceId, sessionId }
@@ -633,7 +650,15 @@ index 4a7051e..94657a9 100644
        return this.createNamed(request)
      }
    }
-@@ -378,13 +401,15 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -371,6 +396,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+   }
+ 
+   startSession(workspaceId?: WorkspaceId, options?: StartSessionOptions): void {
++    if (workspaceId === undefined && options === undefined && this.huiInstead()) return
+     const { agentPreset, ...draft } = options ?? {}
+     const draftOptions = options === undefined ? undefined : draft
+     const initializeDraft = draftOptions !== undefined && (draftOptions.prompt !== undefined
+@@ -378,13 +404,15 @@ class UiWorkspaceService extends Service implements UiWorkspace {
      const workspace = this.workspaces.list.getSnapshot()
      const sessions = this.sessions.list.getSnapshot()
      const current = this.mainReference?.sessionId
@@ -652,7 +677,7 @@ index 4a7051e..94657a9 100644
      if (target === undefined) {
        if (initializeDraft) {
          this.notify({ kind: 'createFailed', message: this.ctx.locale.bind('workspace')('draft.workspaceRequired') })
-@@ -417,7 +442,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -417,7 +445,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
  
    async archiveSession(sessionId: SessionId, options: { readonly stopActivity?: boolean } = {}): Promise<void> {
      await this.workspaces.archiveSession(sessionId, options)
@@ -661,7 +686,7 @@ index 4a7051e..94657a9 100644
    }
  
    async unarchiveSession(sessionId: SessionId): Promise<void> {
-@@ -427,7 +452,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -427,7 +455,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
    async archiveAllSessions(workspaceId: WorkspaceId): Promise<readonly SessionId[]> {
      const archived = await this.workspaces.archiveAllSessions(workspaceId)
      const current = this.mainReference?.sessionId
@@ -670,7 +695,7 @@ index 4a7051e..94657a9 100644
      return archived
    }
  
-@@ -486,7 +511,8 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -486,7 +514,8 @@ class UiWorkspaceService extends Service implements UiWorkspace {
        }
        initial = 'connecting'
        void this.restoreSelection(workspace, sessions).then(
@@ -680,7 +705,7 @@ index 4a7051e..94657a9 100644
          (reason: unknown) => {
            if (this.lifetime.signal.aborted) return
            initial = 'waiting'
-@@ -525,7 +551,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -525,7 +554,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
        && !workspaces.archivedSessionIds.includes(summary.id)) {
        sessionId = await this.restoreBlank(workspace.workspaceId, summary.id)
      }
@@ -689,7 +714,7 @@ index 4a7051e..94657a9 100644
      if (target === undefined && workspaces.items.length === 0 && sessions.ids.length === 0) {
        const prepared = await this.initializeDefaultWorkspace(navigation)
        if (navigation.aborted) return
-@@ -546,12 +572,40 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -546,12 +575,40 @@ class UiWorkspaceService extends Service implements UiWorkspace {
      }
    }
  
@@ -1114,7 +1139,7 @@ index c72f0b5..90a8ea9 100644
    max-width: none;
  }
 diff --git a/src/client/rows/WorkspaceBrowser.tsx b/src/client/rows/WorkspaceBrowser.tsx
-index c719749..5eee753 100644
+index c719749..d49b047 100644
 --- a/src/client/rows/WorkspaceBrowser.tsx
 +++ b/src/client/rows/WorkspaceBrowser.tsx
 @@ -15,13 +15,13 @@
@@ -1344,16 +1369,21 @@ index c719749..5eee753 100644
    const [searchSpacingMotionEnabled, setSearchSpacingMotionEnabled] = useState(false)
    const [searchOnExpand, setSearchOnExpand] = useState(false)
    const [lastSearchRequest, setLastSearchRequest] = useState(0)
-@@ -1146,6 +1209,8 @@ export function WorkspaceBrowser({
+@@ -1146,6 +1209,13 @@ export function WorkspaceBrowser({
    // states; the menu anchors on this button).
    const wsPickerOpen = shortcutState.addRequested
    const wsPlusRef = useRef<HTMLButtonElement>(null)
-+  // hookah-harness: a workspace is added in Code, where its button is.
-+  useEffect(() => { if (wsPickerOpen && huiMode !== undefined) pickMode('code', true) }, [wsPickerOpen, huiMode, pickMode])
++  // hookah-harness: a workspace is added in Code, where its button is; hidden, it takes none.
++  const huiCode = useModes(({ code }) => code)
++  useEffect(() => {
++    if (!wsPickerOpen || huiMode === undefined) return
++    if (huiCode) pickMode('code', true)
++    else closeAddWorkspace()
++  }, [wsPickerOpen, huiMode, huiCode, pickMode, closeAddWorkspace])
    const workspaceActionRequest = useWorkspaceActionRequest(value => value)
  
    const openSearchResult = useCallback((sessionId: SessionId): void => {
-@@ -1264,11 +1329,12 @@ export function WorkspaceBrowser({
+@@ -1264,11 +1334,12 @@ export function WorkspaceBrowser({
    }, [closeAddWorkspace, startSession])
    const closePicker = useCallback((): void => { closeAddWorkspace() }, [closeAddWorkspace])
    return (
@@ -1369,7 +1399,7 @@ index c719749..5eee753 100644
            </span>
          )}
          {wide && (
-@@ -1329,8 +1395,10 @@ export function WorkspaceBrowser({
+@@ -1329,8 +1400,10 @@ export function WorkspaceBrowser({
            </div>
          )}
          <div className={clsx(css.headerActions, wide && searchExpanded && css.headerActionsHidden)}>
@@ -1381,7 +1411,7 @@ index c719749..5eee753 100644
                groupBy={groupBy}
                orderBy={orderBy}
                archivedFilter={archivedFilter}
-@@ -1343,7 +1411,7 @@ export function WorkspaceBrowser({
+@@ -1343,7 +1416,7 @@ export function WorkspaceBrowser({
            {/* Adding is the button's one action, so a composition with no
                picking affordance has nothing to offer here: the region hides the
                button rather than leaving a dead one in the header. */}
@@ -1390,7 +1420,7 @@ index c719749..5eee753 100644
              <Tooltip label={t('workspace.add')} shortcutKeys={addShortcut?.keys} side="bottom" delayMs={500} portal>
                <button
                  ref={wsPlusRef}
-@@ -1415,12 +1483,29 @@ export function WorkspaceBrowser({
+@@ -1415,12 +1488,29 @@ export function WorkspaceBrowser({
                t={t}
              />
            )
@@ -1421,7 +1451,7 @@ index c719749..5eee753 100644
                  sessionIds={orderedFlatSessionIds}
                  rowState={rowState}
                  onLeaveArchivedOnly={leaveArchivedOnly}
-@@ -1444,14 +1529,15 @@ export function WorkspaceBrowser({
+@@ -1444,14 +1534,15 @@ export function WorkspaceBrowser({
                  useSessionAccess={useSessionAccess}
                  useWorkspaceAccess={useWorkspaceAccess}
                  usePanelInfo={usePanelInfo}

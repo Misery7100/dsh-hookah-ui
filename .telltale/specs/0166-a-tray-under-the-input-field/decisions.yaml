@@ -117,5 +117,12 @@ decisions:
 - id: 10
   grade: ASSUMED
   text: |-
-    The Look page of the settings has a group 'Dock' over 'Session panel': a table with a line for each mode that is on and a switch under 'Start screen' and 'Session', the same choices as the "+" card's. It says they are for this browser. A change shows at once in the field and in the browser's other tabs.
+    The Look page of the settings has a group 'Dock' over 'Session panel': a table with a line for each of Chat, Code and Projects and a switch under 'Start screen' and 'Session', the same choices as the "+" card's. The line of a mode that is off is grey and its switches are disabled. It says they are for this browser. A change shows at once in the field and in the browser's other tabs.
   from: p0#9
+  history:
+  - at: "2026-12-30T02:37:40Z"
+    field: text
+    was: |-
+      The Look page of the settings has a group 'Dock' over 'Session panel': a table with a line for each mode that is on and a switch under 'Start screen' and 'Session', the same choices as the "+" card's. It says they are for this browser. A change shows at once in the field and in the browser's other tabs.
+    why: The owner asked for it on 2026-12-30
+    from: p0#10

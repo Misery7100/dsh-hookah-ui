@@ -9,11 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- You can hide any mode: Settings, Hookah Harness, Modes has a switch each for Chat, Code and Projects. One always stays on, and alone it needs no switch in the sidebar. The switch of Projects is the plugin's own.
+
+- Hidden, Code keeps its sessions, and the search still finds them. Settings of a mode that is off are disabled and keep their values.
+
 - Providers shows what is left of your prepaid credits at Anthropic, and when the next of them expire, beside the other balances and in the model menu.
 
 - To see it, you paste a request copied from the Claude Console's Billing page. Its sign-in part and your organization's id stay with dsh's keys, where dsh runs, and go to platform.claude.com only. Anthropic has no official way to ask, so this can stop working.
 
 ### Changed
+
+- On the start screen of Projects, Cache hit and First-try passes show a dash while there is nothing to count.
 
 - The view Project of a coordinator's session has the whole pane; the input field is hidden there. Threads stand at the left, each with a bar of four steps: work, check, review, merge. At the right stand spend, the coordinator and first-try passes, or the thread you click.
 

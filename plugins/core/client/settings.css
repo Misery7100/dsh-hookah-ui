@@ -17,6 +17,8 @@
 .hui-core .hui-core-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500 }
 .hui-core-about { margin: 0; font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-secondary) }
 .hui-core-open:hover .hui-core-title { text-decoration: underline; text-underline-offset: 3px }
+/* What belongs to a mode that is off. */
+.hui-core-item[data-idle] :is(.hui-core-text, .hui-core-about) { color: var(--dsw-alias-label-tertiary) }
 [data-off] > .hui-core-line :is(.hui-core-icon, .hui-core-title, .hui-core-about) { color: var(--dsw-alias-label-tertiary) }
 .hui-core-open:focus-visible, .hui-core-back:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; border-radius: 6px }
 .hui-core-path { overflow-wrap: anywhere }

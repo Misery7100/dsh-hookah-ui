@@ -87,6 +87,7 @@ test('Open at decides for a new window, whatever was open', () => {
   const kept = new Map(), window = { __HOOKAH_UI_MODES__: { openAt: 'chat' }, sessionStorage: { getItem: key => kept.get(key) ?? null, setItem: (key, value) => { kept.set(key, value) } } }
   assert.deepEqual([opens(window), opens(window)], ['chat', undefined], 'a reload is not a new window')
   assert.equal(opens({ __HOOKAH_UI_MODES__: { openAt: 'chat', chat: false }, sessionStorage: { getItem: () => null, setItem() {} } }), undefined, 'Chat is off')
+  assert.equal(opens({ __HOOKAH_UI_MODES__: { openAt: 'code', code: false }, sessionStorage: { getItem: () => null, setItem() {} } }), undefined, 'Code is hidden')
   assert.equal(opens({ __HOOKAH_UI_MODES__: { openAt: 'last' }, sessionStorage: { getItem: () => null, setItem() {} } }), undefined)
 })
 
@@ -164,4 +165,7 @@ test('new chats get dsh\'s preset for conversation, or by the setting the one wi
   chat({ on: (name, run) => { heard[name] = run }, inject() {} }, { chatTools: { get: () => true } }, dir)
   heard['webserver/index-inject'](table, { principal: { kind: 'owner' } })
   assert.equal(table[0].value.preset, 'standard', 'the page knows it before its settings come')
+  chat({ on: (name, run) => { heard[name] = run }, inject() {} }, { code: { get: () => false } }, dir)
+  heard['webserver/index-inject'](table, { principal: { kind: 'owner' } })
+  assert.equal(table[0].value.code, false, 'and that Code is hidden')
 })

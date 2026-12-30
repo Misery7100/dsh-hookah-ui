@@ -236,5 +236,6 @@ html[data-hookah-ui] .hui-r-setting button[role="switch"] { flex: none; gap: 0 }
 html[data-hookah-ui] .hui-r-dock { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; justify-items: center; gap: 14px 24px; padding: 13px 0; font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-secondary) }
 html[data-hookah-ui] .hui-r-dock > div { justify-self: start }
 html[data-hookah-ui] .hui-r-dock > div:not(:first-child) { font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-primary) }
+html[data-hookah-ui] .hui-r-dock > div[data-off]:not(:first-child) { color: var(--dsw-alias-label-tertiary) }
 html[data-hookah-ui] .hui-r-group { margin: 20px 0 0; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--dsw-alias-label-secondary) }
 @media (width < 768px) { html[data-hookah-ui] .hui-r-setting > div:first-child { padding-right: 16px } }

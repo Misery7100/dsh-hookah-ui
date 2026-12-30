@@ -9,6 +9,9 @@ import { fill, plural } from './words.js'
 
 const sum = (list, of) => list.reduce((total, item) => total + (of(item) ?? 0), 0)
 
+/** A figure with nothing to count yet; the words say why. */
+const None = ({ why }) => <small role="img" aria-label={why} title={why}>–</small>
+
 /** Today, the week, the share read from the cache and what passed at the first try, over all projects. */
 export function Figures({ projects, t }) {
   const days = (projects[0]?.days ?? []).map(({ day }, i) => ({ day, cost: sum(projects, p => p.days?.[i]?.cost), hit: sum(projects, p => p.days?.[i]?.hit), input: sum(projects, p => p.days?.[i]?.input) }))
@@ -17,8 +20,8 @@ export function Figures({ projects, t }) {
   return <Strip label={t('figures')}>
     <Cell name={t('today')} value={money(today?.cost ?? 0)}>{days.length > 0 && <Week days={days} label={t('spend7')} />}</Cell>
     <Cell name={t('week')} value={money(sum(days, day => day.cost))} />
-    <Cell name={t('cached')} value={today?.input > 0 ? `${Math.floor(100 * today.hit / today.input)}%` : <small>{t('nothingRead')}</small>} words={today?.input > 0 && t('thatDay')} />
-    <Cell name={t('firstTry')} value={reports > 0 ? sum(projects, p => p.stats?.firstTryPasses) : <small>{t('noReports')}</small>} words={reports > 0 && fill(t('ofN'), { n: reports })} />
+    <Cell name={t('cached')} value={today?.input > 0 ? `${Math.floor(100 * today.hit / today.input)}%` : <None why={t('nothingRead')} />} words={today?.input > 0 && t('thatDay')} />
+    <Cell name={t('firstTry')} value={reports > 0 ? sum(projects, p => p.stats?.firstTryPasses) : <None why={t('noReports')} />} words={reports > 0 && fill(t('ofN'), { n: reports })} />
   </Strip>
 }
 

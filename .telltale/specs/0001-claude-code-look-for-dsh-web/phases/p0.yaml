@@ -3100,3 +3100,14 @@ entries:
   claim: "one colour of the dark theme changed; the row holds"
   evidence: "`node --test plugins/ui/test/` 0 failed"
   action: decided
+- n: 298
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T02:37:40Z"
+  attempt: 1
+  claim: |-
+    Hiding a mode and the settings for it: drawn with dsh's own switches and colours, the rest of the row untouched
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/` 426 tests, 0 failed
+  action: decided

@@ -6,14 +6,14 @@ import { createModes } from '../client/modes.js'
 const store = value => { const heard = new Set(); return { getSnapshot: () => value, set(next) { value = next; for (const tell of [...heard]) tell() }, subscribe(tell) { heard.add(tell); return () => { heard.delete(tell) } }, heard } }
 
 /** The page: `on` puts something in the main view, `owned` are the sessions of projects, undefined before the first answer. */
-function page({ kept, before, owned = ['hub', 't1'], everywhere = false, register = true } = {}) {
+function page({ kept, before, owned = ['hub', 't1'], everywhere = false, register = true, hide = false, calm } = {}) {
   const saved = before ?? new Map(kept ? [['hookah-harness:mode', kept]] : []), shown = [], opened = []
-  const screen = store({ session: undefined, panel: null }), ids = store(owned), waits = store(false)
-  const modes = createModes({ storage: { getItem: key => saved.get(key) ?? null, setItem: (key, value) => { saved.set(key, value) } }, screen, all: () => everywhere, show: id => { shown.push(id) } })
+  const screen = store({ session: undefined, panel: null }), ids = store(owned), waits = store(false), hidden = store(hide)
+  const modes = createModes({ storage: { getItem: key => saved.get(key) ?? null, setItem: (key, value) => { saved.set(key, value) } }, screen, hidden, calm, all: () => everywhere, show: id => { shown.push(id) } })
   const bring = () => modes.register({ id: 'projects', order: 20, label: () => 'Projects', Icon: null, first: {}, panel: 'board', open: (last, shown) => { opened.push(shown || last === undefined ? 'board' : last); if (shown || last === undefined) screen.set({ ...screen.getSnapshot(), panel: 'board' }); else screen.set({ session: last, panel: null }) }, holds: id => ids.getSnapshot()?.includes(id), heard: ids.subscribe, waits })
   const drop = register ? bring() : undefined
   const stop = modes.start()
-  return { modes, saved, shown, opened, ids, waits, bring, drop, stop, screen, on: (session, panel = null) => { screen.set({ session, panel }) }, mode: () => modes.getSnapshot().mode }
+  return { modes, hidden, saved, shown, opened, ids, waits, bring, drop, stop, screen, on: (session, panel = null) => { screen.set({ session, panel }) }, mode: () => modes.getSnapshot().mode }
 }
 
 test('the mode goes with the session that comes to the main view, and with the mode\'s own page', () => {
@@ -141,4 +141,49 @@ test('a reload on a mode\'s page comes back to the page, not to the session behi
   const third = page({ before: p.saved })
   third.on('t1')
   assert.deepEqual([third.opened, third.mode()], [[], 'projects'], 'left on the session it stays there')
+})
+
+test('hidden, Code gives way to another mode and is in no switch; back, it is one again (row 13)', () => {
+  const p = page(), now = () => { const { mode, code } = p.modes.getSnapshot(); return [mode, code] }
+  p.on('chat'); assert.deepEqual(now(), ['code', true])
+  p.hidden.set(true)
+  assert.deepEqual([now(), p.opened, p.saved.get('hookah-harness:mode')], [['projects', false], ['board'], 'projects'])
+  p.modes.pick('code'); assert.deepEqual([now(), p.shown], [['projects', false], []])
+  p.on('chat'); assert.equal(p.mode(), 'projects', 'a session the search found stands in the main view alone')
+  p.hidden.set(false); assert.equal(now()[1], true)
+  p.modes.pick('code'); assert.equal(p.mode(), 'code')
+  // Behind an open page nothing is opened.
+  p.on('chat', 'plugins'); p.hidden.set(true); assert.deepEqual([p.mode(), p.opened.length], ['projects', 1])
+  p.stop(); assert.equal(p.hidden.heard.size, 0)
+})
+
+test('Code stands in while a hidden one would be the only mode', () => {
+  const p = page({ hide: true, register: false })
+  p.on('chat'); assert.deepEqual([p.mode(), p.modes.getSnapshot().code, p.modes.instead()], ['code', true, false])
+  const drop = p.bring()
+  assert.deepEqual([p.mode(), p.modes.getSnapshot().code], ['projects', false], 'the mode came after the page')
+  drop(); assert.deepEqual([p.mode(), p.modes.getSnapshot().code], ['code', true])
+})
+
+test('with Code hidden a new session nobody named a workspace for is the mode\'s start screen', () => {
+  const p = page({ hide: true })
+  p.on('t1'); assert.equal(p.modes.instead(), true); assert.deepEqual(p.opened, ['board'])
+  p.hidden.set(false); assert.equal(p.modes.instead(), false)
+})
+
+test('under the settings the main view waits, and Code hidden and back changes nothing', () => {
+  const waiting = [], p = page({ calm: run => { waiting.push(run) } })
+  p.on('chat'); p.hidden.set(true)
+  assert.deepEqual([p.mode(), p.opened], ['projects', []])
+  p.hidden.set(false); for (const run of waiting.splice(0)) run()
+  assert.deepEqual([p.mode(), p.opened], ['code', []])
+  p.hidden.set(true); for (const run of waiting.splice(0)) run()
+  assert.deepEqual([p.mode(), p.opened], ['projects', ['board']])
+})
+
+test('a mode that goes while Code is hidden takes its session from the main view', () => {
+  const p = page({ hide: true }), opened = []
+  const off = p.modes.register({ id: 'chat', order: 0, label: () => 'Chat', first: {}, open: () => { opened.push('chat') }, holds: id => id === 'c1', heard: () => () => {}, waits: store(false) })
+  p.on('c1'); assert.equal(p.mode(), 'chat')
+  off(); assert.deepEqual([p.mode(), p.opened, p.saved.get('hookah-harness:mode')], ['projects', ['board'], 'projects'])
 })

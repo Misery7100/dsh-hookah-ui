@@ -63,7 +63,7 @@ export function chat(ctx, config, home) {
   const on = () => read(config?.chat) !== false, folders = () => chatFolders(config, home)
   let broken
   ctx.on('webserver/index-inject', (table, peer) => {
-    if (peer?.principal?.kind === 'owner') table.unshift({ kind: 'global', name: '__HOOKAH_UI_MODES__', value: { chat: on(), folders: folders(), ...(broken === undefined ? {} : { broken }), openAt: read(config?.openAt), preset: presetOf({ chatTools: read(config?.chatTools) }) } })
+    if (peer?.principal?.kind === 'owner') table.unshift({ kind: 'global', name: '__HOOKAH_UI_MODES__', value: { chat: on(), ...(read(config?.code) === false ? { code: false } : {}), folders: folders(), ...(broken === undefined ? {} : { broken }), openAt: read(config?.openAt), preset: presetOf({ chatTools: read(config?.chatTools) }) } })
   })
   ctx.inject(['workspaceRegistry'], c => {
     const ensure = async () => {

@@ -106,3 +106,15 @@ entries:
   - |-
     kept on the host for all devices: a phone and a computer want it differently
   lean: "per browser, as the card's switch"
+- n: 10
+  decision: 10
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T02:37:40Z"
+  attempt: 1
+  claim: |-
+    A mode can be hidden, and its places of the dock should then not be changed but stay in sight
+  evidence: plugins/ui/client/Settings.jsx
+  action: departed
+  proposal: |-
+    ASSUMED: The Look page of the settings has a group 'Dock' over 'Session panel': a table with a line for each of Chat, Code and Projects and a switch under 'Start screen' and 'Session', the same choices as the "+" card's. The line of a mode that is off is grey and its switches are disabled. It says they are for this browser. A change shows at once in the field and in the browser's other tabs.

@@ -97,7 +97,7 @@ export function apply(ctx) {
   ctx.inject(['configForms'], c => {
     const form = c.configForms.get('hookah-ui'), name = 'hookah.settings.module', dock = dockStore()
     c.effect(() => c.configForms.whileServed(['hookah-ui'], () => c.slots.inject(name, () => c.slots.register(
-      { name, id: 'hookah-ui', inject: () => ({ hooks: { settings: form, dock }, set: (field, value) => form.set(field, value), setDock: dock.set, modes: () => ctx.get('hookahModes')?.getSnapshot().modes ?? [] }) }, Settings))), 'hookah-ui settings')
+      { name, id: 'hookah-ui', inject: () => ({ hooks: { settings: form, dock }, set: (field, value) => form.set(field, value), setDock: dock.set, modes: () => ctx.get('hookahModes')?.getSnapshot() ?? { code: true, modes: [] } }) }, Settings))), 'hookah-ui settings')
     c.effect(() => {
       const wear = () => {
         const { status, value } = form.getSnapshot(), root = document.documentElement, now = words(value?.stockLook)

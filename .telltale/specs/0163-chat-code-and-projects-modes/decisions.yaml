@@ -185,7 +185,7 @@ decisions:
 - id: 13
   grade: ASSUMED
   text: |-
-    Settings, Hookah Harness has a group Modes: Chat on or off, Files and commands in chats (off, shown while Chat is on; counts for new chats), Show project sessions in Code (off), Folder for chats, Open at (last used). Projects is switched on and off by the plugin's own switch on the same page. Open at counts once for each browser tab, before the session dsh brings back. A mode that is off is not offered and reads as Last used; a window waits 10 seconds for a mode that does not come and then is in Code.
+    Settings, Hookah Harness has a group Modes: a switch each for Chat, Code and Projects, then Files and commands in chats (off; counts for new chats), Show project sessions in Code (off), Folder for chats, Open at (last used). The switch of Projects is the plugin's own, a second time. The last mode that is on cannot be switched off, and Code is there whatever was chosen while no other mode is (Chat without its folder is none). With one mode there is no switch in the sidebar. What belongs to a mode that is off keeps its value and is disabled; Open at leaves such a mode out and then reads as Last used. Hidden, Code keeps its sessions: the search finds them in every mode, and one that is opened stands in the main view while the sidebar stays. What a hidden mode leaves in the main view gives way to a mode that is on, once the settings are closed; with Code hidden a new session nobody named a workspace for is a chat in Chat and the overview in Projects, and the shortcut for a workspace does nothing. Open at counts once for each browser tab, before the session dsh brings back. A window waits 10 seconds for a mode that does not come and then is in Code, or in the first mode that is on.
   paths:
   - "plugins/core/**"
   history:
@@ -208,6 +208,12 @@ decisions:
       Settings, Hookah Harness has a group Modes: Chat on or off, Show project sessions in Code (off), Folder for chats, Open at (last used). Projects is switched on and off by the plugin's own switch on the same page. Open at counts once for each browser tab, before the session dsh brings back. A mode that is off is not offered and reads as Last used; a window waits 10 seconds for a mode that does not come and then is in Code.
     why: |-
       Owner 2026-12-29: the choice of Standard for chats stands in Settings, Hookah Harness, Modes
+  - at: "2026-12-30T02:37:40Z"
+    field: text
+    was: |-
+      Settings, Hookah Harness has a group Modes: Chat on or off, Files and commands in chats (off, shown while Chat is on; counts for new chats), Show project sessions in Code (off), Folder for chats, Open at (last used). Projects is switched on and off by the plugin's own switch on the same page. Open at counts once for each browser tab, before the session dsh brings back. A mode that is off is not offered and reads as Last used; a window waits 10 seconds for a mode that does not come and then is in Code.
+    why: The owner asked for it on 2026-12-30
+    from: p0#34
 - id: 14
   grade: ASSUMED
   text: |-
@@ -525,7 +531,7 @@ decisions:
 - id: 43
   grade: ASSUMED
   text: |-
-    The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are Cache hit and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14; no lines stand between the figures, and Today has half as much room again as the others there. The panel of the figures begins and ends with the field, at every width.
+    The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are Cache hit and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14; no lines stand between the figures, and Today has half as much room again as the others there. Without anything to count these two show a grey dash; why is in its tooltip and for screen readers. The panel of the figures begins and ends with the field, at every width.
   from: p0#13
   history:
   - at: "2026-12-29T01:51:47Z"
@@ -539,6 +545,12 @@ decisions:
     was: |-
       The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are Cache hit and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14; no lines stand between the figures, and Today has half as much room again as the others there.
     why: "Owner, 2026-12-29: figures as wide as the field"
+  - at: "2026-12-30T02:37:40Z"
+    field: text
+    was: |-
+      The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are Cache hit and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14; no lines stand between the figures, and Today has half as much room again as the others there. The panel of the figures begins and ends with the field, at every width.
+    why: The owner asked for it on 2026-12-30
+    from: p0#35
 - id: 44
   grade: ASSUMED
   text: |-
