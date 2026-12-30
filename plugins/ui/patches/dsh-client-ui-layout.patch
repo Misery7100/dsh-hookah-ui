@@ -1,8 +1,8 @@
 diff --git a/src/client/AppFrame.module.css b/src/client/AppFrame.module.css
-index 31d5591..394eafb 100644
+index dbaa9dc..8330da1 100644
 --- a/src/client/AppFrame.module.css
 +++ b/src/client/AppFrame.module.css
-@@ -341,6 +341,20 @@
+@@ -354,6 +354,20 @@
    transition: none;
  }
  
@@ -24,10 +24,10 @@ index 31d5591..394eafb 100644
    position: absolute;
    inset: var(--dsh-frame-chrome-top, 0px) 0 0;
 diff --git a/src/client/AppFrame.tsx b/src/client/AppFrame.tsx
-index 1886bcc..b280752 100644
+index e841e0f..dea05a3 100644
 --- a/src/client/AppFrame.tsx
 +++ b/src/client/AppFrame.tsx
-@@ -50,9 +50,21 @@ function inertProps(inert: boolean): object {
+@@ -39,9 +39,21 @@ function inertProps(inert: boolean): object {
    return inert ? { inert: 'inert' } : {}
  }
  
@@ -50,16 +50,16 @@ index 1886bcc..b280752 100644
  }
  
  /** Subscribe to the main key without subscribing the column frame to each panel id. */
-@@ -69,7 +81,7 @@ function MainPanel({ usePanelInfo, renderSlot }: Pick<PropsRuntime<'root'>, 'use
-  * moves, so it can hang over the centre when there is no track.
-  */
- function RightbarColumn(props: { children?: ReactNode; inert: boolean }) {
--  return <div className={css.rightbarCol} data-rightbar-col {...inertProps(props.inert)}>{props.children}</div>
-+  return <div className={css.rightbarCol} data-rightbar-col {...behindProps(props.inert)}>{props.children}</div>
+@@ -60,7 +72,7 @@ function MainPanel({ usePanelInfo, renderSlot }: Pick<PropsRuntime<'root'>, 'use
+ function RightbarColumn(props: { children?: ReactNode; inert: boolean; windowsSidebarWidth: number | undefined }) {
+   const style = props.windowsSidebarWidth === undefined ? undefined
+     : { '--dsh-windows-sidebar-width': `${props.windowsSidebarWidth}px` } as CSSProperties
+-  return <div className={css.rightbarCol} data-rightbar-col style={style} {...inertProps(props.inert)}>{props.children}</div>
++  return <div className={css.rightbarCol} data-rightbar-col style={style} {...behindProps(props.inert)}>{props.children}</div>
  }
  
- /**
-@@ -332,6 +344,7 @@ export function AppFrame({
+ /** The preload mounts its menu beside the app root, sometimes after the frame. */
+@@ -320,6 +332,7 @@ export function AppFrame({
          useSessions={useSessions}
          usePanelInfo={usePanelInfo}
        />

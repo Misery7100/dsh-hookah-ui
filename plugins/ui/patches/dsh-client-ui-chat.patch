@@ -48,10 +48,10 @@ index 0000000..1c419f8
 +  }).join(', ')
 +}
 diff --git a/src/client/apply.ts b/src/client/apply.ts
-index be6b076..e8e0bbd 100644
+index 9f6bfb3..05482fd 100644
 --- a/src/client/apply.ts
 +++ b/src/client/apply.ts
-@@ -46,6 +46,7 @@ import { TranscriptViewRow, type TranscriptViewRowInjected } from './settings/Tr
+@@ -45,6 +45,7 @@ import { TranscriptViewRow, type TranscriptViewRowInjected } from './settings/Tr
  import { createChatStore } from './stores.ts'
  import { TranscriptViewPolicy } from './transcript-view.ts'
  import { derivePresentationPolicy } from './presentation-policy.ts'
@@ -59,7 +59,7 @@ index be6b076..e8e0bbd 100644
  import { CHAT_SETTINGS_NAMESPACE, DEFAULT_LINK_OPENING, DEFAULT_TRANSCRIPT_VIEW_MODE, type ChatSettings } from '../chat-settings.ts'
  import { LinkOpeningRow, type LinkOpeningRowInjected } from './settings/LinkOpeningRow.tsx'
  import { PerformanceUsageRow, type PerformanceUsageRowInjected } from './settings/PerformanceUsageRow.tsx'
-@@ -158,16 +159,23 @@ export function apply(ctx: Context): void {
+@@ -157,16 +158,23 @@ export function apply(ctx: Context): void {
  
    ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-chat: dictionaries')
    const t = ctx.locale.bind(NS)
@@ -87,7 +87,7 @@ index be6b076..e8e0bbd 100644
      const browserAvailable: ObservableSnapshot<boolean> = {
        getSnapshot: () => tabs.get('browser') !== undefined,
        subscribe: listener => tabs.subscribe(listener),
-@@ -265,6 +273,7 @@ export function apply(ctx: Context): void {
+@@ -264,6 +272,7 @@ export function apply(ctx: Context): void {
          'conversation.chat.text-interaction': { kind: 'keyed', scope: 'session' },
          'conversation.chat.markdown.fence': { kind: 'hoc', scope: 'session' },
          'conversation.chat.aside': { kind: 'single', scope: 'session' },
@@ -95,7 +95,7 @@ index be6b076..e8e0bbd 100644
        },
        store: chatStore,
        inject: (sessionId: SessionId): ChatViewInjected => {
-@@ -298,8 +307,9 @@ export function apply(ctx: Context): void {
+@@ -288,8 +297,9 @@ export function apply(ctx: Context): void {
              await Promise.resolve()
            },
            resolveFilePath: sessionFilePath(ctx, sessionId),
@@ -106,7 +106,7 @@ index be6b076..e8e0bbd 100644
                ctx.sidebarRight.openTab('browser', { params: { url } })
              } else {
                window.open(url, '_blank', 'noopener,noreferrer')
-@@ -368,6 +378,6 @@ export function apply(ctx: Context): void {
+@@ -358,6 +368,6 @@ export function apply(ctx: Context): void {
    })
  
    ctx.slots.inject('conversation.approval.detail', () =>
@@ -432,10 +432,10 @@ index 62b42fa..945f5d2 100644
    hidden: boolean
    reveal?: (() => void) | undefined
 diff --git a/src/client/chat/AssistantNodeView.tsx b/src/client/chat/AssistantNodeView.tsx
-index 3904d13..e25146e 100644
+index 03b0b57..b36f695 100644
 --- a/src/client/chat/AssistantNodeView.tsx
 +++ b/src/client/chat/AssistantNodeView.tsx
-@@ -53,7 +53,6 @@ export const AssistantNodeView = memo(function AssistantNodeView({
+@@ -59,7 +59,6 @@ export const AssistantNodeView = memo(function AssistantNodeView({
        useDisclosure={useDisclosure}
        streaming={data.status === 'running'}
        textInteractionSource={data.status === 'settled' && data.finalNode?.messageId !== undefined}
@@ -444,7 +444,7 @@ index 3904d13..e25146e 100644
        reasoningHidden={reasoningHidden}
        useGroupAction={useGroupAction}
 diff --git a/src/client/chat/ChatFlow.tsx b/src/client/chat/ChatFlow.tsx
-index 2c169ba..f2d7d4a 100644
+index 2c169ba..1ceaa3e 100644
 --- a/src/client/chat/ChatFlow.tsx
 +++ b/src/client/chat/ChatFlow.tsx
 @@ -1,5 +1,5 @@
@@ -454,29 +454,30 @@ index 2c169ba..f2d7d4a 100644
  import type { PendingSubmission } from '@deepseek-ai/dsh-api-session-controller/client'
  import { assertNever } from '@deepseek-ai/dsh-util-values'
  import type { ChatFlowSlotProps } from '../contract/slots.ts'
-@@ -8,6 +8,10 @@ import { ChatGroupSeat } from './ChatGroupSeat.tsx'
+@@ -8,6 +8,11 @@ import { ChatGroupSeat } from './ChatGroupSeat.tsx'
  import { PendingSteeringBubble, PendingSubmissionBubble } from './MessageItem.tsx'
  import { chatRenderKey } from './render-entry.ts'
  import { RunningStatus } from './RunningStatus.tsx'
 +import { runningPhase } from './running-phase.ts'
 +import { asksFor } from './asks.ts'
 +import { answerMoves, moveAnswers } from './answers-last.ts'
-+import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
++import { resolveWorkingDirectory } from '@deepseek-ai/dsh-util-workspace-path'
++import type {} from '@deepseek-ai/dsh-working-directory/types'
  
  /** A local submission echo, or a Host-pending steering item without a local submission. */
  type PendingInput = ChatFlowSlotProps['pendingInputs'][number]
-@@ -24,8 +28,8 @@ function isTranscriptEcho(item: PendingInput): boolean {
+@@ -24,8 +29,8 @@ function isTranscriptEcho(item: PendingInput): boolean {
  
  /** Render the flow without adding a DOM parent or changing keyed row positions. */
  export const ChatFlow = memo(function ChatFlow({
 -  entries, pendingInputs, lastInputTurn, deferCollapse,
 -  useSession, useChat, useChatNode, useChatNodeBottom, useChatNodeProcess, useChatGroup, usePresentation, useConnectionState,
 +  entries: loaded, pendingInputs, lastInputTurn, deferCollapse,
-+  sessionId, useSessionStatus, useSessions, useSession, useChat, useChatNode, useChatNodeBottom, useChatNodeProcess, useChatGroup, usePresentation, useConnectionState,
++  sessionId, useSessionStatus, useProjection, useSession, useChat, useChatNode, useChatNodeBottom, useChatNodeProcess, useChatGroup, usePresentation, useConnectionState,
    useStore, actions, renderSlot, renderFactorySlot, t, useGroupAction, useGroupHeaderAction,
    cwd, openFile, inspectCall, inspectRequest, forkAt, loadImage,
  }: ChatFlowSlotProps) {
-@@ -33,21 +37,26 @@ export const ChatFlow = memo(function ChatFlow({
+@@ -33,21 +38,28 @@ export const ChatFlow = memo(function ChatFlow({
    const running = useSession(snapshot => snapshot.running)
    const disconnected = useConnectionState(state => state === 'disconnected' || state === 'connecting')
    const latestTurnAnchor = useChat(snapshot => snapshot.navigation.items().at(-1)?.anchorKey)
@@ -501,7 +502,9 @@ index 2c169ba..f2d7d4a 100644
 +  const moves = useChat(snapshot => folds ? answerMoves(loaded, snapshot.nodes, keepReplies, deferCollapse) : '')
 +  const entries = useMemo(() => moveAnswers(loaded, moves), [loaded, moves])
 +  // hookah-harness (spec 0047 row 3)
-+  const directory = useSessions(state => selectSessionDirectory(state, sessionId))
++  const execHost = useProjection('workingDirectoryHost') ?? undefined
++  const projectedCwd = useProjection('workingDirectory')
++  const directory = execHost?.cwd ?? resolveWorkingDirectory(projectedCwd, cwd)
    const seatProps = {
      nodeStore, useChatNode, useChatNodeBottom, useChatNodeProcess, usePresentation,
      useStore, actions, renderSlot, t, useGroupAction, deferCollapse,
@@ -510,7 +513,7 @@ index 2c169ba..f2d7d4a 100644
    }
    const rows = entries.map((entry) => {
      switch (entry.kind) {
-@@ -55,7 +64,7 @@ export const ChatFlow = memo(function ChatFlow({
+@@ -55,7 +67,7 @@ export const ChatFlow = memo(function ChatFlow({
          return <ChatNodeSeat {...seatProps} key={chatRenderKey(entry)} nodeKey={entry.key}
            {...entry.groupPart === undefined ? {} : { groupPart: entry.groupPart }} />
        case 'group':
@@ -519,7 +522,7 @@ index 2c169ba..f2d7d4a 100644
            useChatGroup={useChatGroup} useGroupHeaderAction={useGroupHeaderAction} />
        default:
          return assertNever(entry)
-@@ -93,7 +102,7 @@ export const ChatFlow = memo(function ChatFlow({
+@@ -93,7 +105,7 @@ export const ChatFlow = memo(function ChatFlow({
    // the status slot (hidden) until its actions row takes the slot in the same commit.
    return [
      ...rows, ...leadingRows, ...openingRows,
@@ -716,7 +719,7 @@ index ba9f481..df170cd 100644
        </div>
        <div ref={bodyRef} id={bodyId} className={classes.join(' ')} data-step-process-body
 diff --git a/src/client/chat/ChatNodeSeat.tsx b/src/client/chat/ChatNodeSeat.tsx
-index 748f73b..fc642ad 100644
+index b62bd73..91c1ec8 100644
 --- a/src/client/chat/ChatNodeSeat.tsx
 +++ b/src/client/chat/ChatNodeSeat.tsx
 @@ -4,13 +4,16 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
@@ -731,7 +734,7 @@ index 748f73b..fc642ad 100644
  import { turnProcessOpen } from '../stores.ts'
  import { hiddenOrCollapsing } from './flow-motion.ts'
 -import { stepRunsGrouped } from './step-process.ts'
-+import { turnLineOf } from './turn-line.ts'
++import { turnLineOf, workedMs } from './turn-line.ts'
 +import { isAnswer } from '../answer-text.ts'
 +import { commandMarks } from './command-marks.ts'
  import css from './ChatView.module.css'
@@ -808,19 +811,16 @@ index 748f73b..fc642ad 100644
    const revealProcess = useCallback(() => {
      if (processMember) setOpen(true)
    }, [processMember, setOpen])
-@@ -132,11 +153,6 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
-       disclosureReset.set(disclosureReset.getSnapshot() + 1)
-     }
-   }, [processMember, processHidden, wrapperRef, disclosureReset])
--  const turnOpen = routedNode?.location.kind === 'turn' || routedNode?.location.kind === 'step'
--    ? routedNode.location.turn.status === 'open'
--    : false
+@@ -135,8 +156,6 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+   const turnStatus = routedNode?.location.kind === 'turn' || routedNode?.location.kind === 'step'
+     ? routedNode.location.turn.status
+     : undefined
 -  const stepRunsGroupedHere = usePresentation(policy =>
--    stepRunsGrouped(policy.stepGrouping, turnOpen, bottom === true && deferCollapse))
+-    stepRunsGrouped(policy.stepGrouping, turnStatus === 'open', bottom === true && deferCollapse))
    const owner = useMemo<ChatNodeOwnerProps | null>(() => node === undefined
      ? null
      : {
-@@ -148,16 +164,18 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -148,18 +167,22 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
        forkAt,
        loadImage,
        turnProcess,
@@ -838,10 +838,15 @@ index 748f73b..fc642ad 100644
    // distribute an object containing a union into a union of objects itself.
    const routedOwner = { ...owner, node: routedNode } as RoutedChatNodeOwner
 +  const pressed = isAnswer(routedNode as ChatNode)
+   // TurnProcessNodeView shows nothing until the Turn ends, and an empty row takes no spacing.
+-  const empty = routedNode.kind === 'turn-process' && turnStatus !== 'closed'
++  // hookah-harness (spec 0043 row 2): nor for a Turn that was cut off.
++  const empty = routedNode.kind === 'turn-process' && (turnStatus !== 'closed'
++    || ((routedNode.location.kind === 'turn' || routedNode.location.kind === 'step') && workedMs(routedNode.location.turn) === 'unsaid'))
+   // Messages of earlier exchanges show their actions on hover or focus.
+   const earlierInput = (routedNode.kind === 'user' || routedNode.kind === 'steering') && bottom !== true
    const flowKey = groupPart === undefined || groupPart === 'response' ? routedNode.key : JSON.stringify([routedNode.key, groupPart])
-   return (
-     <div
-@@ -168,10 +186,17 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
+@@ -172,13 +195,20 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
        data-chat-paging-anchor={routedNode.kind !== 'turn-process' || undefined}
        data-chat-node-key={routedNode.key}
        data-chat-group-part={groupPart}
@@ -849,6 +854,9 @@ index 748f73b..fc642ad 100644
 +      // hookah-harness (spec 0031 row 5): a press in an interactive reply is spaced as an answered question is.
 +      data-chat-flow-kind={pressed ? 'question-reply' : routedNode.kind}
 +      data-hui-own={pressed ? '' : undefined}
+       data-chat-empty={empty || undefined}
+       data-chat-steering-batch={routedNode.kind === 'steering' && routedNode.data.batchStart === true ? 'start' : undefined}
+       data-actions-reveal={earlierInput ? 'hover' : undefined}
        data-chat-turn={turn}
        data-turn-process-member={processMember || undefined}
        data-turn-process-hidden={processHidden || undefined}
@@ -861,56 +869,13 @@ index 748f73b..fc642ad 100644
        {renderSlot('conversation.chat.node', routedOwner, {
          entryKey: routedNode.kind,
 diff --git a/src/client/chat/ChatView.module.css b/src/client/chat/ChatView.module.css
-index 9999911..027bd9d 100644
+index 7afaaa6..431f412 100644
 --- a/src/client/chat/ChatView.module.css
 +++ b/src/client/chat/ChatView.module.css
-@@ -99,10 +99,10 @@
-    `hidden="until-found"` retains a searchable zero-height box; hidden and empty
-    Seats do not contribute spacing. The older-history control precedes the anchor;
-    an ancestor :has() here also invalidates the history on unrelated descendant edits. */
--:is(.column, :global([data-slot="conversation.chat.flow"])) > :not([hidden]):not(.textInteraction):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty)))
--  ~ :not([hidden]):not(.textInteraction):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))),
-+:is(.column, :global([data-slot="conversation.chat.flow"])) > :where(div):not([hidden]):not(.textInteraction):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty)))
-+  ~ :where(div):not([hidden]):not(.textInteraction):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))),
- .column > .older + :global([data-slot="conversation.chat.flow"])
--  > :not([hidden]):not(.textInteraction):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))) {
-+  > :where(div):not([hidden]):not(.textInteraction):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))) {
-   margin-top: var(--dsh-chat-flow-gap, 4px);
- }
- 
-@@ -113,7 +113,7 @@
- }
- 
- :is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-group-part="response"]:not([hidden]):not(:empty)
--  + :not([hidden]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(.running):not(:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch])) {
-+  + :where(div):not([hidden]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(.running):not(:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch])) {
-   --dsh-chat-flow-gap: 12px;
- }
- 
-@@ -137,6 +137,8 @@
-   --dsh-chat-flow-gap: 4px;
- }
- 
-+/* hookah-harness (spec 0022 row 2): ':where(div)' above and below names the tag every child of the flow has,
-+   so the browser tests these rules on divs, not on every element. */
- /* Settled-flow identity boundary. It is neutral until it becomes the natural
-    measurement/mount unit for a virtualizer without changing the column gap. */
- .flowItem {
-@@ -178,8 +180,8 @@
-    running Turn's control renders empty until the Turn closes; an echo after it
-    is still an opening input of that Turn, so it keeps the input gap. */
- .flowItem[data-chat-flow-kind="turn-process"],
--:is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-flow-kind="turn-process"]:not(:empty, :has(> [data-slot="conversation.chat.node"]:empty)) + :not([hidden]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(.running):not(:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch])),
--:is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-flow-kind="turn-process"] + :not([hidden]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(.running):not([data-submission-echo], [data-pending-steering]):not(:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch])) {
-+:is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-flow-kind="turn-process"]:not(:empty, :has(> [data-slot="conversation.chat.node"]:empty)) + :where(div):not([hidden]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(.running):not(:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch])),
-+:is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-flow-kind="turn-process"] + :where(div):not([hidden]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty))):not(.running):not([data-submission-echo], [data-pending-steering]):not(:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch])) {
-   --dsh-chat-flow-gap: 16px;
- }
- 
-@@ -193,11 +195,19 @@
+@@ -222,11 +222,19 @@
     without moving any bubble. Neighbour gap rules exclude the batch start so
     this slot always applies. */
- :is(.column, :global([data-slot="conversation.chat.flow"])) > .flowItem:has(> [data-slot="conversation.chat.node"] > [data-chat-steering-batch="start"]) {
+ :is(.column, :global([data-slot="conversation.chat.flow"])) > .flowItem[data-chat-steering-batch="start"] {
 -  --dsh-chat-flow-gap: calc(44px + var(--dsh-content-font-delta, 0px));
 +  --dsh-chat-flow-gap: calc(52px + var(--dsh-content-font-delta, 0px));
  }
@@ -930,7 +895,7 @@ index 9999911..027bd9d 100644
  }
  
  /* A completed Turn's actions row owns the tail slot; the status can trail it
-@@ -261,10 +271,10 @@
+@@ -290,10 +298,10 @@
    flex-direction: column;
    align-items: flex-start;
    --dsh-chat-flow-gap: 12px;
@@ -945,17 +910,15 @@ index 9999911..027bd9d 100644
    -webkit-user-select: none;
    user-select: none;
  }
-@@ -276,43 +286,15 @@
+@@ -305,41 +313,15 @@
    opacity: 0;
  }
  
 -/* The last visible row before the status must contain output, not an input.
--   Hidden and empty seats do not separate a user message from the status, and
--   the steering/Inbox echoes after the status are outside the count. */
--:is(.column, :global([data-slot="conversation.chat.flow"])) > :nth-last-child(2 of :not([hidden]):not([data-pending-steering]):not(.flowItem:is(:empty, :has(> [data-slot="conversation.chat.node"]:empty)))):is(
--  .flowItem:not([data-chat-flow-kind="user"]):not([data-chat-flow-kind="steering"]):not([data-chat-flow-kind="turn-trigger"]),
--  [data-chat-group-key]
--) ~ .running > .runningDivider {
+-   A hidden or empty seat does not separate a user message from the status; at
+-   most one is there, the control of the Turn that just started. */
+-:is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"], [data-chat-flow-kind="turn-trigger"], [hidden], [data-chat-empty]) + .running > .runningDivider,
+-:is(.column, :global([data-slot="conversation.chat.flow"])) > [data-chat-flow-key]:not([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"], [data-chat-flow-kind="turn-trigger"], [hidden], [data-chat-empty]) + :is([hidden], [data-chat-empty]) + .running > .runningDivider {
 -  opacity: 1;
 -}
 -
@@ -993,7 +956,7 @@ index 9999911..027bd9d 100644
  }
  
  .runningText {
-@@ -320,80 +302,73 @@
+@@ -347,80 +329,73 @@
    font-variant-numeric: tabular-nums;
  }
  
@@ -1122,7 +1085,7 @@ index 9999911..027bd9d 100644
  
  /* Floating controls sit outside the clipped transcript. A standalone Chat
 diff --git a/src/client/chat/ChatView.tsx b/src/client/chat/ChatView.tsx
-index 9927264..ce98685 100644
+index 43db6ab..a8bcafb 100644
 --- a/src/client/chat/ChatView.tsx
 +++ b/src/client/chat/ChatView.tsx
 @@ -15,11 +15,16 @@ import { isAtOrOutside } from '../contract/group-tree.ts'
@@ -1139,21 +1102,21 @@ index 9927264..ce98685 100644
 +import { revealFooters } from './footer-reveal.ts'
 +import { sleepRows } from './sleeping-rows.ts'
 +import { useLastRowsFirst } from './last-rows-first.ts'
- import { fileMediaUrl, resolveWorkspacePath, sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
- import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
- import css from './ChatView.module.css'
-@@ -63,8 +68,8 @@ const MOTION_TAIL_MS = 800
+ import {
+   fileMediaUrl, resolveWorkingDirectory, resolveWorkspacePath, sessionFileAddress,
+ } from '@deepseek-ai/dsh-util-workspace-path'
+@@ -65,8 +70,8 @@ const MOTION_TAIL_MS = 800
   * ordered business Node crosses the keyed renderer seat.
   */
  export function ChatView({
--  useSession, useChat, useConversation, useSessions, renderSlot,
+-  useSession, useChat, useConversation, renderSlot,
 -  sessionId, openFile, openExternalLink, resolveFilePath, useContextMenu,
-+  useSession, useSessionStatus, useChat, useConversation, useSessions, renderSlot,
++  useSession, useSessionStatus, useChat, useConversation, renderSlot,
 +  sessionId, openFile, openExternalLink, kindWords, resolveFilePath, useContextMenu,
    loadOlder, consumeOlder, loadThrough, loadImage, inspectCall, inspectRequest, chatScroll, forkAt,
    usePresentation, useProjection, useInteractionIds, dispatchInteraction, t, fileDrag,
  }: ChatViewSlotProps) {
-@@ -119,12 +124,14 @@ export function ChatView({
+@@ -125,12 +130,14 @@ export function ChatView({
    const codeLabels = useMemo(() => markdownLabels(t).code, [t])
    // Every fence in the flow dispatches by language; the content is the plain
    // code block, so a language without a layer renders as code without diff rows.
@@ -1170,7 +1133,7 @@ index 9927264..ce98685 100644
    const running = useSession(s => s.running)
    // Fold transitions run while a Turn is live, while an input is pending, and briefly after settling.
    const [motionTail, setMotionTail] = useState(false)
-@@ -141,6 +148,8 @@ export function ChatView({
+@@ -147,6 +154,8 @@ export function ChatView({
      return () => { clearTimeout(timer) }
    }, [running, deferCompletedTurns])
    const openState = useSession(s => s.openState)
@@ -1179,7 +1142,7 @@ index 9927264..ce98685 100644
    const openError = useSession(s => s.openError)
    const loadingOlder = useSession(s => s.loadingOlder)
    const historyLoadStatus = useSession(s => s.historyLoadStatus)
-@@ -234,15 +243,39 @@ export function ChatView({
+@@ -240,15 +249,39 @@ export function ChatView({
      loadedTurns: turnNavigationItems,
      transcriptView,
    })
@@ -1220,10 +1183,10 @@ index 9927264..ce98685 100644
        {scroll.initialized && (
          <TurnNavigator
            items={railItems}
-@@ -256,35 +289,29 @@ export function ChatView({
+@@ -261,35 +294,29 @@ export function ChatView({
+       )}
        <ChatAside renderSlot={renderSlot} />
-       <div className={css.root} data-chat-following-tail={scroll.followingTail ? '' : undefined}
-         data-conversation-overscroll="none" data-conversation-scroll-anchor={scroll.followingTail ? 'none' : undefined}>
+       <div className={css.root} data-chat-following-tail={scroll.followingTail ? '' : undefined}>
 -        <div ref={listRef} className={css.scroll} tabIndex={-1}>
 +        <div ref={listRef} className={css.scroll} data-hui-chat-scroll="" tabIndex={-1}>
            <div ref={scroll.columnRef} className={css.column} data-chat-flow=""
@@ -1270,7 +1233,7 @@ index 9927264..ce98685 100644
                </div>
              )}
              <MarkdownDelegateProvider
-@@ -295,10 +322,12 @@ export function ChatView({
+@@ -301,10 +328,12 @@ export function ChatView({
                renderCode={renderCode}
              >
                {renderSlot('conversation.chat.flow', {
@@ -1284,7 +1247,7 @@ index 9927264..ce98685 100644
              <div ref={interactionSurfaceRef} className={css.textInteraction} data-text-interaction-surface=""
                aria-hidden={textInteraction.active === null}>
                {textInteraction.active !== null && renderSlot('conversation.chat.text-interaction', {
-@@ -314,10 +343,11 @@ export function ChatView({
+@@ -320,10 +349,11 @@ export function ChatView({
            <div className={css.turnSpacer} data-chat-turn-spacer aria-hidden="true" />
          </div>
        </div>
@@ -1584,14 +1547,14 @@ index 0000000..a5ae52c
 +  )
 +}
 diff --git a/src/client/chat/MessageIconActions.module.css b/src/client/chat/MessageIconActions.module.css
-index de70efe..b74ddcc 100644
+index 49450ff..3918542 100644
 --- a/src/client/chat/MessageIconActions.module.css
 +++ b/src/client/chat/MessageIconActions.module.css
-@@ -36,26 +36,22 @@
+@@ -38,17 +38,22 @@
    color: var(--dsw-alias-label-tertiary);
  }
  
--/* Earlier user-authored flow rows and opted-in turn tails reveal the complete
+-/* User messages of earlier exchanges and opted-in turn tails reveal the complete
 -   actions row on hover or focus-within. Opacity keeps layout stable, and
 -   devices without hover keep every row visible. */
 +/* hookah-harness (spec 0018 row 2): every user-authored flow row, also one
@@ -1602,10 +1565,7 @@ index de70efe..b74ddcc 100644
 +   row 7); a hidden row takes no taps, but a keyboard or a screen reader
 +   reaches its buttons. */
  @media (hover: hover) {
--  [data-actions-reveal='hover'] .actions,
--  :is([data-chat-flow-kind='user'], [data-chat-flow-kind='steering']):has(
--    ~ :is([data-chat-flow-kind='user'], [data-chat-flow-kind='steering'])
--  ) .actions {
+-  [data-actions-reveal='hover'] .actions {
 +  :is([data-actions-reveal='hover'], [data-chat-flow-kind='user'], [data-chat-flow-kind='steering'], [data-pending-steering], [data-submission-echo]) .actions {
      opacity: 0;
 -    transition: opacity 80ms ease;
@@ -1613,20 +1573,14 @@ index de70efe..b74ddcc 100644
    }
  
 -  [data-actions-reveal='hover']:hover .actions,
--  [data-actions-reveal='hover']:focus-within .actions,
--  :is([data-chat-flow-kind='user'], [data-chat-flow-kind='steering']):has(
--    ~ :is([data-chat-flow-kind='user'], [data-chat-flow-kind='steering'])
--  ):hover .actions,
--  :is([data-chat-flow-kind='user'], [data-chat-flow-kind='steering']):has(
--    ~ :is([data-chat-flow-kind='user'], [data-chat-flow-kind='steering'])
--  ):focus-within .actions {
+-  [data-actions-reveal='hover']:focus-within .actions {
 +  :is([data-actions-reveal='hover'], [data-chat-flow-kind='user'], [data-chat-flow-kind='steering'], [data-pending-steering], [data-submission-echo]):hover .actions,
 +  [data-hui-reveal] .actions,
 +  :is([data-actions-reveal='hover'], [data-chat-flow-kind='user'], [data-chat-flow-kind='steering'], [data-pending-steering], [data-submission-echo]) .actions:has(:focus-visible, [aria-expanded='true']) {
      opacity: 1;
    }
  
-@@ -67,6 +63,14 @@
+@@ -60,6 +65,14 @@
    }
  }
  
@@ -1642,7 +1596,7 @@ index de70efe..b74ddcc 100644
    display: inline-flex;
    align-items: center;
 diff --git a/src/client/chat/MessageIconActions.tsx b/src/client/chat/MessageIconActions.tsx
-index d6e58e2..cabeaa1 100644
+index 23d02be..e9eab76 100644
 --- a/src/client/chat/MessageIconActions.tsx
 +++ b/src/client/chat/MessageIconActions.tsx
 @@ -7,6 +7,7 @@ import {
@@ -1695,10 +1649,10 @@ index d6e58e2..cabeaa1 100644
      </div>
    )
 diff --git a/src/client/chat/MessageItem.module.css b/src/client/chat/MessageItem.module.css
-index 8e749b4..91e9679 100644
+index 761753a..681bff5 100644
 --- a/src/client/chat/MessageItem.module.css
 +++ b/src/client/chat/MessageItem.module.css
-@@ -28,7 +28,8 @@
+@@ -30,7 +30,8 @@
    padding: 2px 0;
  }
  
@@ -1708,7 +1662,7 @@ index 8e749b4..91e9679 100644
     bottom padding approaches the inter-turn space above it, so the divider
     does not read as the next message's header. */
  .inheritedHistoryRow {
-@@ -41,7 +42,11 @@
+@@ -45,7 +46,11 @@
  .inheritedHistoryLine {
    flex: 1 1 0;
    min-width: 16px;
@@ -1721,7 +1675,7 @@ index 8e749b4..91e9679 100644
  }
  
  /* Glyph and label share one caption and its tertiary ink. The 6px gap matches
-@@ -317,10 +322,15 @@
+@@ -329,10 +334,15 @@
    box-sizing: border-box;
  }
  
@@ -1739,7 +1693,7 @@ index 8e749b4..91e9679 100644
  }
  
  .fileContent {
-@@ -348,3 +358,40 @@
+@@ -360,3 +370,40 @@
    font-size: 12px;
    line-height: 15px;
  }
@@ -1781,7 +1735,7 @@ index 8e749b4..91e9679 100644
 +  border-radius: 4px;
 +}
 diff --git a/src/client/chat/MessageItem.tsx b/src/client/chat/MessageItem.tsx
-index 9508d98..0e48184 100644
+index 2b05004..5e45edd 100644
 --- a/src/client/chat/MessageItem.tsx
 +++ b/src/client/chat/MessageItem.tsx
 @@ -1,11 +1,10 @@
@@ -1955,7 +1909,7 @@ index 9508d98..0e48184 100644
      </div>
    )
  }
-@@ -246,6 +237,14 @@ function UserStyleBubble({
+@@ -244,6 +235,13 @@ function UserStyleBubble({
      ...(referenceLabels === undefined ? {} : { sessionLabels: referenceLabels }),
      ...(skillNames === undefined ? {} : { skillNames }),
    }), [inputFacts, referenceLabels, skillNames])
@@ -1964,13 +1918,12 @@ index 9508d98..0e48184 100644
 +  const { renderCode } = useMarkdownDelegate()
 +  const answer = prepared.attachments.length === 0 && parts.rest.length === 0 ? answerCode(prepared.text) : undefined
 +  if (answer !== undefined && renderCode !== undefined) {
-+    return <div data-hui-answer="" data-pending-steering={pending || undefined} data-submission-echo={echo || undefined}
-+      data-chat-steering-batch={batchStart ? 'start' : undefined}>{renderCode({ lang: 'hookah-ui', code: answer, streaming: false, meta: undefined })}</div>
++    return <div data-hui-answer="" data-pending-steering={pending || undefined} data-submission-echo={echo || undefined}>{renderCode({ lang: 'hookah-ui', code: answer, streaming: false, meta: undefined })}</div>
 +  }
    return (
      <div
        className={css.userRow}
-@@ -416,16 +415,17 @@ export const ContextMessageNodeView = memo(function ContextMessageNodeView({ nod
+@@ -412,16 +410,17 @@ export const ContextMessageNodeView = memo(function ContextMessageNodeView({ nod
  
  /** Automatic compaction keyed Chat renderer. */
  export const CompactionNodeView = memo(function CompactionNodeView({
@@ -1994,7 +1947,7 @@ index 9508d98..0e48184 100644
    }
    return <CompactionItem node={data} openCompaction={available ? openCompaction : undefined} t={t} />
  })
-@@ -441,7 +441,6 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
+@@ -437,7 +436,6 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
      <div className={css.inheritedHistoryRow} role="separator" aria-label={t('message.inheritedHistory')}>
        <span className={css.inheritedHistoryLine} aria-hidden />
        <span className={css.inheritedHistoryCaption} aria-hidden>
@@ -2002,7 +1955,7 @@ index 9508d98..0e48184 100644
          <span className={css.inheritedHistoryLabel}>{t('message.inheritedHistory')}</span>
        </span>
        <span className={css.inheritedHistoryLine} aria-hidden />
-@@ -450,22 +449,38 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
+@@ -446,22 +444,38 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
  })
  
  /** Correlated retry-chain keyed Chat renderer. */
@@ -2526,19 +2479,18 @@ index 18a7fd9..19f3fd5 100644
 +  text-align: right;
 +}
 diff --git a/src/client/chat/StatsPills.tsx b/src/client/chat/StatsPills.tsx
-index 857651e..5773b50 100644
+index 9bc5fb4..63cfd60 100644
 --- a/src/client/chat/StatsPills.tsx
 +++ b/src/client/chat/StatsPills.tsx
-@@ -4,7 +4,7 @@
- // token totals, and click-open dialogs. Settled-node identity prevents
- // stream-delta updates from rerendering the pills.
+@@ -1,6 +1,6 @@
+ /** Composer activity and usage read independent whole-Session projections. */
  
--import { memo, useMemo, type ReactNode } from 'react'
-+import { Fragment, memo, useMemo, type ReactNode } from 'react'
+-import { memo, type ReactNode } from 'react'
++import { Fragment, memo, type ReactNode } from 'react'
  import { createPortal } from 'react-dom'
  import { IconDatabaseOutlineRegular, IconGaugeOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
  import type { UseProjection } from '@deepseek-ai/dsh-api-session-controller/client'
-@@ -127,6 +127,8 @@ export interface StatPillProps extends InjectFace<PerformanceUsageInjected> {
+@@ -58,6 +58,8 @@ export interface StatPillProps extends InjectFace<PerformanceUsageInjected> {
    useProjection: UseProjection
    /** The owning dock's locale seat. */
    t: Translate
@@ -2547,7 +2499,7 @@ index 857651e..5773b50 100644
  }
  
  /** Dock entry id carried as `data-composer-stat` on each pill. */
-@@ -244,15 +246,51 @@ function DialogPill({ stat, icon, label, text, title, titleValue, children }: Pi
+@@ -165,16 +167,52 @@ function DialogPill({ stat, icon, label, text, title, titleValue, children }: Pi
    )
  }
  
@@ -2579,14 +2531,15 @@ index 857651e..5773b50 100644
   * Turn and step counts with whole-session speed, opening the time and speed
   * dialog; Compact keeps only the speed reading.
   */
--export const ActivityPill = memo(function ActivityPill({ useChat, useProjection, usePerformanceUsage, t }: StatPillProps) {
-+export const ActivityPill = memo(function ActivityPill({ useChat, useProjection, usePerformanceUsage, t, huiCard }: StatPillProps) {
+-export const ActivityPill = memo(function ActivityPill({ useProjection, usePerformanceUsage, t }: StatPillProps) {
++export const ActivityPill = memo(function ActivityPill({ useProjection, usePerformanceUsage, t, huiCard }: StatPillProps) {
    const mode = usePerformanceUsage(value => value)
-   const stats = useSessionStats(useChat, useProjection)
+   const stats = useProjection('sessionStats')
+   if (stats === undefined || stats.steps === 0) return null
    const speed = stats.decodeMs > 0 ? decodeSpeed(stats, t) : null
    const icon = <IconGaugeOutlineRegular />
 +  if (huiCard) {
-+    return stats.steps === 0 ? null : <CardSection stat="activity" title={t('hui.session')}
++    return <CardSection stat="activity" title={t('hui.session')}
 +      total={t('stats.counts', { turns: stats.turns, steps: stats.steps })}
 +      rows={[
 +        speed === null ? null : [t('hui.speed'), speed],
@@ -2597,10 +2550,10 @@ index 857651e..5773b50 100644
 +        ],
 +      ]} />
 +  }
-   if (mode === 'compact') return speed === null ? null : <PlainPill stat="activity" icon={icon} {...reading(speed, null)} />
-   if (stats.steps === 0) return null
-   const counts = t('stats.counts', { turns: stats.turns, steps: stats.steps })
-@@ -294,7 +332,7 @@ export const ActivityPill = memo(function ActivityPill({ useChat, useProjection,
+   if (mode === 'compact') {
+     if (speed === null) return null
+     return <PlainPill stat="activity" icon={icon} {...reading(speed, null)} />
+@@ -216,7 +254,7 @@ export const ActivityPill = memo(function ActivityPill({ useProjection, usePerfo
  })
  
  /** Whole-log token total and cache hit; Compact keeps only the cache hit. */
@@ -2609,7 +2562,7 @@ index 857651e..5773b50 100644
    const mode = usePerformanceUsage(value => value)
    const usage = useProjection('tokenUsage')
    // Gated on actual token activity: a session whose steps all settled without
-@@ -303,6 +341,20 @@ export const UsagePill = memo(function UsagePill({ useProjection, usePerformance
+@@ -225,6 +263,20 @@ export const UsagePill = memo(function UsagePill({ useProjection, usePerformance
    const cacheHit = cacheHitPercent(usage)
    const cacheHitText = cacheHit !== null ? t('stats.cacheHit', { percent: cacheHit }) : null
    const icon = <IconDatabaseOutlineRegular />
@@ -2669,10 +2622,10 @@ index 3c601ef..1af0315 100644
        : t('message.turnProcess.worked')
    return (
 diff --git a/src/client/chat/TurnTailNodeView.tsx b/src/client/chat/TurnTailNodeView.tsx
-index 54d84df..d6f6b31 100644
+index c7955fa..7555ee6 100644
 --- a/src/client/chat/TurnTailNodeView.tsx
 +++ b/src/client/chat/TurnTailNodeView.tsx
-@@ -1,10 +1,10 @@
+@@ -1,28 +1,16 @@
 -import { memo, useCallback } from 'react'
 +import { memo, useCallback, useMemo } from 'react'
  import type { InjectFace, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -2681,29 +2634,36 @@ index 54d84df..d6f6b31 100644
  import { TurnUsagePanel } from './TurnUsagePanel.tsx'
 -import { assistantText } from './turn-assistant.ts'
 -import { hasAssistantReplyContent } from '../contract/assistant-content.ts'
+-import type { ChatNode } from '../contract/chat-nodes.ts'
+-import type { ChatSnapshot } from '../contract/snapshot.ts'
 +import { exchangeOf, exchangeText, sameExchange, sumUsage } from './exchange.ts'
 +import { turnTriggerDetails } from './turn-trigger.ts'
- import type { ChatNode } from '../contract/chat-nodes.ts'
- import type { ChatSnapshot } from '../contract/snapshot.ts'
  import css from './TurnTailNodeView.module.css'
-@@ -18,7 +18,9 @@ function lastContent(snapshot: ChatSnapshot, turn: number, skipWarning: boolean)
-   for (let index = keys.length - 1; index >= 0; index--) {
-     const node = snapshot.nodes.get(keys[index] as string) as ChatNode | undefined
-     if (node === undefined || node.kind === 'turn-tail' || node.kind === 'turn-process'
--      || (skipWarning && node.kind === 'turn-max-tokens')) continue
-+      || (skipWarning && node.kind === 'turn-max-tokens')
-+      // hookah-harness (spec 0043 row 1): the line of a turn that was stopped keeps its reply the last.
-+      || (node.kind === 'turn-error' && (node.data.code === 'STOPPED' || node.data.code === 'RESTARTED'))) continue
-     return node
-   }
-   return undefined
-@@ -33,14 +35,24 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
+ 
+ type TurnTailNodeViewProps = ChatNodeViewProps<'turn-tail'>
+   & PropsRenderSlots<'conversation.chat.turnTail' | 'conversation.chat.assistant-actions'>
+   & InjectFace<PerformanceUsageInjected>
+ 
+-function lastContent(snapshot: ChatSnapshot, turn: number): ChatNode | undefined {
+-  const keys = snapshot.locations.getTurn(turn)
+-  for (let index = keys.length - 1; index >= 0; index--) {
+-    const node = snapshot.nodes.get(keys[index] as string) as ChatNode | undefined
+-    if (node === undefined || node.kind === 'turn-tail' || node.kind === 'turn-process') continue
+-    return node
+-  }
+-  return undefined
+-}
+-
+ /** Turn-local actions and feature tail over the Location index, independent of Assistant placement. */
+ export const TurnTailNodeView = memo(function TurnTailNodeView({
+   node, openFile, forkAt, renderSlot, t, useAccess, useChat, usePerformanceUsage,
+@@ -30,14 +18,24 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
+   const detailed = usePerformanceUsage(mode => mode) === 'detailed'
+   const forkAllowed = useAccess('session/fork')
    const data = node.data
-   const hasLaterChatNode = useChat(snapshot =>
-     (lastContent(snapshot, data.turn, true)?.anchorSeq ?? -1) > (data.closing?.finalNode.seq ?? data.seq))
 -  const endsWithResponse = useChat((snapshot) => {
 -    if (snapshot.timeline.turnOrder.at(-1) !== data.turn) return false
--    const last = lastContent(snapshot, data.turn, false)
+-    const last = lastContent(snapshot, data.turn)
 -    const block = last?.kind === 'assistant-step' ? last.data.blocks.findLast(candidate =>
 -      (candidate.kind !== 'text' && candidate.kind !== 'reasoning') || candidate.text.trim() !== '') : undefined
 -    return block !== undefined && hasAssistantReplyContent([block])
@@ -2729,7 +2689,7 @@ index 54d84df..d6f6b31 100644
    const turn = node.location.kind === 'turn' || node.location.kind === 'step'
      ? node.location.turn
      : undefined
-@@ -48,7 +60,7 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
+@@ -45,7 +43,7 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
    const closing = data.closing
    const owner: TurnTailOwnerProps = { turn, seq: closing?.finalNode.seq ?? data.seq, openFile }
    const tail = renderSlot('conversation.chat.turnTail', owner)
@@ -2738,7 +2698,7 @@ index 54d84df..d6f6b31 100644
    // Interruption-frozen partials carry no messageId, so they address no
    // durable message and contribute no per-message actions.
    const messageId = closing.finalNode.messageId
-@@ -59,11 +71,11 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
+@@ -56,11 +54,11 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
      <div
        className={css.root}
        data-turn-tail={data.turn}
@@ -2752,8 +2712,8 @@ index 54d84df..d6f6b31 100644
          time={closing.time}
          clock="end"
          // The branch action owns boundary resolution: it sends the real
-@@ -72,9 +84,9 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
-         branchUnavailable={data.branchUnavailable || hasLaterChatNode}
+@@ -69,9 +67,9 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
+         branchUnavailable={data.branchUnavailable}
          className={css.actions}
          extraActions={assistantActions}
 -        usageAction={detailed && data.tokenUsage !== undefined
@@ -3832,7 +3792,7 @@ index 0000000..4279afa
 +  return idle && last && !waits && !denied && !blocked
 +}
 diff --git a/src/client/chat/register-node-renderers.ts b/src/client/chat/register-node-renderers.ts
-index c499c10..861b58c 100644
+index ab91e37..8d92e92 100644
 --- a/src/client/chat/register-node-renderers.ts
 +++ b/src/client/chat/register-node-renderers.ts
 @@ -3,6 +3,7 @@ import { compactionRows } from './compaction-preview.ts'
@@ -3841,7 +3801,7 @@ index c499c10..861b58c 100644
  import { NS } from '../locale.ts'
 +import { nextSteps } from './next-step.ts'
  import { AssistantNodeView, type AssistantNodeInjected } from './AssistantNodeView.tsx'
- import { sessionFilePath } from '../file-path.ts'
+ import { sessionExecutionHost, sessionFilePath } from '../file-path.ts'
  import { CommandNodeView, ManualCompactionNodeView } from './CommandNodeView.tsx'
 @@ -26,6 +27,7 @@ export function registerChatNodeRenderers(
    performanceUsage: ObservableSnapshot<PerformanceUsageMode>,
@@ -3851,7 +3811,7 @@ index c499c10..861b58c 100644
    ctx.effect(() => ctx.slots.registerFactory({
      name: 'conversation.chat.reasoning.content',
      scope: 'root',
-@@ -81,9 +83,9 @@ export function registerChatNodeRenderers(
+@@ -82,9 +84,9 @@ export function registerChatNodeRenderers(
    ctx.slots.inject('conversation.chat.node', () => ctx.slots.register(
      { name: 'conversation.chat.node', key: 'model-retry', locale: NS }, RetryNodeView))
    ctx.slots.inject('conversation.chat.node', () => ctx.slots.register(
@@ -4542,10 +4502,10 @@ index 9b4512c..80f3fca 100644
    }))
    const follow = useScrollFollow(state.followingTail, FOLLOW_THRESHOLD + 1)
 diff --git a/src/client/chat/use-chat-scroll.ts b/src/client/chat/use-chat-scroll.ts
-index 113f0a3..374ea63 100644
+index 05793b4..8899348 100644
 --- a/src/client/chat/use-chat-scroll.ts
 +++ b/src/client/chat/use-chat-scroll.ts
-@@ -125,6 +125,8 @@ export function useChatScroll(input: ChatScrollInput): ChatScrollState {
+@@ -137,6 +137,8 @@ export function useChatScroll(input: ChatScrollInput): ChatScrollState {
          if (content.current.opened) navigation.requestHistoryCheck()
        },
        intent: () => { cancelPendingFollow(); reading.interruptFollow() },
@@ -4555,7 +4515,7 @@ index 113f0a3..374ea63 100644
          if (!content.current.opened) return
          navigation.requestHistoryCheck()
 diff --git a/src/client/chat/use-chat-viewport.ts b/src/client/chat/use-chat-viewport.ts
-index 1a9f404..2fefa28 100644
+index 4abb07a..9aefe54 100644
 --- a/src/client/chat/use-chat-viewport.ts
 +++ b/src/client/chat/use-chat-viewport.ts
 @@ -26,6 +26,8 @@ interface ViewportEvents {
@@ -4606,7 +4566,7 @@ index 1a9f404..2fefa28 100644
          this.reclaimBelow()
          this.invalidate()
          this.pruneHistoryScrolling()
-@@ -529,7 +534,7 @@ export class ChatViewport {
+@@ -526,7 +531,7 @@ export class ChatViewport {
      if (first < 0) return
      const anchors: ShrinkAnchor[] = []
      const add = (row: HTMLElement, rect: DOMRect): void => {
@@ -4615,7 +4575,7 @@ index 1a9f404..2fefa28 100644
      }
      add(rows[first] as HTMLElement, (rows[first] as HTMLElement).getBoundingClientRect())
      // When the first visible row closes, the reader's eyes are on the rows that follow it on screen.
-@@ -564,15 +569,15 @@ export class ChatViewport {
+@@ -561,15 +566,15 @@ export class ChatViewport {
    }
  
    /**
@@ -4639,7 +4599,7 @@ index 1a9f404..2fefa28 100644
      const closing = this.closing
      const elements = this.elements
      const reader = this.reader
-@@ -584,23 +589,21 @@ export class ChatViewport {
+@@ -581,23 +586,21 @@ export class ChatViewport {
      const content = scroller.scrollHeight - this.spacerHeight()
      // Growth in the same commit can outweigh the closed rows; nothing then shrank to compensate.
      if (content >= closing.content - 0.5) return
@@ -4676,7 +4636,7 @@ index 1a9f404..2fefa28 100644
    }
  
    /** Clear fold reservations after a display-mode change, allowing the scroll range to shrink. */
-@@ -1006,6 +1009,16 @@ export class ChatViewport {
+@@ -1003,6 +1006,16 @@ export class ChatViewport {
      return distance <= this.historyHeight * 2
    }
  
@@ -4693,7 +4653,7 @@ index 1a9f404..2fefa28 100644
    /**
     * Expose held input to history status copy.
     * @returns whether a touch or pointer remains down.
-@@ -1100,8 +1113,18 @@ export class ChatViewport {
+@@ -1097,8 +1110,18 @@ export class ChatViewport {
  
    private readonly onIntent = (event: Event): void => {
      if (event.type === 'keydown' || event.type === 'pointerdown') {
@@ -4715,7 +4675,7 @@ index 1a9f404..2fefa28 100644
      this.events?.intent?.()
      if (this.paging === null) return
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index 7e5593b..8204cfb 100644
+index b7e0421..931b9ca 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -355,6 +355,8 @@ export interface ChatViewInjected {
@@ -4746,10 +4706,10 @@ index 7e5593b..8204cfb 100644
      /** Ordered Chat rows and local echoes with viewport-bound visibility hooks. */
      'conversation.chat.flow': {
 diff --git a/src/client/contract/snapshot.ts b/src/client/contract/snapshot.ts
-index ea3c970..63b9737 100644
+index acd9be6..febad26 100644
 --- a/src/client/contract/snapshot.ts
 +++ b/src/client/contract/snapshot.ts
-@@ -96,6 +96,12 @@ export interface ChatTurnProcessPresentation {
+@@ -94,6 +94,12 @@ export interface ChatTurnProcessPresentation {
    readonly hasNonReplyProcess: boolean
    /** A visible input after process output prevents one disclosure from hiding its surrounding groups. */
    readonly hasInterleavedInput: boolean
@@ -4761,12 +4721,12 @@ index ea3c970..63b9737 100644
 +  readonly firstReplyAnchorSeq: number | null
  }
  
- /** Compatibility projection backing the composer stats pills (StatsPills.tsx) and the legacy top-level snapshot fields. */
+ /** Incremental Chat publication with immutable order and stable live keyed readers. */
 diff --git a/src/client/conversation-nodes/assistant.ts b/src/client/conversation-nodes/assistant.ts
-index 6afb0ef..603b37e 100644
+index e91345c..3d6f052 100644
 --- a/src/client/conversation-nodes/assistant.ts
 +++ b/src/client/conversation-nodes/assistant.ts
-@@ -361,7 +361,7 @@ export const assistantDefinition: ConversationNodeDefinition<AssistantState> = {
+@@ -324,7 +324,7 @@ export const assistantDefinition: ConversationNodeDefinition<AssistantState> = {
      const anchorSeq = (settled?.interrupted === true ? settled.seq : state.firstVisibleSeq ?? settled?.seq)
        ?? context.matches[0]?.event.seq ?? 0
      return chatNode(context, 'assistant-step', anchorSeq, data, {
@@ -4776,7 +4736,7 @@ index 6afb0ef..603b37e 100644
    },
  }
 diff --git a/src/client/conversation-nodes/command.ts b/src/client/conversation-nodes/command.ts
-index 17779f3..65bb1af 100644
+index 7363b92..25add74 100644
 --- a/src/client/conversation-nodes/command.ts
 +++ b/src/client/conversation-nodes/command.ts
 @@ -197,13 +197,13 @@ export const commandDefinition: ConversationNodeDefinition<CommandState> = {
@@ -4966,7 +4926,7 @@ index 0000000..282356c
 +  return ours && !chosen ? 'new-tab' : settings.value?.linkOpening
 +}
 diff --git a/src/client/locale.ts b/src/client/locale.ts
-index 4a67799..920212f 100644
+index bf50dc7..ffe53cb 100644
 --- a/src/client/locale.ts
 +++ b/src/client/locale.ts
 @@ -71,6 +71,7 @@ export const zh = {
@@ -5495,15 +5455,15 @@ index 4a67799..920212f 100644
    'duration.minuteUnit': 'm ',
    'duration.hourUnit': 'h ',
 @@ -1430,6 +1623,7 @@ export const ru = {
-   'message.trigger.explanation': 'Это уведомление вызвало такой ответ.',
+   'message.trigger.explanation': 'Это уведомление вызвало этот ответ.',
    'message.turnProcess.worked': 'Завершено',
-   'message.turnProcess.took': 'Завершено в ',
+   'message.turnProcess.took': 'Завершено за ',
 +  'message.turnProcess.workedFor': 'Время работы: ',
-   'message.turnProcess.failed': 'Не удалось',
+   'message.turnProcess.failed': 'Ошибка',
    'view.chat': 'Чат',
    'image.open': 'Посмотреть полное изображение',
 @@ -1449,16 +1643,34 @@ export const ru = {
-   'stats.dialog.toolTime': 'Время работы инструмента',
+   'stats.dialog.toolTime': 'Время работы инструментов',
    'stats.dialog.ttft': 'Среднее время до первого токена (TTFT)',
    'stats.dialog.speed': 'Токенов в секунду (TPS)',
 +  // hookah-harness (spec 0035 row 7)
@@ -5515,16 +5475,16 @@ index 4a67799..920212f 100644
 +  'hui.tokens': 'Токены',
    'chat.loadingHistory': 'Загрузка истории…',
    'chat.loadError': 'Не удалось загрузить историю: {message} ({code})',
-   'chat.loadOlder': 'Загрузить раньше',
+   'chat.loadOlder': 'Загрузить более ранние',
    'chat.loadingOlder': 'Загрузка истории',
    'chat.processingOlder': 'Обработка',
    'chat.retryOlder': 'Повторить загрузку',
 +  'chat.olderFailed': 'Более ранние сообщения не загрузились',
 +  'chat.olderAgain': 'Повторить',
-   'chat.historyStart': 'Начало разговора',
-   'chat.toBottom': 'Вернуться к низу',
-   'chat.deepDiving': 'Глубокое размышление',
-   'chat.deepDivingFor': 'Глубокое размышление в течение {duration} ···',
+   'chat.historyStart': 'Начало диалога',
+   'chat.toBottom': 'Вернуться вниз',
+   'chat.deepDiving': 'Глубокое погружение',
+   'chat.deepDivingFor': 'Глубокое погружение в течение {duration} ···',
 +  // hookah-harness (spec 0032 row 5): the running row.
 +  'chat.running.waiting': 'Ждёт ответа модели',
 +  'chat.running.writing': 'Пишет',
@@ -5540,11 +5500,11 @@ index 4a67799..920212f 100644
 @@ -1524,6 +1736,8 @@ export const ru = {
    'message.inheritedHistory': 'Выше — унаследованная история',
    'message.compaction.running': 'Сжатие контекста…',
-   'message.compaction.completed': 'Сжатые элементы истории {items} (токены ~{tokens})',
+   'message.compaction.completed': 'Сжато элементов истории: {items} (токенов: ~{tokens})',
 +  'message.compaction.counts': 'элементов: {items}, токенов: ~{tokens}',
 +  'message.compaction.failed': 'Контекст не сжат',
    'message.compaction.open': 'Открыть сводку сжатия на боковой панели',
-   'message.compaction.notFound': 'Сводка недоступна: сервис недоступен либо запись отсутствует, пуста или недействительна.',
+   'message.compaction.notFound': 'Сводка недоступна: сервис предпросмотра недоступен либо запись сводки отсутствует, пуста или недействительна.',
    'message.compaction.readFailed': 'Не удалось прочитать сводку',
 @@ -1541,6 +1755,8 @@ export const ru = {
    'message.turnProcess.thoughtForAWhile': 'Размышлял некоторое время',
@@ -5552,22 +5512,22 @@ index 4a67799..920212f 100644
    'message.stopped': 'Остановлено',
 +  'message.stopped.restarted': 'dsh был перезапущен',
 +  'message.stopped.crashed': 'dsh неожиданно завершился',
-   'message.branch': 'Перейти к новому разговору',
-   'message.branchUnavailable': 'Доступно только в последнем сообщении о завершенном ходу.',
-   'message.retry.active': 'Повторный запрос модели',
+   'message.branch': 'Ответвить в новый диалог',
+   'message.branchUnavailable': 'Доступно только для последнего сообщения завершенного хода',
+   'message.retry.active': 'Повтор запроса к модели',
 @@ -1563,6 +1779,9 @@ export const ru = {
    'message.turnError': 'Этот ход завершился ошибкой',
-   'message.maxTokens': 'Достигнут предел выходных токенов',
-   'message.maxTokens.hint': 'Ответ был прерван; более ранний вывод сохраняется в разговоре. Отправьте «продолжить», чтобы модель возобновила работу.',
+   'message.maxTokens': 'Достигнут лимит выходных токенов',
+   'message.maxTokens.hint': 'Ответ был прерван; более ранний вывод сохраняется в диалоге. Отправьте «продолжай», чтобы модель возобновила работу.',
 +  'message.maxTokens.cut': 'Ответ обрезан.',
 +  'message.maxTokens.continue': 'Продолжить',
 +  'message.turnError.again': 'Повторить',
    'message.tokensPerSecond': '{tps} ток/с',
    'message.turnUsage.title': 'Использование ресурсов за ход',
-   'message.turnUsage.consumed': 'Использование {total}',
+   'message.turnUsage.consumed': 'Использовано {total}',
 @@ -1574,6 +1793,12 @@ export const ru = {
-   'message.turnUsage.output': 'Выход',
-   'message.turnUsage.reasoning': ' (рассуждение {tokens})',
+   'message.turnUsage.output': 'Вывод',
+   'message.turnUsage.reasoning': ' ({tokens} на рассуждения)',
    'message.turnUsage.count': '{count} ток',
 +  // hookah-harness (spec 0018 row 5): the exchange's usage panel.
 +  'message.exchangeUsage.title': 'Расход за обмен',
@@ -5575,9 +5535,9 @@ index 4a67799..920212f 100644
 +  'message.exchangeUsage.turn': 'Ход {n}',
 +  'message.showMore': 'Развернуть',
 +  'message.showLess': 'Свернуть',
-   'duration.secondUnit': 'с',
-   'duration.minuteUnit': 'м ',
-   'duration.hourUnit': 'ч ',
+   'duration.secondUnit': ' с',
+   'duration.minuteUnit': ' мин ',
+   'duration.hourUnit': ' ч ',
 @@ -1656,6 +1881,7 @@ export const pt = {
    'message.trigger.explanation': 'Esta notificação desencadeou esta resposta.',
    'message.turnProcess.worked': 'Concluído',

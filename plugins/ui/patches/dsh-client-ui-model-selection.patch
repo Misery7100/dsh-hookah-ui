@@ -1,8 +1,8 @@
 diff --git a/src/client/ModelSelect.module.css b/src/client/ModelSelect.module.css
-index 5f31baa..b7c6f78 100644
+index 6c93471..bc0d590 100644
 --- a/src/client/ModelSelect.module.css
 +++ b/src/client/ModelSelect.module.css
-@@ -392,3 +392,71 @@
+@@ -420,3 +420,71 @@
    height: 12px;
    color: var(--dsw-alias-label-tertiary);
  }
@@ -75,30 +75,18 @@ index 5f31baa..b7c6f78 100644
 +  color: var(--dsw-alias-label-primary);
 +}
 diff --git a/src/client/ModelSelect.tsx b/src/client/ModelSelect.tsx
-index 3cb84c2..4d5ccb0 100644
+index 520c8d9..833fd47 100644
 --- a/src/client/ModelSelect.tsx
 +++ b/src/client/ModelSelect.tsx
-@@ -23,9 +23,8 @@
-  * client-owned vocabulary. A rejected selection announces through the shared
-  * transient Toast anchored to the composer card; the in-menu strip with
-  * Retry remains the catalog-load surface. While the directory's pending
-- * selection is unsettled, the trigger shows a spinner in place of its
-- * chevron, and each row whose value that selection carries shows one in place
-- * of its check mark.
-+ * selection is unsettled, each row whose value that selection carries shows
-+ * a spinner in place of its check mark.
-  */
- import { MenuGroup, MenuSurface, observeStickyMenuGroups } from '@deepseek-ai/dsh-client-ui-primitives/client'
- import {
-@@ -45,6 +44,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
+@@ -23,6 +23,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
  import type { ModelLabelOwner, ModelMenuControls, ModelMenuPaneRef, ModelSelectInjected } from './slots.ts'
  import css from './ModelSelect.module.css'
  import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
 +import { offeredEfforts } from './efforts.ts'
- import { orderModelProviders } from './provider-order.ts'
+ import { pickerGroups } from './provider-order.ts'
  
  /** Which pane the dropdown shows: the root menu, one drilled-in list, or a plugin-owned detail pane. */
-@@ -61,10 +61,6 @@ const ROOT_PANE: Pane = { kind: 'root' }
+@@ -39,10 +40,6 @@ const ROOT_PANE: Pane = { kind: 'root' }
  const MODEL_PANE: DrilledPane = { kind: 'model' }
  const EFFORT_PANE: DrilledPane = { kind: 'effort' }
  
@@ -109,20 +97,21 @@ index 3cb84c2..4d5ccb0 100644
  /** One dynamic effort row; undefined means preserve the provider default. */
  interface EffortChoice {
    key: string
-@@ -79,8 +75,8 @@ interface EffortChoice {
+@@ -56,9 +53,9 @@ interface EffortChoice {
   * @returns the trigger and, while open, the two-level menu.
   */
  export function ModelSelect(
--  { locked, available, directory, load, select, resolveText, t, renderSlot, useMobile, useDocumentPortal }:
--  ModelSelectInjected & Pick<PropsRuntime<'conversation.input.model'>, 'locked' | 'useMobile' | 'useDocumentPortal'> & PropsLocale<'model'>
-+  { locked, available, directory, load, select, resolveText, t, renderSlot, useMobile, useMediaQuery, useDocumentPortal }:
-+  ModelSelectInjected & Pick<PropsRuntime<'conversation.input.model'>, 'locked' | 'useMobile' | 'useMediaQuery' | 'useDocumentPortal'> & PropsLocale<'model'>
-     & Omit<PropsRenderSlots<'conversation.input.model.label' | 'conversation.input.model.options' | 'conversation.input.model.pane'>, 'SessionProvider'>,
+-  { locked, available, directory, load, select, resolveText, t, renderSlot, useProjection, useMobile, useDocumentPortal }:
++  { locked, available, directory, load, select, resolveText, t, renderSlot, useProjection, useMobile, useMediaQuery, useDocumentPortal }:
+   ModelSelectInjected & PropsLocale<'model'>
+-    & Pick<PropsRuntime<'conversation.input.model'>, 'locked' | 'useProjection' | 'useMobile' | 'useDocumentPortal'>
++    & Pick<PropsRuntime<'conversation.input.model'>, 'locked' | 'useProjection' | 'useMobile' | 'useMediaQuery' | 'useDocumentPortal'>
+     & Omit<PropsRenderSlots<'conversation.input.model.label' | 'conversation.input.model.teamIcon' | 'conversation.input.model.options' | 'conversation.input.model.pane'>, 'SessionProvider'>,
  ) {
    const state = useSyncExternalStore(
-@@ -88,9 +84,13 @@ export function ModelSelect(
-     () => directory.getSnapshot(),
+@@ -67,9 +64,13 @@ export function ModelSelect(
    )
+   const teamEnabled = useProjection('agentTeam', team => team?.enabled === true)
    const mobile = useMobile()
 +  const phone = useMediaQuery('(width < 480px)')
    const Portal = useDocumentPortal()
@@ -134,12 +123,12 @@ index 3cb84c2..4d5ccb0 100644
    const [query, setQuery] = useState('')
    const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null)
    const [selectionFocus, setSelectionFocus] = useState(false)
-@@ -158,12 +158,10 @@ export function ModelSelect(
+@@ -122,12 +123,10 @@ export function ModelSelect(
        : effectiveEffort === undefined
          ? t('effort.providerDefault')
          : reasoning.efforts.find(level => level.id === effectiveEffort)?.name ?? effectiveEffort
--  const hidesOff = currentChoice !== undefined && OFF_HIDDEN_PROVIDERS.has(currentChoice.selection.provider)
-+  const provider = currentChoice?.selection.provider
+-  const hidesOff = currentChoice !== undefined && OFF_HIDDEN_PROVIDERS.has(currentChoice.group.id)
++  const provider = currentChoice?.group.id
    const effortChoices = useMemo<readonly EffortChoice[]>(() => {
      if (reasoning === undefined) return []
 -    const offered = hidesOff
@@ -149,7 +138,7 @@ index 3cb84c2..4d5ccb0 100644
      return [
        ...reasoning.defaultEffort === undefined
          ? [{ key: 'provider-default', effort: undefined, label: t('effort.providerDefault') }]
-@@ -174,7 +172,7 @@ export function ModelSelect(
+@@ -138,7 +137,7 @@ export function ModelSelect(
          label: effort.name,
        })),
      ]
@@ -158,7 +147,7 @@ index 3cb84c2..4d5ccb0 100644
    const { pending } = state
    const busy = pending !== null
  
-@@ -251,10 +249,10 @@ export function ModelSelect(
+@@ -215,10 +214,10 @@ export function ModelSelect(
    }, [available, open, pane, filteredGroups])
  
    useLayoutEffect(() => {
@@ -171,7 +160,7 @@ index 3cb84c2..4d5ccb0 100644
  
    const changeQuery = useCallback((next: string): void => {
      setQuery(next)
-@@ -273,7 +271,8 @@ export function ModelSelect(
+@@ -237,7 +236,8 @@ export function ModelSelect(
      setQuery('')
      setHighlightedIndex(null)
      if (currentChoice === undefined) paneFocus.current = 'drill'
@@ -181,7 +170,7 @@ index 3cb84c2..4d5ccb0 100644
      setOpen(true)
      reload()
    }
-@@ -313,7 +312,7 @@ export function ModelSelect(
+@@ -277,7 +277,7 @@ export function ModelSelect(
  
    const moveFocus = (offset: number): void => {
      const items = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>(
@@ -190,7 +179,7 @@ index 3cb84c2..4d5ccb0 100644
      ) ?? [])
      if (items.length === 0) return
      const active = items.findIndex(item => item === document.activeElement)
-@@ -341,7 +340,7 @@ export function ModelSelect(
+@@ -305,7 +305,7 @@ export function ModelSelect(
        close(true)
        return
      }
@@ -199,7 +188,7 @@ index 3cb84c2..4d5ccb0 100644
        event.preventDefault()
        if (!busy && visibleModels.length > 0) {
          const direction = event.key === 'ArrowDown' ? 1 : -1
-@@ -351,7 +350,7 @@ export function ModelSelect(
+@@ -315,7 +315,7 @@ export function ModelSelect(
        return
      }
      // The search field is the model pane's only text input.
@@ -208,7 +197,7 @@ index 3cb84c2..4d5ccb0 100644
        && (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey))) {
        if (event.key === 'Tab' && visibleModels.length === 0) return
        event.preventDefault()
-@@ -385,7 +384,7 @@ export function ModelSelect(
+@@ -349,7 +349,7 @@ export function ModelSelect(
        }
        if (focused !== triggerRef.current) return
        event.preventDefault()
@@ -217,10 +206,10 @@ index 3cb84c2..4d5ccb0 100644
          setHighlightedIndex(null)
          searchRef.current?.focus()
          return
-@@ -540,9 +539,8 @@ export function ModelSelect(
-           {currentChoice === undefined ? modelLabel : renderModelLabel(currentChoice.group.provider, currentChoice.model, 'trigger', true)}
+@@ -510,9 +510,8 @@ export function ModelSelect(
          </span>
-         {effortLabel !== undefined && <span className={css.triggerEffort}>{effortLabel}</span>}
+         {showTeam && <span className={css.teamIcon}>{renderSlot('conversation.input.model.teamIcon', { size: 14 })}</span>}
+         {effortLabel !== undefined && <span className={css.triggerCaption}>{effortLabel}</span>}
 -        {busy
 -          ? <StateDot state="ongoing" />
 -          : <IconChevronDownOutlineRegular className={clsx(css.chevron, open && css.chevronOpen)} />}
@@ -229,7 +218,7 @@ index 3cb84c2..4d5ccb0 100644
        </button>
  
        {/* Portaled to the application document's body so the sidebar and
-@@ -557,11 +555,11 @@ export function ModelSelect(
+@@ -527,11 +526,11 @@ export function ModelSelect(
            className={clsx(css.menu, (pane.kind === 'root' || pane.kind === 'detail') && css.settingsMenu)}
            style={anchorStyle}
            // A detail pane holds plugin controls and prose, not menu items.
@@ -243,7 +232,7 @@ index 3cb84c2..4d5ccb0 100644
              <>
                <button ref={itemRef()} type="button" role="menuitem" className={css.cell} onClick={() => { drill(MODEL_PANE) }}>
                  <span className={css.cellLabel}>{t('menu.model')}</span>
-@@ -577,11 +575,11 @@ export function ModelSelect(
+@@ -547,11 +546,11 @@ export function ModelSelect(
                    <IconChevronRightOutlineRegular className={css.cellChevron} />
                  </button>
                )}
@@ -257,7 +246,7 @@ index 3cb84c2..4d5ccb0 100644
              <>
                {showSearch && <div className={css.searchRow}>
                  <Input
-@@ -684,6 +682,22 @@ export function ModelSelect(
+@@ -654,6 +653,22 @@ export function ModelSelect(
              </>
            )}
  
@@ -307,41 +296,41 @@ index 0000000..387a2c9
 +    : reasoning.efforts
 +}
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 3918baa..d11eb65 100644
+index 702fe66..bc4ceaa 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
-@@ -9,6 +9,7 @@
-  * inline error) without forking the state. Continuable subagents use the same entries with their own Session id.
+@@ -4,6 +4,7 @@
+  * @see [Understand the implementation](../../README.md#understand-the-implementation)
   */
  // Type-only: the carrier types, the forwarded Host-event face and the ctx.remote merge.
 +import { createElement } from 'react'
  import type { ModelSelection } from '@deepseek-ai/dsh-api-session-controller/types'
  import type {} from '@deepseek-ai/dsh-api-session-controller/client'
  import type { SessionId } from '@deepseek-ai/dsh-session/types'
-@@ -27,6 +28,7 @@ import { ModelDirectoryResolver } from './service.ts'
+@@ -22,6 +23,7 @@ import { ModelDirectoryResolver } from './service.ts'
  import type { ModelSelectInjected } from './slots.ts'
  import { ModelSelect } from './ModelSelect.tsx'
  import { en, ja, es, fr, de, ru, pt, zh, type ModelKey } from './locales.ts'
 +import { offeredEfforts } from './efforts.ts'
- import { orderModelProviders } from './provider-order.ts'
+ import { pickerGroups } from './provider-order.ts'
  
  export { ModelDirectory } from './directory.ts'
-@@ -52,11 +54,13 @@ function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>): Sel
+@@ -47,11 +49,13 @@ function rowId(providerId: string, modelId: string): string {
+ function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>): SelectOption[] {
    const rows: SelectOption[] = []
-   for (const group of orderModelProviders(directory.groups)) {
-     const name = group.id === 'deepseek-account' ? t('provider.account') : group.name
+   for (const group of pickerGroups(directory.groups, t('provider.account'))) {
 +    // hookah-harness (spec 0161): the heading says which provider it is, as the model menu's rows do; the popup only draws it.
-+    const heading = createElement('span', { 'data-provider-id': group.id }, name) as unknown as string
++    const heading = createElement('span', { 'data-provider-id': group.id }, group.name) as unknown as string
      for (const model of group.models) {
        rows.push({
          id: rowId(group.id, model.id),
          label: model.name,
--        group: { name: group.id, label: name },
+-        group: { name: group.id, label: group.name },
 +        group: { name: group.id, label: heading },
          ...(directory.current !== null
            && directory.current.provider === group.id
            && directory.current.model === model.id
-@@ -99,6 +103,25 @@ function selectionOf(state: ModelDirectoryState, id: string): ModelSelection | u
+@@ -94,6 +98,25 @@ function selectionOf(state: ModelDirectoryState, id: string): ModelSelection | u
    return undefined
  }
  
@@ -367,7 +356,7 @@ index 3918baa..d11eb65 100644
  /** Dictionary namespace owned by this plugin. */
  const NS = 'model'
  
-@@ -165,6 +188,31 @@ export function apply(ctx: ClientContext): void {
+@@ -160,6 +183,31 @@ export function apply(ctx: ClientContext): void {
          },
        },
      }), 'ui-model-selection: /model contribution')
@@ -400,7 +389,7 @@ index 3918baa..d11eb65 100644
  
    // Entry 2: the composer's named model seat over the SAME directory.
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index cb2749f..1473604 100644
+index 71ec819..a79b792 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
 @@ -13,6 +13,7 @@ export const zh = {
@@ -411,7 +400,7 @@ index cb2749f..1473604 100644
    'option.loadError': '目录加载失败：{message}',
    'trigger.fallback': '请选择模型',
    'trigger.loading': '正在加载模型…',
-@@ -43,6 +44,7 @@ export const en = {
+@@ -44,6 +45,7 @@ export const en = {
    'provider.account': 'DeepSeek Account',
    'command.label': 'Model',
    'command.description': 'Select the model for this conversation',
@@ -419,7 +408,7 @@ index cb2749f..1473604 100644
    'option.loadError': 'Catalog failed to load: {message}',
    'trigger.fallback': 'Select model',
    'trigger.loading': 'Loading models…',
-@@ -70,6 +72,7 @@ export const ja = {
+@@ -72,6 +74,7 @@ export const ja = {
    'provider.account': 'DeepSeek アカウント',
    'command.label': 'モデル',
    'command.description': 'この会話で使用するモデルを選択',
@@ -427,7 +416,7 @@ index cb2749f..1473604 100644
    'option.loadError': 'カタログの読み込みに失敗しました: {message}',
    'trigger.fallback': 'モデルを選択',
    'trigger.loading': 'モデルを読み込み中…',
-@@ -97,6 +100,7 @@ export const es = {
+@@ -100,6 +103,7 @@ export const es = {
    'provider.account': 'Cuenta DeepSeek',
    'command.label': 'modelo',
    'command.description': 'Selecciona el modelo para esta conversación',
@@ -435,7 +424,7 @@ index cb2749f..1473604 100644
    'option.loadError': 'No se pudo cargar el catálogo: {message}',
    'trigger.fallback': 'Seleccionar modelo',
    'trigger.loading': 'Cargando modelos…',
-@@ -124,6 +128,7 @@ export const fr = {
+@@ -128,6 +132,7 @@ export const fr = {
    'provider.account': 'Compte DeepSeek',
    'command.label': 'Modèle',
    'command.description': 'Sélectionnez le modèle pour cette conversation',
@@ -443,7 +432,7 @@ index cb2749f..1473604 100644
    'option.loadError': 'Échec du chargement du catalogue : {message}',
    'trigger.fallback': 'Sélectionnez le modèle',
    'trigger.loading': 'Chargement des modèles…',
-@@ -151,6 +156,7 @@ export const de = {
+@@ -156,6 +161,7 @@ export const de = {
    'provider.account': 'DeepSeek-Konto',
    'command.label': 'Modell',
    'command.description': 'Wählen Sie das Modell für dieses Gespräch aus',
@@ -451,15 +440,15 @@ index cb2749f..1473604 100644
    'option.loadError': 'Katalog konnte nicht geladen werden: {message}',
    'trigger.fallback': 'Modell auswählen',
    'trigger.loading': 'Modelle werden geladen…',
-@@ -178,6 +184,7 @@ export const ru = {
-   'provider.account': 'DeepSeek Аккаунт',
+@@ -184,6 +190,7 @@ export const ru = {
+   'provider.account': 'Аккаунт DeepSeek',
    'command.label': 'Модель',
-   'command.description': 'Выберите модель для этого разговора',
-+  'command.effort': 'Выбрать усилие рассуждения для этого разговора',
-   'option.loadError': 'Не удалось загрузить каталог: {message}.',
+   'command.description': 'Выбрать модель для этого диалога',
++  'command.effort': 'Выбрать усилие рассуждения для этого диалога',
+   'option.loadError': 'Не удалось загрузить каталог: {message}',
    'trigger.fallback': 'Выберите модель',
    'trigger.loading': 'Загрузка моделей…',
-@@ -205,6 +212,7 @@ export const pt = {
+@@ -212,6 +219,7 @@ export const pt = {
    'provider.account': 'DeepSeek Conta',
    'command.label': 'Modelo',
    'command.description': 'Selecione o modelo para esta conversa',

@@ -31,7 +31,8 @@ for (const pkg of readdirSync('plugins/ui/forks')) {
     let entry
     vm.runInNewContext(readFileSync(`plugins/ui/forks/${pkg}/lib/client.js`, 'utf8'), { crypto: globalThis.crypto, window: { __ModuleLoader__: { load: e => { entry = e } } } })
     assert.equal(entry.id, manifest.name)
-    assert.ok(Object.values(entry.meta().stylesheets)[0].text().length > 0)
+    // What the menus' keys do has no look of its own.
+    if (pkg !== 'dsh-client-input-trigger') assert.ok(Object.values(entry.meta().stylesheets)[0].text().length > 0)
     // Every shared module answers with a permissive stub: the copy's module body runs and exports the plugin face.
     const stub = new Proxy(function () {}, { get: (_, key) => key === Symbol.toPrimitive ? () => '' : key === '__esModule' ? false : stub, apply: () => stub, construct: () => stub })
     const mod = entry.factory(() => stub)

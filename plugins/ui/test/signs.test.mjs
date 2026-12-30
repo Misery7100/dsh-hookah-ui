@@ -37,7 +37,7 @@ const button = ({ subagents = [], there = true, pinned = false, ...over } = {}) 
     useDockable: f => f(new Map(there ? [['s', true]] : [])), useVisibility: f => f({ pinned, overlay: null }),
     useIsland: f => f(new Map([['s', [{ id: 'subagents', title: 'Subagents', count: subagents.filter(({ status }) => status === 'running' || status === 'attention').length }]]])),
     useActivityItems: f => f(new Map([['s', new Map([['subagents', subagents]])]])),
-    useBlank: f => f(new Set()), useChat: f => f({ legacy: { runningCalls: [] } }), useSession: f => f({ openState: 'open' }), ...over,
+    useBlank: f => f(new Set()), useChat: f => f({ nodes: { values: () => [] } }), useSession: f => f({ openState: 'open' }), ...over,
   })
   const { props } = walk(tree).find(x => x?.type === 'button')
   return { hint: tree.props.label, sign: props['data-hui-work'], off: props['aria-disabled'], icons: walk(tree).filter(x => x?.type === 'list').length, press: () => { props.onClick(); return did } }

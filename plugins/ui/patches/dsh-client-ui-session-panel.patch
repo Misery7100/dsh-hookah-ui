@@ -76,25 +76,16 @@ index 0d74952..f4d5736 100644
    }
  }
 diff --git a/src/client/ActivitySection.tsx b/src/client/ActivitySection.tsx
-index c8149dc..8686342 100644
+index 32e307c..7e498aa 100644
 --- a/src/client/ActivitySection.tsx
 +++ b/src/client/ActivitySection.tsx
-@@ -1,36 +1,33 @@
+@@ -1,28 +1,27 @@
  /**
-  * Standard Session panel renderer for `sessionPanelActivities` sections: displays
-  * active work (`attention` → `running` → `waiting`) followed by settled work
-- * (`done`, `failed`, `canceled`, `inactive`) in one unified list. When folding
-- * is active and hiding rows past up to four active items hides at least two
-- * rows (preserving the `> 5` active threshold while avoiding one-row folds),
-- * shows up to four active rows and holds the rest behind a compact fold toggle.
-+ * (`done`, `failed`, `canceled`, `inactive`) in one unified list. Settled rows
-+ * are held behind a compact fold toggle, and with folding active the active rows
-+ * past the fourth too, if there are at least two (hookah-harness, `fold.ts`).
-  * Computes elapsed/relative times automatically from numeric `time` timestamps
-  * (or renders literal string labels directly), owns
-  * the hover-revealed two-press stop confirmation, and dispatches custom status
-  * overrides, hover-card bodies, expanded drawers, and row-end controls through
-  * keyed slots.
+- * Orders active work ahead of settled rows. Fold only when at least two rows would be hidden. The panel
++ * Orders active work ahead of settled rows. Fold only when at least two rows would be hidden, and of the
++ * settled ones none is behind the fold alone (hookah-harness, `fold.ts`). The panel
+  * owns stop confirmation while keyed slots provide activity-specific details and actions.
+  * @see [Session activities and the Session island](../../README.md#session-activities-and-the-session-island)
   */
 -import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 +import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
@@ -125,7 +116,7 @@ index c8149dc..8686342 100644
  /** How long an armed stop waits on non-hover/touch screens before disarming. */
  const STOP_ARM_TOUCH_MS = 4_000
  
-@@ -57,7 +54,7 @@ const ACTIVE_TIER: Record<SessionPanelActivityItemStatus, number> = {
+@@ -49,7 +48,7 @@ const ACTIVE_TIER: Record<SessionPanelActivityItemStatus, number> = {
    inactive: 3,
  }
  
@@ -134,7 +125,7 @@ index c8149dc..8686342 100644
    running: 'activity.status.running',
    attention: 'activity.status.attention',
    waiting: 'activity.status.waiting',
-@@ -104,16 +101,17 @@ function compareActive(left: SessionPanelActivityItem, right: SessionPanelActivi
+@@ -96,16 +95,17 @@ function compareActive(left: SessionPanelActivityItem, right: SessionPanelActivi
   * Partition activity items into active (`attention`, `running`, `waiting`) and
   * settled (`done`, `failed`, `canceled`, `inactive`) groups in standard order.
   * @param items - activity items reported by one activity.
@@ -154,7 +145,7 @@ index c8149dc..8686342 100644
      else settled.push(item)
    }
    ongoing.sort(compareActive)
-@@ -148,7 +146,7 @@ export function selectAutoCollapsedSections(
+@@ -140,7 +140,7 @@ export function selectAutoCollapsedSections(
    for (let index = 0; index < sections.length; index += 1) {
      const section = sections[index] as { readonly id: string; readonly items: readonly SessionPanelActivityItem[] }
      visible += section.items.length
@@ -163,7 +154,7 @@ index c8149dc..8686342 100644
      const defaultShown = Math.min(ongoing.length, FOLD_LIMIT)
      const hiddenCount = section.items.length - defaultShown
      if (hiddenCount < MIN_FOLD_HIDDEN) continue
-@@ -260,6 +258,7 @@ function stopClassNameOf(state: StopState): string {
+@@ -252,6 +252,7 @@ function stopClassNameOf(state: StopState): string {
  }
  
  function buildHoverDetails(
@@ -171,7 +162,7 @@ index c8149dc..8686342 100644
    item: SessionPanelActivityItem,
    statusIcon: ReactNode,
    statusLabel: string,
-@@ -268,24 +267,47 @@ function buildHoverDetails(
+@@ -260,24 +261,47 @@ function buildHoverDetails(
  ): PanelDetailsRenderProps {
    const details = item.details
    const facts: PanelDetailsFact[] = []
@@ -227,7 +218,7 @@ index c8149dc..8686342 100644
  /** Props of one rendered activity item row. */
  interface ActivityItemRowProps {
    readonly activityId: string
-@@ -316,7 +338,7 @@ function ActivityItemRow({
+@@ -308,7 +332,7 @@ function ActivityItemRow({
    const trailingTime = stopping ? t('activity.stop.stopping') : rowTime
    const statusLabel = stopping
      ? t('activity.stop.stopping')
@@ -236,7 +227,7 @@ index c8149dc..8686342 100644
    const action = item.action
    const isExpand = action?.kind === 'expand'
    const isGoto = action?.kind === 'goto'
-@@ -343,7 +365,7 @@ function ActivityItemRow({
+@@ -335,7 +359,7 @@ function ActivityItemRow({
      ? renderSlot(
        'conversation.session.panel.activity.item.status',
        { itemId: item.id, status: item.status },
@@ -245,7 +236,7 @@ index c8149dc..8686342 100644
      )
      : (
        <img
-@@ -393,10 +415,11 @@ function ActivityItemRow({
+@@ -385,10 +409,11 @@ function ActivityItemRow({
    }
  
    // An activity's own row-end controls take the goto arrow's place: pressing the row already navigates.
@@ -258,7 +249,7 @@ index c8149dc..8686342 100644
        </span>
      )
      : undefined
-@@ -459,12 +482,15 @@ function ActivityItemRow({
+@@ -451,12 +476,15 @@ function ActivityItemRow({
      </div>
    )
  
@@ -276,7 +267,7 @@ index c8149dc..8686342 100644
  
    return (
      <li className={css.item} data-activity-item={item.id}>
-@@ -474,7 +500,7 @@ function ActivityItemRow({
+@@ -466,7 +494,7 @@ function ActivityItemRow({
          gap={16}
          surface="theme"
          disabled={expanded || onActions || (onStopButton && stop !== undefined)}
@@ -285,7 +276,7 @@ index c8149dc..8686342 100644
          anchor={rowLine}
        />
        {isExpand && expanded && (
-@@ -518,9 +544,7 @@ export interface ActivitySectionProps {
+@@ -510,9 +538,7 @@ export interface ActivitySectionProps {
  /**
   * Render one activity section as a single ordered list (active items
   * `attention` → `running` → `waiting`, followed by settled items newest-first).
@@ -296,7 +287,7 @@ index c8149dc..8686342 100644
   * @param props - activity identity, items, overlay callback, fold controls, slot renderer, context-menu hook, and copy.
   * @returns the activity section list.
   */
-@@ -538,16 +562,19 @@ export function ActivitySection({
+@@ -530,16 +556,19 @@ export function ActivitySection({
    const isExpanded = expanded ?? localExpanded
    const toggleFold = useCallback((): void => {
      const next = !isExpanded
@@ -321,7 +312,7 @@ index c8149dc..8686342 100644
  
    const hasLiveTimer = shown.some(item => item.status === 'running' && typeof item.time === 'number')
    const hasRelativeTimer = !hasLiveTimer && shown.some(item => hasStoppedTime(item.status) && typeof item.time === 'number')
-@@ -653,7 +680,7 @@ export function ActivitySection({
+@@ -645,7 +674,7 @@ export function ActivitySection({
          key={item.id}
          activityId={activityId}
          item={item}
@@ -330,7 +321,7 @@ index c8149dc..8686342 100644
          stopping={stopping}
          now={now}
          canHover={canHover}
-@@ -668,33 +695,45 @@ export function ActivitySection({
+@@ -660,33 +689,45 @@ export function ActivitySection({
      )
    }
  
@@ -621,14 +612,14 @@ index 0000000..1becfdf
 +}
 diff --git a/src/client/BackgroundLine.tsx b/src/client/BackgroundLine.tsx
 new file mode 100644
-index 0000000..632b154
+index 0000000..1436c65
 --- /dev/null
 +++ b/src/client/BackgroundLine.tsx
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,69 @@
 +/** hookah-harness (spec 0020): the line at the end of the transcript about work running in the background. */
 +import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 +import { IconChevronRightOutlineRegular, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
-+import { atWork, backgroundWords, backgroundWork, isJob, jobDescription, oneLine, waitedOnCommands } from './background.ts'
++import { atWork, backgroundWords, backgroundWork, chatCalls, isJob, jobDescription, oneLine, waitedOnCommands, type WaitedOn } from './background.ts'
 +import { en } from './locales.ts'
 +import type { BackgroundLineProps, SessionIslandPart } from './slots.ts'
 +import { useLogRead } from './use-background-items.ts'
@@ -654,16 +645,21 @@ index 0000000..632b154
 +  const hidden = useVisibility(visibility => presentationOf(dockable === true, visibility, sessionId) === 'hidden')
 +  const parts = useIsland(entries => entries.get(sessionId)) ?? NO_PARTS
 +  const items = useActivityItems(entries => entries.get(sessionId))
-+  const calls = useChat(snapshot => snapshot.legacy.runningCalls)
++  // As text: the calls are new objects with every word the model writes.
++  const waiting = useChat(snapshot => JSON.stringify(waitedOnCommands(chatCalls(snapshot).running)))
 +  const read = useLogRead(useSession)
 +  const { words, only, job } = useMemo(() => {
-+    const work = read ? backgroundWork(parts, atWork(items), waitedOnCommands(calls)) : []
++    const work = read ? backgroundWork(parts, atWork(items), JSON.parse(waiting) as WaitedOn[]) : []
 +    const said = backgroundWords(work, t('panel.name') === en['panel.name'], t)
 +    return { ...said, job: isJob(work) ? said.only : undefined }
-+  }, [parts, items, calls, read, t])
++  }, [parts, items, waiting, read, t])
 +  // A job's text is its command, often a script; the agent's own description says it better.
 +  const described = useChat(useCallback(
-+    snapshot => job === undefined ? undefined : jobDescription(snapshot.legacy.nodes, snapshot.legacy.runningCalls, job),
++    (snapshot) => {
++      if (job === undefined) return undefined
++      const { running, ended } = chatCalls(snapshot)
++      return jobDescription(ended, running, job)
++    },
 +    [job?.id, job?.time, job?.text],
 +  ))
 +  const detail = only === undefined ? '' : oneLine(described ?? only.text)
@@ -1823,14 +1819,13 @@ index daeba27..86e584a 100644
        </button>
      </div>
 diff --git a/src/client/ProjectRow.module.css b/src/client/ProjectRow.module.css
-index 0e99b68..0d4ed9a 100644
+index c5aa06f..af1b25b 100644
 --- a/src/client/ProjectRow.module.css
 +++ b/src/client/ProjectRow.module.css
-@@ -39,3 +39,21 @@
-   padding: 0 4px;
+@@ -40,6 +40,24 @@
    content: '·' / '';
  }
-+
+ 
 +/* hookah-harness (spec 0001 P5): the folder row reads at the panel's 14px. */
 +.folder {
 +  font-size: var(--hui-size-open, 14px);
@@ -1848,12 +1843,16 @@ index 0e99b68..0d4ed9a 100644
 +.parent::before {
 +  content: none;
 +}
++
+ /* [name] [badge]: a count of the other folders, or the state of an unavailable
+    folder, in the panel's badge. The name clips with an ellipsis before a badge
+    would wrap out of sight. */
 diff --git a/src/client/SessionPanel.module.css b/src/client/SessionPanel.module.css
-index 8f2f736..2e8c770 100644
+index 49e69cd..525cf38 100644
 --- a/src/client/SessionPanel.module.css
 +++ b/src/client/SessionPanel.module.css
 @@ -14,7 +14,15 @@
- .dockProbe {
+ :global(:root) {
    --panel-clear: 40px;
    --panel-edge: 8px;
 -  --panel-min-width: 300px;
@@ -1880,12 +1879,9 @@ index 8f2f736..2e8c770 100644
      1px
    );
  }
-@@ -55,8 +65,12 @@
-    moves the transcript and the composer into the start gutter for it
-    (ui-conversation's end reserve) and makes no room when the start gutter
+@@ -57,6 +67,10 @@
     cannot give it. */
--:global([data-conversation-content]):has(.dockProbe[data-session-panel-reserve]) {
-+:global([data-conversation-content][data-hui-dock]) {
+ :global([data-conversation-content][data-session-panel-reserve]) {
    --dsh-chat-end-reserve: calc(var(--panel-clear) + var(--panel-edge) + var(--panel-min-width));
 +  /* hookah-harness: the docked column takes only its own width, so the
 +     conversation copy centres the transcript on that, not on the reserve,
@@ -1894,64 +1890,37 @@ index 8f2f736..2e8c770 100644
  }
  
  .panel {
-@@ -287,45 +301,20 @@
-   opacity: 1;
+@@ -317,6 +331,18 @@
+   color: var(--dsw-alias-label-secondary);
  }
  
--/* Compact total count badge beside an activity section title. */
--.badges {
--  display: inline-flex;
--  flex: none;
--  align-items: center;
--  gap: 4px;
--}
--
--.badge {
--  display: inline-flex;
--  align-items: center;
--  justify-content: center;
--  box-sizing: border-box;
--  min-width: 16px;
--  height: 16px;
--  padding: 0 5px;
--  border-radius: 999px;
--  corner-shape: round;
--  font-size: 11px;
--  font-weight: 500;
--  font-variant-numeric: tabular-nums;
--  line-height: 16px;
--}
--
--.badgeTotal {
--  background: var(--dsw-alias-interactive-bg-hover);
 +/* hookah-harness (spec 0044 row 3): what a folded section holds. */
 +.inside {
 +  min-width: 0;
 +  overflow: hidden;
 +  text-overflow: ellipsis;
 +  white-space: nowrap;
-   color: var(--dsw-alias-label-secondary);
++  color: var(--dsw-alias-label-secondary);
 +  font-size: var(--hui-size-note, 13px);
 +  font-variant-numeric: tabular-nums;
 +  line-height: 20px;
++}
++
+ /* A badge that asks for the reader's attention. */
+ .badgeAttention {
+   background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 16%, transparent);
+@@ -335,6 +361,10 @@
+   border: 0;
  }
  
--.srOnly {
--  position: absolute;
--  width: 1px;
--  height: 1px;
--  padding: 0;
--  margin: -1px;
--  overflow: hidden;
--  clip-path: inset(50%);
--  white-space: nowrap;
--  border: 0;
 +.inside [data-hui-failed] {
 +  color: var(--dsw-alias-state-error-primary);
- }
- 
++}
++
  /* A drag changes the order only with another shown, movable section before
-@@ -480,6 +469,8 @@
+    or after this one. Environment's title never has a handle. */
+ .section:nth-child(n + 2 of .section:has(> .head > .grip):is(
+@@ -487,6 +517,8 @@
    border-radius: var(--dsw-radius-sm);
    color: var(--dsw-alias-label-primary);
    font: var(--dsw-font-xs-13);
@@ -1960,7 +1929,7 @@ index 8f2f736..2e8c770 100644
  }
  
  .panel :where([data-session-panel-row] > [data-row-part='body']),
-@@ -571,7 +562,7 @@
+@@ -578,7 +610,7 @@
    min-width: 0;
    overflow: hidden;
    color: var(--dsw-alias-label-tertiary);
@@ -1969,7 +1938,7 @@ index 8f2f736..2e8c770 100644
    line-height: 17px;
    text-overflow: ellipsis;
    white-space: nowrap;
-@@ -667,27 +658,211 @@
+@@ -674,27 +706,211 @@
  
  /* A list's fold control (data-session-panel-row='fold'): the last row of a
     list or of one of its groups, which shows the rows held back or folds them
@@ -2194,14 +2163,15 @@ index 8f2f736..2e8c770 100644
 +  font-size: var(--hui-size-note, 13px);
  }
 diff --git a/src/client/SessionPanel.tsx b/src/client/SessionPanel.tsx
-index 530f999..c9800a8 100644
+index 27ba4f9..51a0774 100644
 --- a/src/client/SessionPanel.tsx
 +++ b/src/client/SessionPanel.tsx
-@@ -1,18 +1,25 @@
+@@ -1,19 +1,26 @@
  /** Floating Session panel in the Chat View's aside: unified roster of custom environment/context sections and live activity sections. */
  import {
--  useCallback, useEffect, useId, useMemo, useRef, useState, type AnimationEvent, type DragEvent, type FocusEvent, type ReactNode,
-+  Fragment, useCallback, useEffect, useLayoutEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type AnimationEvent, type DragEvent, type FocusEvent, type ReactNode,
+-  useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
++  Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
+   type AnimationEvent, type DragEvent, type FocusEvent, type ReactNode,
 +  type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent,
  } from 'react'
  import {
@@ -2225,7 +2195,7 @@ index 530f999..c9800a8 100644
  import { presentationOf } from './visibility.ts'
  import css from './SessionPanel.module.css'
  
-@@ -38,7 +45,7 @@ function useOverlayDismissal(panel: { readonly current: HTMLElement | null }, op
+@@ -39,7 +46,7 @@ function useOverlayDismissal(panel: { readonly current: HTMLElement | null }, op
      const composition = observeComposition(document)
      const inside = (target: Node): boolean => panel.current?.contains(target) === true
        || document.getElementById(toggleId)?.contains(target) === true
@@ -2234,7 +2204,7 @@ index 530f999..c9800a8 100644
      const onPointerDown = (event: PointerEvent): void => {
        if (!inside(event.target as Node)) close()
      }
-@@ -75,7 +82,8 @@ function useFocusReturn(hidden: boolean, toggleId: string): {
+@@ -76,7 +83,8 @@ function useFocusReturn(hidden: boolean, toggleId: string): {
    useEffect(() => {
      if (!hidden || !inside.current) return
      inside.current = false
@@ -2244,7 +2214,7 @@ index 530f999..c9800a8 100644
    }, [hidden, toggleId])
    return useMemo(() => ({
      onFocus: () => { inside.current = true },
-@@ -219,30 +227,135 @@ function useSectionReorder(moveSection: (id: string, target: string, placement:
+@@ -249,18 +257,120 @@ function useSectionReorder(moveSection: (id: string, target: string, placement:
    }
  }
  
@@ -2367,9 +2337,7 @@ index 530f999..c9800a8 100644
  }: SessionPanelProps): ReactNode {
    const probe = useId()
    // One ref lifecycle for this mounted panel: the entry remounts with its Session, so the Session is fixed.
-   const [probeRef] = useState(() => createProbeRef(sessionId, probe))
-+  const dockRef = useRef<HTMLSpanElement>(null)
-   const fits = useProbes(probes => probes.get(probe) === true)
+@@ -269,10 +379,12 @@ export function SessionPanel({
    const presentation = useVisibility(visibility => presentationOf(fits, visibility, sessionId))
    const docks = useVisibility(visibility => visibility.pinned)
    const sections = useSections(entries => entries)
@@ -2383,7 +2351,7 @@ index 530f999..c9800a8 100644
    const [expandedSections, setExpandedSections] = useState<Readonly<Record<string, boolean>>>({})
    const setSectionExpanded = useCallback((id: string, next: boolean): void => {
      setExpandedSections(current => ({ ...current, [id]: next }))
-@@ -256,7 +369,8 @@ export function SessionPanel({
+@@ -286,14 +398,18 @@ export function SessionPanel({
      if (section.kind !== 'activity') continue
      // Sections collapsed to title-only do not count toward the 10-item budget; manually expanding a fold does not alter the budget.
      if (collapsedSections[section.id] === true) continue
@@ -2393,15 +2361,23 @@ index 530f999..c9800a8 100644
      if (items.length > 0) activityEntries.push({ id: section.id, items })
    }
    const autoCollapsed = selectAutoCollapsedSections(activityEntries, ACTIVITY_PANEL_FOLD_THRESHOLD)
-@@ -276,27 +390,64 @@ export function SessionPanel({
+   const dismissOverlay = useCallback(() => { closeOverlay(sessionId) }, [closeOverlay, sessionId])
+   const [motion, setMotion] = useState<PanelMotion>({ presentation, fits })
+   if (motion.presentation !== presentation || motion.fits !== fits) setMotion(motionAfter(motion, presentation, fits, reducedMotion))
+-  const inside = useConversationMarks(docks, motion.phase !== undefined)
++  const [blank, setBlankHere] = useState(false)
++  const reserve = docks && fits && !blank
++  // hookah-harness P8: room is kept only while the panel docks.
++  const inside = useConversationMarks(reserve, motion.phase !== undefined)
+   const attachProbe = useCallback((element: HTMLElement | null): void => {
+     inside.current = element
+     probeRef(element)
+@@ -311,6 +427,28 @@ export function SessionPanel({
      // Rows animate too, and their events bubble; only the panel's own animation ends its entrance or exit.
      if (event.target === event.currentTarget) setMotion(current => ({ presentation: current.presentation, fits: current.fits }))
    }, [])
-+  // hookah-harness (spec 0022 row 4): the body reads the reserve from its own mark. dsh finds the probe with
-+  // :has(), and the browser then restyles the whole conversation whenever anything in it opens or closes.
 +  // hookah-harness (spec 0045): without Environment a quiet Session has nothing here. CSS decides that for each section,
 +  // so it is read from the page; docked, the panel then takes no room until something comes.
-+  const [blank, setBlankHere] = useState(false)
 +  const drawn = rendered !== 'hidden'
 +  useLayoutEffect(() => {
 +    const aside = panel.current
@@ -2422,22 +2398,11 @@ index 530f999..c9800a8 100644
 +      setBlank(sessionId, false)
 +    }
 +  }, [drawn, sessionId, setBlank])
-+  const reserve = docks && fits && !blank
-+  useLayoutEffect(() => {
-+    const body = dockRef.current?.closest('[data-conversation-content]')
-+    if (!reserve || body == null) return
-+    body.setAttribute('data-hui-dock', '')
-+    return () => { body.removeAttribute('data-hui-dock') }
-+  }, [reserve])
    return (
      <>
-+      <span ref={dockRef} hidden />
        <span
-         ref={probeRef}
-         className={css.dockProbe}
+@@ -319,18 +457,22 @@ export function SessionPanel({
          data-session-panel-probe=""
--        data-session-panel-reserve={docks ? '' : undefined}
-+        data-session-panel-reserve={reserve ? '' : undefined /* hookah-harness P8: reserve only while it docks */}
          data-session-panel-moving={motion.phase === undefined ? undefined : ''}
        />
 -      {owner !== undefined && (
@@ -2460,7 +2425,7 @@ index 530f999..c9800a8 100644
            {sections.map((section) => {
              const titleId = `${panelElementId(sessionId)}-${section.id}`
              const items = section.kind === 'activity' ? (itemsByActivity?.get(section.id) ?? EMPTY_ITEMS) : EMPTY_ITEMS
-@@ -325,14 +476,7 @@ export function SessionPanel({
+@@ -359,14 +501,7 @@ export function SessionPanel({
                        <span className={css.title}>{section.label}</span>
                      </button>
                    </h2>
@@ -2476,7 +2441,7 @@ index 530f999..c9800a8 100644
                    <span className={css.headFoldIcon} aria-hidden="true" data-section-fold-icon="">
                      {sectionCollapsed
                        ? <IconChevronRightOutlineRegular size={14} />
-@@ -364,13 +508,26 @@ export function SessionPanel({
+@@ -398,13 +533,26 @@ export function SessionPanel({
                          t={t}
                        />
                      )
@@ -2975,16 +2940,16 @@ index 76df149..817d6ea 100644
      && left.onStop === right.onStop
 diff --git a/src/client/background.ts b/src/client/background.ts
 new file mode 100644
-index 0000000..9449005
+index 0000000..5a7f6f8
 --- /dev/null
 +++ b/src/client/background.ts
-@@ -0,0 +1,176 @@
+@@ -0,0 +1,192 @@
 +/**
 + * hookah-harness (spec 0020): what the background work line at the end of the
 + * transcript counts and says. Pure, so test/background.test.mjs runs it
 + * without a browser.
 + */
-+import type { ToolCallBlock } from '@deepseek-ai/dsh-client-ui-conversation/client'
++import type { RunningToolCall, ToolCallBlock, ToolResultNode } from '@deepseek-ai/dsh-client-ui-conversation/client'
 +import type { SessionPanelActivityItem } from './activities.ts'
 +import { isIslandOngoing } from './island.ts'
 +import type { SessionIslandPart } from './slots.ts'
@@ -3011,6 +2976,22 @@ index 0000000..9449005
 +export interface WaitedOn {
 +  readonly command: string
 +  readonly time: number
++}
++
++/** What a Session's chat holds, as much of it as the tool calls need. */
++interface ChatNodes { readonly nodes: { values(): readonly { readonly kind: string; readonly data: unknown }[] } }
++
++/**
++ * The tool calls of a Session's chat, each owning its child calls.
++ * @param chat - the chat's snapshot.
++ * @returns the calls that still run, and the ended ones by when they ended.
++ */
++export function chatCalls({ nodes }: ChatNodes): { readonly running: RunningToolCall[]; readonly ended: ToolResultNode[] } {
++  const calls = nodes.values().flatMap(({ kind, data }) => kind === 'tool-call' ? [(data as { readonly root: ToolCallBlock }).root] : [])
++  return {
++    running: calls.filter(call => !('kind' in call)) as RunningToolCall[],
++    ended: (calls.filter(call => 'kind' in call) as ToolResultNode[]).sort((a, b) => a.time - b.time),
++  }
 +}
 +
 +/**
@@ -3310,22 +3291,20 @@ index 0000000..9cd0f86
 +  return said.length > 1 ? said.filter(({ key }) => key !== 'activity.fold.finished') : said
 +}
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 64cce3c..f5fe98d 100644
+index 7857977..87f3ff7 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
-@@ -8,26 +8,33 @@
-  * working folder row.
-  */
- import type { Context as ClientContext } from '@deepseek-ai/cordis'
--import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-+import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+@@ -12,6 +12,7 @@ import type { Context as ClientContext } from '@deepseek-ai/cordis'
+ import { createSnapshotStore, type ObservableSnapshot, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
  import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
  import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
 +import type {} from '@deepseek-ai/dsh-api-job-controller/client'
  import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
+ import type { EnvironmentView } from '@deepseek-ai/dsh-api-workspace-controller/client'
  import type {} from '@deepseek-ai/dsh-client-connection/client'
- import type {} from '@deepseek-ai/dsh-client-locale/client'
- import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+@@ -20,8 +21,12 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+ // Type-only: pulls the `uiWorkspace` service merge.
+ import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
  import { SessionPanelActivityHub, type SessionPanelActivities } from './activities.ts'
 +import { BackgroundLine } from './BackgroundLine.tsx'
  import { EnvironmentSection } from './EnvironmentSection.tsx'
@@ -3335,21 +3314,24 @@ index 64cce3c..f5fe98d 100644
 +import { JobPage, JobPageTitle, type JobPageInjected } from './JobPage.tsx'
  import { PanelDetails } from './PanelDetails.tsx'
  import { PanelFold } from './PanelFold.tsx'
- import { ProjectRow } from './ProjectRow.tsx'
+ import { ProjectEnvironmentRow } from './ProjectEnvironmentRow.tsx'
+@@ -29,10 +34,14 @@ import { ProjectRow } from './ProjectRow.tsx'
  import { SessionPanel } from './SessionPanel.tsx'
  import { SessionPanelToggle } from './SessionPanelToggle.tsx'
  import { ENVIRONMENT_SECTION_ID, sectionSource } from './sections.ts'
++import type { SessionId } from '@deepseek-ai/dsh-session/types'
 +import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
  import type {
--  ProjectRowInjected, SessionPanelInjected, SessionPanelToggleInjected,
-+  BackgroundLineInjected, FilesSectionInjected, ListedPage, ProjectRowInjected, SessionPanelInjected, SessionPanelJobPage, SessionPanelToggleInjected,
+-  ProjectEnvironmentRowInjected, ProjectRowInjected, SessionPanelInjected, SessionPanelToggleInjected,
++  BackgroundLineInjected, FilesSectionInjected, ListedPage, ProjectEnvironmentRowInjected, ProjectRowInjected, SessionPanelInjected, SessionPanelJobPage,
++  SessionPanelToggleInjected,
  } from './slots.ts'
  import { SessionPanelState } from './visibility.ts'
 +import { requestOf } from '../../../../client/requests.js'
  import { de, en, es, fr, ja, NS, pt, ru, zh, type SessionPanelKey } from './locales.ts'
  
  declare module '@deepseek-ai/dsh-client-ui-slots/client' {
-@@ -73,7 +80,22 @@ export function apply(ctx: ClientContext): void {
+@@ -85,7 +94,22 @@ export function apply(ctx: ClientContext): void {
    const state = new SessionPanelState()
    ctx.effect(() => () => { state.dispose() }, 'ui-session-panel: overlay follower and dock probes')
    const activities = new SessionPanelActivityHub()
@@ -3373,7 +3355,7 @@ index 64cce3c..f5fe98d 100644
    const island = islandSource(activities, sections)
    const disposeActivities = ctx.reflect.provide('sessionPanelActivities', activities)
    ctx.effect(() => () => {
-@@ -85,6 +107,40 @@ export function apply(ctx: ClientContext): void {
+@@ -97,6 +121,40 @@ export function apply(ctx: ClientContext): void {
      subscribe: listener => ctx.on('connection/reset', listener),
    }
  
@@ -3411,10 +3393,10 @@ index 64cce3c..f5fe98d 100644
 +    scope.slots.inject('sidebar.right.pane.tab.title', () => scope.slots.register({ name: 'sidebar.right.pane.tab.title', key: id, locale: NS }, JobPageTitle))
 +  })
 +
-   ctx.slots.registerFactory({ name: 'conversation.session.panel.fold', scope: 'root' }, PanelFold)
-   ctx.slots.registerFactory({ name: 'conversation.session.panel.details', scope: 'root' }, PanelDetails)
- 
-@@ -98,12 +154,24 @@ export function apply(ctx: ClientContext): void {
+   // The Workspace Controller client delivers the saved environments and the folders its checks found unavailable.
+   // Without that service both stores stay empty and the folder row names the main folder alone.
+   const environments = createSnapshotStore<readonly EnvironmentView[]>(NO_ENVIRONMENTS)
+@@ -126,12 +184,24 @@ export function apply(ctx: ClientContext): void {
        'conversation.session.panel.activity.icon': { kind: 'keyed', scope: 'session', inline: true },
      },
      inject: (): SessionPanelToggleInjected => ({
@@ -3440,7 +3422,7 @@ index 64cce3c..f5fe98d 100644
    ctx.slots.inject('conversation.chat.aside', () => ctx.slots.register({
      name: 'conversation.chat.aside',
      locale: NS,
-@@ -112,14 +180,18 @@ export function apply(ctx: ClientContext): void {
+@@ -140,14 +210,18 @@ export function apply(ctx: ClientContext): void {
        'conversation.session.panel.section.actions': { kind: 'keyed', scope: 'session' },
        'conversation.session.panel.activity.item.status': { kind: 'keyed', scope: 'session', inline: true },
        'conversation.session.panel.activity.item.details': { kind: 'keyed', scope: 'session' },
@@ -3461,7 +3443,7 @@ index 64cce3c..f5fe98d 100644
        moveSection: (id, target, placement) => { sections.move(id, target, placement) },
      }),
    }, SessionPanel))
-@@ -134,6 +206,65 @@ export function apply(ctx: ClientContext): void {
+@@ -162,6 +236,65 @@ export function apply(ctx: ClientContext): void {
      },
    }, EnvironmentSection))
  
@@ -3594,10 +3576,10 @@ index 0000000..76f1aa6
 +  return job === undefined || (job.status === 'completed' && (job.exitCode ?? 0) === 0) ? undefined : job.detail ?? job.progress
 +}
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index eb68782..055b8bb 100644
+index b64fbc9..a5f3369 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
-@@ -6,15 +6,36 @@ export const NS = 'sessionPanel'
+@@ -6,10 +6,32 @@ export const NS = 'sessionPanel'
  /** Simplified Chinese dictionary (the key-set source of truth). */
  export const zh = {
    'panel.name': '会话面板',
@@ -3627,15 +3609,18 @@ index eb68782..055b8bb 100644
 +  'files.pages': '{n} 个网页',
 +  'files.more': '再显示 {n} 项',
 +  'files.less': '收起',
-   'project.label': '工作目录',
-   'project.actions': '工作目录操作',
+   'project.label': '主目录',
+   'project.actions': '主目录操作',
+   'project.more': '主目录 {name}，另有 {count} 个目录',
+@@ -23,7 +45,6 @@ export const zh = {
+   'project.edit': '编辑工作区',
    'island.separator': '，',
    'island.part': '{title} {count}',
 -  'activity.badge.total': '共 {count} 项',
    'activity.status.running': '运行中',
    'activity.status.attention': '需要处理',
    'activity.status.waiting': '等待中',
-@@ -24,6 +45,23 @@ export const zh = {
+@@ -33,6 +54,23 @@ export const zh = {
    'activity.status.inactive': '未运行',
    'activity.fold.more': '展开',
    'activity.fold.less': '收起',
@@ -3659,7 +3644,7 @@ index eb68782..055b8bb 100644
    'activity.fold.name': '{label}（{section}）',
    'activity.stop': '停止',
    'activity.stop.aria': '停止 {label}',
-@@ -51,24 +89,62 @@ export type SessionPanelKey = keyof typeof zh
+@@ -60,10 +98,32 @@ export type SessionPanelKey = keyof typeof zh
  /** English dictionary, key-identical to the Chinese source of truth. */
  export const en: Record<SessionPanelKey, string> = {
    'panel.name': 'Session panel',
@@ -3689,8 +3674,11 @@ index eb68782..055b8bb 100644
 +  'files.pages': '{n} web pages',
 +  'files.more': 'Show {n} more',
 +  'files.less': 'Show less',
-   'project.label': 'Working folder',
-   'project.actions': 'Working folder actions',
+   'project.label': 'Main folder',
+   'project.actions': 'Main folder actions',
+   'project.more': 'Main folder {name}, and {count} more',
+@@ -77,16 +137,32 @@ export const en: Record<SessionPanelKey, string> = {
+   'project.edit': 'Edit workspace',
    'island.separator': ', ',
    'island.part': '{title} {count}',
 -  'activity.badge.total': '{count} total',
@@ -3724,7 +3712,7 @@ index eb68782..055b8bb 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Stop',
    'activity.stop.aria': 'Stop {label}',
-@@ -87,21 +163,42 @@ export const en: Record<SessionPanelKey, string> = {
+@@ -105,16 +181,38 @@ export const en: Record<SessionPanelKey, string> = {
    'activity.relative.years': '{n}y ago',
    'activity.tokens.thousand': '{value}K',
    'activity.tokens.million': '{value}M',
@@ -3761,15 +3749,18 @@ index eb68782..055b8bb 100644
 +  'files.pages': '{n}件のウェブページ',
 +  'files.more': 'あと{n}件を表示',
 +  'files.less': '折りたたむ',
-   'project.label': '作業フォルダー',
-   'project.actions': '作業フォルダーの操作',
+   'project.label': 'メインフォルダー',
+   'project.actions': 'メインフォルダーの操作',
+   'project.more': 'メインフォルダー {name}、ほか {count} 件',
+@@ -128,7 +226,6 @@ export const ja = {
+   'project.edit': 'ワークスペースを編集',
    'island.separator': '、',
    'island.part': '{title} {count}',
 -  'activity.badge.total': '合計 {count}件',
    'activity.status.running': '実行中',
    'activity.status.attention': '要対応',
    'activity.status.waiting': '待機中',
-@@ -111,6 +208,23 @@ export const ja = {
+@@ -138,6 +235,23 @@ export const ja = {
    'activity.status.inactive': '停止中',
    'activity.fold.more': '展開',
    'activity.fold.less': '折りたたむ',
@@ -3793,7 +3784,7 @@ index eb68782..055b8bb 100644
    'activity.fold.name': '{label}（{section}）',
    'activity.stop': '停止',
    'activity.stop.aria': '{label}を停止',
-@@ -135,15 +249,36 @@ export const ja = {
+@@ -162,10 +276,32 @@ export const ja = {
  /** Spanish dictionary. */
  export const es = {
    'panel.name': 'Panel de la sesión',
@@ -3823,15 +3814,18 @@ index eb68782..055b8bb 100644
 +  'files.pages': '{n} páginas web',
 +  'files.more': 'Mostrar {n} más',
 +  'files.less': 'Mostrar menos',
-   'project.label': 'Carpeta de trabajo',
-   'project.actions': 'Acciones de la carpeta de trabajo',
+   'project.label': 'Carpeta principal',
+   'project.actions': 'Acciones de la carpeta principal',
+   'project.more': 'Carpeta principal {name} y {count} más',
+@@ -179,7 +315,6 @@ export const es = {
+   'project.edit': 'Editar espacio de trabajo',
    'island.separator': ', ',
    'island.part': '{title} {count}',
 -  'activity.badge.total': '{count} en total',
    'activity.status.running': 'En curso',
    'activity.status.attention': 'Acción requerida',
    'activity.status.waiting': 'En espera',
-@@ -153,6 +288,23 @@ export const es = {
+@@ -189,6 +324,23 @@ export const es = {
    'activity.status.inactive': 'Inactiva',
    'activity.fold.more': 'Expandir',
    'activity.fold.less': 'Contraer',
@@ -3855,7 +3849,7 @@ index eb68782..055b8bb 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Detener',
    'activity.stop.aria': 'Detener {label}',
-@@ -177,15 +329,36 @@ export const es = {
+@@ -213,10 +365,32 @@ export const es = {
  /** French dictionary. */
  export const fr = {
    'panel.name': 'Panneau de session',
@@ -3885,15 +3879,18 @@ index eb68782..055b8bb 100644
 +  'files.pages': '{n} pages web',
 +  'files.more': 'Afficher {n} de plus',
 +  'files.less': 'Afficher moins',
-   'project.label': 'Dossier de travail',
-   'project.actions': 'Actions sur le dossier de travail',
+   'project.label': 'Dossier principal',
+   'project.actions': 'Actions sur le dossier principal',
+   'project.more': 'Dossier principal {name} et {count} de plus',
+@@ -230,7 +404,6 @@ export const fr = {
+   'project.edit': 'Modifier l’espace de travail',
    'island.separator': ', ',
    'island.part': '{title} {count}',
 -  'activity.badge.total': '{count} au total',
    'activity.status.running': 'En cours',
    'activity.status.attention': 'Action requise',
    'activity.status.waiting': 'En attente',
-@@ -195,6 +368,23 @@ export const fr = {
+@@ -240,6 +413,23 @@ export const fr = {
    'activity.status.inactive': 'Inactive',
    'activity.fold.more': 'Développer',
    'activity.fold.less': 'Réduire',
@@ -3917,7 +3914,7 @@ index eb68782..055b8bb 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Arrêter',
    'activity.stop.aria': 'Arrêter {label}',
-@@ -219,15 +409,36 @@ export const fr = {
+@@ -264,10 +454,32 @@ export const fr = {
  /** German dictionary. */
  export const de = {
    'panel.name': 'Sitzungsbereich',
@@ -3947,15 +3944,18 @@ index eb68782..055b8bb 100644
 +  'files.pages': '{n} Webseiten',
 +  'files.more': '{n} weitere anzeigen',
 +  'files.less': 'Weniger anzeigen',
-   'project.label': 'Arbeitsordner',
-   'project.actions': 'Aktionen für den Arbeitsordner',
+   'project.label': 'Hauptordner',
+   'project.actions': 'Aktionen für den Hauptordner',
+   'project.more': 'Hauptordner {name} und {count} weitere',
+@@ -281,7 +493,6 @@ export const de = {
+   'project.edit': 'Arbeitsbereich bearbeiten',
    'island.separator': ', ',
    'island.part': '{title} {count}',
 -  'activity.badge.total': '{count} gesamt',
    'activity.status.running': 'Aktiv',
    'activity.status.attention': 'Aktion erforderlich',
    'activity.status.waiting': 'Wartend',
-@@ -237,6 +448,23 @@ export const de = {
+@@ -291,6 +502,23 @@ export const de = {
    'activity.status.inactive': 'Inaktiv',
    'activity.fold.more': 'Erweitern',
    'activity.fold.less': 'Einklappen',
@@ -3979,14 +3979,14 @@ index eb68782..055b8bb 100644
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Stoppen',
    'activity.stop.aria': '{label} stoppen',
-@@ -261,15 +489,36 @@ export const de = {
+@@ -315,10 +543,32 @@ export const de = {
  /** Russian dictionary. */
  export const ru = {
-   'panel.name': 'Панель сеанса',
+   'panel.name': 'Панель сессии',
 +  'panel.blank': 'Здесь пока ничего нет',
-   'toggle.show': 'Показать панель сеанса',
-   'toggle.hide': 'Скрыть панель сеанса',
-   'toggle.unavailable': 'Переключитесь на вид «Чат», чтобы показать панель сеанса',
+   'toggle.show': 'Показать панель сессии',
+   'toggle.hide': 'Скрыть панель сессии',
+   'toggle.unavailable': 'Переключитесь на представление «Чат», чтобы показать панель сессии',
    'section.environment': 'Среда',
 +  'section.outputs': 'Результаты',
 +  'section.sources': 'Источники',
@@ -4009,15 +4009,18 @@ index eb68782..055b8bb 100644
 +  'files.pages': 'Веб-страниц: {n}',
 +  'files.more': 'Показать ещё {n}',
 +  'files.less': 'Свернуть',
-   'project.label': 'Рабочая папка',
-   'project.actions': 'Действия с рабочей папкой',
+   'project.label': 'Основная папка',
+   'project.actions': 'Действия с основной папкой',
+   'project.more': 'Основная папка {name} и ещё {count}',
+@@ -332,7 +582,6 @@ export const ru = {
+   'project.edit': 'Изменить рабочее пространство',
    'island.separator': ', ',
    'island.part': '{title} {count}',
 -  'activity.badge.total': 'всего {count}',
-   'activity.status.running': 'В работе',
+   'activity.status.running': 'Выполняется',
    'activity.status.attention': 'Требуется действие',
    'activity.status.waiting': 'Ожидание',
-@@ -279,6 +528,23 @@ export const ru = {
+@@ -342,6 +591,23 @@ export const ru = {
    'activity.status.inactive': 'Неактивно',
    'activity.fold.more': 'Развернуть',
    'activity.fold.less': 'Свернуть',
@@ -4040,8 +4043,8 @@ index eb68782..055b8bb 100644
 +  'job.gone': 'Этой задачи больше нет в списке. После перезапуска dsh забывает свои задачи.',
    'activity.fold.name': '{label} ({section})',
    'activity.stop': 'Остановить',
-   'activity.stop.aria': 'Остановить {label}',
-@@ -303,15 +569,36 @@ export const ru = {
+   'activity.stop.aria': 'Остановить: {label}',
+@@ -366,10 +632,32 @@ export const ru = {
  /** Brazilian Portuguese dictionary. */
  export const pt = {
    'panel.name': 'Painel da sessão',
@@ -4071,15 +4074,18 @@ index eb68782..055b8bb 100644
 +  'files.pages': '{n} páginas da web',
 +  'files.more': 'Mostrar mais {n}',
 +  'files.less': 'Mostrar menos',
-   'project.label': 'Pasta de trabalho',
-   'project.actions': 'Ações da pasta de trabalho',
+   'project.label': 'Pasta principal',
+   'project.actions': 'Ações da pasta principal',
+   'project.more': 'Pasta principal {name} e mais {count}',
+@@ -383,7 +671,6 @@ export const pt = {
+   'project.edit': 'Editar espaço de trabalho',
    'island.separator': ', ',
    'island.part': '{title} {count}',
 -  'activity.badge.total': '{count} no total',
    'activity.status.running': 'Em andamento',
    'activity.status.attention': 'Ação necessária',
    'activity.status.waiting': 'Aguardando',
-@@ -321,6 +608,23 @@ export const pt = {
+@@ -393,6 +680,23 @@ export const pt = {
    'activity.status.inactive': 'Inativa',
    'activity.fold.more': 'Expandir',
    'activity.fold.less': 'Recolher',
@@ -4157,7 +4163,7 @@ index bc16a5e..5702044 100644
        return () => {
          for (const off of offs) off()
 diff --git a/src/client/slots.ts b/src/client/slots.ts
-index a822c59..4c5ed7f 100644
+index cd03235..7aa7976 100644
 --- a/src/client/slots.ts
 +++ b/src/client/slots.ts
 @@ -1,4 +1,5 @@
@@ -4166,7 +4172,7 @@ index a822c59..4c5ed7f 100644
  import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
  import type {
    InjectFace, PropsLocale, PropsRenderFactories, PropsRenderSlots, PropsRuntime,
-@@ -33,6 +34,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+@@ -36,6 +37,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
        inline: true
        owner: SessionPanelActivityItemStatusOwnerProps
      }
@@ -4175,7 +4181,7 @@ index a822c59..4c5ed7f 100644
      /**
       * Optional custom hover-card body for one activity's items, keyed by the
       * activity's `id`. Rendered inside the row's `HoverCard` below the status
-@@ -116,6 +119,14 @@ export interface SessionPanelActivityItemStatusOwnerProps {
+@@ -119,6 +122,14 @@ export interface SessionPanelActivityItemStatusOwnerProps {
    readonly status: SessionPanelActivityItemStatus
  }
  
@@ -4190,7 +4196,7 @@ index a822c59..4c5ed7f 100644
  /** Owner props passed to `conversation.session.panel.activity.item.details` entries. */
  export interface SessionPanelActivityItemDetailsOwnerProps {
    /** Activity item id within its activity. */
-@@ -167,6 +178,16 @@ export interface PanelDetailsProps {
+@@ -170,6 +181,16 @@ export interface PanelDetailsProps {
    readonly facts?: readonly PanelDetailsFact[] | undefined
  }
  
@@ -4207,7 +4213,7 @@ index a822c59..4c5ed7f 100644
  /** One measure in a panel row's hover card. */
  export interface PanelDetailsFact {
    /** What the measure counts, which selects its icon: a database for `tokens`, a clock for `duration`. */
-@@ -180,7 +201,7 @@ export interface PanelFoldProps {
+@@ -183,7 +204,7 @@ export interface PanelFoldProps {
    /** Whether the list shows every row; the control then folds it again. */
    readonly expanded: boolean
    /** Visible text for the current state, such as "Show 14 more" or "Show less". */
@@ -4216,7 +4222,7 @@ index a822c59..4c5ed7f 100644
    /** Accessible name for the current state; it starts with `label` and names what the list holds. */
    readonly name: string
    /** Show every row, or fold the list again. */
-@@ -267,6 +288,10 @@ export interface SessionPanelToggleInjected {
+@@ -270,6 +291,10 @@ export interface SessionPanelToggleInjected {
      readonly visibility: ObservableSnapshot<SessionPanelVisibility>
      readonly dockable: ObservableSnapshot<SessionPanelDockable>
      readonly island: ObservableSnapshot<SessionIsland>
@@ -4227,7 +4233,7 @@ index a822c59..4c5ed7f 100644
    }
    /**
     * Hold the Session's activities live while its toggle is mounted. Holds are
-@@ -283,6 +308,16 @@ export interface SessionPanelToggleInjected {
+@@ -286,6 +311,16 @@ export interface SessionPanelToggleInjected {
     * @param sessionId - Session whose header holds the toggle.
     */
    readonly toggle: (sessionId: SessionId) => void
@@ -4244,7 +4250,7 @@ index a822c59..4c5ed7f 100644
  }
  
  /** Business face of the panel. */
-@@ -297,6 +332,8 @@ export interface SessionPanelInjected {
+@@ -300,6 +335,8 @@ export interface SessionPanelInjected {
      readonly sections: ObservableSnapshot<readonly SessionPanelSection[]>
      readonly probes: ObservableSnapshot<SessionPanelProbes>
      readonly activityItems: ObservableSnapshot<SessionPanelActivityItemsBySession>
@@ -4253,7 +4259,7 @@ index a822c59..4c5ed7f 100644
    }
    /**
     * Hold the Session's activity items live while the panel is mounted.
-@@ -304,6 +341,8 @@ export interface SessionPanelInjected {
+@@ -307,6 +344,8 @@ export interface SessionPanelInjected {
     * @returns the release for this hold.
     */
    readonly watchActivityItems: (sessionId: SessionId) => () => void
@@ -4262,7 +4268,7 @@ index a822c59..4c5ed7f 100644
    /**
     * Create the ref of one mounted panel's dock probe, the element whose
     * stylesheet width says whether the Chat View has room for the docked
-@@ -328,6 +367,10 @@ export interface SessionPanelInjected {
+@@ -331,6 +370,10 @@ export interface SessionPanelInjected {
     * @param placement - the side of the target it lands on.
     */
    readonly moveSection: (id: string, target: string, placement: 'before' | 'after') => void
@@ -4273,8 +4279,8 @@ index a822c59..4c5ed7f 100644
  }
  
  /** Business face of the project row. */
-@@ -336,13 +379,61 @@ export interface ProjectRowInjected {
-   readonly hooks: { readonly host: ObservableSnapshot<RemoteHostFacts> }
+@@ -363,13 +406,61 @@ export interface ProjectEnvironmentRowInjected {
+   readonly editProject: (workspaceId: WorkspaceId) => void
  }
  
 +/** What the list of Open Artifacts says of one: its name, and its kind such as 'design'; '' where it says nothing. */
@@ -4336,7 +4342,7 @@ index a822c59..4c5ed7f 100644
  /** Full props of the panel. */
  export type SessionPanelProps =
    PropsRuntime<'conversation.chat.aside'>
-@@ -351,6 +442,7 @@ export type SessionPanelProps =
+@@ -378,6 +469,7 @@ export type SessionPanelProps =
      | 'conversation.session.panel.section.actions'
      | 'conversation.session.panel.activity.item.status'
      | 'conversation.session.panel.activity.item.details'
@@ -4346,10 +4352,10 @@ index a822c59..4c5ed7f 100644
    >
 diff --git a/src/client/use-background-items.ts b/src/client/use-background-items.ts
 new file mode 100644
-index 0000000..fd9b565
+index 0000000..4258ab6
 --- /dev/null
 +++ b/src/client/use-background-items.ts
-@@ -0,0 +1,133 @@
+@@ -0,0 +1,135 @@
 +/**
 + * hookah-harness (spec 0020 row 9): a Session's activity items for the panel and the header button. dsh lists every
 + * shell command as a background job while it runs and drops the ones the agent waited for, so a short command would
@@ -4358,7 +4364,7 @@ index 0000000..fd9b565
 +import { useEffect, useMemo, useRef, useState } from 'react'
 +import type { ChatSnapshot } from '@deepseek-ai/dsh-client-ui-chat/client'
 +import type { SessionPanelActivityItem } from './activities.ts'
-+import { jobDescription, JOBS, notWaitedOn, oneLine, waitedOnCommands, type WaitedOn } from './background.ts'
++import { chatCalls, jobDescription, JOBS, notWaitedOn, oneLine, waitedOnCommands, type WaitedOn } from './background.ts'
 +import type { SessionId } from '@deepseek-ai/dsh-session/types'
 +import type { BackgroundLineProps, SessionPanelInjected, SessionPanelJobPage } from './slots.ts'
 +
@@ -4390,7 +4396,7 @@ index 0000000..fd9b565
 +  items: Items | undefined, useChat: BackgroundLineProps['useChat'], useSession: BackgroundLineProps['useSession'],
 +): Items | undefined {
 +  // As text: the calls are new objects with every word the model writes, and the whole panel would draw again.
-+  const waiting = useChat(snapshot => JSON.stringify(waitedOnCommands(snapshot.legacy.runningCalls)))
++  const waiting = useChat(snapshot => JSON.stringify(waitedOnCommands(chatCalls(snapshot).running)))
 +  const read = useLogRead(useSession)
 +  const all = items?.get(JOBS)
 +  const jobs = useMemo(() => all === undefined ? [] : notWaitedOn(all, JSON.parse(waiting) as WaitedOn[]), [all, waiting])
@@ -4439,17 +4445,19 @@ index 0000000..fd9b565
 +export function useNamedJobs(items: Items | undefined, useChat: BackgroundLineProps['useChat']): Items | undefined {
 +  const jobs = items?.get(JOBS)
 +  const found = useChat(useMemo(() => {
-+    // Both lists stay the same objects while the model writes text; without that every word would search the chat again.
-+    let last: { readonly nodes: unknown; readonly calls: unknown; readonly text: string } | undefined
-+    return ({ legacy: { nodes, runningCalls: calls } }: ChatSnapshot): string => {
-+      if (last?.nodes === nodes && last.calls === calls) return last.text
++    // The list stays the same object while no node changes; without that every reading would search the chat again.
++    let last: { readonly nodes: unknown; readonly text: string } | undefined
++    return (chat: ChatSnapshot): string => {
++      const nodes = chat.nodes.values()
++      if (last?.nodes === nodes) return last.text
 +      const nameless = jobs?.filter(job => !names.has(job.id)) ?? []
++      const { running, ended } = nameless.length === 0 ? { running: [], ended: [] } : chatCalls(chat)
 +      // As text, so that the panel draws again only for a new name.
 +      const text = nameless.length === 0 ? '' : JSON.stringify(nameless.flatMap((job) => {
-+        const name = jobDescription(nodes, calls, job)
++        const name = jobDescription(ended, running, job)
 +        return name === undefined ? [] : [[job.id, oneLine(name)]]
 +      }))
-+      last = { nodes, calls, text }
++      last = { nodes, text }
 +      return text
 +    }
 +  }, [jobs]))

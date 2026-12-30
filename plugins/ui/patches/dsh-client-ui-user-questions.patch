@@ -695,7 +695,7 @@ index 4df2d81..e58445e 100644
 +  }
 +}
 diff --git a/src/client/QuestionComposer.tsx b/src/client/QuestionComposer.tsx
-index fbdd805..6311b8d 100644
+index ce8ac59..33c007b 100644
 --- a/src/client/QuestionComposer.tsx
 +++ b/src/client/QuestionComposer.tsx
 @@ -1,7 +1,4 @@
@@ -751,7 +751,7 @@ index fbdd805..6311b8d 100644
  }
  
  /**
-@@ -176,6 +163,7 @@ function AnswerField(props: AnswerFieldProps) {
+@@ -166,6 +153,7 @@ function AnswerField(props: AnswerFieldProps) {
        <textarea
          autoFocus={props.autoFocus}
          className={css.fieldInput}
@@ -759,7 +759,7 @@ index fbdd805..6311b8d 100644
          value={props.value}
          disabled={props.disabled}
          rows={1}
-@@ -189,42 +177,44 @@ function AnswerField(props: AnswerFieldProps) {
+@@ -179,42 +167,44 @@ function AnswerField(props: AnswerFieldProps) {
  }
  
  /** The custom answer row of a question with options: its selection marker beside the free-text field. */
@@ -811,7 +811,7 @@ index fbdd805..6311b8d 100644
          onChange={onChange}
          onKeyDown={onKeyDown}
        />
-@@ -264,6 +254,41 @@ export function QuestionComposer(props: QuestionComposerProps) {
+@@ -254,6 +244,41 @@ export function QuestionComposer(props: QuestionComposerProps) {
      : <PlanReviewPanel key={question.key} pending={question} review={review} t={props.t} renderSlot={props.renderSlot} />
  }
  
@@ -853,7 +853,7 @@ index fbdd805..6311b8d 100644
  type QuestionFlowProps =
    { pending: PendingQuestion }
    & Pick<QuestionComposerProps, 't' | 'useStore' | 'useQuestionCard' | 'actions' | 'appendToDraft'>
-@@ -346,6 +371,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -336,6 +361,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
      code: { copyLabel: t('copy'), copiedLabel: t('copied'), toolbarLabels: { codeLabel: t('codeBlock.title'), wrapLabel: t('codeBlock.wrap'), unwrapLabel: t('codeBlock.unwrap') } },
      footnotes: t('markdown.footnotes'),
    }), [t])
@@ -861,7 +861,7 @@ index fbdd805..6311b8d 100644
    const initialDrafts = useMemo<QuestionDraftAnswer[]>(() => {
      // Recorded answers echo the question ids rather than their order.
      const recorded = new Map((review ?? []).map(answer => [answer.id, answer]))
-@@ -353,7 +379,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -343,7 +369,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
        const answer = recorded.get(item.id)
        const custom = answer?.custom ?? ''
        return {
@@ -870,7 +870,7 @@ index fbdd805..6311b8d 100644
          custom,
          // A recorded answer with no selection and no custom text was skipped.
          skipped: answer !== undefined && answer.selected.length === 0 && custom === '',
-@@ -417,9 +443,6 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -407,9 +433,6 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    // close the panel and reopen it from the tool call row, and a timer that died
    // with the mount would leave the tool call waiting past its deadline.
    const countdown = card.countdown
@@ -880,7 +880,7 @@ index fbdd805..6311b8d 100644
    // The free-form textarea autofocuses on first presentation; re-expanding a
    // collapsed question must not steal focus from the expand toggle back into
    // the input, so focus is granted once per question index.
-@@ -428,6 +451,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -418,6 +441,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    // Every navigation write stays in bounds and drafts mirrors questions 1:1.
    // oxlint-disable-next-line typescript/no-non-null-assertion
    const question = questions[index]!
@@ -889,7 +889,7 @@ index fbdd805..6311b8d 100644
    // oxlint-disable-next-line typescript/no-non-null-assertion
    const draft = drafts[index]!
    const hasOptions = (question.options?.length ?? 0) > 0
-@@ -436,9 +461,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -426,9 +451,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    const [expandedCopy, setExpandedCopy] = useState<ExpandedCopy>({ index, copies: NOTHING_EXPANDED })
    const expanded = expandedCopy.index === index ? expandedCopy.copies : NOTHING_EXPANDED
  
@@ -900,7 +900,7 @@ index fbdd805..6311b8d 100644
      const copies = new Set(expanded)
      if (!copies.delete(copy)) copies.add(copy)
      setExpandedCopy({ index, copies })
-@@ -531,6 +554,15 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -521,6 +544,15 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
    }, [drafts, engage, index, replaceProgress])
  
    const choose = (label: string): void => {
@@ -916,7 +916,7 @@ index fbdd805..6311b8d 100644
      updateDraft((current) => {
        if (question.multiSelect === true) {
          const selected = current.selected.includes(label)
-@@ -629,97 +661,99 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -619,105 +651,107 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
      submitDrafts(nextDrafts)
    }, [drafts, engage, index, questions.length, replaceProgress, submitDrafts])
  
@@ -961,6 +961,11 @@ index fbdd805..6311b8d 100644
 +  )
 +  const statusBits = (
 +    <>
++      {card.autoReject !== undefined && (
++        <span className={css.waitStatus}>
++          {t('wait.rejectCountdown', { seconds: Math.ceil(card.autoReject.remainingMs / 1000) })}
++        </span>
++      )}
 +      {countdownBits}
 +      {card.state === 'continued' && <span className={css.waitStatus}>{t('wait.continued')}</span>}
 +      {/* A held or frozen countdown says so; a request that never carried
@@ -980,6 +985,9 @@ index fbdd805..6311b8d 100644
 +        data-hui-review={review !== undefined || undefined}
 +        data-hui-continued={card.state === 'continued' || undefined}
          aria-labelledby={`question-${pending.key}-${String(index)}`}
+         onMouseMove={card.autoReject?.hold}
+         onFocusCapture={card.autoReject?.hold}
+         onKeyDownCapture={card.autoReject?.hold}
        >
 +        {probe}
          <header className={css.header}>
@@ -994,6 +1002,11 @@ index fbdd805..6311b8d 100644
 -            </div>
 -          )}
            <div className={css.headerActions}>
+-            {card.autoReject !== undefined && (
+-              <span className={css.waitStatus}>
+-                {t('wait.rejectCountdown', { seconds: Math.ceil(card.autoReject.remainingMs / 1000) })}
+-              </span>
+-            )}
 -            {countdown !== undefined && card.waitState !== 'waiting' && card.waitState !== 'editing' && card.waitState !== 'continued' && (
 -              <span className={css.waitStatus}>
 -                {t(countdown.running ? 'wait.countdown' : 'wait.paused', {
@@ -1084,7 +1097,7 @@ index fbdd805..6311b8d 100644
                <div className={css.options} role={question.multiSelect === true ? 'group' : 'radiogroup'}>
                  {(question.options ?? []).map((option, optionIndex) => {
                    const selected = draft.selected.includes(option.label)
-@@ -742,6 +776,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -740,6 +774,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                        <button
                          type="button"
                          className={css.option}
@@ -1092,7 +1105,7 @@ index fbdd805..6311b8d 100644
                          role={question.multiSelect === true ? 'checkbox' : 'radio'}
                          aria-checked={selected}
                          aria-label={display.label}
-@@ -754,13 +789,14 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -752,13 +787,14 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                            submitDrafts(drafts)
                          }}
                        >
@@ -1109,7 +1122,7 @@ index fbdd805..6311b8d 100644
                          <span className={css.optionCopy}>
                            <span className={css.optionLine} data-option-line>
                              <span className={css.optionLabel}>{display.label}</span>
-@@ -770,10 +806,13 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -768,10 +804,13 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                            </span>
                            {hasDescription && (
                              <span id={descriptionId} className={css.description} data-option-description>
@@ -1124,7 +1137,7 @@ index fbdd805..6311b8d 100644
                        </button>
                        {hasDescription && (
                          <Tooltip label={descriptionToggleLabel} side="top" portal>
-@@ -804,7 +843,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -802,7 +841,8 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                  {(review === undefined || draft.custom !== '') && (hasOptions
                    ? <InlineAnswerRow custom={draft.custom} selectedCount={draft.selected.length}
                      multiSelect={question.multiSelect === true} locked={locked} onChange={draftCustom}
@@ -1134,7 +1147,7 @@ index fbdd805..6311b8d 100644
                    : (
                      <CustomAnswerField
                        // A missing countdown does not imply an indefinite request:
-@@ -832,7 +872,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -831,7 +871,7 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                  >
                    <IconChevronLeftOutlineRegular />
                  </button>
@@ -1143,7 +1156,7 @@ index fbdd805..6311b8d 100644
                  <button
                    type="button" className={css.iconButton} aria-label={t('nav.next')}
                    disabled={index === questions.length - 1 || busy !== null}
-@@ -841,16 +881,24 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -840,16 +880,24 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                    <IconChevronRightOutlineRegular />
                  </button>
                </div>
@@ -1170,7 +1183,7 @@ index fbdd805..6311b8d 100644
                      variant="primary"
                      disabled={busy !== null || !answered(draft) || (index === questions.length - 1 && !canSubmit)}
                      onClick={continueFlow}
-@@ -858,12 +906,11 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
+@@ -857,12 +905,11 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                      {busy === 'answer'
                        ? t('submitting')
                        : index === questions.length - 1 ? t('submit') : t('action.next')}
@@ -1186,7 +1199,7 @@ index fbdd805..6311b8d 100644
      </div>
    )
 diff --git a/src/client/QuestionReplyView.module.css b/src/client/QuestionReplyView.module.css
-index 5abe124..5e32913 100644
+index f1968bf..a9f3a86 100644
 --- a/src/client/QuestionReplyView.module.css
 +++ b/src/client/QuestionReplyView.module.css
 @@ -1,18 +1,27 @@
@@ -1201,7 +1214,7 @@ index 5abe124..5e32913 100644
  }
  
  .bubbleWidth {
--  max-width: min(calc(var(--dsh-chat-content-width, 748px) * 0.702), 82%);
+-  max-width: min(var(--dsh-chat-bubble-max-width, calc(748px * 0.702)), 82%);
 +  width: 100%;
 +  max-width: 480px;
    min-width: 0;
@@ -1222,7 +1235,7 @@ index 5abe124..5e32913 100644
 @@ -21,21 +30,20 @@
  }
  
- .details > div + div {
+ .details > div:not(:first-child) {
 -  margin-top: 12px;
 +  margin-top: 20px;
  }

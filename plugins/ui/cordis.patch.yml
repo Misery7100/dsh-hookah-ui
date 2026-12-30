@@ -96,6 +96,13 @@
     - id: ui-input-trigger-copy
       name: ./forks/dsh-client-ui-input-trigger/lib/index.js
       disabled: !!js "!(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/hookah-harness/plugins/ui/host/index.js', baseUrl))('./copies.cjs'); return c.uiOn(ctx) && c.matches('dsh-client-ui-input-trigger') } catch { return false } })()"
+# What the menus' keys do: dsh 0.4 keeps it in a package of its own (spec 0172).
+- id: input-trigger
+  disabled: !!js "(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/hookah-harness/plugins/ui/host/index.js', baseUrl))('./copies.cjs'); return c.uiOn(ctx) && c.matches('dsh-client-input-trigger') } catch { return false } })()"
+- insert:
+    - id: input-trigger-copy
+      name: ./forks/dsh-client-input-trigger/lib/index.js
+      disabled: !!js "!(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/hookah-harness/plugins/ui/host/index.js', baseUrl))('./copies.cjs'); return c.uiOn(ctx) && c.matches('dsh-client-input-trigger') } catch { return false } })()"
 # The Plugins page: all of it at once, the catalog, a page for each plugin (spec 0168).
 - id: ui-plugin-manager
   disabled: !!js "(() => { try { const c = process.getBuiltinModule('node:module').createRequire(new URL('node_modules/hookah-harness/plugins/ui/host/index.js', baseUrl))('./copies.cjs'); return c.uiOn(ctx) && c.matches('dsh-client-ui-plugin-manager') } catch { return false } })()"

@@ -11,7 +11,7 @@ const stand = { name: 'stand-ins', setup(b) {
     export const createSnapshotStore = value => ({ getSnapshot: () => value, set: next => { value = next }, subscribe: () => () => {} })` }))
 } }
 const out = await build({
-  entryPoints: ['plugins/ui/.forks/dsh-client-ui-input-trigger/src/client/controller.ts'],
+  entryPoints: ['plugins/ui/.forks/dsh-client-input-trigger/src/client/controller.ts'],
   bundle: true, format: 'esm', write: false, platform: 'node', plugins: [stand],
 })
 const mod = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)

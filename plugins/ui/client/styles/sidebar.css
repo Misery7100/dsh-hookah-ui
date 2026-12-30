@@ -408,7 +408,6 @@ html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session
   grid-area: req;
   display: flex;
 }
-html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="request"] [data-forge-row-worktree],
 html[data-hookah-ui][data-hui-side] [data-slot="sidebar"] [data-hui-row="session"] > [data-hui-part="meta"] [data-forge-row-change] {
   display: none;
 }

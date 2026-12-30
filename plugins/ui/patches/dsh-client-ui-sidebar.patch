@@ -1,8 +1,8 @@
 diff --git a/src/client/SidebarRoot.module.css b/src/client/SidebarRoot.module.css
-index 77c69c5..af03372 100644
+index 298f172..50fe204 100644
 --- a/src/client/SidebarRoot.module.css
 +++ b/src/client/SidebarRoot.module.css
-@@ -397,16 +397,25 @@
+@@ -371,16 +371,25 @@
  /* Rail logo swap: collapsed, the toggle rests as the whale mark (brand ink,
     no hover circle) and hovering reveals the panel icon — the expand
     affordance (figma sidebar-hover flow). Expanded it is a plain panel icon. */
@@ -31,7 +31,7 @@ index 77c69c5..af03372 100644
      display: none;
    }
  }
-@@ -599,7 +608,7 @@
+@@ -573,7 +582,7 @@
    min-height: 0;
    display: grid;
    grid-template-columns: 4px minmax(0, 1fr) calc(var(--dsh-sidebar-inline-padding) - 2px);
@@ -40,7 +40,7 @@ index 77c69c5..af03372 100644
    align-content: start;
    margin-left: -4px;
    margin-right: calc(2px - var(--dsh-sidebar-inline-padding));
-@@ -627,7 +636,20 @@
+@@ -601,7 +610,20 @@
    pointer-events: none;
  }
  
@@ -62,7 +62,7 @@ index 77c69c5..af03372 100644
  .scrollArea::after { grid-row: 3; }
  
  .scrollFade {
-@@ -754,7 +776,15 @@
+@@ -728,7 +750,15 @@
      min-width: 31px;
    }
    .panelEntry:has(.panelUnpin):hover .panelTrailing,
@@ -80,18 +80,18 @@ index 77c69c5..af03372 100644
  
  .panelList {
 diff --git a/src/client/SidebarRoot.tsx b/src/client/SidebarRoot.tsx
-index d1a99e1..a4d0a55 100644
+index f964159..3574bbe 100644
 --- a/src/client/SidebarRoot.tsx
 +++ b/src/client/SidebarRoot.tsx
-@@ -18,6 +18,7 @@
-  * scrollbar indirection away while it is elsewhere, so a list the user is not
-  * pointing at carries no bar.
+@@ -4,6 +4,7 @@
+  * scrollbar policy.
+  * @see [Collapse behavior](../../README.md#collapse-behavior)
   */
 +import { ModeSwitch } from '../../../../client/ModeSwitch.jsx'
  import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
  import type { PointerEvent as ReactPointerEvent } from 'react'
  import clsx from 'clsx'
-@@ -158,6 +159,7 @@ export function SidebarRoot({
+@@ -144,6 +145,7 @@ export function SidebarRoot({
    usePanels,
    useEntryPins,
    useEntryActions,
@@ -99,7 +99,7 @@ index d1a99e1..a4d0a55 100644
    useShortcuts,
    usePanelInfo,
    t,
-@@ -166,6 +168,8 @@ export function SidebarRoot({
+@@ -152,6 +154,8 @@ export function SidebarRoot({
  }: SidebarRootComponentProps) {
    const panels = usePanels(snapshot => snapshot)
    const unpinned = useEntryPins(ids => ids)
@@ -108,7 +108,7 @@ index d1a99e1..a4d0a55 100644
    const activePanelId = usePanelInfo(info => info.activePanelId)
    const hasEntryActions = useEntryActions(registered => registered)
    const shortcut = useShortcuts(rows => rows.find(row => row.id === 'sidebar.left.toggle'))
-@@ -260,18 +264,20 @@ export function SidebarRoot({
+@@ -242,18 +246,20 @@ export function SidebarRoot({
    // Rail resting state is the whale mark; hovering swaps in the panel icon
    // (the expand affordance, figma sidebar-hover flow). Expanded it is a plain
    // panel icon.
@@ -132,7 +132,7 @@ index d1a99e1..a4d0a55 100644
            <span className={css.railMark} aria-hidden="true">
              {renderSlot('sidebar.brand.mark', { size: 24 }, { fallback: <FishLogo size={24} /> })}
            </span>
-@@ -283,6 +289,43 @@ export function SidebarRoot({
+@@ -265,6 +271,43 @@ export function SidebarRoot({
      </Tooltip>
    )
  
@@ -176,7 +176,7 @@ index d1a99e1..a4d0a55 100644
    return (
      <div
        ref={column}
-@@ -312,16 +355,17 @@ export function SidebarRoot({
+@@ -294,16 +337,17 @@ export function SidebarRoot({
              (the drag-row controls rule would subtract a button);
              the collapsed rail's logo is the expand toggle below instead.
              Mouse clicks on the local-build fallbacks copy the version instead. */}
@@ -196,7 +196,7 @@ index d1a99e1..a4d0a55 100644
                <span className={css.brandName}>
                  {renderSlot('sidebar.brand.name', {}, {
                    fallback: buildVersion === undefined
-@@ -342,48 +386,21 @@ export function SidebarRoot({
+@@ -324,48 +368,21 @@ export function SidebarRoot({
                <button
                  type="button"
                  className={clsx(css.brand, css.wide)}
@@ -251,7 +251,7 @@ index d1a99e1..a4d0a55 100644
  
        <div className={css.scrollRegion}>
          <div
-@@ -391,6 +408,7 @@ export function SidebarRoot({
+@@ -373,6 +390,7 @@ export function SidebarRoot({
            className={css.scrollArea}
            data-sidebar-scrollport={wide ? '' : undefined}
          >
@@ -260,7 +260,7 @@ index d1a99e1..a4d0a55 100644
              <nav className={css.panelList} aria-label={t('panels.label')}>
                {panels.filter(({ id }) => id === FIXED_PANEL_ID || !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index 30be94c..c516dda 100644
+index b6c39da..fe2562c 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -7,6 +7,7 @@
@@ -271,7 +271,7 @@ index 30be94c..c516dda 100644
  import type { RefCallback } from 'react'
  import type {
    InjectFace, PropsLocale, PropsRenderFactories, PropsRenderSlots, PropsRuntime, SlotHookFactory,
-@@ -227,6 +228,9 @@ export interface SidebarSessionActionOwnerProps {
+@@ -230,6 +231,9 @@ export interface SidebarSessionActionOwnerProps {
    wide: boolean
  }
  
@@ -281,7 +281,7 @@ index 30be94c..c516dda 100644
  /**
   * Registrant-private injected share (arrives via the register inject
   * factory). The renderer binds the panel metadata source to usePanels.
-@@ -250,14 +254,18 @@ export type SidebarRootInjected = {
+@@ -253,14 +257,18 @@ export type SidebarRootInjected = {
    setPinned: (id: string, pinned: boolean) => void
    /** Record activation of an official navigation control without changing navigation. */
    trackEntryClick: (attributes: ProductEventMap['sidebar_menu_click']) => void
@@ -344,7 +344,7 @@ index 878f3b5..2ae4318 100644
    ctx.slots.inject('sidebar', function* () {
      yield ctx.slots.registerFactory({
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index e6ee027..84dbbdd 100644
+index b2af2d5..eeb0e43 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
 @@ -21,7 +21,7 @@ export type SidebarKey = keyof typeof zh

@@ -22,7 +22,7 @@ test('each heading of the list of /model carries its provider\'s id', async () =
   const ctx = {
     effect: run => run(), plugin() {}, locale: { register() {}, bind: () => key => key },
     inject: (names, use) => { if (names.includes('commandUi')) use(ctx) },
-    get: () => ({ register: contribution => { if (contribution.name === 'model') list = contribution.ui } }),
+    commandUi: { register: contribution => { if (contribution.name === 'model') list = contribution.ui } },
     modelDirectories: { directoryFor: () => ({ load: async () => directory }) }, sessions: { subagentAddress: () => undefined },
   }
   apply(ctx)
@@ -39,7 +39,7 @@ test('/effort lists the efforts of the model in use and keeps the model (0161 ro
   const ctx = {
     effect: run => run(), plugin() {}, locale: { register() {}, bind: () => key => key },
     inject: (names, use) => { if (names.includes('commandUi')) use(ctx) },
-    get: () => ({ register: contribution => { if (contribution.name === 'effort') command = contribution } }),
+    commandUi: { register: contribution => { if (contribution.name === 'effort') command = contribution } },
     modelDirectories: { directoryFor: () => directory }, sessions: { subagentAddress: () => undefined },
   }
   apply(ctx)

@@ -1,0 +1,55 @@
+# telltale: the graded decision rows of spec 0172. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 172
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    The package copies are made from dsh 0.4.0-rc.2 with every change of ours carried over; a change is dropped only where 0.4 does the same by itself, and each drop is logged.
+  paths:
+  - "plugins/ui/patches/**"
+- id: 2
+  grade: ASSUMED
+  text: |-
+    What 0.4 adds to a copied package stays visible in our copy, in our look, unless a decision of an earlier spec hides its like.
+  paths:
+  - "plugins/ui/patches/**"
+- id: 3
+  grade: OPEN
+  text: |-
+    How our changes to the input trigger's controller are carried, now that it is in dsh-client-input-trigger.
+  paths:
+  - plugins/ui/build.mjs
+  options:
+  - "a 14th copy, of dsh-client-input-trigger: one more package to keep"
+  - |-
+    move the change into our own MenuView copy or client code: no more copies, if the service lets us
+  lean: move the change, a copy only if that fails
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Projects calls the forge through ctx.forge.status, .review and .viewer and names forge:status, forge:review and forge:viewer in inject, with the parts that need none of them still running without a forge.
+  paths:
+  - "plugins/projects/host/**"
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Our own code uses the keys with a colon (remote:pluginManager, uiSession:sessionStatus) and finds a workspace's folder through its environment's main directory. Nothing is kept for dsh 0.3.
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The Plugins page keeps the layout the owner chose in spec 0168, built on the new code of 0.4, with what 0.4 added to a plugin's page (versions, overview) in that layout.
+  paths:
+  - plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+- id: 7
+  grade: ASSUMED
+  text: |-
+    package.json config.dsh is 0.4.0-rc.2 and engines.dsh is '>=0.4.0-rc.2 <0.5.0'; a release for 0.4 does not run on 0.3.
+  paths:
+  - package.json
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Dev moves to 0.4 with an install of its own, since the global dsh command is also the owner's main one: ~/.dsh-dev is copied first, and the global install and ~/.dsh are not touched.

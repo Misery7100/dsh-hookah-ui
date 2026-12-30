@@ -278,7 +278,7 @@ index 0000000..eaa2221
 +}
 diff --git a/src/client/HuiMenu.tsx b/src/client/HuiMenu.tsx
 new file mode 100644
-index 0000000..4a19f0b
+index 0000000..1e24f85
 --- /dev/null
 +++ b/src/client/HuiMenu.tsx
 @@ -0,0 +1,305 @@
@@ -293,7 +293,7 @@ index 0000000..4a19f0b
 +import type { ArbitrateKey, ArbitrateOutcome } from '@deepseek-ai/dsh-client-ui-conversation/client'
 +import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 +import { huiLists, PLUS, type HuiItem, type HuiOpener, type HuiPart, type HuiSide, type HuiWord } from '../core/hui-lists.ts'
-+import type { MenuState } from '../core/contract.ts'
++import type { MenuState } from '@deepseek-ai/dsh-client-input-trigger/client'
 +import type { MenuKey } from './locales.ts'
 +import type { HuiMenuFace, MenuViewInjected } from './slots.ts'
 +import css from './HuiMenu.module.css'
@@ -588,10 +588,10 @@ index 0000000..4a19f0b
 +  )
 +}
 diff --git a/src/client/MenuView.tsx b/src/client/MenuView.tsx
-index d2533d5..a00e032 100644
+index 2301888..759e007 100644
 --- a/src/client/MenuView.tsx
 +++ b/src/client/MenuView.tsx
-@@ -18,11 +18,13 @@ import clsx from 'clsx'
+@@ -9,11 +9,13 @@ import clsx from 'clsx'
  import { IconChevronRightOutlineRegular, ReferenceIconRegular, useAnchoredMaxHeight } from '@deepseek-ai/dsh-client-ui-primitives/client'
  import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
  import css from './MenuView.module.css'
@@ -607,7 +607,7 @@ index d2533d5..a00e032 100644
  
  /** Height cap that fits the two headings and eight built-in command rows. */
  const MAX_HEIGHT = 400
-@@ -44,7 +46,24 @@ function optionId(source: string, index: number): string {
+@@ -35,7 +37,24 @@ function optionId(source: string, index: number): string {
   * @param props - injected face (the menu store and the pick route); `t` rides the standard locale seat.
   * @returns the dropdown while open; null while closed.
   */
@@ -633,158 +633,11 @@ index d2533d5..a00e032 100644
    const state = useSyncExternalStore(
      fn => menu.subscribe(fn),
      () => menu.getSnapshot(),
-diff --git a/src/client/controller.ts b/src/client/controller.ts
-index d2f1b44..5c017bf 100644
---- a/src/client/controller.ts
-+++ b/src/client/controller.ts
-@@ -15,6 +15,7 @@ import type {
- import type { SessionId } from '@deepseek-ai/dsh-session/types'
- import { detectTrigger } from '../core/detect.ts'
- import { MENU_CLOSED, menuReduce, seedGroups } from '../core/menu.ts'
-+import { PLUS } from '../core/hui-lists.ts'
- import type { MenuEvent, MenuState, TriggerHit } from '../core/contract.ts'
- import type {
-   ClientSessionContext, InputTriggerCandidate, InputTriggerCrumb, InputTriggerSource, PickAction,
-@@ -87,6 +88,52 @@ export class InputTriggerController {
-   readonly lexicon: SnapshotStore<ReadonlyMap<TriggerChar, readonly string[]>> =
-     createSnapshotStore<ReadonlyMap<TriggerChar, readonly string[]>>(new Map())
- 
-+  /** hookah-harness (spec 0161): our card's answer to a key, while it is open. */
-+  huiKeys: ((key: ArbitrateKey) => ArbitrateOutcome | undefined) | null = null
-+
-+  /** hookah-harness (spec 0161): the draft as last tracked. */
-+  private huiSeen: { draft: string; caret: number; guard: TriggerGuard; draftRev: number } | null = null
-+
-+  /** hookah-harness (spec 0161): the draft with the "/" that `huiSlash` typed, as long as nothing came of it. */
-+  private huiTyped: string | null = null
-+
-+  /**
-+   * hookah-harness (spec 0161): from the "+" card to the "/" card. A "/" is typed before the draft, where dsh takes every
-+   * command and what one types next filters them; one just typed at the caret serves as it is. Where the draft takes none,
-+   * as with a command in it already, the card opens without.
-+   */
-+  readonly huiSlash = (): void => {
-+    const seen = this.huiSeen, hit = this.hit
-+    if (this.disposed || hit === null) return
-+    this.stopFetch()
-+    this.reduce({ type: 'close' })
-+    this.dismissed = null
-+    if (seen !== null) {
-+      const live = detectTrigger(seen.draft, seen.caret, seen.guard)
-+      if (live?.trigger === '/' && live.query === '') {
-+        this.track(seen.draft, seen.caret, seen.guard, seen.draftRev)
-+        return
-+      }
-+    }
-+    const draft = seen?.draft ?? ''
-+    if ((seen === null || seen.guard.tier === 'plain') && this.execute({ text: '/' }, { start: 0, end: 0, draftRev: hit.span.draftRev })) {
-+      this.huiTyped = `/${draft}`
-+      return
-+    }
-+    const roster = this.deps.roster.sources(hit.trigger)
-+    this.hit = hit
-+    this.menu.set(seedGroups(this.menu.getSnapshot(), roster))
-+    this.reduce({ type: 'hit', hit })
-+    this.fetchCandidates(hit, roster)
-+  }
-+
-+  /** hookah-harness (spec 0161): the "/" we typed goes when its card closes without a pick and nothing was typed after it. */
-+  private huiUntype(): void {
-+    const seen = this.huiSeen, typed = this.huiTyped
-+    this.huiTyped = null
-+    if (typed !== null && seen?.draft === typed) this.execute({ text: '' }, { start: 0, end: 1, draftRev: seen.draftRev })
-+  }
-+
-   /** The authoritative hit: single truth for span CAS material (menu snapshot never carries it alone). */
-   private hit: TriggerHit | null = null
-   /**
-@@ -125,8 +172,11 @@ export class InputTriggerController {
-    */
-   track(draft: string, caret: number, guard: TriggerGuard, draftRev: number): void {
-     if (this.disposed) return
-+    this.huiSeen = { draft, caret, guard, draftRev }
-     const launched = this.launcher.getSnapshot() !== null
-     this.clearLauncher()
-+    // hookah-harness (spec 0161): "+" stays open while the draft is as it was, so the keyboard can leave the field and return.
-+    if (this.menu.getSnapshot().open && this.menu.getSnapshot().groups.some(group => group.source === PLUS) && this.hit?.span.draftRev === draftRev) return
-     const raw = detectTrigger(draft, caret, guard)
-     if (raw === null) {
-       // A launcher-opened menu is opened by a gesture, not by a typed token:
-@@ -168,7 +218,8 @@ export class InputTriggerController {
-       this.reduce({ type: 'close' })
-       return
-     }
--    if (launched || !prev.open || prev.hit === null || prev.hit.trigger !== hit.trigger) {
-+    // hookah-harness (spec 0161): a letter typed while "+" is open starts the "/" menu afresh.
-+    if (launched || !prev.open || prev.hit === null || prev.hit.trigger !== hit.trigger || prev.groups.some(group => group.source === PLUS)) {
-       this.menu.set(seedGroups(this.menu.getSnapshot(), roster))
-     }
-     this.reduce({ type: 'hit', hit })
-@@ -183,8 +234,9 @@ export class InputTriggerController {
-    * mutation pipeline.
-    * @param source - registered source name under `hit.trigger`.
-    * @param hit - synthetic hit carrying position and pick-time draft CAS.
-+   * @param huiPlus - hookah-harness (spec 0161): our "+" card, which has every source of the trigger and stays open without any.
-    */
--  toggleSource(source: string, hit: TriggerHit): void {
-+  toggleSource(source: string, hit: TriggerHit, huiPlus = false): void {
-     if (this.disposed) return
-     if (this.launcher.getSnapshot() === source && this.menu.getSnapshot().open) {
-       this.dismiss()
-@@ -198,10 +250,12 @@ export class InputTriggerController {
-     this.stopFetch()
-     this.hit = hit
-     this.launcher.set(source)
--    this.menu.set(seedGroups(this.menu.getSnapshot(), [match]))
-+    const roster = huiPlus ? this.deps.roster.sources(hit.trigger) : [match]
-+    this.menu.set(seedGroups(this.menu.getSnapshot(), huiPlus ? [{ name: PLUS }, ...roster] : roster))
-     this.reduce({ type: 'hit', hit })
--    this.refreshHeaders(hit, [match])
--    this.fetchCandidates(hit, [match])
-+    if (huiPlus) this.reduce({ type: 'source-settled', generation: this.menu.getSnapshot().generation, source: PLUS, items: [{ name: PLUS }] })
-+    this.refreshHeaders(hit, roster)
-+    this.fetchCandidates(hit, roster)
-   }
- 
-   /**
-@@ -266,6 +320,8 @@ export class InputTriggerController {
-     if (composing || this.disposed) return 'pass'
-     const state = this.menu.getSnapshot()
-     if (!state.open) return 'pass'
-+    const own = this.huiKeys?.(key)
-+    if (own !== undefined) return own
-     switch (key) {
-       case 'up': {
-         this.reduce({ type: 'move', dir: -1 })
-@@ -282,6 +338,7 @@ export class InputTriggerController {
-         this.rememberDismissed()
-         this.stopFetch()
-         this.reduce({ type: 'close' })
-+        this.huiUntype()
-         return 'consumed'
-       }
-       case 'enter': {
-@@ -452,6 +509,7 @@ export class InputTriggerController {
-     this.rememberDismissed()
-     this.stopFetch()
-     this.reduce({ type: 'close' })
-+    this.huiUntype()
-   }
- 
-   /** Re-fetch the currently open menu without changing its hit or visible rows. */
-@@ -596,6 +654,7 @@ export class InputTriggerController {
-       span: hit.span,
-     })
-     this.stopFetch()
-+    this.huiTyped = null
-     // A settling pick is the user's decision about this token: the menu stays
-     // closed for it until the text changes, so a settled command that opens a
-     // surface of its own does not bring the menu back when that surface closes
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 525184e..e15ed66 100644
+index ad39fde..e38df62 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
-@@ -80,6 +80,8 @@ export function apply(ctx: ClientContext): void {
+@@ -63,6 +63,8 @@ export function apply(ctx: ClientContext): void {
            onCrumb: (source, index) => { controller.pickCrumb(source, index) },
            onHover: (source, index) => { controller.hover(source, index) },
            onDismiss: () => { controller.dismiss() },
@@ -794,7 +647,7 @@ index 525184e..e15ed66 100644
        },
      }, MenuView))
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index 63f0780..76b819e 100644
+index 71f8eac..984837c 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
 @@ -15,6 +15,16 @@ export const zh = {
@@ -900,9 +753,9 @@ index 63f0780..76b819e 100644
  
  /** Russian dictionary, checked against the English keys. */
 @@ -96,6 +156,16 @@ export const ru = {
-   'drill.key': 'Вкладка',
+   'drill.key': 'Tab',
    'crumbs.aria': 'Навигация по папкам',
-   'suggestions.aria': 'Триггерные предложения',
+   'suggestions.aria': 'Варианты автодополнения',
 +  'hui.file': 'Добавить файл',
 +  'hui.plan': 'Режим плана',
 +  'hui.compact': 'Сжать сессию',
@@ -932,21 +785,21 @@ index 63f0780..76b819e 100644
 +  'hui.a.skill': 'habilidade',
  } satisfies Record<keyof typeof en, string>
 diff --git a/src/client/slots.ts b/src/client/slots.ts
-index d07fdc0..70e830a 100644
+index 7a796ea..4f4acd9 100644
 --- a/src/client/slots.ts
 +++ b/src/client/slots.ts
-@@ -3,6 +3,10 @@ import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
- import type { InputTriggerCrumb, PickAction } from '../types.ts'
+@@ -2,6 +2,10 @@
+ import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
+ import type { InputTriggerCrumb, MenuState, PickAction } from '@deepseek-ai/dsh-client-input-trigger/client'
  import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
- import type { MenuState } from '../core/contract.ts'
++import type { ArbitrateKey, ArbitrateOutcome } from '@deepseek-ai/dsh-client-input-trigger/client'
 +import type { HuiMenuFace } from '@deepseek-ai/dsh-client-ui-conversation/client'
-+import type { ArbitrateKey, ArbitrateOutcome } from '../types.ts'
 +
 +export type { HuiMenuFace }
  
  /** Injected business face of the MenuView overlay entry (copy rides the standard locale seat, not this face). */
  export interface MenuViewInjected {
-@@ -32,4 +36,11 @@ export interface MenuViewInjected {
+@@ -31,4 +35,11 @@ export interface MenuViewInjected {
    onCrumb: (source: string, index: number) => void
    /** Dismiss the menu (external pointer outside the composer area). */
    onDismiss: () => void
@@ -960,15 +813,14 @@ index d07fdc0..70e830a 100644
  }
 diff --git a/src/core/hui-lists.ts b/src/core/hui-lists.ts
 new file mode 100644
-index 0000000..5dd91d0
+index 0000000..5c9cd21
 --- /dev/null
 +++ b/src/core/hui-lists.ts
-@@ -0,0 +1,106 @@
+@@ -0,0 +1,105 @@
 +/** hookah-harness (spec 0161): which rows our "+" and "/" cards have, and in which lists. No React, no page. */
-+import type { InputTriggerCandidate } from '../types.ts'
-+import type { MenuState } from './contract.ts'
++import type { InputTriggerCandidate, MenuState } from '@deepseek-ai/dsh-client-input-trigger/client'
 +
-+/** The group that keeps the "+" card open where dsh offers no command, such as in a subagent's session. */
++/** The group that keeps the "+" card open where dsh offers no command, such as in a subagent's session; the controller in dsh-client-input-trigger adds it. */
 +export const PLUS = '#plus'
 +
 +/** The full lists, each in place of the first. */

@@ -25,6 +25,7 @@ const FORKS = [
   { pkg: 'dsh-client-ui-layout', stubs: [] },
   { pkg: 'dsh-client-ui-sidebar', stubs: [] },
   { pkg: 'dsh-client-ui-input-trigger', stubs: [] },
+  { pkg: 'dsh-client-input-trigger', stubs: [] },
   { pkg: 'dsh-client-ui-plugin-manager', stubs: [] },
 ]
 // The upstream bundles' runtime requires: the shell's shared module baseline.

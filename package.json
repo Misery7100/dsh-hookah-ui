@@ -72,7 +72,7 @@
     "prepublishOnly": "npm run build && npm test"
   },
   "config": {
-    "dsh": "0.3.0-rc.2"
+    "dsh": "0.4.0-rc.2"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

@@ -631,6 +631,9 @@ html[data-hookah-ui] [data-textpreview-state] {
   html[data-hookah-ui] [data-slot='plugins.item'] button[class*="_select"]:hover:not(:disabled) {
     background: linear-gradient(var(--hui-hover) 0 0), var(--dsw-alias-bg-layer-3);
   }
+  html[data-hookah-ui] button[class*="_preferenceTrigger"]:hover:not(:disabled) {
+    background: linear-gradient(var(--hui-hover) 0 0), var(--dsw-alias-bg-module-platform);
+  }
   html[data-hookah-ui] button[class*="_workspaceButton"]:hover {
     background: linear-gradient(var(--hui-hover) 0 0), var(--dsw-alias-button-elevated-fill);
   }

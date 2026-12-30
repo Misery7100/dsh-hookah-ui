@@ -1,0 +1,10 @@
+# telltale: the log of phase 1 of spec 0172: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 172
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-30T10:10:56Z"
+  plan: |-
+    Merge each of the 13 copies three ways (0.3.0-rc.2, ours, 0.4.0-rc.2) into plugins/ui/.forks and so into plugins/ui/patches/*.patch (rows 1, 2); mend conflicts by hand, plugin-manager anew on the new page (row 6); input-trigger: find where the controller change can live (row 3); package.json config.dsh so the build accepts 0.4 (row 7). Not settled by the spec: where dsh rewrote a part both ways, which of its new controls keep their place; logged as met.

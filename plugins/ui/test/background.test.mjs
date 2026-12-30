@@ -18,7 +18,7 @@ const load = async (options) => {
 }
 // dsh's own reader of tool-call arguments, so the test knows how it hands out strings.
 const { PartialArguments } = await load({ entryPoints: [join(dshRoot, 'node_modules/@deepseek-ai/dsh-util-values/src/partial-json.ts')] })
-const { atWork, backgroundWork, backgroundWords, jobDescription, notWaitedOn, oneLine, waitedOnCommands } = await load({
+const { atWork, backgroundWork, backgroundWords, chatCalls, jobDescription, notWaitedOn, oneLine, waitedOnCommands } = await load({
   entryPoints: ['plugins/ui/.forks/dsh-client-ui-session-panel/src/client/background.ts'],
 })
 
@@ -54,6 +54,15 @@ test('a job that has ended is found by when it started', () => {
   const job = { ...item('npm run check', 'done', 900), details: { usage: { durationMs: 799 } } }
   assert.equal(jobDescription([call], [], job), 'Run the check')
   assert.equal(jobDescription([call], [], { ...job, details: undefined }), undefined)
+})
+
+// Spec 0172: dsh 0.4 gives the chat's nodes alone, in no order.
+test('the calls of a chat: what runs, and what has ended by when it ended', () => {
+  const call = (name, over) => ({ kind: 'tool-call', data: { root: { name, ...over } } })
+  const { running, ended } = chatCalls({ nodes: { values: () => [
+    call('late', { kind: 'tool-result', time: 9 }), { kind: 'user', data: {} }, call('now', { phase: 'start', time: 5 }), call('early', { kind: 'tool-result', time: 2 }),
+  ] } })
+  assert.deepEqual([running.map(c => c.name), ended.map(c => c.name)], [['now'], ['early', 'late']])
 })
 
 // Spec 0042 row 16.

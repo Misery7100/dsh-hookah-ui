@@ -112,7 +112,7 @@ test('the change requests of the session panel are found by dsh\'s names (rows 2
   assert.ok(used.size > 9, String(used.size))
   for (const name of used) if (name !== 'actions') assert.match(styles, new RegExp(`\\.${name}\\b`), name)
   const source = ['ChangeRequestCard.tsx', 'ChangeRequestsSection.tsx', 'glyphs.tsx', 'SessionRowForge.tsx', 'mount.ts'].map(read).join('\n')
-  for (const text of ['data-forge-change=', 'data-forge-panel=', 'data-forge-glyph=', 'data-forge-check=', 'data-forge-row-change=', 'data-forge-row-worktree=', 'data-row-part="icon"', "'change-requests'"]) assert.ok(source.includes(text), text)
+  for (const text of ['data-forge-change=', 'data-forge-panel=', 'data-forge-glyph=', 'data-forge-check=', 'data-forge-row-change=', 'data-row-part="icon"', "'change-requests'"]) assert.ok(source.includes(text), text)
   // Our line and menu (client/Request.jsx) stand in the slot dsh has in the card's status, and do what dsh's section does.
   assert.match(read('ChangeRequestCard.tsx'), /className=\{css\.status\}[^]*?css\.number[^]*?renderActions\?\.\(/)
   assert.match(read('ChangeRequestCard.tsx'), /data-forge-opens=\{viewChanges === undefined \? 'link' : 'changes'\}/)

@@ -1,5 +1,5 @@
 diff --git a/src/client/apply.ts b/src/client/apply.ts
-index fb8b1a5..69dc5a5 100644
+index 51bd138..6db9039 100644
 --- a/src/client/apply.ts
 +++ b/src/client/apply.ts
 @@ -6,7 +6,10 @@ import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
@@ -14,16 +14,19 @@ index fb8b1a5..69dc5a5 100644
  import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
  import type { SessionId } from '@deepseek-ai/dsh-session/types'
  // Type-only service and declaration merges used by this assembly.
-@@ -22,7 +25,7 @@ import { sessionReferenceRule } from './user-text/session-reference-rule.ts'
+@@ -23,9 +26,9 @@ import { sessionReferenceRule } from './user-text/session-reference-rule.ts'
  import { collapseWhitespaceRule, trimWhitespaceRule } from './user-text/whitespace-rules.ts'
  import type { ConversationFocus, ConversationFocusKind, ViewTab } from './contract/views.ts'
  import { inputBarChildren } from './contract/slots.ts'
 -import type {
 +import type { HuiHome,
    ComposerBarInjected, ConversationInjected, ConversationSessionHeaderInjected, ConversationShellInjected,
-   ConversationSessionInjected, DraftFileUploads, UserTextInjected,
+-  ConversationSessionInjected, DraftFileUploads, UserTextInjected,
++  ConversationSessionInjected, DraftFileUploads, UserTextInjected, WorkspaceSessionAdopter,
  } from './contract/slots.ts'
-@@ -47,6 +50,7 @@ import { ConversationPanel } from './skeleton/ConversationPanel.tsx'
+ import type { InputNotice } from './contract/input.ts'
+ import type { ReferenceInsert } from './contract/draft-editor.ts'
+@@ -48,6 +51,7 @@ import { ConversationPanel } from './skeleton/ConversationPanel.tsx'
  import { ConversationHeader } from './skeleton/ConversationHeader.tsx'
  import { ConversationSession, ConversationSessionHeader } from './skeleton/ConversationSession.tsx'
  import { InputBar } from './skeleton/InputBar.tsx'
@@ -31,7 +34,7 @@ index fb8b1a5..69dc5a5 100644
  import { todoDockEntry } from './skeleton/TodoPanel.tsx'
  import { installStopShortcut } from './stop-shortcut.ts'
  import { TRAJECTORY_VIEW_ID, resolveActiveView } from './view-selection.ts'
-@@ -82,6 +86,12 @@ const ABSENT_BLOCK = {
+@@ -83,6 +87,12 @@ const ABSENT_BLOCK = {
    getSnapshot: (): ComposerBlock | undefined => undefined,
    subscribe: () => () => {},
  }
@@ -44,7 +47,7 @@ index fb8b1a5..69dc5a5 100644
  const EMPTY_LEXICON: ReadonlyMap<'/' | '@', readonly string[]> = new Map()
  const ABSENT_LEXICON = {
    getSnapshot: () => EMPTY_LEXICON,
-@@ -163,6 +173,14 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -153,6 +163,14 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
    uiConversation.userText.register(sessionReferenceRule)
    uiConversation.userText.register(collapseWhitespaceRule)
    uiConversation.userText.register(trimWhitespaceRule)
@@ -59,7 +62,7 @@ index fb8b1a5..69dc5a5 100644
    slots.registerFactory({
      name: 'conversation.user.text',
      scope: 'session',
-@@ -179,6 +197,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -169,6 +187,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
        },
        createUserTextEvaluator: () => uiConversation.userText.createEvaluator(),
        reportTransformFailure: (error) => { console.error('[ui-conversation] user-text transformation failed:', error) },
@@ -67,7 +70,7 @@ index fb8b1a5..69dc5a5 100644
      }),
    }, UserText)
    slots.inject('conversation.user.text.node', function* () {
-@@ -226,8 +245,19 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -216,8 +235,19 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
    const restoreView = (sessionId: SessionId): void => {
      activateView(sessionId, readConversationViewPreference(sessionId))
    }
@@ -87,7 +90,7 @@ index fb8b1a5..69dc5a5 100644
    const viewActions = {
      getSnapshot: () => slots.entriesOfSlot('conversation.session.header.views.actions').length > 0,
      subscribe: (listener: () => void) => slots.subscribe('conversation.session.header.views.actions', listener),
-@@ -337,6 +367,33 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -326,6 +356,33 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
      openWorkspace: (workspaceId, adopt) => workspaceNavigation.openWorkspace(workspaceId, adopt),
    }
  
@@ -121,21 +124,22 @@ index fb8b1a5..69dc5a5 100644
    const registerConversationRoot = () => slots.register({
      name: 'main.conversation',
      children: {
-@@ -358,6 +415,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
-       'conversation.hero.workspace': { kind: 'single', scope: 'root' },
+@@ -356,6 +413,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+       'conversation.hero.workspace.mark': { kind: 'list', scope: 'session', inline: true },
        'conversation.hero.agentPreset': { kind: 'single', scope: 'session-maybe' },
        'conversation.hero.options': { kind: 'list', scope: 'session' },
 +      'conversation.hero.desk': { kind: 'single', scope: 'root' },
      },
      slots: {
        views: { scope: 'session' },
-@@ -366,33 +424,11 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -364,34 +422,12 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
      inject: (sessionId: SessionId | undefined): ConversationInjected => ({
        hooks: {
          composerBlock: sessionId === undefined ? ABSENT_BLOCK : composerBlocks.storeFor(sessionId),
 +        // The status table's own copy of the Host reading records; absent, the divider never shows.
 +        huiHome,
 +        huiReading: (ctx.uiSession.sessionStatus as { reading?: { state: ObservableSnapshot<HuiReadingSnapshot> } }).reading?.state ?? ABSENT_READING,
+         workspaceMark,
        },
 -      moveDraft: (nextId) => {
 -        if (sessionId !== undefined && nextId !== sessionId) {
@@ -167,7 +171,7 @@ index fb8b1a5..69dc5a5 100644
      }),
    }, ConversationContent)
  
-@@ -470,9 +506,36 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -469,9 +505,36 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
          activateView(sessionId, view)
          actions.setView(view)
        },
@@ -205,9 +209,9 @@ index fb8b1a5..69dc5a5 100644
    const registerComposerBar = () => slots.register({
      name: 'conversation.composer.bar',
 @@ -490,7 +553,9 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
-           toggleCommandMenu: undefined,
            stop: undefined,
            retry: undefined,
+           resumeQueue: undefined,
 +          runCommand: undefined,
            hooks: {
 +            pluginEntries: aroundInput,
@@ -223,7 +227,7 @@ index fb8b1a5..69dc5a5 100644
              shell.dismissPopup()
              const snapshot = shell.snapshot
              inputTriggers.toggleSource('command', {
-@@ -566,11 +631,22 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+@@ -566,12 +631,23 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
                quoted: false,
                position: snapshot.draft.slice(0, selection.start).trim() === '' ? 'leading' : 'inline',
                span: { ...selection, draftRev: snapshot.draftRev },
@@ -232,6 +236,7 @@ index fb8b1a5..69dc5a5 100644
            },
          stop: () => { stop(sessionId) },
          retry: (failureSeq) => { inputHub.retry(sessionId, failureSeq) },
+         resumeQueue: () => scopedConversation(sessions, sessionId).resumeQueue(),
 +        runCommand: async (line) => {
 +          try {
 +            const result = await commands?.execute(sessionId, line, [])
@@ -248,10 +253,10 @@ index fb8b1a5..69dc5a5 100644
            busyEnter: submissionPolicy.busyEnter,
            fileUploads: conversation.fileUploads,
 diff --git a/src/client/contract/input.ts b/src/client/contract/input.ts
-index 302ba21..cbdd90f 100644
+index 1c45612..f0af1e7 100644
 --- a/src/client/contract/input.ts
 +++ b/src/client/contract/input.ts
-@@ -133,8 +133,8 @@ export interface InputTriggerController {
+@@ -71,8 +71,8 @@ export interface InputTriggerController {
     * @returns whether a preview opened.
     */
    openReference(source: string | undefined, reference: Pick<ReferenceInsert, 'ref' | 'appearance'>): boolean
@@ -261,13 +266,13 @@ index 302ba21..cbdd90f 100644
 +  toggleSource(source: string, hit: InputTriggerHit, huiPlus?: boolean): void
  }
  
- declare module '@deepseek-ai/cordis' {
+ /** Browser-runtime identity of one unsent attachment draft. */
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index ea9c713..129202f 100644
+index 4025830..781db46 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react'
- import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
+ import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment/types'
  import type { SessionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client'
  import type { FileUploadReceiptId } from '@deepseek-ai/dsh-client-file-upload/client'
 -import type { FileDragActions, ImageLightboxLabels } from '@deepseek-ai/dsh-client-ui-primitives/client'
@@ -294,25 +299,25 @@ index ea9c713..129202f 100644
  }
  
  /** JSON-only owner data common to every business text node. */
-@@ -300,6 +305,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
-     'conversation.hero.brand.mark': { kind: 'single'; scope: 'root'; owner: HeroBrandMarkOwnerProps }
+@@ -306,6 +311,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+     'conversation.hero.headline': { kind: 'hoc'; scope: 'root'; inline: true }
      /** Agent-preset control staged for a New Session. */
      'conversation.hero.agentPreset': { kind: 'single'; scope: 'session-maybe'; owner: HeroAgentPresetOwnerProps }
 +    /** hookah-harness (spec 0048 row 3): what the start screen lists beside its field. */
 +    'conversation.hero.desk': { kind: 'single'; scope: 'root' }
-     /** Compact options right-aligned in the New Session row after the workspace and preset controls; rendered only with a Session. */
-     'conversation.hero.options': { kind: 'list'; scope: 'session' }
      /**
-@@ -311,7 +318,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+      * Marks inside the New Session workspace control, before its folder icon: what a plugin adds to the workspace's
+      * name for this Session, such as the machine its tool calls run on. Rendered only for a Session whose workspace
+@@ -344,7 +351,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
       * Floating entries rendered inside the resident composer card; fixed overlays must portal to
       * the document body because the docked composer contains them.
       */
 -    'conversation.input.overlay': { kind: 'list'; scope: 'session' }
 +    'conversation.input.overlay': { kind: 'list'; scope: 'session'; owner: { huiMenu?: HuiMenuFace } }
      /**
-      * Ambient entries below the composer card; fixed overlays must portal to the document body
-      * because the docked composer contains them.
-@@ -322,6 +329,10 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+      * Decorative draft reference icon keyed by source name. The entry receives the source's
+      * `reference` ID, the icon `size` in CSS pixels and the placement `className`.
+@@ -367,6 +374,10 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
       * document body because the docked composer contains them.
       */
      'conversation.input.left': { kind: 'list'; scope: 'session' }
@@ -323,15 +328,15 @@ index ea9c713..129202f 100644
      /**
       * Compact controls before the composer submit action; fixed overlays must portal to the
       * document body because the docked composer contains them.
-@@ -391,6 +402,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
-         'conversation.hero.workspace': { kind: 'single'; scope: 'root' }
+@@ -438,6 +449,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+         'conversation.hero.workspace.mark': { kind: 'list'; scope: 'session'; inline: true }
          'conversation.hero.agentPreset': { kind: 'single'; scope: 'session-maybe' }
          'conversation.hero.options': { kind: 'list'; scope: 'session' }
 +        'conversation.hero.desk': { kind: 'single'; scope: 'root' }
        }
        inject: ConversationInjected
        locale: 'conversation'
-@@ -435,6 +447,12 @@ export interface HeroAgentPresetOwnerProps {
+@@ -482,6 +494,12 @@ export interface HeroAgentPresetOwnerProps {
  export interface ConversationHeaderActionOwnerProps {
    /** Marker field: entries receive no owner-specific values. */
    children?: never
@@ -344,20 +349,17 @@ index ea9c713..129202f 100644
  }
  
  /** The header corner's occupant derives its state from standard Session props. */
-@@ -509,7 +527,31 @@ export interface ConversationInjected {
-    */
-   moveDraft: WorkspaceSessionAdopter
-   /** Session-addressed composer block source, or the stable absent source. */
--  hooks: { composerBlock: ObservableSnapshot<ComposerBlock | undefined> }
-+  hooks: {
-+    composerBlock: ObservableSnapshot<ComposerBlock | undefined>
+@@ -560,9 +578,31 @@ export interface ConversationInjected {
+     composerBlock: ObservableSnapshot<ComposerBlock | undefined>
+     /** True while a mark is registered for the New Session workspace control. */
+     workspaceMark: ObservableSnapshot<boolean>
 +    /** hookah-harness (spec 0010 row 12): dsh's host reading records, for the unread divider. */
 +    huiReading: ObservableSnapshot<HuiReadingSnapshot>
 +    /** hookah-harness (spec 0163 row 12): what the new session on screen greets with, where a mode of the sidebar has its own words. */
 +    huiHome: ObservableSnapshot<(HuiHome & { readonly session: SessionId }) | undefined>
-+  }
-+}
-+
+   }
+ }
+ 
 +/** hookah-harness (spec 0163 rows 12 and 14): a start screen other than Code's. */
 +export interface HuiHome {
 +  readonly headline: () => string
@@ -374,10 +376,12 @@ index ea9c713..129202f 100644
 +  readonly lists?: boolean
 +  /** Told how what is typed goes to another Session, for a page that puts one in this one's place; both are retained then. */
 +  readonly mover?: (move: WorkspaceSessionAdopter) => void
- }
- 
++}
++
  /** Business callbacks injected into the strict Session body. */
-@@ -563,7 +605,7 @@ export interface ConversationSessionHeaderInjected {
+ export interface ConversationSessionInjected {
+   /** Package-owned View roster source bound only for the Conversation body. */
+@@ -614,7 +654,7 @@ export interface ConversationSessionHeaderInjected {
    /** Package-owned View roster source bound only for the Conversation header. */
    readonly hooks: {
      readonly conversationViews: ObservableSnapshot<readonly ViewTab[]>
@@ -386,7 +390,7 @@ index ea9c713..129202f 100644
      readonly entryPins: ObservableSnapshot<readonly string[]>
      /** Whether `conversation.session.header.views.actions` has registrations. */
      readonly entryActions: ObservableSnapshot<boolean>
-@@ -578,6 +620,10 @@ export interface ConversationSessionHeaderInjected {
+@@ -629,6 +669,10 @@ export interface ConversationSessionHeaderInjected {
    open: (sessionId: SessionId) => void
    /** Select and activate one registered Conversation View. */
    selectView: (view: string) => void
@@ -397,7 +401,7 @@ index ea9c713..129202f 100644
  }
  
  /** Owner share of the resident composer bar. */
-@@ -622,6 +668,20 @@ export interface ComposerFileIntakeTarget {
+@@ -673,6 +717,20 @@ export interface ComposerFileIntakeTarget {
   */
  export type ComposerFileIntake = (target: ComposerFileIntakeTarget) => () => void
  
@@ -418,7 +422,7 @@ index ea9c713..129202f 100644
  /** Package-private operations injected into the resident composer bar. */
  export interface ComposerBarInjected {
    /** Document paste routing across mounted composers. */
-@@ -639,14 +699,23 @@ export interface ComposerBarInjected {
+@@ -690,16 +748,25 @@ export interface ComposerBarInjected {
    resolveDraftAttachments: ((ids: readonly DraftAttachmentId[]) => readonly ComposerAttachment[]) | undefined
    /** Restart one failed file upload; absent without a session. */
    retryFileUpload: ((id: DraftAttachmentId) => void) | undefined
@@ -437,13 +441,15 @@ index ea9c713..129202f 100644
 +   * @returns null once dsh took it, and what came of it shows in the conversation; else why not, empty without the command.
 +   */
 +  runCommand: ((line: string) => Promise<string | null>) | undefined
+   /** Resume draining queued next-turn messages while idle; absent without a session. */
+   resumeQueue: (() => Promise<void>) | undefined
    hooks: {
 +    /** hookah-harness (spec 0035 row 2): what is registered around the input field, slot by slot. */
 +    pluginEntries: ObservableSnapshot<readonly PluginEntry[]>
      /** Readable sequence while the fixed Stop command is registered. */
      stopShortcut: ObservableSnapshot<readonly string[]>
      /**
-@@ -674,6 +743,11 @@ export interface InputActivityOwnerProps extends InputControlOwnerProps {
+@@ -737,6 +804,11 @@ export interface InputActivityOwnerProps extends InputControlOwnerProps {
    onActiveChange: (active: boolean) => void
  }
  
@@ -455,16 +461,16 @@ index ea9c713..129202f 100644
  /** Adding a key here changes the default render keys for plugins using ComposerBarProps. */
  const baseComposerChildren = {
    'conversation.input.attachments': { kind: 'single', scope: 'session-maybe' },
-@@ -691,6 +765,8 @@ const baseComposerChildren = {
- export const inputBarChildren = {
+@@ -755,6 +827,8 @@ export const inputBarChildren = {
    ...baseComposerChildren,
+   'conversation.input.reference.icon': { kind: 'keyed', scope: 'session', inline: true },
    'conversation.input.placeholder': { kind: 'chain', scope: 'session', inline: true },
 +  'hookah.composer.place': { kind: 'hoc', scope: 'session' },
 +  'hookah.composer.facts': { kind: 'list', scope: 'session' },
  } as const satisfies ChildrenDecl
  
  /** Composer bar props for a registration's child keys. The default preserves the original child slots. */
-@@ -743,6 +819,8 @@ export interface ConversationContentInputProps {
+@@ -807,6 +881,8 @@ export interface ConversationContentInputProps {
    onWorkspaceSelected: WorkspaceSelectedHandler
    /** Text the blank-session Hero shows instead of its default headline and preview badge. */
    headline?: string | undefined
@@ -474,7 +480,7 @@ index ea9c713..129202f 100644
  
  /** Values passed from shared content to its occurrence-selected width controls. */
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 1b98077..69bdbbd 100644
+index 2ba63d6..b3416f3 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
 @@ -97,7 +97,7 @@ export type {
@@ -487,7 +493,7 @@ index 1b98077..69bdbbd 100644
  export type {
    BeginCommandRequest, CommandClaim, ConsumeTokenRequest, DraftAttachmentId, DraftInitializationOptions,
 diff --git a/src/client/input/editor/DraftEditor.tsx b/src/client/input/editor/DraftEditor.tsx
-index 8db74a3..6e9e076 100644
+index 6ae9449..32d09d5 100644
 --- a/src/client/input/editor/DraftEditor.tsx
 +++ b/src/client/input/editor/DraftEditor.tsx
 @@ -1,14 +1,31 @@
@@ -524,19 +530,19 @@ index 8db74a3..6e9e076 100644
  
  /** Text-area values and the scrollport reference retained by InputBar. */
  export interface DraftEditorProps {
-@@ -66,6 +83,7 @@ export function DraftEditor({
+@@ -67,6 +84,7 @@ export function DraftEditor({
            </div>
          )}
-         <DecoratorPortals editor={workspaceTrigger ? null : editor} />
+         <DecoratorPortals editor={workspaceTrigger ? null : editor} renderSlot={renderSlot} />
 +        <HuiHighlighters editor={workspaceTrigger ? null : editor} />
        </HoverCardGroup>
      </div>
    )
 diff --git a/src/client/input/editor/keymap.ts b/src/client/input/editor/keymap.ts
-index 31c4a40..cd74f73 100644
+index 5b9a042..6ce0feb 100644
 --- a/src/client/input/editor/keymap.ts
 +++ b/src/client/input/editor/keymap.ts
-@@ -27,6 +27,7 @@ import type { ArbitrateKey, ArbitrateOutcome } from '../../contract/draft-editor
+@@ -16,6 +16,7 @@ import type { ArbitrateKey, ArbitrateOutcome } from '../../contract/draft-editor
  import { clipboardFiles } from '../file-intake.ts'
  import { $composerLayout, $detectOffsetOfPoint } from './projection.ts'
  import { $isQuoteNode } from './QuoteNode.tsx'
@@ -544,7 +550,7 @@ index 31c4a40..cd74f73 100644
  
  /** The bar-supplied behavior behind each intercepted gesture. */
  export interface ComposerKeymapHandlers {
-@@ -254,6 +255,11 @@ export function registerComposerKeymap(editor: LexicalEditor, handlers: Composer
+@@ -235,6 +236,11 @@ export function registerComposerKeymap(editor: LexicalEditor, handlers: Composer
      if (arrow(key)(event)) return true
      if (isComposingEvent(event, recentlyComposing)
        || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return false
@@ -556,7 +562,7 @@ index 31c4a40..cd74f73 100644
      if (!$caretAtDraftEnd(editor)) return false
      if (!handlers.recallHistory(key === 'up' ? 'older' : 'newer')) return false
      event.preventDefault()
-@@ -320,8 +326,18 @@ export function registerComposerKeymap(editor: LexicalEditor, handlers: Composer
+@@ -301,8 +307,18 @@ export function registerComposerKeymap(editor: LexicalEditor, handlers: Composer
        // the DOM event that application shortcuts need.
        if (event !== null && (event.altKey || event.getModifierState('AltGraph')
          || (event.ctrlKey && event.metaKey) || (event.shiftKey && (event.ctrlKey || event.metaKey)))) return true
@@ -1379,18 +1385,18 @@ index a99edf3..58c6e03 100644
    }
  
 diff --git a/src/client/input/facade.ts b/src/client/input/facade.ts
-index 6d1af8d..ee25fbd 100644
+index 5e1d213..f3838e4 100644
 --- a/src/client/input/facade.ts
 +++ b/src/client/input/facade.ts
-@@ -8,6 +8,7 @@
-  * Package-private; the hub alone constructs it and wires the scoped event
-  * listeners onto it.
+@@ -3,6 +3,7 @@
+  * construction and scoped event wiring.
+  * @see [Shell and standard props](../../../README.md#shell-and-standard-props)
   */
 +import { isAnswerText } from '../queue/answer-text.ts'
  import type { Context } from '@deepseek-ai/cordis'
+ import type { CommandPopup } from '@deepseek-ai/dsh-client-commands/client'
  import type { InboxState } from '@deepseek-ai/dsh-agent/types'
- import type { SessionEventLikeEntry, SessionEventSource, SessionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client'
-@@ -154,7 +155,8 @@ function loadedPrompts(entries: readonly SessionEventLikeEntry[]): readonly Load
+@@ -145,7 +146,8 @@ function loadedPrompts(entries: readonly SessionEventLikeEntry[]): readonly Load
      const entry = entries[index]
      if (entry?.type !== 'event' || entry.event.type !== 'user/message' || entry.event.data.source.kind !== 'user') continue
      const text = entry.event.data.content.flatMap(block => block.type === 'text' ? [block.text] : []).join('')
@@ -1401,7 +1407,7 @@ index 6d1af8d..ee25fbd 100644
      if (last?.text === text) last.oldest = entry.event.seq
      else prompts.push({ text, newest: entry.event.seq, oldest: entry.event.seq })
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index 7781523..e4c513a 100644
+index 64774be..2fe185f 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
 @@ -73,14 +73,24 @@ export const zh = {
@@ -1430,7 +1436,7 @@ index 7781523..e4c513a 100644
    'session.hierarchy': '会话层级',
    'session.moreViews': '更多会话视图',
    'todo.title': '任务',
-@@ -324,7 +334,7 @@ export const zh = {
+@@ -320,7 +330,7 @@ export const zh = {
    'row.preparing': '正在准备调用',
    'row.failed': '失败',
    'row.stopped': '已停止',
@@ -1439,7 +1445,7 @@ index 7781523..e4c513a 100644
    'row.commandArguments': '命令参数',
    'row.input': '输入',
    'row.output': '输出',
-@@ -379,27 +389,29 @@ export const zh = {
+@@ -374,27 +384,29 @@ export const zh = {
    'tool.autoReviewRejected': 'Auto review 已拒绝',
    'tool.autoReviewNotExecuted': '工具未执行。原因：{reason}',
    'tool.autoReviewReasonFallback': 'Auto review 未授权此次操作',
@@ -1478,7 +1484,7 @@ index 7781523..e4c513a 100644
    'queue.sending': '发送中…',
    'queue.image': '排队消息图片',
    'queue.file': '排队文件 {name}',
-@@ -422,9 +434,10 @@ export const zh = {
+@@ -419,9 +431,10 @@ export const zh = {
    'terminal.failed': '失败',
    'terminal.done': '已完成',
    'terminal.noOutput': '无输出',
@@ -1492,7 +1498,7 @@ index 7781523..e4c513a 100644
    'terminal.sendInput': '（发送输入）',
    'terminal.session': '终端 {sessionId}',
  } satisfies Record<string, string>
-@@ -498,14 +511,24 @@ export const en = {
+@@ -495,14 +508,24 @@ export const en = {
    'context.system': 'System prompt',
    'context.tools': 'Tool definitions',
    'context.messages': 'Messages',
@@ -1518,7 +1524,7 @@ index 7781523..e4c513a 100644
    'session.hierarchy': 'Session hierarchy',
    'session.moreViews': 'More conversation views',
    'todo.title': 'To-dos',
-@@ -515,17 +538,18 @@ export const en = {
+@@ -512,17 +535,18 @@ export const en = {
    'todo.status.completed': 'Completed',
    'todo.status.inProgress': 'In progress',
    'todo.status.pending': 'Pending',
@@ -1547,15 +1553,13 @@ index 7781523..e4c513a 100644
    'detail.state': 'Status',
    'detail.todo.completed': 'Completed',
    'detail.todo.in_progress': 'In progress',
-@@ -579,41 +603,41 @@ export const en = {
+@@ -576,39 +600,39 @@ export const en = {
    'detail.weekday.6': 'Sat',
    'detail.weekday.7': 'Sun',
    'detail.weekday.join': ', ',
 -  'tool.title.inspectProviders': 'Inspect providers',
 -  'tool.title.queryRuntime': 'Query runtime',
 -  'tool.title.inspectPlugins': 'Inspect plugins',
--  'tool.title.workflow': 'Run workflow',
--  'tool.title.ralph': 'Run ralph loop',
 -  'tool.title.readEvent': 'Read event',
 -  'tool.title.searchEvents': 'Search events',
 -  'tool.title.traceEvent': 'Trace event',
@@ -1564,7 +1568,7 @@ index 7781523..e4c513a 100644
 -  'tool.title.listModels': 'List models',
 -  'tool.title.subagent': 'Create subagent',
 -  'tool.title.subagentFork': 'Fork subagent',
--  'tool.title.listAgents': 'List subagents',
+-  'tool.title.listAgents': 'List agents',
 -  'tool.title.sendMessage': 'Send message',
 -  'tool.title.interruptAgent': 'Interrupt agent',
 -  'tool.title.listJobs': 'List background jobs',
@@ -1589,8 +1593,6 @@ index 7781523..e4c513a 100644
 +  'tool.title.inspectProviders': 'Providers',
 +  'tool.title.queryRuntime': 'Runtime',
 +  'tool.title.inspectPlugins': 'Plugins',
-+  'tool.title.workflow': 'Workflow',
-+  'tool.title.ralph': 'Ralph',
 +  'tool.title.readEvent': 'Event',
 +  'tool.title.searchEvents': 'Events',
 +  'tool.title.traceEvent': 'Event',
@@ -1624,7 +1626,7 @@ index 7781523..e4c513a 100644
    'detail.recordedResult': 'Recorded result',
    'detail.empty': 'No results',
    'detail.none': 'None',
-@@ -703,8 +727,8 @@ export const en = {
+@@ -700,8 +724,8 @@ export const en = {
    'detail.receipt.closing': 'Closing',
    'detail.wait.noProgress': 'No active subagents',
    'detail.wait.title': 'Wait result',
@@ -1635,7 +1637,7 @@ index 7781523..e4c513a 100644
    'detail.agent.reply': 'Agent response',
    'detail.models.title': 'Available models',
    'detail.output.lines': 'Lines {begin}–{end} of {total}',
-@@ -728,7 +752,7 @@ export const en = {
+@@ -721,7 +745,7 @@ export const en = {
    'detail.event.neighbors': 'Surrounding events',
    'todo.completed': '{done}/{total} completed',
    'command.attachmentsUnsupported': '/{command} does not accept attachments; remove them first',
@@ -1644,7 +1646,7 @@ index 7781523..e4c513a 100644
    'ask.waiting': 'waiting',
    'ask.pending': 'continued; answer still available',
    'ask.pendingDetail': 'These pending questions remain answerable from the composer.',
-@@ -749,7 +773,7 @@ export const en = {
+@@ -742,7 +766,7 @@ export const en = {
    'row.preparing': 'Preparing tool call',
    'row.failed': 'Failed',
    'row.stopped': 'Stopped',
@@ -1653,7 +1655,7 @@ index 7781523..e4c513a 100644
    'row.commandArguments': 'Command arguments',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -762,17 +786,17 @@ export const en = {
+@@ -755,17 +779,17 @@ export const en = {
    'tool.title.write': 'Write',
    'tool.title.edit': 'Edit',
    'tool.title.applyPatch': 'Edit',
@@ -1681,7 +1683,7 @@ index 7781523..e4c513a 100644
    'tool.title.grep': 'Grep',
    'tool.title.glob': 'Glob',
    'tool.title.webSearch': 'Search',
-@@ -804,27 +828,29 @@ export const en = {
+@@ -796,27 +820,29 @@ export const en = {
    'tool.autoReviewRejected': 'Rejected by Auto review',
    'tool.autoReviewNotExecuted': 'Tool was not executed. Reason: {reason}',
    'tool.autoReviewReasonFallback': 'Auto review did not authorize this action',
@@ -1720,7 +1722,7 @@ index 7781523..e4c513a 100644
    'queue.sending': 'Sending…',
    'queue.image': 'Queued message image',
    'queue.file': 'Queued file {name}',
-@@ -847,9 +873,10 @@ export const en = {
+@@ -841,9 +867,10 @@ export const en = {
    'terminal.failed': 'Failed',
    'terminal.done': 'Done',
    'terminal.noOutput': 'No output',
@@ -1734,7 +1736,7 @@ index 7781523..e4c513a 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(send input)',
-@@ -922,14 +949,24 @@ export const ja = {
+@@ -916,14 +943,24 @@ export const ja = {
    'context.system': 'システムプロンプト',
    'context.tools': 'ツール定義',
    'context.messages': 'メッセージ',
@@ -1760,7 +1762,7 @@ index 7781523..e4c513a 100644
    'session.hierarchy': 'セッション階層',
    'session.moreViews': 'その他の会話ビュー',
    'todo.title': 'ToDo',
-@@ -1173,7 +1210,7 @@ export const ja = {
+@@ -1163,7 +1200,7 @@ export const ja = {
    'row.preparing': 'ツール呼び出しを準備中',
    'row.failed': '失敗',
    'row.stopped': '停止',
@@ -1769,7 +1771,7 @@ index 7781523..e4c513a 100644
    'row.commandArguments': 'コマンド引数',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -1228,27 +1265,29 @@ export const ja = {
+@@ -1217,27 +1254,29 @@ export const ja = {
    'tool.autoReviewRejected': '自動認可レビューにより拒否されました',
    'tool.autoReviewNotExecuted': 'ツールは実行されませんでした。理由: {reason}',
    'tool.autoReviewReasonFallback': '自動認可レビューがこの操作を承認しませんでした',
@@ -1808,7 +1810,7 @@ index 7781523..e4c513a 100644
    'queue.sending': '送信中…',
    'queue.image': 'キュー済みメッセージの画像',
    'queue.file': 'キュー済みファイル {name}',
-@@ -1271,9 +1310,10 @@ export const ja = {
+@@ -1262,9 +1301,10 @@ export const ja = {
    'terminal.failed': '失敗',
    'terminal.done': '完了',
    'terminal.noOutput': '出力なし',
@@ -1822,7 +1824,7 @@ index 7781523..e4c513a 100644
    'terminal.sendInput': '(入力を送信)',
    'terminal.session': 'ターミナル {sessionId}',
  } satisfies Record<keyof typeof en, string>
-@@ -1344,14 +1384,24 @@ export const es = {
+@@ -1335,14 +1375,24 @@ export const es = {
    'context.system': 'Aviso del sistema',
    'context.tools': 'Definiciones de herramientas',
    'context.messages': 'Mensajes',
@@ -1848,7 +1850,7 @@ index 7781523..e4c513a 100644
    'session.hierarchy': 'Jerarquía de sesiones',
    'session.moreViews': 'Más vistas de conversación',
    'todo.title': 'Tareas pendientes',
-@@ -1590,7 +1640,7 @@ export const es = {
+@@ -1577,7 +1627,7 @@ export const es = {
    'row.preparing': 'Preparando la llamada a la herramienta',
    'row.failed': 'Fallido',
    'row.stopped': 'Detenido',
@@ -1857,7 +1859,7 @@ index 7781523..e4c513a 100644
    'row.commandArguments': 'Argumentos de comando',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -1645,27 +1695,29 @@ export const es = {
+@@ -1631,27 +1681,29 @@ export const es = {
    'tool.autoReviewRejected': 'Rechazado por Auto review',
    'tool.autoReviewNotExecuted': 'La herramienta no fue ejecutada. Razón: {reason}',
    'tool.autoReviewReasonFallback': 'Auto review no autorizó esta acción',
@@ -1896,7 +1898,7 @@ index 7781523..e4c513a 100644
    'queue.sending': 'Enviando…',
    'queue.image': 'Imagen de mensaje en cola',
    'queue.file': 'Archivo en cola {name}',
-@@ -1688,9 +1740,10 @@ export const es = {
+@@ -1676,9 +1728,10 @@ export const es = {
    'terminal.failed': 'Fallido',
    'terminal.done': 'hecho',
    'terminal.noOutput': 'Sin salida',
@@ -1910,7 +1912,7 @@ index 7781523..e4c513a 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(enviar entrada)',
-@@ -1768,14 +1821,24 @@ export const fr = {
+@@ -1756,14 +1809,24 @@ export const fr = {
    'context.system': 'Invite système',
    'context.tools': "Définitions d'outils",
    'context.messages': 'Messages',
@@ -1936,7 +1938,7 @@ index 7781523..e4c513a 100644
    'session.hierarchy': 'Hiérarchie des sessions',
    'session.moreViews': 'Plus de vues de conversations',
    'todo.title': 'À faire',
-@@ -2014,7 +2077,7 @@ export const fr = {
+@@ -1998,7 +2061,7 @@ export const fr = {
    'row.preparing': "Préparation de l'appel à l'outil",
    'row.failed': 'Échec',
    'row.stopped': 'Arrêté',
@@ -1945,7 +1947,7 @@ index 7781523..e4c513a 100644
    'row.commandArguments': 'Arguments de commande',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -2069,27 +2132,29 @@ export const fr = {
+@@ -2052,27 +2115,29 @@ export const fr = {
    'tool.autoReviewRejected': 'Rejeté par Auto review',
    'tool.autoReviewNotExecuted': "L'outil n'a pas été exécuté. Raison : {reason}",
    'tool.autoReviewReasonFallback': "Auto review n'a pas autorisé cette action",
@@ -1984,7 +1986,7 @@ index 7781523..e4c513a 100644
    'queue.sending': 'Envoi…',
    'queue.image': "Image du message en file d'attente",
    'queue.file': "Fichier en file d'attente {name}",
-@@ -2112,9 +2177,10 @@ export const fr = {
+@@ -2097,9 +2162,10 @@ export const fr = {
    'terminal.failed': 'Échec',
    'terminal.done': 'Terminé',
    'terminal.noOutput': 'Aucune sortie',
@@ -1998,7 +2000,7 @@ index 7781523..e4c513a 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(envoyer une entrée)',
-@@ -2192,14 +2258,24 @@ export const de = {
+@@ -2177,14 +2243,24 @@ export const de = {
    'context.system': 'Systemaufforderung',
    'context.tools': 'Werkzeugdefinitionen',
    'context.messages': 'Nachrichten',
@@ -2024,7 +2026,7 @@ index 7781523..e4c513a 100644
    'session.hierarchy': 'Sitzungshierarchie',
    'session.moreViews': 'Weitere Konversationsansichten',
    'todo.title': 'Aufgaben',
-@@ -2438,7 +2514,7 @@ export const de = {
+@@ -2419,7 +2495,7 @@ export const de = {
    'row.preparing': 'Werkzeugaufruf wird vorbereitet',
    'row.failed': 'Fehlgeschlagen',
    'row.stopped': 'Angehalten',
@@ -2033,7 +2035,7 @@ index 7781523..e4c513a 100644
    'row.commandArguments': 'Befehlsargumente',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -2493,27 +2569,29 @@ export const de = {
+@@ -2473,27 +2549,29 @@ export const de = {
    'tool.autoReviewRejected': 'Abgelehnt von Auto review',
    'tool.autoReviewNotExecuted': 'Werkzeug wurde nicht ausgeführt. Grund: {reason}',
    'tool.autoReviewReasonFallback': 'Auto review hat diese Aktion nicht autorisiert',
@@ -2072,7 +2074,7 @@ index 7781523..e4c513a 100644
    'queue.sending': 'Senden…',
    'queue.image': 'Nachrichtenbild in der Warteschlange',
    'queue.file': 'Datei in der Warteschlange {name}',
-@@ -2536,9 +2614,10 @@ export const de = {
+@@ -2518,9 +2596,10 @@ export const de = {
    'terminal.failed': 'Fehlgeschlagen',
    'terminal.done': 'Fertig',
    'terminal.noOutput': 'Keine Ausgabe',
@@ -2086,8 +2088,8 @@ index 7781523..e4c513a 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(Eingabe senden)',
-@@ -2616,14 +2695,24 @@ export const ru = {
-   'context.system': 'Системная подсказка',
+@@ -2598,14 +2677,24 @@ export const ru = {
+   'context.system': 'Системный промпт',
    'context.tools': 'Определения инструментов',
    'context.messages': 'Сообщения',
 +  // hookah-harness (spec 0035)
@@ -2099,74 +2101,74 @@ index 7781523..e4c513a 100644
 +  'hui.dock': 'Нижняя панель',
 +  'hui.reply': 'Ответить',
 +  'hui.build': 'Что построить',
-   'settings.enter.title': 'Отправлять поведение во время занятости',
-   'settings.enter.description': 'Что делают кнопки «Ввод» и «Отправить» во время работы агента; Cmd/Ctrl+Enter использует другое поведение.',
-   'settings.enter.queue': 'Очередь',
+   'settings.enter.title': 'Поведение отправки, пока агент занят',
+   'settings.enter.description': 'Что делают Enter и кнопка отправки во время работы агента; Cmd/Ctrl+Enter выполняет другое действие',
+   'settings.enter.queue': 'Поставить в очередь',
    'settings.enter.steer': 'Направить',
 -  'hero.headline': 'В неизвестность',
 +  'hero.headline': 'Какой вкус сегодня?',
-   'hero.preview': 'Предварительный просмотр',
-   'hero.chooseWorkspace': 'Выберите рабочее пространство',
+   'hero.preview': 'Предварительная версия',
+   'hero.chooseWorkspace': 'Выбрать рабочее пространство',
    'header.more': 'Другие действия',
 +  'header.files': 'Файлы, терминал и инструменты',
-   'session.hierarchy': 'Иерархия сеансов',
-   'session.moreViews': 'Больше просмотров беседы',
-   'todo.title': 'Дела',
-@@ -2862,7 +2951,7 @@ export const ru = {
+   'session.hierarchy': 'Иерархия сессий',
+   'session.moreViews': 'Другие представления диалога',
+   'todo.title': 'Задачи',
+@@ -2840,7 +2929,7 @@ export const ru = {
    'row.preparing': 'Подготовка вызова инструмента',
-   'row.failed': 'Не удалось',
+   'row.failed': 'Ошибка',
    'row.stopped': 'Остановлено',
 -  'row.subCallsOmitted': 'Показать ещё (скрыто: {count})',
 +  'row.subCallsOmitted': 'Показать ещё {count}',
    'row.commandArguments': 'Аргументы команды',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -2917,27 +3006,29 @@ export const ru = {
-   'tool.autoReviewRejected': 'Отклонено Auto review',
+@@ -2894,27 +2983,29 @@ export const ru = {
+   'tool.autoReviewRejected': 'Отклонено автопроверкой',
    'tool.autoReviewNotExecuted': 'Инструмент не был выполнен. Причина: {reason}',
-   'tool.autoReviewReasonFallback': 'Auto review не санкционировал это действие',
--  'diff.collapseAria': 'Свернуть разницу',
--  'diff.expandAria': 'Разверните {count} больше строк различий',
--  'diff.expandRest': '… {count} еще строки',
+   'tool.autoReviewReasonFallback': 'Автопроверка не разрешила это действие',
+-  'diff.collapseAria': 'Свернуть различия',
+-  'diff.expandAria': 'Развернуть оставшиеся строки различий: {count}',
+-  'diff.expandRest': '… еще строк: {count}',
 +  'diff.collapseAria': 'Свернуть (изменения)',
 +  'diff.expandAria': 'Показать ещё строки ({count}) (изменения)',
 +  'diff.expandRest': 'Показать ещё строки ({count})',
-   'read.window': 'Показаны линии {shown} {total}.',
+   'read.window': 'Показано строк: {shown} из {total}',
 -  'read.collapseAria': 'Свернуть содержимое',
--  'read.expandAria': 'Разверните {count} еще строки',
--  'read.expandRest': '… {count} еще строки',
+-  'read.expandAria': 'Развернуть оставшиеся строки: {count}',
+-  'read.expandRest': '… еще строк: {count}',
 +  'read.collapseAria': 'Свернуть (содержимое)',
 +  'read.expandAria': 'Показать ещё строки ({count}) (содержимое)',
 +  'read.expandRest': 'Показать ещё строки ({count})',
-   'search.paths': '{shown} пути',
-   'search.paths.truncated': 'Отображение путей {shown} из {total}',
-   'search.matches': '{shown} соответствует · файлам {files}',
-   'search.matches.truncated': 'Отображение {shown} совпадений {total} · Файлы {files}',
+   'search.paths': 'Путей: {shown}',
+   'search.paths.truncated': 'Показано путей: {shown} из {total}',
+   'search.matches': 'Совпадений: {shown} · файлов: {files}',
+   'search.matches.truncated': 'Показано совпадений: {shown} из {total} · файлов: {files}',
    'search.noResults': 'Нет результатов',
 -  'search.collapseAria': 'Свернуть результаты',
--  'search.expandAria': 'Разверните {count} больше строк результатов',
--  'search.expandRest': '… {count} еще строки',
+-  'search.expandAria': 'Развернуть оставшиеся строки результатов: {count}',
+-  'search.expandRest': '… еще строк: {count}',
 +  'search.collapseAria': 'Свернуть (результаты)',
 +  'search.expandAria': 'Показать ещё строки ({count}) (результаты)',
 +  'search.expandRest': 'Показать ещё строки ({count})',
    'web.noResults': 'Результаты не найдены',
-   'web.sourcesTruncated': 'Список источников сокращен',
+   'web.sourcesTruncated': 'Список источников усечен',
    'web.http': 'HTTP',
-   'web.contentTruncated': 'Содержание усечено',
-   'details.running': 'Бег…',
-   'queue.count': 'Сообщения в очереди {n}',
+   'web.contentTruncated': 'Содержимое усечено',
+   'details.running': 'Выполняется…',
+   'queue.count': 'Сообщений в очереди: {n}',
 +  'queue.more': 'Показать ещё {n}',
 +  'queue.less': 'Свернуть',
    'queue.sending': 'Отправка…',
    'queue.image': 'Изображение сообщения в очереди',
-   'queue.file': 'Файл в очереди {name}',
-@@ -2960,9 +3051,10 @@ export const ru = {
-   'terminal.failed': 'Не удалось',
-   'terminal.done': 'Готово',
+   'queue.file': 'Файл {name} в очереди',
+@@ -2939,9 +3030,10 @@ export const ru = {
+   'terminal.failed': 'Ошибка',
+   'terminal.done': 'Завершено',
    'terminal.noOutput': 'Нет вывода',
 -  'terminal.collapseAria': 'Свернуть вывод',
--  'terminal.expandAria': 'Разверните оставшиеся выходные строки {n}.',
--  'terminal.expandRest': '… {n} еще строки',
+-  'terminal.expandAria': 'Развернуть оставшиеся строки вывода: {n}',
+-  'terminal.expandRest': '… еще строк: {n}',
 +  'terminal.collapseAria': 'Свернуть (вывод)',
 +  'terminal.expandAria': 'Показать ещё строки ({n}) (вывод)',
 +  'terminal.expandRest': 'Показать ещё строки ({n})',
@@ -2174,7 +2176,7 @@ index 7781523..e4c513a 100644
    // The Host terminal_send presenter has no locale seat; keep its fallbacks
    // aligned with these English values.
    'terminal.sendInput': '(отправить ввод)',
-@@ -3040,14 +3132,24 @@ export const pt = {
+@@ -3019,14 +3111,24 @@ export const pt = {
    'context.system': 'Alerta do sistema',
    'context.tools': 'Definições de ferramentas',
    'context.messages': 'Mensagens',
@@ -2200,7 +2202,7 @@ index 7781523..e4c513a 100644
    'session.hierarchy': 'Hierarquia de sessão',
    'session.moreViews': 'Mais visualizações de conversas',
    'todo.title': 'Tarefas',
-@@ -3286,7 +3388,7 @@ export const pt = {
+@@ -3261,7 +3363,7 @@ export const pt = {
    'row.preparing': 'Preparando chamada de ferramenta',
    'row.failed': 'Falha',
    'row.stopped': 'Parado',
@@ -2209,7 +2211,7 @@ index 7781523..e4c513a 100644
    'row.commandArguments': 'Argumentos de comando',
    'row.input': 'IN',
    'row.output': 'OUT',
-@@ -3341,27 +3443,29 @@ export const pt = {
+@@ -3315,27 +3417,29 @@ export const pt = {
    'tool.autoReviewRejected': 'Rejeitado por Auto review',
    'tool.autoReviewNotExecuted': 'A ferramenta não foi executada. Motivo: {reason}',
    'tool.autoReviewReasonFallback': 'Auto review não autorizou esta ação',
@@ -2248,7 +2250,7 @@ index 7781523..e4c513a 100644
    'queue.sending': 'Enviando…',
    'queue.image': 'Imagem de mensagem na fila',
    'queue.file': 'Arquivo na fila {name}',
-@@ -3384,9 +3488,10 @@ export const pt = {
+@@ -3360,9 +3464,10 @@ export const pt = {
    'terminal.failed': 'Falha',
    'terminal.done': 'Concluído',
    'terminal.noOutput': 'Sem saída',
@@ -2508,7 +2510,7 @@ index 1783694..21df407 100644
 +  border: 1px solid var(--hui-line-card, var(--dsw-alias-border-l1));
 +}
 diff --git a/src/client/queue/QueueDock.tsx b/src/client/queue/QueueDock.tsx
-index 6b65b25..c75a6ec 100644
+index 4f29433..8829635 100644
 --- a/src/client/queue/QueueDock.tsx
 +++ b/src/client/queue/QueueDock.tsx
 @@ -5,7 +5,7 @@ import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-att
@@ -2796,10 +2798,10 @@ index 37a761a..5faf27d 100644
      ? String(Math.round(candidate))
      : String(Math.round(candidate * 10) / 10)
 diff --git a/src/client/skeleton/ConversationContent.tsx b/src/client/skeleton/ConversationContent.tsx
-index 9ba7c15..0f622bf 100644
+index 8ddbba8..62b38c1 100644
 --- a/src/client/skeleton/ConversationContent.tsx
 +++ b/src/client/skeleton/ConversationContent.tsx
-@@ -1,34 +1,105 @@
+@@ -1,34 +1,104 @@
 -import { useCallback, useEffect, useRef, useState } from 'react'
 +import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
  import clsx from 'clsx'
@@ -2808,7 +2810,6 @@ index 9ba7c15..0f622bf 100644
  import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
  import type { ConversationContentProps, ConversationViewsProps, InputZone } from '../contract/slots.ts'
  import { HeroShell, WorkspaceChip, workspaceLabel } from './EmptyHero.tsx'
-+import { watchMarks } from './scroll-marks.ts'
  import css from './ConversationRoot.module.css'
 +import { HuiHeroMetaTarget } from './huiHeroMeta.ts'
 +import { huiFirstUnreadTurn, huiNewItem, type HuiReadingSnapshot } from './huiNew.ts'
@@ -2895,8 +2896,8 @@ index 9ba7c15..0f622bf 100644
  export function ConversationContent(props: ConversationContentProps) {
    const {
      sessionId, phase, hero, useSession, useSessions, useSessionStatus,
--    useWorkspaces, useInput, useComposerBlock, renderSlot, renderSlotChain,
-+    useWorkspaces, useInput, useComposerBlock, useHuiReading, useHuiHome, renderSlot, renderSlotChain,
+-    useWorkspaces, useInput, useComposerBlock, useWorkspaceMark, renderSlot, renderSlotChain,
++    useWorkspaces, useInput, useComposerBlock, useWorkspaceMark, useHuiReading, useHuiHome, renderSlot, renderSlotChain,
      moveDraft, t, useFactorySlot,
    } = props
    const session = useSession(snapshot => snapshot)
@@ -2907,7 +2908,7 @@ index 9ba7c15..0f622bf 100644
    const pendingInteraction = useSessionStatus(snapshot =>
      sessionId === undefined ? undefined : snapshot.get(sessionId)?.pendingInteraction)
    const inputState = useInput(s => s)
-@@ -131,8 +202,13 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -114,8 +184,13 @@ export function ConversationContent(props: ConversationContentProps) {
      ? undefined
      : workspaceDisplayTitle(storedChipTitle, t('workspace.defaultName'))
  
@@ -2922,7 +2923,7 @@ index 9ba7c15..0f622bf 100644
      <div className={css.heroWorkspaceRow}>
        <WorkspaceChip
          buttonRef={pickerAnchor}
-@@ -184,23 +260,137 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -171,23 +246,135 @@ export function ConversationContent(props: ConversationContentProps) {
          // block keeps the model seat live because choosing a model is how the
          // user clears it.
          ? { blocked: composerBlock, placeholder: composerBlock.reason }
@@ -2936,9 +2937,9 @@ index 9ba7c15..0f622bf 100644
 +  const desk = !hero ? null : huiHome !== undefined ? huiHome.after : props.variant !== 'embedded' ? renderSlot('conversation.hero.desk', {}) : null
    const composerBar = (
      <div className={clsx(css.composerStack, hero && css.composerHero)}>
--      {hero && <HeroShell t={t} renderSlot={renderSlot} headline={props.headline} />}
+-      {hero && <HeroShell t={t} renderSlot={renderSlot} headline={props.headline} standalone={props.variant !== 'embedded'} />}
 -      {hero && heroWorkspaceRow}
-+      {hero && <HeroShell t={t} renderSlot={renderSlot} headline={huiHome?.headline() ?? props.headline} />}
++      {hero && <HeroShell t={t} renderSlot={renderSlot} headline={huiHome?.headline() ?? props.headline} standalone={props.variant !== 'embedded'} />}
 +      {hero && huiHome?.note}
 +      {hero && (heroMetaTarget === null ? heroWorkspaceRow : createPortal(heroWorkspaceRow, heroMetaTarget))}
        {zone !== undefined && renderSlot('conversation.input.dock', zone)}
@@ -3033,8 +3034,6 @@ index 9ba7c15..0f622bf 100644
 +      document.removeEventListener('keydown', onKey)
 +    }
 +  }, [wide])
-+  // hookah-harness (spec 0036 row 5)
-+  useLayoutEffect(() => body === null ? undefined : watchMarks(body, `.${css.viewArea}`), [body])
 +  const embedded = props.variant === 'embedded'
 +  const [startWidths] = useState(() => embedded ? undefined : shownBody === undefined ? lastWidths : widthsOf(shownBody))
 +  useLayoutEffect(() => {
@@ -3068,7 +3067,7 @@ index 9ba7c15..0f622bf 100644
  
    // Sticky wraps the whole chain output (fallback + elected overlay), not
    // only `.composerStack`: overlay:true renders those as siblings, and sticky
-@@ -213,25 +403,30 @@ export function ConversationContent(props: ConversationContentProps) {
+@@ -200,25 +387,30 @@ export function ConversationContent(props: ConversationContentProps) {
    )
  
    return (
@@ -3101,7 +3100,7 @@ index 9ba7c15..0f622bf 100644
    )
  }
 diff --git a/src/client/skeleton/ConversationMainPanel.tsx b/src/client/skeleton/ConversationMainPanel.tsx
-index ef0f2ad..c8a37e3 100644
+index 645423b..0131c23 100644
 --- a/src/client/skeleton/ConversationMainPanel.tsx
 +++ b/src/client/skeleton/ConversationMainPanel.tsx
 @@ -1,3 +1,4 @@
@@ -3109,7 +3108,7 @@ index ef0f2ad..c8a37e3 100644
  import type { ConversationSlotProps } from '../contract/slots.ts'
  import { conversationPhase } from '../contract/snapshot.ts'
  import { ConversationWidthControls } from './ConversationWidthControls.tsx'
-@@ -33,6 +34,13 @@ export function ConversationMainPanel(props: ConversationSlotProps) {
+@@ -27,6 +28,13 @@ export function ConversationMainPanel(props: ConversationSlotProps) {
    const hero = sessionId === undefined
      || (shellPhase === 'blank' && (openState === 'open' || summaryBlank === true))
    const phase = settling ? 'settling' : hero ? 'hero' : 'active'
@@ -3124,10 +3123,10 @@ index ef0f2ad..c8a37e3 100644
    return (
      <div className={css.root} data-phase={phase}>
 diff --git a/src/client/skeleton/ConversationRoot.module.css b/src/client/skeleton/ConversationRoot.module.css
-index 59b93ac..1173fbd 100644
+index 1ebe2be..8589390 100644
 --- a/src/client/skeleton/ConversationRoot.module.css
 +++ b/src/client/skeleton/ConversationRoot.module.css
-@@ -284,6 +284,129 @@
+@@ -311,6 +311,129 @@
    background: var(--dsw-alias-state-business-primary);
  }
  
@@ -3257,66 +3256,7 @@ index 59b93ac..1173fbd 100644
  /* The More launcher centers its 22px box on the tab's 16px text line. */
  .viewsMoreAnchor {
    flex: none;
-@@ -400,7 +523,7 @@
- 
- /* Views that elect a composer overlay (trajectory etc.) own their full-bleed
-    scrollers; the strips would sit over their content and steal clicks. */
--.root:has([data-conversation-composer-overlay]) .widthHandle {
-+.body[data-hui-overlay] .widthHandle {
-   display: none;
- }
- 
-@@ -623,17 +746,19 @@
-    on the Conversation body: the reserve request that the same press sets or
-    clears once, as the motion starts, is what changes the padding this rule
-    then animates. */
--.scrollBody:has([data-session-panel-moving]) {
-+/* hookah-harness (spec 0036 row 5): scroll-marks.ts writes the marks on the scrollport; dsh asks with :has(), here and
-+   in the four rules about overlays. */
-+.scrollBody[data-hui-marks~='moving'] {
-   transition: padding-inline-end 160ms cubic-bezier(0.4, 0, 0.2, 1);
- }
- 
- /* A View turns off the scrollport's overscroll or its scroll anchoring by
-    marking one of its own elements inside it. */
--.scrollBody:has([data-conversation-overscroll='none']) {
-+.scrollBody[data-hui-marks~='overscroll'] {
-   overscroll-behavior-y: none;
- }
- 
--.scrollBody:has([data-conversation-scroll-anchor='none']) {
-+.scrollBody[data-hui-marks~='anchor'] {
-   overflow-anchor: none;
- }
- 
-@@ -696,7 +821,7 @@
- 
- /* Views may opt into a composer overlay while ConversationRoot retains
-    ownership of the seat geometry and its active-phase precedence. */
--.scrollBody:has([data-conversation-composer-overlay]) {
-+.scrollBody[data-hui-marks~='overlay'] {
-   position: relative;
-   /* A clipping box nothing scrolls out of, stated as a scroll container on both
-      axes rather than `overflow: hidden`: a single-axis scroller computes the
-@@ -712,14 +837,14 @@
-   scrollbar-gutter: auto;
- }
- 
--.scrollBody:has([data-conversation-composer-overlay]) > :global([data-slot='conversation.session']) > .viewArea,
--.scrollBody > :where([data-slot-factory-children='conversation.content:views']) > :global([data-slot='conversation.session']):where(:scope, *) > .viewArea:has([data-conversation-composer-overlay]) {
-+.scrollBody[data-hui-marks~='overlay'] > :global([data-slot='conversation.session']) > .viewArea,
-+.scrollBody > :where([data-slot-factory-children='conversation.content:views']) > :global([data-slot='conversation.session']):where(:scope, *) > .viewArea[data-hui-overlay] {
-   flex: 1 1 0;
-   min-height: 0;
-   overflow: hidden;
- }
- 
--.scrollBody:has([data-conversation-composer-overlay]) > .composerSeat {
-+.scrollBody[data-hui-marks~='overlay'] > .composerSeat {
-   position: absolute;
-   /* Chat's seat rides this box's content box, which its own scrolling shortens
-      by the bar's width; the overlay seat is against the padding box, so it
-@@ -791,3 +916,259 @@
+@@ -798,3 +921,259 @@
  .embeddedBody[data-content-phase='settling'] :where(:scope, *) .composerSeat {
    visibility: hidden;
  }
@@ -3797,52 +3737,24 @@ index d294135..6c5ebf5 100644
    )
  }
 diff --git a/src/client/skeleton/DefaultConversationViews.tsx b/src/client/skeleton/DefaultConversationViews.tsx
-index 0561b3f..e9cc5fc 100644
+index 0561b3f..184f98a 100644
 --- a/src/client/skeleton/DefaultConversationViews.tsx
 +++ b/src/client/skeleton/DefaultConversationViews.tsx
-@@ -1,10 +1,25 @@
--import { useEffect } from 'react'
-+import { useEffect, useLayoutEffect, useRef } from 'react'
- import type { ConversationSessionSlotProps } from '../contract/slots.ts'
- import { conversationPhase } from '../contract/snapshot.ts'
- import { resolveActiveView } from '../view-selection.ts'
- import { restoredViewRequest } from '../stores.ts'
-+import { readMarks } from './scroll-marks.ts'
- import css from './ConversationRoot.module.css'
- 
-+/**
-+ * hookah-harness (spec 0036 row 5): stands before the View, so its layout effect runs before the View's own, which may
-+ * scroll a pane that the overlay mark bounds.
-+ * @param props - the View's id; the marks are read again when it changes.
-+ */
-+function ViewMarks({ view }: { readonly view: string | undefined }) {
-+  const place = useRef<HTMLSpanElement>(null)
-+  useLayoutEffect(() => {
-+    const body = place.current?.closest<HTMLElement>('[data-conversation-content]')
-+    if (body != null) readMarks(body, `.${css.viewArea}`)
-+  }, [view])
-+  return <span ref={place} hidden />
-+}
-+
- /**
-  * Renders the active Session view inside the resident scrollport and keeps
-  * the input draft persisted while blank Hero chrome is visible.
-@@ -34,7 +49,8 @@ export function DefaultConversationViews({
+@@ -34,7 +34,7 @@ export function DefaultConversationViews({
    if (session.blank && conversationPhase(session, conversation) === 'blank') return null
    const viewId = view ?? active?.id
    return (
 -    <div className={css.viewArea}>
-+    <div className={css.viewArea} data-hui-view="">
-+      <ViewMarks view={viewId} />
++    <div className={css.viewArea} data-hui-view={viewId}>
        {viewId !== undefined && renderSlot('conversation.view', {
          inspectCall,
          inspectRequest,
 diff --git a/src/client/skeleton/EmptyHero.tsx b/src/client/skeleton/EmptyHero.tsx
-index 87ea127..eb41503 100644
+index ce4da7d..dc52ab1 100644
 --- a/src/client/skeleton/EmptyHero.tsx
 +++ b/src/client/skeleton/EmptyHero.tsx
 @@ -4,7 +4,7 @@
- import { useState } from 'react'
+ import { useId, useState } from 'react'
  import type { ReactNode, Ref } from 'react'
  import {
 -  FISH_LOGO_PATH, FISH_LOGO_VIEWBOX, IconChevronDownOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular,
@@ -3850,10 +3762,10 @@ index 87ea127..eb41503 100644
  } from '@deepseek-ai/dsh-client-ui-primitives/client'
  import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
  import type { ConversationContentProps } from '../contract/slots.ts'
-@@ -52,9 +52,8 @@ export function WorkspaceChip({ buttonRef, label, menuOpen = false, onClick, t }
-       aria-expanded={menuOpen}
+@@ -63,9 +63,8 @@ export function WorkspaceChip({ buttonRef, label, renderSlot, marked = false, me
        onClick={onClick}
      >
+       {marked && <span id={markId} className={css.workspaceMarks}>{renderSlot('conversation.hero.workspace.mark', {})}</span>}
 -      {label === undefined
 -        ? <IconFolderCloseRegular className={css.folder} size={16} />
 -        : <IconFolderOpenRegular className={css.folder} size={16} />}
@@ -3863,10 +3775,10 @@ index 87ea127..eb41503 100644
        <IconChevronDownOutlineRegular className={css.chevron} size={12} />
      </button>
 diff --git a/src/client/skeleton/HeroShell.module.css b/src/client/skeleton/HeroShell.module.css
-index b77a34c..c8f7568 100644
+index 9814736..f06864c 100644
 --- a/src/client/skeleton/HeroShell.module.css
 +++ b/src/client/skeleton/HeroShell.module.css
-@@ -235,3 +235,38 @@
+@@ -252,3 +252,38 @@
    line-height: 18px;
    color: var(--dsw-alias-state-error-primary);
  }
@@ -3906,10 +3818,10 @@ index b77a34c..c8f7568 100644
 +  line-height: 18px;
 +}
 diff --git a/src/client/skeleton/InputBar.module.css b/src/client/skeleton/InputBar.module.css
-index fc64245..a0fdeb8 100644
+index 4c46153..399b0c2 100644
 --- a/src/client/skeleton/InputBar.module.css
 +++ b/src/client/skeleton/InputBar.module.css
-@@ -91,26 +91,12 @@
+@@ -110,26 +110,12 @@
    }
  }
  
@@ -3938,7 +3850,7 @@ index fc64245..a0fdeb8 100644
  /* Disabled toolbar controls neither receive nor swallow clicks in the trigger
     state: pointer events fall through to the card's own click handler, making
     the whole card one pick target. */
-@@ -118,12 +104,6 @@
+@@ -137,12 +123,6 @@
    pointer-events: none;
  }
  
@@ -3951,7 +3863,7 @@ index fc64245..a0fdeb8 100644
  .accessory {
    display: flex;
    align-items: center;
-@@ -461,3 +441,773 @@
+@@ -480,3 +460,773 @@
  .activity { display: flex; align-items: center; flex: none; }
  .activity:empty { display: none; }
  .activityExpanded { flex: 1; min-width: 0; }
@@ -4726,11 +4638,11 @@ index fc64245..a0fdeb8 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..649e220 100644
+index bea761a..f3dd8b4 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
-@@ -13,11 +13,11 @@
-  * trigger instead of a parallel tree.
+@@ -4,11 +4,11 @@
+  * @see [Shell and standard props](../../../README.md#shell-and-standard-props)
   */
  
 -import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -4744,7 +4656,7 @@ index 9ccf870..649e220 100644
  } from '@deepseek-ai/dsh-client-ui-primitives/client'
  // Type-only: the `useMobile` standard prop merge.
  import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
-@@ -30,7 +30,7 @@ import type {} from '@deepseek-ai/dsh-goal/client'
+@@ -21,7 +21,7 @@ import type {} from '@deepseek-ai/dsh-goal/client'
  // wire types: apiproxy's sessions contract declares it, and client-runtime's
  // api-remotes import already places it in every client program.
  import type { Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -4753,7 +4665,7 @@ index 9ccf870..649e220 100644
  import { DraftEditor } from '../input/editor/DraftEditor.tsx'
  import {
    focusDraftEditor, installDraftFilePicker, installDraftKeyboardDismissal, installDraftKeymap, installDraftWheel,
-@@ -39,37 +39,61 @@ import {
+@@ -30,38 +30,62 @@ import {
  import { resolveSubmitMode } from '../input/submission-policy.ts'
  import { attachmentErrorText, imageSizeText } from '../image-labels.ts'
  import { IMAGE_MEDIA_TYPES, isImageMediaType } from '../service.ts'
@@ -4774,9 +4686,9 @@ index 9ccf870..649e220 100644
  export const InputBar = memo(function InputBar({
    useSession, useInput, inputActions, keyboard, addFiles, removeAttachment, resolveDraftAttachments,
    retryFileUpload, registerFileIntake,
--  toggleCommandMenu, stop, retry, t,
+-  toggleCommandMenu, stop, retry, resumeQueue, t,
 -  renderSlot, renderSlotChain, useBusyEnter, useFileUploads, useNotices, useLexicon, useMenuLauncher, useStopShortcut,
-+  toggleCommandMenu, stop, retry, runCommand, t,
++  toggleCommandMenu, stop, retry, resumeQueue, runCommand, t,
 +  renderSlot, renderSlotChain, usePluginEntries, useBusyEnter, useFileUploads, useNotices, useLexicon, useMenuLauncher, useStopShortcut,
    useAccess, useMobile, useDocumentPortal,
    useProjection, sessionId, variant, occurrence, disabled: inert = false, blocked,
@@ -4812,14 +4724,15 @@ index 9ccf870..649e220 100644
 +  const shownSession = useRef(sessionId)
 +  shownSession.current = sessionId
    const uploadDenied = useAccess('fileUploads/upload') === false
+   const resumeQueueDenied = useAccess('session/resumeQueue') === false
    const stopAction = cancelDenied ? undefined : stop
    void useLexicon // hook seat stays bound by the inject compartment; text-ref decoration rides the shell's editor transforms
    const commandMenuOpen = useMenuLauncher(source => source === 'command')
 +  const [plusOpen, setPlusOpen] = useState(false)
    const [activity, setActivity] = useState(false)
+   const [resumingQueue, setResumingQueue] = useState(false)
    useEffect(() => { setActivity(false) }, [sessionId])
-   const promptError = useSession(s => s.promptError) ?? null
-@@ -86,6 +110,7 @@ export const InputBar = memo(function InputBar({
+@@ -79,6 +103,7 @@ export const InputBar = memo(function InputBar({
    const removed = useSession(s => s.removed) ?? false
    // Plan mode swaps the composer placeholder (the projection is the folded
    // host value; owner-prop placeholders — hero, session-unavailable — win).
@@ -4827,7 +4740,7 @@ index 9ccf870..649e220 100644
    const planActive = useProjection('plan', plan => plan !== undefined && (plan.pending ? !plan.active : plan.active))
    // Absent (undefined: no frame yet) and cleared (null) both mean no goal.
    const hasGoal = useProjection('goal', goal => goal != null)
-@@ -154,7 +179,9 @@ export const InputBar = memo(function InputBar({
+@@ -141,7 +166,9 @@ export const InputBar = memo(function InputBar({
    }, [])
    const cardRef = useRef<HTMLDivElement | null>(null)
    const scrollRef = useRef<HTMLDivElement | null>(null)
@@ -4838,7 +4751,7 @@ index 9ccf870..649e220 100644
    const continuable = subagent?.address.mode === 'continuable'
    const disabled = removed || inert || !live || blocked !== undefined
    const locked = disabled
-@@ -171,10 +198,17 @@ export const InputBar = memo(function InputBar({
+@@ -158,10 +185,17 @@ export const InputBar = memo(function InputBar({
    // exists; the trigger itself is read-only rather than disabled so pointer
    // and keyboard users can reach the recovery action.
    const workspaceTrigger = inert && !removed && onRequestWorkspace !== undefined
@@ -4857,7 +4770,7 @@ index 9ccf870..649e220 100644
      && input.queue.length > 0
  
    useEffect(() => {
-@@ -204,6 +238,50 @@ export const InputBar = memo(function InputBar({
+@@ -191,6 +225,50 @@ export const InputBar = memo(function InputBar({
    // A read-only phase can move focus to the body. Restore the composer's
    // keyboard position without reopening the mobile keyboard or taking focus
    // from a control the user selected meanwhile.
@@ -4908,7 +4821,7 @@ index 9ccf870..649e220 100644
    const busyPhaseSeen = useRef(false)
    useEffect(() => {
      if (machineBusy) {
-@@ -350,12 +428,21 @@ export const InputBar = memo(function InputBar({
+@@ -337,12 +415,21 @@ export const InputBar = memo(function InputBar({
  
    const onToggleCommandMenu = (): void => {
      if (keyboard === undefined) return
@@ -4931,25 +4844,29 @@ index 9ccf870..649e220 100644
    }
  
    // The no-session Workspace trigger: the resident editable div acts as the
-@@ -376,14 +463,14 @@ export const InputBar = memo(function InputBar({
-   // pending upload) over a non-empty draft that is neither a claimed command
-   // nor a `/` line headed for adjudication — so it never describes a delivery
-   // the click cannot or does not perform; every other state keeps plain Send.
+@@ -357,17 +444,17 @@ export const InputBar = memo(function InputBar({
+ 
+   // While running, show Stop for empty or blocked drafts. Name the delivery mode only when the enabled
+   // click would send a plain message, since uploads and command adjudication may prevent delivery.
 -  const primaryStops = running && steeringAvailable && !sending && (empty || blocked !== undefined)
 -  const primaryRetries = !running && subagent === null && empty && retryableFailure !== undefined
 +  const primaryStops = seen && running && steeringAvailable && !sending && (empty || blocked !== undefined)
 +  const primaryRetries = seen && !running && subagent === null && empty && retryableFailure !== undefined
      && !pendingHumanInput && historyOpen && !submissionPending && !disabled && input.queue.length === 0
      && input.phase === 'plain' && retry !== undefined
+-  const primaryResumesQueue = !running && steeringAvailable && empty && !disabled && !machineBusy
++  const primaryResumesQueue = seen && !running && steeringAvailable && empty && !disabled && !machineBusy
+     && input.phase === 'plain' && input.queue.length > 0 && resumeQueue !== undefined && !resumeQueueDenied
+   const primaryContinues = primaryRetries || primaryResumesQueue
    // Disabled native buttons may omit mouseleave; their tooltip must close from state.
    const primaryDisabled = primaryStops ? stopAction === undefined
-     : (!primaryRetries && empty) || disabled || machineBusy || uploadsPending
+     : (!primaryContinues && empty) || disabled || machineBusy || uploadsPending || (primaryResumesQueue && resumingQueue)
 -  const interruptible = running && steeringAvailable && sending
 +  const interruptible = seen && running && steeringAvailable && sending
    const primarySubmitMode = resolveSubmitMode(busyEnter, running, 'enter', steeringAvailable)
    const plainMessageDraft = !empty && input?.phase === 'plain' && !draft.trimStart().startsWith('/')
-   const primaryLabel = primaryStops
-@@ -437,6 +524,157 @@ export const InputBar = memo(function InputBar({
+   const labelWithoutResume = primaryStops
+@@ -435,6 +522,157 @@ export const InputBar = memo(function InputBar({
        ? t('placeholder.steerQueue')
        : planActive ? t('placeholder.plan') : t('placeholder.default'))
  
@@ -5021,7 +4938,7 @@ index 9ccf870..649e220 100644
 +      </button>
 +    </Tooltip>
 +  )
-+  const primaryControl = (primaryStops ? cancelDenied : promptDenied) ? null : (
++  const primaryControl = (primaryStops ? cancelDenied : sendDenied) ? null : (
 +    <Tooltip label={primaryStops ? t('input.stop') : primaryLabel} shortcutKeys={primaryStops ? stopKeys : undefined} side="top" delayMs={500} disabled={primaryDisabled} portal>
 +      <button
 +        type="button"
@@ -5043,7 +4960,7 @@ index 9ccf870..649e220 100644
 +            <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" />
 +            <path d="M8 2a6 6 0 0 1 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
 +          </svg>
-+        ) : primaryRetries ? (
++        ) : primaryContinues ? (
 +          <IconTriangleRightFillRegular size={16} className={css.continueIcon} />
 +        ) : (
 +          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
@@ -5107,7 +5024,7 @@ index 9ccf870..649e220 100644
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -461,14 +699,17 @@ export const InputBar = memo(function InputBar({
+@@ -459,15 +697,18 @@ export const InputBar = memo(function InputBar({
        <div
          ref={cardRef}
          tabIndex={-1}
@@ -5117,6 +5034,7 @@ index 9ccf870..649e220 100644
 +        // Attachments stand on a row of their own, so the draft has its own too, however short it is.
 +        data-hui-multiline={restyled && (multiline || attachments.length > 0) ? '' : undefined}
 +        data-hui-bare={dockAway ? '' : undefined}
+         data-composer-session={sessionId}
          onClick={workspaceTrigger ? onRequestWorkspace : undefined}
          onPointerDown={workspaceTrigger ? (e) => { e.stopPropagation() } : undefined}
          onMouseDown={onCardMouseDown}
@@ -5126,8 +5044,8 @@ index 9ccf870..649e220 100644
 +          <div className={css.overlayAnchor} data-composer-overlay>{renderSlot('conversation.input.overlay', huiMenu === undefined ? {} : { huiMenu })}</div>
          )}
          {accessory !== undefined && <div className={css.accessory}>{accessory}</div>}
-         {renderSlot('conversation.input.attachments', {
-@@ -489,6 +730,7 @@ export const InputBar = memo(function InputBar({
+         <div className={css.attachments}>
+@@ -490,6 +731,7 @@ export const InputBar = memo(function InputBar({
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
@@ -5135,16 +5053,16 @@ index 9ccf870..649e220 100644
          <DraftEditor
            classNames={css}
            editor={editor}
-@@ -496,7 +738,7 @@ export const InputBar = memo(function InputBar({
+@@ -497,7 +739,7 @@ export const InputBar = memo(function InputBar({
            editable={editable}
            editorDisabled={editorDisabled}
            phase={input?.phase ?? 'inert'}
 -          placeholderText={placeholderText}
 +          placeholderText={shortPlaceholder}
            placeholderSessionId={editable && !canSteerQueue ? sessionId : undefined}
+           renderSlot={renderSlot}
            renderSlotChain={renderSlotChain}
-           ariaLabel={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
-@@ -504,107 +746,64 @@ export const InputBar = memo(function InputBar({
+@@ -506,109 +748,64 @@ export const InputBar = memo(function InputBar({
            workspacePickerOpen={workspacePickerOpen}
            onWorkspaceKeyDown={onWorkspaceKeyDown}
            hint={hint}
@@ -5197,7 +5115,7 @@ index 9ccf870..649e220 100644
 +              <div className={clsx(css.trailing, activity && css.trailingActive)}>
 +                <div className={css.standardControls} hidden={activity}>
 +                  {rightSeat}
-+                  {modelSeat}
++                  {sessionId !== undefined && <div className={css.model}>{modelSeat}</div>}
 +                </div>
 +                {activitySeat}
 +                {stopControl}
@@ -5225,7 +5143,8 @@ index 9ccf870..649e220 100644
 -              {input === undefined || sessionId === undefined
 -                ? null
 -                : renderSlot('conversation.input.right', {})}
--              {sessionId === undefined ? null : renderSlot('conversation.input.model', { locked: modelSeatLocked })}
+-              {sessionId !== undefined && (
+-                <div className={css.model}>{renderSlot('conversation.input.model', { locked: modelSeatLocked })}</div>
 +            <div className={css.huiEnd} hidden={activity}>
 +              {rightSeat}
 +              {modelSeat}
@@ -5233,7 +5152,7 @@ index 9ccf870..649e220 100644
 +              {sessionId === undefined || heroMeta || workspaceTrigger || activity ? null : (
 +                <SessionMeter key={sessionId} useProjection={useProjection} t={t} Portal={Portal}
 +                  compact={onCompact} busy={running || submissionPending || locked}>{dockSeat}</SessionMeter>
-+              )}
+               )}
              </div>
 -            {input === undefined || sessionId === undefined ? null : <div className={activity ? css.activityExpanded : css.activity}>
 -              {renderSlot('conversation.input.activity', { locked, onActiveChange: setActivity })}
@@ -5254,7 +5173,7 @@ index 9ccf870..649e220 100644
 -                </button>
 -              </Tooltip>
 -            )}
--            {(primaryStops ? cancelDenied : promptDenied) ? null : (
+-            {(primaryStops ? cancelDenied : sendDenied) ? null : (
 -              <Tooltip label={primaryStops ? t('input.stop') : primaryLabel} shortcutKeys={primaryStops ? stopKeys : undefined} side="top" delayMs={500} disabled={primaryDisabled} portal>
 -                <button
 -                  type="button"
@@ -5275,7 +5194,7 @@ index 9ccf870..649e220 100644
 -                      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" />
 -                      <path d="M8 2a6 6 0 0 1 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
 -                    </svg>
--                  ) : primaryRetries ? (
+-                  ) : primaryContinues ? (
 -                    <IconTriangleRightFillRegular size={16} className={css.continueIcon} />
 -                  ) : (
 -                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
@@ -5893,7 +5812,7 @@ index 0000000..3373395
 +}
 diff --git a/src/client/skeleton/SessionMeter.tsx b/src/client/skeleton/SessionMeter.tsx
 new file mode 100644
-index 0000000..8d46b93
+index 0000000..b9ffe47
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.tsx
 @@ -0,0 +1,155 @@
@@ -5901,7 +5820,7 @@ index 0000000..8d46b93
 + * hookah-harness (specs 0028, 0035, 0161): the context bar at the end of the composer's row, its reading as a
 + * tooltip, and the session card a click opens: context and dsh's counters.
 + */
-+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
++import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 +import { IconSlidersTwoOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 +import { contextOccupancy } from '../context-occupancy.ts'
 +import { formatTokens, ROWS, type ContextMeterProps } from './ContextMeter.tsx'
@@ -6212,84 +6131,6 @@ index 0000000..78d0bcb
 +      name: label(entry) ?? packageName(entry.module ?? entry.options.id),
 +      own: entry.module?.startsWith('@deepseek-ai/') === true,
 +    }))
-+}
-diff --git a/src/client/skeleton/scroll-marks.ts b/src/client/skeleton/scroll-marks.ts
-new file mode 100644
-index 0000000..68f6573
---- /dev/null
-+++ b/src/client/skeleton/scroll-marks.ts
-@@ -0,0 +1,72 @@
-+/**
-+ * hookah-harness (spec 0036 row 5): what a View, or the session panel beside it, asks of the scrollport by a mark on one
-+ * of its own elements. dsh looks for the marks with `.scrollBody:has([mark])`; to answer no the browser walks the whole
-+ * transcript, six rules' worth for every line a reply gains. Here the scrollport carries the marks itself.
-+ */
-+
-+const MARKS = {
-+  'data-session-panel-moving': 'moving',
-+  'data-conversation-overscroll': 'overscroll',
-+  'data-conversation-scroll-anchor': 'anchor',
-+  'data-conversation-composer-overlay': 'overlay',
-+} as const
-+const ATTRIBUTES = Object.keys(MARKS) as readonly (keyof typeof MARKS)[]
-+const MARKED = ATTRIBUTES.map(name => `[${name}]`).join(', ')
-+/** Views mark their frame, never what they scroll, so neither rows nor the composer are searched. */
-+const INSIDE = '[data-slot="conversation.chat.flow"], [data-composer-seat], [data-hui-takeover]'
-+const OVERLAY = 'data-hui-overlay'
-+
-+/**
-+ * Write what the marks ask for: `data-hui-marks` on the scrollport, `data-hui-overlay` on the body and on the View that
-+ * asked for it.
-+ * @param body - the band under the header, which holds the scrollport.
-+ * @param viewArea - selector of the element around one View.
-+ */
-+export function readMarks(body: HTMLElement, viewArea: string): void {
-+  const scroll = body.querySelector<HTMLElement>('[data-conversation-scroll]')
-+  if (scroll === null) return
-+  const found = new Set<string>()
-+  let over: Element | null = null
-+  const walk = document.createTreeWalker(scroll, NodeFilter.SHOW_ELEMENT,
-+    node => (node as Element).matches(INSIDE) ? NodeFilter.FILTER_REJECT
-+      : (node as Element).matches(MARKED) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP)
-+  for (let node = walk.nextNode() as Element | null; node !== null; node = walk.nextNode() as Element | null) {
-+    for (const name of ATTRIBUTES) {
-+      const value = node.getAttribute(name)
-+      // Two of the marks say 'none', the others only stand there.
-+      if (value === null || (value !== 'none' && /scroll/.test(name))) continue
-+      found.add(MARKS[name])
-+      if (MARKS[name] === 'overlay') over = node.closest(viewArea)
-+    }
-+  }
-+  const marks = [...found].join(' ')
-+  if (scroll.dataset.huiMarks !== marks) scroll.dataset.huiMarks = marks
-+  body.toggleAttribute(OVERLAY, found.has('overlay'))
-+  for (const area of scroll.querySelectorAll(`:scope > ${viewArea}, :scope > * > ${viewArea}, :scope > * > * > ${viewArea}`)) {
-+    area.toggleAttribute(OVERLAY, area === over)
-+  }
-+}
-+
-+/**
-+ * Keep the marks up to date until disposed. A View's first layout effects may already measure or scroll by them, and
-+ * this runs after those: DefaultConversationViews reads the marks before them.
-+ * @param body - as for {@link readMarks}.
-+ * @param viewArea - as for {@link readMarks}.
-+ * @returns stops, and takes the marks away.
-+ */
-+export function watchMarks(body: HTMLElement, viewArea: string): () => void {
-+  const observer = new MutationObserver((records) => {
-+    if (records.some(({ type, target }) => type === 'attributes' || (target as Element).closest(INSIDE) === null)) readMarks(body, viewArea)
-+  })
-+  // The body, not the scrollport: a layer around the scrollport that comes or goes mounts a new one.
-+  observer.observe(body, { subtree: true, childList: true, attributes: true, attributeFilter: [...ATTRIBUTES] })
-+  readMarks(body, viewArea)
-+  return () => {
-+    observer.disconnect()
-+    body.removeAttribute(OVERLAY)
-+    for (const marked of body.querySelectorAll<HTMLElement>(`[data-conversation-scroll], ${viewArea}`)) {
-+      marked.removeAttribute(OVERLAY)
-+      delete marked.dataset.huiMarks
-+    }
-+  }
 +}
 diff --git a/src/client/skeleton/session-glance.ts b/src/client/skeleton/session-glance.ts
 new file mode 100644

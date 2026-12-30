@@ -1,5 +1,5 @@
 diff --git a/src/client/ChangedFiles.tsx b/src/client/ChangedFiles.tsx
-index 39b08bb..3ff96d4 100644
+index 02bf824..597cfe7 100644
 --- a/src/client/ChangedFiles.tsx
 +++ b/src/client/ChangedFiles.tsx
 @@ -44,12 +44,17 @@ export function ChangedFiles({ changes, openReview, t, sessionId, useChangesDiff
@@ -108,11 +108,11 @@ index b89bfa2..866eec6 100644
 -@container (max-width: 620px) { .presented { grid-template-columns: minmax(0, 1fr); } }
 -.actions { display: inline-flex; flex: none; pointer-events: auto; }
 diff --git a/src/client/Deliverables.tsx b/src/client/Deliverables.tsx
-index 220f017..6393be4 100644
+index ef38f7c..cff16b5 100644
 --- a/src/client/Deliverables.tsx
 +++ b/src/client/Deliverables.tsx
-@@ -2,7 +2,7 @@
- import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
+@@ -3,7 +3,7 @@ import { resolveWorkingDirectory, resolveWorkspacePath } from '@deepseek-ai/dsh-
+ import type {} from '@deepseek-ai/dsh-working-directory/types'
  import { useCallback, useEffect, useState } from 'react'
  import type { TurnTailOwnerProps } from '@deepseek-ai/dsh-client-ui-chat/client'
 -import { Button, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
@@ -120,7 +120,7 @@ index 220f017..6393be4 100644
  import type { GlobalStandardProps, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, SessionStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
  import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
  import type { PresentedOpenController } from './present-open.ts'
-@@ -128,8 +128,8 @@ export function Deliverables({
+@@ -136,8 +136,8 @@ export function Deliverables({
          <span>{t('presented.hostError')}</span>
          <Button size="sm" onClick={retryPresentedHost}>{t('presented.retry')}</Button>
        </div>}
@@ -131,7 +131,7 @@ index 220f017..6393be4 100644
          {presented.map(file => <PresentedFileRow key={`${file.seq}:${file.index}`} file={file} cwd={cwd}
            phase={states[presentedFileUrl(sessionId, file.seq, file.index)]}
            host={host === 'error' ? null : host} t={t} openFile={openFile}
-@@ -146,8 +146,8 @@ export function Deliverables({
+@@ -161,8 +161,8 @@ export function Deliverables({
          aria-expanded={expanded}
          aria-label={t(expanded ? 'presented.collapseAria' : 'presented.expandAria', { count: matched.presented.length })}
          onClick={() => { setExpanded(value => !value) }}>
@@ -243,10 +243,10 @@ index 3787688..1a1d28e 100644
  .selectorButton svg { display: block; flex: none; }
  .item { display: flex; gap: 12px; align-items: center; justify-content: space-between; min-width: 0; }
 diff --git a/src/client/ReviewTab.tsx b/src/client/ReviewTab.tsx
-index 313095b..d115cd6 100644
+index c7cef3d..115812e 100644
 --- a/src/client/ReviewTab.tsx
 +++ b/src/client/ReviewTab.tsx
-@@ -162,7 +162,7 @@ export function ReviewTab({
+@@ -163,7 +163,7 @@ export function ReviewTab({
            })}
          </span>
        </div>
@@ -256,7 +256,7 @@ index 313095b..d115cd6 100644
        {file !== undefined && <FileDiff state={diffState} split={split} wrap={wrap} t={t}
          retry={retryDiff} />}
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index 8c6e8cc..d1d7b14 100644
+index 48cecb8..89ae313 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
 @@ -10,19 +10,17 @@ export const zh = {
@@ -402,26 +402,25 @@ index 8c6e8cc..d1d7b14 100644
    'row.running': 'Liefern',
    'row.preparing': 'Vorbereiten von Liefergegenständen',
 @@ -379,19 +367,17 @@ export const ru = {
-   'presented.directoryError': 'Не удалось открыть содержащую папку. Попробуйте еще раз.',
-   'presented.directoryOpening': 'Открытие папки, содержащей…',
+   'presented.directoryError': 'Не удалось открыть папку с файлом. Попробуйте еще раз.',
+   'presented.directoryOpening': 'Открытие папки с файлом…',
    'presented.revealing': 'Отображается в файловом менеджере…',
--  'presented.unavailable': 'У этого хоста нет рабочего стола, на котором можно было бы открывать файлы или папки во внешних приложениях. Файлы по-прежнему можно просматривать на боковой панели.',
+-  'presented.unavailable': 'У этого хоста нет рабочего стола, на котором можно было бы открывать файлы или папки во внешних приложениях. Предпросмотр файлов на боковой панели по-прежнему доступен.',
    'presented.retry': 'Повторить',
-   'presented.hostError': 'Не удалось прочитать информацию о рабочем столе хоста.',
-   'presented.preview': 'Предварительный просмотр в боковой панели',
-   'presented.previewButton': 'Откройте {name} на боковой панели.',
-   'presented.previewCard': 'Предварительный просмотр {name} на боковой панели',
--  'presented.all': 'Все файлы {count}',
--  'presented.expandAria': 'Показать все доставленные файлы {count}',
-+  'presented.all': 'Показать все файлы ({count})',
-+  'presented.expandAria': 'Показать все файлы ({count}) (переданные файлы)',
+   'presented.hostError': 'Не удалось прочитать информацию о рабочем столе хоста',
+   'presented.preview': 'Предпросмотр на боковой панели',
+   'presented.previewButton': 'Открыть {name} на боковой панели',
+   'presented.previewCard': 'Предпросмотр {name} на боковой панели',
+   'presented.all': 'Все файлы ({count})',
+-  'presented.expandAria': 'Показать все доставленные файлы ({count})',
++  'presented.expandAria': 'Все файлы ({count}) (доставленные файлы)',
    'presented.collapse': 'Свернуть',
 -  'presented.collapseAria': 'Свернуть доставленные файлы',
-+  'presented.collapseAria': 'Свернуть (переданные файлы)',
++  'presented.collapseAria': 'Свернуть (доставленные файлы)',
    'presented.opening': 'Открытие…',
    'presented.error': 'Не удалось открыть. Нажмите, чтобы повторить попытку.',
 -  'presented.file': 'Файл',
-   'row.title': 'Представление файлов',
+   'row.title': 'Показать файлы',
    'row.running': 'Доставка',
    'row.preparing': 'Подготовка результатов',
 @@ -440,19 +426,17 @@ export const pt = {

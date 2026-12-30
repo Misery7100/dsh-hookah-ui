@@ -1,8 +1,8 @@
 diff --git a/src/client/WorkspacePicker.tsx b/src/client/WorkspacePicker.tsx
-index 8545997..4fc9856 100644
+index 0292dfa..51a3491 100644
 --- a/src/client/WorkspacePicker.tsx
 +++ b/src/client/WorkspacePicker.tsx
-@@ -57,6 +57,12 @@ export interface WorkspacePickFlowProps {
+@@ -53,6 +53,12 @@ export interface WorkspacePickFlowProps {
    selectedId?: WorkspaceId | undefined
  }
  
@@ -12,10 +12,10 @@ index 8545997..4fc9856 100644
 +  offers: (workspaces: readonly WorkspaceView[]) => readonly WorkspaceView[]
 +} = { keeps: () => false, offers: workspaces => workspaces }
 +
- /**
-  * Render the pick menu plus the adoption error dialog.
-  * @param props - owner-controlled flow props.
-@@ -80,7 +86,12 @@ export function WorkspacePickFlow({
+ /** What the surface around a flow can ask of it. */
+ export interface WorkspacePickFlowHandle {
+   /**
+@@ -90,7 +96,12 @@ export function WorkspacePickFlow({
    // Without an owner-provided anchor, the menu remains hidden.
    const absentAnchor = useRef<HTMLElement>(null)
    const workspaceSnapshot = useWorkspaces(state => state)
@@ -30,10 +30,10 @@ index 8545997..4fc9856 100644
    const [query, setQuery] = useState('')
    if ((!open || !showSearch) && query !== '') setQuery('')
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index 7cba1a7..541aeac 100644
+index 27026cd..8fa1244 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
-@@ -141,6 +141,9 @@ export interface SessionRowTrailingOwnerProps {
+@@ -129,6 +129,9 @@ export interface SessionRowTrailingOwnerProps {
    readonly sessionId: SessionId
  }
  
@@ -43,7 +43,7 @@ index 7cba1a7..541aeac 100644
  declare module '@deepseek-ai/dsh-client-ui-slots/client' {
    interface SlotMap {
      /** Directory-flow hole under the conversation empty-state picker (declared by the WorkspacePicker entry). */
-@@ -179,6 +182,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+@@ -218,6 +221,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
       * its trailing status line. Mounted only while that card is open.
       */
      'sidebar.session.row.hover': { kind: 'list'; scope: 'root'; owner: SessionRowScheduleOwnerProps }
@@ -52,8 +52,8 @@ index 7cba1a7..541aeac 100644
      /**
       * Legacy external Session menu rows, in ascending `order`, rendered
       * together before the built-in Archive action. Built-in actions use
-@@ -292,7 +297,15 @@ export type WorkspaceBrowserInjected = {
-     hostInfo: HostObservable<RemoteHostFacts>
+@@ -338,7 +343,15 @@ export type WorkspaceBrowserInjected = {
+     searchRetryMaxMs: HostObservable<number | undefined>
      workspaceShortcuts: HostObservable<WorkspaceShortcutState>
      shortcuts: HostObservable<readonly ShortcutCatalogEntry[]>
 +    /** hookah-harness (spec 0038): owners that other plugins named, by session id. */
@@ -68,7 +68,7 @@ index 7cba1a7..541aeac 100644
    /** Open the browser search and focus its input. */
    requestSearch: () => void
    /** Request the existing directory picker. */
-@@ -497,11 +510,11 @@ export interface SessionRenameDialogInjected {
+@@ -542,11 +555,11 @@ export interface SessionRenameDialogInjected {
  /** Existing overlay share: the current notice and its dismissal. */
  export interface RowToastInjected {
    hooks: {
@@ -84,7 +84,7 @@ index 7cba1a7..541aeac 100644
  }
  
  /** Business callbacks injected into their keyed Toast presentations. */
-@@ -545,6 +558,7 @@ export type WorkspaceBrowserProps =
+@@ -591,6 +604,7 @@ export type WorkspaceBrowserProps =
      | 'sidebar.session.row.trailing'
      | 'sidebar.session.row.leading'
      | 'sidebar.session.row.hover'
@@ -106,10 +106,10 @@ index 9dedc8d..110c993 100644
  }
  /** Pure localized display mapping owned by a keyed notice registration. */
 diff --git a/src/client/index.ts b/src/client/index.ts
-index dabb0b8..2e36b6c 100644
+index bd6a879..0852a92 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
-@@ -25,7 +25,7 @@ import type { WorkspaceNavigationConfig } from '../types.ts'
+@@ -13,7 +13,7 @@ import type { WorkspaceNavigationConfig } from '../types.ts'
  import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
  import type { ISessions, SessionForkError } from '@deepseek-ai/dsh-api-session-controller/client'
  import type {
@@ -118,8 +118,8 @@ index dabb0b8..2e36b6c 100644
  } from '@deepseek-ai/dsh-api-workspace-controller/client'
  import type { RemoteEndpoint } from '@deepseek-ai/dsh-api-remote-access/client'
  import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-@@ -52,6 +52,10 @@ import {
- } from './contract/slots.ts'
+@@ -41,6 +41,10 @@ import {
+ import { EditProjectDialog } from './EditProjectDialog.tsx'
  import { createWorkspaceShortcutControls, installWorkspaceShortcuts } from './shortcuts.ts'
  import { UiWorkspaceService } from './navigation.ts'
 +import { createSessionOwners } from './session-owners.ts'
@@ -129,7 +129,7 @@ index dabb0b8..2e36b6c 100644
  import { createWorkspaceViewStore } from './stores.ts'
  import { WorkspaceBrowser } from './rows/WorkspaceBrowser.tsx'
  import { ArchiveSessionRowButton, SessionArchiveConfirmDialog } from './session-actions/ArchiveSession.tsx'
-@@ -61,10 +65,12 @@ import { PinSessionRowButton } from './session-actions/PinSession.tsx'
+@@ -50,10 +54,12 @@ import { PinSessionRowButton } from './session-actions/PinSession.tsx'
  import { SessionRenameDialog } from './session-actions/RenameSession.tsx'
  import { RowActionToast } from './session-actions/RowActionToast.tsx'
  import { registerToasts } from './toast/register.ts'
@@ -143,7 +143,7 @@ index dabb0b8..2e36b6c 100644
  export type {
    DirectoryFlowOwnerProps, DirectoryFlowSlotName, DirectoryPickingHooks, DirectoryPickingInjected,
    MenuOpenState, RowToast, SessionDragType, SessionRenameTarget, SessionRowOwnerProps, UseMenuOpenState, WorkspaceBrowserInjected,
-@@ -169,12 +175,89 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -158,9 +164,30 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
    const viewHandle = createWorkspaceViewStore()
    const viewInstance = viewHandle.create()
    const viewStore: typeof viewHandle = { ...viewHandle, create: () => viewInstance }
@@ -173,9 +173,15 @@ index dabb0b8..2e36b6c 100644
 +  let startOf = (): WorkspaceId | undefined => undefined
 +  let instead = (): boolean => false
 +  let presetOf = (_workspace: WorkspaceView): string | undefined => undefined
+   // The Edit workspace dialog answers one request at a time; a later request replaces an open one.
+   const editProjectRequest = createSnapshotStore<WorkspaceId | null>(null)
+   const requestProjectEdit = (workspaceId: WorkspaceId): void => {
+@@ -169,8 +196,63 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+   }
    const uiWorkspace = new UiWorkspaceService(
      ctx, ctx.remote.directoryPicker, workspaces, sessions, viewInstance.actions, notify, config.recentViewLimit,
-+    offered, () => startOf(), workspace => presetOf(workspace), () => instead(),
+-    requestProjectEdit,
++    requestProjectEdit, offered, () => startOf(), workspace => presetOf(workspace), () => instead(),
    )
 +  // hookah-harness (spec 0163 rows 8 to 11): the sidebar's modes, for the copy of ui-sidebar and for the plugins that bring one.
 +  const modes = createModes({
@@ -235,7 +241,7 @@ index dabb0b8..2e36b6c 100644
    ctx.slots.provideRoot({
      hooks: { workspaces: workspaces.list },
      keyedHooks: {
-@@ -327,7 +410,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -325,7 +407,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
    registerToasts(ctx, viewStore, toastActions)
    const rowToastInjected = (): Pick<RowToastInjected, 'hooks' | 'dismissToast'> => ({
      hooks: { toast: rowToast },
@@ -243,8 +249,8 @@ index dabb0b8..2e36b6c 100644
 +    dismissToast: (seq) => { rowToast.set(rowToast.getSnapshot().filter(notice => notice.seq !== seq)) },
    })
    const workspaceActionRequest = createSnapshotStore<WorkspaceActionRequest | null>(null)
-   const requestWorkspaceAction = (workspaceId: WorkspaceId, displayTitle: string, action: 'rename' | 'delete'): void => {
-@@ -392,6 +475,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+   const requestWorkspaceDelete = (workspaceId: WorkspaceId, displayTitle: string): void => {
+@@ -405,6 +487,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
      // the current Session Workspace before the recent-Workspace fallback.
      startSession: (workspaceId, options) => { uiWorkspace.startSession(workspaceId, options) },
      open: openSession,
@@ -252,10 +258,10 @@ index dabb0b8..2e36b6c 100644
      searchSessions,
      searchResultLimit: sessions.searchResultLimit,
      requestSessionRename,
-@@ -408,7 +492,9 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
-     closeAddWorkspace: shortcutControls.closeAdd,
-     setDirectoryBusy: shortcutControls.directoryBusy,
+@@ -422,7 +505,9 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
      hooks: { workspaceActionRequest, contextMenuOpener: ctx.contextMenus.opener, directoryFlow: browserFlowSource, hostInfo,
+       headerActionCount,
+       searchRetryMs: config.searchRetryMs, searchRetryMaxMs: config.searchRetryMaxMs,
 -      workspaceShortcuts: shortcutControls.state, shortcuts: ctx.shortcuts.catalog },
 +      workspaceShortcuts: shortcutControls.state, shortcuts: ctx.shortcuts.catalog,
 +      sessionOwners: { getSnapshot: ownersNow, subscribe: sessionOwners.subscribe },
@@ -263,7 +269,7 @@ index dabb0b8..2e36b6c 100644
    })
    const pickerInjected = (directoryFlow: HostObservable<boolean>) => (): WorkspacePickerInjected => ({
      createWorkspace: input => workspaces.create(input),
-@@ -425,6 +511,8 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -440,6 +525,8 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
          'sidebar.session.row.leading': { kind: 'list', scope: 'root', inline: true },
          'sidebar.session.row.trailing': { kind: 'list', scope: 'root', inline: true },
          'sidebar.session.row.hover': { kind: 'list', scope: 'root' },
@@ -273,10 +279,10 @@ index dabb0b8..2e36b6c 100644
        store: viewStore,
        inject: browserInjected,
 diff --git a/src/client/locales.ts b/src/client/locales.ts
-index f47ef97..37ca998 100644
+index e4d8b3b..7d1f1d5 100644
 --- a/src/client/locales.ts
 +++ b/src/client/locales.ts
-@@ -71,7 +71,7 @@ export const zh = {
+@@ -70,7 +70,7 @@ export const zh = {
    'menu.archiveAllSessions': '归档所有会话',
    'toast.workspaceSessionsArchived.one': '已归档 {n} 个会话',
    'toast.workspaceSessionsArchived.other': '已归档 {n} 个会话',
@@ -285,7 +291,7 @@ index f47ef97..37ca998 100644
    'toast.workspaceSessionsActive.one': '有 {n} 个会话正在执行任务，请先停止后重试',
    'toast.workspaceSessionsActive.other': '有 {n} 个会话正在执行任务，请先停止后重试',
    'toast.workspaceSessionsArchiveFailed': '归档失败，请稍后重试',
-@@ -83,8 +83,8 @@ export const zh = {
+@@ -82,8 +82,8 @@ export const zh = {
    'row.archived': '已归档',
    'row.pinned': '已置顶',
    'toast.archivedNotOpenable': '已归档对话暂时无法查看，请取消归档后查看',
@@ -296,7 +302,7 @@ index f47ef97..37ca998 100644
    'archive.confirm.title': '停止并归档此会话？',
    'archive.confirm.desc': '“{title}”仍有正在进行的工作。归档会先停止这些工作；之后可在侧栏筛选“全部对话（显示已归档）”中恢复会话，被停止的工作不会自动继续。',
    'archive.confirm.activity': '将被停止的工作',
-@@ -101,8 +101,9 @@ export const zh = {
+@@ -100,8 +100,9 @@ export const zh = {
    'archive.confirm.action': '停止并归档',
    'archive.confirm.pending': '正在停止并归档…',
    'toast.archivedUndo': '撤销',
@@ -308,7 +314,7 @@ index f47ef97..37ca998 100644
    'toast.pinFailed': '置顶失败，请稍后重试',
    'toast.unpinFailed': '取消置顶失败，请稍后重试',
    'toast.createFailed': '新建会话失败：{message}',
-@@ -154,7 +155,7 @@ export const en = {
+@@ -167,7 +168,7 @@ export const en = {
    'draft.workspaceRequired': 'Choose a workspace first.',
    'draft.initializationFailed': 'Could not fill the draft. Please try again shortly.',
    'group.ungrouped': 'Ungrouped',
@@ -317,7 +323,7 @@ index f47ef97..37ca998 100644
    'session.untitled': 'Untitled',
    'shortcut.noSession': 'Select a session first',
    'shortcut.closeDialog': 'Close the open dialog first',
-@@ -215,7 +216,7 @@ export const en = {
+@@ -227,7 +228,7 @@ export const en = {
    'menu.archiveAllSessions': 'Archive all sessions',
    'toast.workspaceSessionsArchived.one': 'Archived {n} session',
    'toast.workspaceSessionsArchived.other': 'Archived {n} sessions',
@@ -326,7 +332,7 @@ index f47ef97..37ca998 100644
    'toast.workspaceSessionsActive.one': '{n} session is still running. Stop it and try again.',
    'toast.workspaceSessionsActive.other': '{n} sessions are still running. Stop them and try again.',
    'toast.workspaceSessionsArchiveFailed': 'Archive failed. Try again later.',
-@@ -227,8 +228,8 @@ export const en = {
+@@ -239,8 +240,8 @@ export const en = {
    'row.archived': 'Archived',
    'row.pinned': 'Pinned',
    'toast.archivedNotOpenable': 'Archived sessions cannot be opened. Unarchive it to view.',
@@ -337,7 +343,7 @@ index f47ef97..37ca998 100644
    'archive.confirm.title': 'Stop and archive this session?',
    'archive.confirm.desc': '“{title}” still has work in progress. Archiving stops it first; you can restore the session later from the “All conversations (show archived)” filter in the sidebar, and the stopped work will not resume on its own.',
    'archive.confirm.activity': 'Work that will be stopped',
-@@ -244,9 +245,10 @@ export const en = {
+@@ -256,9 +257,10 @@ export const en = {
    'archive.confirm.listSeparator': ', ',
    'archive.confirm.action': 'Stop and archive',
    'archive.confirm.pending': 'Stopping and archiving…',
@@ -351,7 +357,7 @@ index f47ef97..37ca998 100644
    'toast.pinFailed': 'Pin failed. Try again later.',
    'toast.unpinFailed': 'Unpin failed. Try again later.',
    'toast.createFailed': 'New session failed: {message}',
-@@ -356,7 +358,7 @@ export const ja = {
+@@ -381,7 +383,7 @@ export const ja = {
    'menu.archiveAllSessions': 'すべてのセッションをアーカイブ',
    'toast.workspaceSessionsArchived.one': '{n} 件のセッションをアーカイブしました',
    'toast.workspaceSessionsArchived.other': '{n} 件のセッションをアーカイブしました',
@@ -360,7 +366,7 @@ index f47ef97..37ca998 100644
    'toast.workspaceSessionsActive.one': '{n} 件のセッションが実行中です。停止してからもう一度お試しください。',
    'toast.workspaceSessionsActive.other': '{n} 件のセッションが実行中です。停止してからもう一度お試しください。',
    'toast.workspaceSessionsArchiveFailed': 'アーカイブに失敗しました。後でもう一度お試しください。',
-@@ -368,8 +370,8 @@ export const ja = {
+@@ -393,8 +395,8 @@ export const ja = {
    'row.archived': 'アーカイブ済み',
    'row.pinned': 'ピン留め済み',
    'toast.archivedNotOpenable': 'アーカイブ済みセッションは開けません。アーカイブを解除して表示してください。',
@@ -371,7 +377,7 @@ index f47ef97..37ca998 100644
    'archive.confirm.title': 'このセッションを停止してアーカイブしますか？',
    'archive.confirm.desc': '「{title}」には進行中の作業があります。アーカイブするとまず停止されます。セッションは後からサイドバーの「すべての会話（アーカイブを表示）」フィルターで復元できますが、停止された作業は自動的に再開されません。',
    'archive.confirm.activity': '停止される作業',
-@@ -386,8 +388,9 @@ export const ja = {
+@@ -411,8 +413,9 @@ export const ja = {
    'archive.confirm.action': '停止してアーカイブ',
    'archive.confirm.pending': '停止してアーカイブ中…',
    'toast.archivedUndo': '元に戻す',
@@ -383,7 +389,7 @@ index f47ef97..37ca998 100644
    'toast.pinFailed': 'ピン留めに失敗しました。後でもう一度お試しください。',
    'toast.unpinFailed': 'ピン留めの解除に失敗しました。後でもう一度お試しください。',
    'toast.createFailed': '新しいセッションの作成に失敗しました: {message}',
-@@ -462,7 +465,7 @@ export const es = {
+@@ -501,7 +504,7 @@ export const es = {
    'viewOptions.hideArchived': 'Ocultar archivado',
    'viewOptions.showArchived': 'Todas las conversaciones (mostrar archivadas)',
    'viewOptions.onlyArchived': 'Sólo archivado',
@@ -392,7 +398,7 @@ index f47ef97..37ca998 100644
    'sessions.collapse': 'Mostrar menos',
    'empty.none': 'Aún no hay sesiones',
    'empty.noneArchived': 'Aún no hay sesiones archivadas',
-@@ -497,7 +500,7 @@ export const es = {
+@@ -535,7 +538,7 @@ export const es = {
    'menu.archiveAllSessions': 'Archivar todas las sesiones',
    'toast.workspaceSessionsArchived.one': 'Se archivó {n} sesión',
    'toast.workspaceSessionsArchived.other': 'Se archivaron {n} sesiones',
@@ -401,7 +407,7 @@ index f47ef97..37ca998 100644
    'toast.workspaceSessionsActive.one': '{n} sesión sigue en ejecución. Detenla e inténtalo de nuevo.',
    'toast.workspaceSessionsActive.other': '{n} sesiones siguen en ejecución. Detenlas e inténtalo de nuevo.',
    'toast.workspaceSessionsArchiveFailed': 'No se pudo archivar. Inténtalo de nuevo más tarde.',
-@@ -509,8 +512,8 @@ export const es = {
+@@ -547,8 +550,8 @@ export const es = {
    'row.archived': 'Archivado',
    'row.pinned': 'Fijado',
    'toast.archivedNotOpenable': 'Las sesiones archivadas no se pueden abrir. Desarchivarlo para verlo.',
@@ -412,7 +418,7 @@ index f47ef97..37ca998 100644
    'archive.confirm.title': '¿Detener y archivar esta sesión?',
    'archive.confirm.desc': '“{title}” todavía tiene trabajo en progreso. Archivarlo lo detiene primero; puedes restaurar la sesión más tarde desde el filtro “Todas las conversaciones (mostrar archivadas)” en la barra lateral, y el trabajo detenido no se reanudará por sí solo.',
    'archive.confirm.activity': 'Trabajo que será detenido',
-@@ -526,9 +529,10 @@ export const es = {
+@@ -564,9 +567,10 @@ export const es = {
    'archive.confirm.listSeparator': ', ',
    'archive.confirm.action': 'Detener y archivar',
    'archive.confirm.pending': 'Deteniendo y archivando…',
@@ -426,7 +432,7 @@ index f47ef97..37ca998 100644
    'toast.pinFailed': 'No se pudo fijar. Inténtalo de nuevo más tarde.',
    'toast.unpinFailed': 'No se pudo desfijar. Inténtalo de nuevo más tarde.',
    'toast.createFailed': 'Nueva sesión falló: {message}',
-@@ -603,7 +607,7 @@ export const fr = {
+@@ -655,7 +659,7 @@ export const fr = {
    'viewOptions.hideArchived': 'Masquer les archives',
    'viewOptions.showArchived': 'Toutes les conversations (afficher les archives)',
    'viewOptions.onlyArchived': 'Archivé uniquement',
@@ -435,7 +441,7 @@ index f47ef97..37ca998 100644
    'sessions.collapse': 'Afficher moins',
    'empty.none': "Aucune séance pour l'instant",
    'empty.noneArchived': "Aucune session archivée pour l'instant",
-@@ -638,7 +642,7 @@ export const fr = {
+@@ -689,7 +693,7 @@ export const fr = {
    'menu.archiveAllSessions': 'Archiver toutes les sessions',
    'toast.workspaceSessionsArchived.one': '{n} session archivée',
    'toast.workspaceSessionsArchived.other': '{n} sessions archivées',
@@ -444,7 +450,7 @@ index f47ef97..37ca998 100644
    'toast.workspaceSessionsActive.one': '{n} session est encore en cours. Arrêtez-la puis réessayez.',
    'toast.workspaceSessionsActive.other': '{n} sessions sont encore en cours. Arrêtez-les puis réessayez.',
    'toast.workspaceSessionsArchiveFailed': 'L’archivage a échoué. Réessayez plus tard.',
-@@ -650,8 +654,8 @@ export const fr = {
+@@ -701,8 +705,8 @@ export const fr = {
    'row.archived': 'Archivé',
    'row.pinned': 'Épinglé',
    'toast.archivedNotOpenable': 'Les sessions archivées ne peuvent pas être ouvertes. Désarchivez-le pour le visualiser.',
@@ -455,7 +461,7 @@ index f47ef97..37ca998 100644
    'archive.confirm.title': 'Arrêter et archiver cette session ?',
    'archive.confirm.desc': "« {title} » a encore des travaux en cours. L'archivage l'arrête en premier ; vous pouvez restaurer la session plus tard à partir du filtre « Toutes les conversations (afficher les archives) » dans la barre latérale, et le travail arrêté ne reprendra pas de lui-même.",
    'archive.confirm.activity': 'Travaux qui seront arrêtés',
-@@ -667,9 +671,10 @@ export const fr = {
+@@ -718,9 +722,10 @@ export const fr = {
    'archive.confirm.listSeparator': ', ',
    'archive.confirm.action': 'Arrêter et archiver',
    'archive.confirm.pending': 'Arrêt et archivage…',
@@ -469,7 +475,7 @@ index f47ef97..37ca998 100644
    'toast.pinFailed': 'L’épinglage a échoué. Réessayez plus tard.',
    'toast.unpinFailed': 'Impossible de désépingler. Réessayez plus tard.',
    'toast.createFailed': 'Échec de la nouvelle session : {message}',
-@@ -744,7 +749,7 @@ export const de = {
+@@ -809,7 +814,7 @@ export const de = {
    'viewOptions.hideArchived': 'Archiviert ausblenden',
    'viewOptions.showArchived': 'Alle Gespräche (archiviert anzeigen)',
    'viewOptions.onlyArchived': 'Nur archiviert',
@@ -478,7 +484,7 @@ index f47ef97..37ca998 100644
    'sessions.collapse': 'Weniger anzeigen',
    'empty.none': 'Noch keine Sitzungen',
    'empty.noneArchived': 'Noch keine archivierten Sitzungen',
-@@ -779,7 +784,7 @@ export const de = {
+@@ -843,7 +848,7 @@ export const de = {
    'menu.archiveAllSessions': 'Alle Sitzungen archivieren',
    'toast.workspaceSessionsArchived.one': '{n} Sitzung archiviert',
    'toast.workspaceSessionsArchived.other': '{n} Sitzungen archiviert',
@@ -487,7 +493,7 @@ index f47ef97..37ca998 100644
    'toast.workspaceSessionsActive.one': '{n} Sitzung läuft noch. Beende sie und versuche es erneut.',
    'toast.workspaceSessionsActive.other': '{n} Sitzungen laufen noch. Beende sie und versuche es erneut.',
    'toast.workspaceSessionsArchiveFailed': 'Archivieren fehlgeschlagen. Versuchen Sie es später erneut.',
-@@ -791,8 +796,8 @@ export const de = {
+@@ -855,8 +860,8 @@ export const de = {
    'row.archived': 'Archiviert',
    'row.pinned': 'Angepinnt',
    'toast.archivedNotOpenable': 'Archivierte Sitzungen können nicht geöffnet werden. Entpacken Sie es zur Ansicht.',
@@ -498,7 +504,7 @@ index f47ef97..37ca998 100644
    'archive.confirm.title': 'Diese Sitzung stoppen und archivieren?',
    'archive.confirm.desc': '„{title}“ ist noch in Arbeit. Die Archivierung stoppt es zunächst; Sie können die Sitzung später über den Filter „Alle Konversationen (archivierte anzeigen)“ in der Seitenleiste wiederherstellen, und die angehaltene Arbeit wird nicht von alleine fortgesetzt.',
    'archive.confirm.activity': 'Arbeiten, die gestoppt werden',
-@@ -808,14 +813,15 @@ export const de = {
+@@ -872,14 +877,15 @@ export const de = {
    'archive.confirm.listSeparator': ', ',
    'archive.confirm.action': 'Stoppen und archivieren',
    'archive.confirm.pending': 'Stoppen und archivieren…',
@@ -518,52 +524,50 @@ index f47ef97..37ca998 100644
    'sessions.count.one': '{n}-Sitzung',
    'sessions.count.other': '{n}-Sitzungen',
    'actions.workspace.aria': 'Arbeitsbereichsaktionen für {name}',
-@@ -885,8 +891,8 @@ export const ru = {
-   'viewOptions.hideArchived': 'Скрыть в архиве',
-   'viewOptions.showArchived': 'Все разговоры (показать в архиве)',
-   'viewOptions.onlyArchived': 'Только в архиве',
--  'sessions.expand': 'Показать больше сеансов {n}',
--  'sessions.collapse': 'Показать меньше',
+@@ -963,7 +969,7 @@ export const ru = {
+   'viewOptions.hideArchived': 'Скрыть архивированные',
+   'viewOptions.showArchived': 'Все диалоги (включая архивированные)',
+   'viewOptions.onlyArchived': 'Только архивированные',
+-  'sessions.expand': 'Показать еще {n}',
 +  'sessions.expand': 'Показать ещё {n}',
-+  'sessions.collapse': 'Свернуть',
-   'empty.none': 'Сеансов пока нет',
+   'sessions.collapse': 'Свернуть',
+   'empty.none': 'Сессий пока нет',
    'empty.noneArchived': 'Архивированных сессий пока нет',
-   'empty.viewOthers': 'Посмотреть другие сессии',
-@@ -920,7 +926,7 @@ export const ru = {
-   'menu.archiveAllSessions': 'Архивировать все сеансы',
-   'toast.workspaceSessionsArchived.one': 'Заархивировано сеансов: {n}',
-   'toast.workspaceSessionsArchived.other': 'Заархивировано сеансов: {n}',
+@@ -997,7 +1003,7 @@ export const ru = {
+   'menu.archiveAllSessions': 'Архивировать все сессии',
+   'toast.workspaceSessionsArchived.one': 'Заархивирована {n} сессия',
+   'toast.workspaceSessionsArchived.other': 'Заархивировано сессий: {n}',
 -  'toast.workspaceSessionsArchivedFilter': '. Вы можете ',
 +  'toast.workspaceSessionsArchivedFilter': '',
-   'toast.workspaceSessionsActive.one': 'Выполняется сеансов: {n}. Остановите их и повторите попытку.',
-   'toast.workspaceSessionsActive.other': 'Выполняется сеансов: {n}. Остановите их и повторите попытку.',
+   'toast.workspaceSessionsActive.one': '{n} сессия еще выполняется. Остановите ее и повторите попытку.',
+   'toast.workspaceSessionsActive.other': 'Выполняется сессий: {n}. Остановите их и повторите попытку.',
    'toast.workspaceSessionsArchiveFailed': 'Не удалось заархивировать. Повторите попытку позже.',
-@@ -932,8 +938,8 @@ export const ru = {
+@@ -1009,8 +1015,8 @@ export const ru = {
    'row.archived': 'В архиве',
    'row.pinned': 'Закреплено',
-   'toast.archivedNotOpenable': 'Архивированные сеансы невозможно открыть. Разархивируйте его для просмотра.',
+   'toast.archivedNotOpenable': 'Архивированную сессию невозможно открыть. Разархивируйте ее для просмотра.',
 -  'toast.archived': 'Сессия заархивирована. Вы можете ',
--  'toast.stoppedAndArchived': 'Сеанс остановлен и заархивирован. Вы можете ',
+-  'toast.stoppedAndArchived': 'Сессия остановлена и заархивирована. Вы можете ',
 +  'toast.archived': 'Сеанс заархивирован',
 +  'toast.stoppedAndArchived': 'Сеанс остановлен и заархивирован',
-   'archive.confirm.title': 'Остановить и заархивировать этот сеанс?',
-   'archive.confirm.desc': 'Над «{title}» все еще ведется работа. Архивирование останавливает его первым; восстановить сессию можно позже из фильтра «Все разговоры (показать в архиве)» в боковой панели, при этом остановленная работа не возобновится сама по себе.',
+   'archive.confirm.title': 'Остановить и заархивировать эту сессию?',
+   'archive.confirm.desc': 'В сессии «{title}» еще выполняется работа. При архивировании она сначала будет остановлена; позже сессию можно восстановить через фильтр «Все диалоги (включая архивированные)» на боковой панели, а остановленная работа сама не возобновится.',
    'archive.confirm.activity': 'Работа, которая будет остановлена',
-@@ -949,9 +955,10 @@ export const ru = {
+@@ -1026,9 +1032,10 @@ export const ru = {
    'archive.confirm.listSeparator': ', ',
    'archive.confirm.action': 'Остановить и заархивировать',
    'archive.confirm.pending': 'Остановка и архивирование…',
 -  'toast.archivedUndo': 'отменить',
 -  'toast.archivedOr': ' или ',
--  'toast.archivedFilter': 'фильтровать архивированные сеансы',
+-  'toast.archivedFilter': 'показать архивированные сессии',
 +  'toast.archivedUndo': 'Отменить',
 +  'toast.close': 'Закрыть',
 +  'toast.archivedOr': '',
 +  'toast.archivedFilter': 'Показать архив',
    'toast.pinFailed': 'Не удалось закрепить. Повторите попытку позже.',
    'toast.unpinFailed': 'Не удалось открепить. Повторите попытку позже.',
-   'toast.createFailed': 'Не удалось создать новый сеанс: {message}.',
-@@ -1061,7 +1068,7 @@ export const pt = {
+   'toast.createFailed': 'Не удалось создать новую сессию: {message}',
+@@ -1151,7 +1158,7 @@ export const pt = {
    'menu.archiveAllSessions': 'Arquivar todas as sessões',
    'toast.workspaceSessionsArchived.one': '{n} sessão arquivada',
    'toast.workspaceSessionsArchived.other': '{n} sessões arquivadas',
@@ -572,7 +576,7 @@ index f47ef97..37ca998 100644
    'toast.workspaceSessionsActive.one': '{n} sessão ainda está em execução. Pare-a e tente novamente.',
    'toast.workspaceSessionsActive.other': '{n} sessões ainda estão em execução. Pare-as e tente novamente.',
    'toast.workspaceSessionsArchiveFailed': 'Não foi possível arquivar. Tente novamente mais tarde.',
-@@ -1073,8 +1080,8 @@ export const pt = {
+@@ -1163,8 +1170,8 @@ export const pt = {
    'row.archived': 'Arquivado',
    'row.pinned': 'Fixado',
    'toast.archivedNotOpenable': 'As sessões arquivadas não podem ser abertas. Desarquive-o para visualizar.',
@@ -583,7 +587,7 @@ index f47ef97..37ca998 100644
    'archive.confirm.title': 'Parar e arquivar esta sessão?',
    'archive.confirm.desc': '“{title}” ainda tem trabalho em andamento. O arquivamento interrompe primeiro; você pode restaurar a sessão posteriormente a partir do filtro “Todas as conversas (mostrar arquivadas)” na barra lateral, e o trabalho interrompido não será retomado por conta própria.',
    'archive.confirm.activity': 'Obra que será interrompida',
-@@ -1090,9 +1097,10 @@ export const pt = {
+@@ -1180,9 +1187,10 @@ export const pt = {
    'archive.confirm.listSeparator': ', ',
    'archive.confirm.action': 'Pare e arquive',
    'archive.confirm.pending': 'Parando e arquivando…',
@@ -598,10 +602,10 @@ index f47ef97..37ca998 100644
    'toast.unpinFailed': 'Não foi possível desafixar. Tente novamente mais tarde.',
    'toast.createFailed': 'Falha na nova sessão: {message}',
 diff --git a/src/client/navigation.ts b/src/client/navigation.ts
-index 4a7051e..5769e11 100644
+index 4a13fec..d0556b4 100644
 --- a/src/client/navigation.ts
 +++ b/src/client/navigation.ts
-@@ -171,6 +171,12 @@ export class DirectoryBrowseError extends Error {
+@@ -176,6 +176,12 @@ export class DirectoryBrowseError extends Error {
    }
  }
  
@@ -614,10 +618,10 @@ index 4a7051e..5769e11 100644
  /** Implements Workspace archive and directory UI operations. */
  class UiWorkspaceService extends Service implements UiWorkspace {
    /** The latest in-flight connection per Workspace; a request joins it only when both name the same preset. */
-@@ -204,6 +210,13 @@ class UiWorkspaceService extends Service implements UiWorkspace {
-     private readonly view: Pick<WorkspaceViewStoreActions, 'pinSessionOrder' | 'placeForkOrder'>,
+@@ -211,6 +217,13 @@ class UiWorkspaceService extends Service implements UiWorkspace {
      private readonly notify: (toast: RowToast) => void,
      recentViewLimit: ObservableSnapshot<number | undefined>,
+     private readonly openEditProject: (workspaceId: WorkspaceId) => void,
 +    private readonly huiOffered: (items: readonly WorkspaceView[]) => readonly WorkspaceView[] = items => items,
 +    /** hookah-harness (spec 0163 row 12): where a new session of the mode goes that has a workspace of its own. */
 +    private readonly huiStart: () => WorkspaceId | undefined = () => undefined,
@@ -628,9 +632,9 @@ index 4a7051e..5769e11 100644
    ) {
      super(ctx, 'uiWorkspace')
      this.recentViews = new RecentSessionViews(sessions, workspaces, ctx.uiSession.sessionStatus, recentViewLimit)
-@@ -249,6 +262,16 @@ class UiWorkspaceService extends Service implements UiWorkspace {
- 
-   /** Name the first reusable member blank; a requested preset also skips blanks listing another preset. */
+@@ -291,6 +304,16 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+    * skips blanks listing another preset.
+    */
    private createInWorkspace(workspace: WorkspaceView, options: Pick<StartSessionOptions, 'agentPreset'>): Promise<SessionId> {
 +    const own = options.agentPreset === undefined ? this.huiPreset(workspace) : undefined
 +    if (own === undefined) return this.createPreset(workspace, options)
@@ -644,8 +648,8 @@ index 4a7051e..5769e11 100644
 +  private createPreset(workspace: WorkspaceView, options: Pick<StartSessionOptions, 'agentPreset'>): Promise<SessionId> {
      const archived = this.workspaces.list.getSnapshot().archivedSessionIds
      const sessions = this.sessions.list.getSnapshot()
-     const blank = sessions.ids.find((id) => {
-@@ -296,12 +319,14 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+     const start = this.mainFolder(workspace)
+@@ -339,12 +362,14 @@ class UiWorkspaceService extends Service implements UiWorkspace {
      await this.sessions.refreshProjections(sessionId)
      const recorded = this.sessions.list.getSnapshot().byId[sessionId]?.projectionValues?.agentPreset
      const request = { workspaceId, sessionId }
@@ -662,7 +666,7 @@ index 4a7051e..5769e11 100644
        return this.createNamed(request)
      }
    }
-@@ -371,6 +396,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -414,6 +439,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
    }
  
    startSession(workspaceId?: WorkspaceId, options?: StartSessionOptions): void {
@@ -670,7 +674,7 @@ index 4a7051e..5769e11 100644
      const { agentPreset, ...draft } = options ?? {}
      const draftOptions = options === undefined ? undefined : draft
      const initializeDraft = draftOptions !== undefined && (draftOptions.prompt !== undefined
-@@ -378,13 +404,15 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -421,13 +447,15 @@ class UiWorkspaceService extends Service implements UiWorkspace {
      const workspace = this.workspaces.list.getSnapshot()
      const sessions = this.sessions.list.getSnapshot()
      const current = this.mainReference?.sessionId
@@ -689,7 +693,7 @@ index 4a7051e..5769e11 100644
      if (target === undefined) {
        if (initializeDraft) {
          this.notify({ kind: 'createFailed', message: this.ctx.locale.bind('workspace')('draft.workspaceRequired') })
-@@ -417,7 +445,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -460,7 +488,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
  
    async archiveSession(sessionId: SessionId, options: { readonly stopActivity?: boolean } = {}): Promise<void> {
      await this.workspaces.archiveSession(sessionId, options)
@@ -698,7 +702,7 @@ index 4a7051e..5769e11 100644
    }
  
    async unarchiveSession(sessionId: SessionId): Promise<void> {
-@@ -427,7 +455,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -470,7 +498,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
    async archiveAllSessions(workspaceId: WorkspaceId): Promise<readonly SessionId[]> {
      const archived = await this.workspaces.archiveAllSessions(workspaceId)
      const current = this.mainReference?.sessionId
@@ -707,7 +711,7 @@ index 4a7051e..5769e11 100644
      return archived
    }
  
-@@ -486,7 +514,8 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -529,7 +557,8 @@ class UiWorkspaceService extends Service implements UiWorkspace {
        }
        initial = 'connecting'
        void this.restoreSelection(workspace, sessions).then(
@@ -717,7 +721,7 @@ index 4a7051e..5769e11 100644
          (reason: unknown) => {
            if (this.lifetime.signal.aborted) return
            initial = 'waiting'
-@@ -525,7 +554,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -568,7 +597,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
        && !workspaces.archivedSessionIds.includes(summary.id)) {
        sessionId = await this.restoreBlank(workspace.workspaceId, summary.id)
      }
@@ -726,7 +730,7 @@ index 4a7051e..5769e11 100644
      if (target === undefined && workspaces.items.length === 0 && sessions.ids.length === 0) {
        const prepared = await this.initializeDefaultWorkspace(navigation)
        if (navigation.aborted) return
-@@ -546,12 +575,40 @@ class UiWorkspaceService extends Service implements UiWorkspace {
+@@ -589,12 +618,40 @@ class UiWorkspaceService extends Service implements UiWorkspace {
      }
    }
  
@@ -770,10 +774,10 @@ index 4a7051e..5769e11 100644
    }
  
 diff --git a/src/client/rows/Rows.module.css b/src/client/rows/Rows.module.css
-index 337de85..f83749e 100644
+index aa8c8ae..3e481db 100644
 --- a/src/client/rows/Rows.module.css
 +++ b/src/client/rows/Rows.module.css
-@@ -139,6 +139,11 @@
+@@ -148,6 +148,11 @@
    color: var(--dsw-alias-label-tertiary);
  }
  
@@ -785,7 +789,7 @@ index 337de85..f83749e 100644
  .visuallyHidden {
    position: absolute;
    width: 1px;
-@@ -400,11 +405,11 @@
+@@ -409,11 +414,11 @@
    bottom: -7px;
  }
  
@@ -799,7 +803,7 @@ index 337de85..f83749e 100644
  }
  
  .hoverTitle {
-@@ -412,34 +417,30 @@
+@@ -421,34 +426,30 @@
    line-height: 20px;
    color: var(--dsw-alias-hovercard-label-primary);
    overflow-wrap: break-word;
@@ -848,12 +852,12 @@ index 337de85..f83749e 100644
  
  /* Compensated margins keep the 24px target on the compact icon's center. */
 diff --git a/src/client/rows/Rows.tsx b/src/client/rows/Rows.tsx
-index a040d1b..7afefa3 100644
+index 31b1055..3569d5b 100644
 --- a/src/client/rows/Rows.tsx
 +++ b/src/client/rows/Rows.tsx
-@@ -9,11 +9,11 @@
-  * `sidebar.workspaces.session.row.action` list. Session and Workspace
-  * hover cards are suppressed while their menu is open.
+@@ -3,11 +3,11 @@
+  * right-click. Suppress hover cards while the corresponding menu is open.
+  * @see [Hover cards](../../../README.md#hover-cards)
   */
 -import { useCallback, useEffect, useId, useRef, type MouseEvent } from 'react'
 +import { useCallback, useEffect, useId, useRef, type MouseEvent, type ReactNode } from 'react'
@@ -864,16 +868,16 @@ index a040d1b..7afefa3 100644
 +  HoverCard, IconArchiveOutlineRegular, IconClockOutlineRegular, MarqueeText,
    IconFolderCloseRegular, IconFolderOpenRegular,
    IconNewChatOutlineRegular, IconPinFillRegular,
-   IconTriangleRightFillRegular, IconUnarchiveOutlineRegular, relativeTime, StateDot, Tooltip, useHoverMarquee, useRowDragPreview,
-@@ -23,6 +23,7 @@ import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client
+   IconTriangleRightFillRegular, relativeTime, StateDot, Tooltip, useHoverMarquee, useRowDragPreview,
+@@ -17,6 +17,7 @@ import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client
  import { abbreviateHomePath } from '@deepseek-ai/dsh-util-workspace-path'
  import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
  import type { SessionDragType, WorkspaceBrowserProps } from '../contract/slots.ts'
 +import { hoverStatusText } from './hover-status.ts'
- import type { GroupNode, SearchResultNode, SessionNode } from '../tree.ts'
+ import type { GroupNode, SessionNode } from '../tree.ts'
  import css from './Rows.module.css'
  
-@@ -82,6 +83,16 @@ function createdLabel(createdAt: number, t: RowTranslate): string {
+@@ -76,6 +77,16 @@ function createdLabel(createdAt: number, t: RowTranslate): string {
    return t('hover.created', { time: `${date} ${pad2(d.getHours())}:${pad2(d.getMinutes())}` })
  }
  
@@ -890,7 +894,7 @@ index a040d1b..7afefa3 100644
  /** Hover-card body: workspace title, display directory path, absolute creation time. */
  function WorkspaceHoverContent({ label, cwd, createdAt, t }: {
    label: string
-@@ -90,10 +101,10 @@ function WorkspaceHoverContent({ label, cwd, createdAt, t }: {
+@@ -84,10 +95,10 @@ function WorkspaceHoverContent({ label, cwd, createdAt, t }: {
    t: RowTranslate
  }) {
    return (
@@ -904,7 +908,7 @@ index a040d1b..7afefa3 100644
      </div>
    )
  }
-@@ -213,6 +224,7 @@ function ProjectRow({
+@@ -207,6 +218,7 @@ function ProjectRow({
      <div
        className={clsx(css.projectRow, menuOpen && css.menuOpen)}
        data-row-key={`workspace:${group.key}`}
@@ -912,7 +916,7 @@ index a040d1b..7afefa3 100644
        role="treeitem"
        aria-expanded={row.expanded}
        onClick={onToggle}
-@@ -230,16 +242,16 @@ function ProjectRow({
+@@ -224,16 +236,16 @@ function ProjectRow({
          }}
        onDragEnd={() => { if (dragPreview.clear()) drag?.end() }}
      >
@@ -933,7 +937,7 @@ index a040d1b..7afefa3 100644
          {workspaceMenuTarget !== undefined && (
            renderFactorySlot('contextMenu.button', {
              target: { kind: 'workspace', value: { ...workspaceMenuTarget, displayTitle: label } },
-@@ -373,16 +385,16 @@ function SessionStatusDots({ statuses }: { statuses: readonly [SessionStatus, ..
+@@ -367,16 +379,16 @@ export function SessionStatusDots({ statuses }: { statuses: readonly [SessionSta
  function PinnedIndicator({ t }: { t: RowTranslate }) {
    const label = t('row.pinned')
    return (
@@ -952,9 +956,9 @@ index a040d1b..7afefa3 100644
 + * the age on one line, then the slot's own sections (scheduled tasks, worktree, change requests). The
 + * path shows only for a row outside any Workspace group, where nothing else names the project.
   */
- function SessionHoverContent({ node, cwd, now, renderSlot, t }: {
+ export function SessionHoverContent({ node, cwd, now, renderSlot, t }: {
    node: SessionNode
-@@ -395,26 +407,18 @@ function SessionHoverContent({ node, cwd, now, renderSlot, t }: {
+@@ -389,30 +401,23 @@ export function SessionHoverContent({ node, cwd, now, renderSlot, t }: {
    // Archived rows show live activity but suppress idle and unread reminders.
    const statuses = sessionStatuses(node.archived ? { ...node, completed: false } : node, t)
      .filter(status => !(node.archived && status.state === 'idle'))
@@ -990,16 +994,12 @@ index a040d1b..7afefa3 100644
      </div>
    )
  }
-@@ -458,7 +462,7 @@ export function SearchResultItem({
-         {/* Like session rows, the leading slot owns every row marker; on
-             archived rows it stays blank — the grayed row carries the
-             archived look. */}
--        <span className={css.slot}>
-+        <span className={css.slot} data-hui-dots="">
-           {!result.archived && primaryStatus.state !== 'idle' && (
-             <SessionStatusDots statuses={statuses} />
-           )}
-@@ -518,7 +522,7 @@ export function SearchResultItem({
+ 
++/**
+ /**
+  * One top-level 32px session row: leading 16px cell (status dot, or the
+  * leading seat while the row's primary state is idle), title, relative time or
+@@ -442,7 +447,7 @@ export function SessionHoverContent({ node, cwd, now, renderSlot, t }: {
   */
  export function SessionNodeItem({
    node, currentId, now, onOpen, onRenameRequest, renderSlot, renderFactorySlot, useContextMenuOpener,
@@ -1008,7 +1008,7 @@ index a040d1b..7afefa3 100644
  }: {
    useContextMenu: WorkspaceBrowserProps['useContextMenu']
    renderFactorySlot: WorkspaceBrowserProps['renderFactorySlot']
-@@ -535,6 +539,8 @@ export function SessionNodeItem({
+@@ -459,6 +464,8 @@ export function SessionNodeItem({
    drag?: RowDragProps | undefined
    /** Host account home; POSIX home-rooted hover paths display as `~`. */
    home?: string | undefined
@@ -1017,7 +1017,7 @@ index a040d1b..7afefa3 100644
    t: RowTranslate
  } & Pick<WorkspaceBrowserProps, 'useSessionAccess'> & PropsRenderSlots<
    | 'sidebar.workspaces.session.row.action'
-@@ -590,6 +596,12 @@ export function SessionNodeItem({
+@@ -514,6 +521,12 @@ export function SessionNodeItem({
      <div
        ref={rowRef}
        data-row-key={`session:${node.id}`}
@@ -1030,7 +1030,7 @@ index a040d1b..7afefa3 100644
        className={clsx(
          css.sessionRow, selected && css.selected, menuOpen && css.menuOpen,
          row.archived && css.archived,
-@@ -643,7 +655,7 @@ export function SessionNodeItem({
+@@ -567,7 +580,7 @@ export function SessionNodeItem({
            and clears after the visible content is acknowledged. Archived rows keep the slot
            blank — the grayed row carries the archived look — and their live
            status stays on the hover card only. */}
@@ -1039,7 +1039,7 @@ index a040d1b..7afefa3 100644
          {!row.archived && !row.blank && (showStatus
            ? <SessionStatusDots statuses={statuses} />
            : renderSlot('sidebar.session.row.leading', { sessionId: node.id }))}
-@@ -651,30 +663,40 @@ export function SessionNodeItem({
+@@ -575,30 +588,40 @@ export function SessionNodeItem({
        <MarqueeText
          ref={titleRef}
          className={css.title}
@@ -1083,7 +1083,7 @@ index a040d1b..7afefa3 100644
            {renderFactorySlot('contextMenu.button', {
              target: { kind: 'session', value: { sessionId: node.id, displayTitle: row.title } },
              label: t('actions.session.aria', { name: title }),
-@@ -693,7 +715,7 @@ export function SessionNodeItem({
+@@ -617,7 +640,7 @@ export function SessionNodeItem({
        anchor={ownRow}
        content={<SessionHoverContent
          node={node}
@@ -1092,11 +1092,24 @@ index a040d1b..7afefa3 100644
          now={now}
          renderSlot={renderSlot}
          t={t}
+diff --git a/src/client/rows/SearchResultItem.tsx b/src/client/rows/SearchResultItem.tsx
+index 081d428..687e64c 100644
+--- a/src/client/rows/SearchResultItem.tsx
++++ b/src/client/rows/SearchResultItem.tsx
+@@ -64,7 +64,7 @@ export function SearchResultItem({
+         {/* Like session rows, the leading slot owns every row marker; on
+             archived rows it stays blank — the grayed row carries the
+             archived look. */}
+-        <span className={css.slot}>
++        <span className={css.slot} data-hui-dots="">
+           {!result.archived && primaryStatus.state !== 'idle' && (
+             <SessionStatusDots statuses={statuses} />
+           )}
 diff --git a/src/client/rows/WorkspaceBrowser.module.css b/src/client/rows/WorkspaceBrowser.module.css
-index c72f0b5..90a8ea9 100644
+index bfb75fe..4e3a449 100644
 --- a/src/client/rows/WorkspaceBrowser.module.css
 +++ b/src/client/rows/WorkspaceBrowser.module.css
-@@ -295,6 +295,53 @@
+@@ -322,6 +322,53 @@
    justify-content: flex-start;
  }
  
@@ -1151,11 +1164,11 @@ index c72f0b5..90a8ea9 100644
    max-width: none;
  }
 diff --git a/src/client/rows/WorkspaceBrowser.tsx b/src/client/rows/WorkspaceBrowser.tsx
-index c719749..d49b047 100644
+index e735db8..4b066cb 100644
 --- a/src/client/rows/WorkspaceBrowser.tsx
 +++ b/src/client/rows/WorkspaceBrowser.tsx
-@@ -15,13 +15,13 @@
-  * action callbacks and hosts no action surface.
+@@ -4,13 +4,13 @@
+  * @see [Header actions](../../../README.md#header-actions)
   */
  import {
 -  type ComponentProps, type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState,
@@ -1170,16 +1183,16 @@ index c719749..d49b047 100644
    IconFlatListOutlineRegular, IconFolderCloseRegular, IconProjectAddOutlineRegular,
    IconQueueOutlineRegular, IconSearchOutlineRegular, IconSlidersTwoOutlineRegular,
    IconWorkspaceTreeOutlineRegular, Menu, Tooltip,
-@@ -36,7 +36,7 @@ import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
+@@ -25,7 +25,7 @@ import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
  import type { DirectoryFlowOwnerProps, WorkspaceBrowserProps } from '../contract/slots.ts'
  import type { ArchivedFilter, GroupNode, SessionNode, SessionOrderBy, SessionRowState } from '../tree.ts'
  import {
--  currentRowSessionId, deriveFlat, deriveGroups, deriveSearchResults, orderByRecency, sessionSearchIndex, owningGroupKey,
-+  currentRowSessionId, deriveFlat, huiOffered, huiWithout, deriveGroups, deriveSearchResults, orderByRecency, sessionSearchIndex, owningGroupKey,
+-  currentRowSessionId, deriveFlat, deriveGroups, deriveSearchResults, matchSessionMetadata, orderByRecency, owningGroupKey,
++  currentRowSessionId, deriveFlat, huiOffered, huiWithout, deriveGroups, deriveSearchResults, matchSessionMetadata, orderByRecency, owningGroupKey,
+   sessionSearchIndex,
    owningParentFolder, pinCurrentBlank, reconcileManualOrder, sessionMemberIds, UNGROUPED_KEY,
  } from '../tree.ts'
- import { ProjectRowItem, SearchResultItem, SessionNodeItem } from './Rows.tsx'
-@@ -141,7 +141,10 @@ function useNativeDragAcceptance(active: boolean): void {
+@@ -127,7 +127,10 @@ function useNativeDragAcceptance(active: boolean): void {
  }
  
  /** Grouping, ordering, and archived-filter menu; own open state so it resets with the wide chrome. */
@@ -1191,7 +1204,7 @@ index c719749..d49b047 100644
    groupBy: SessionGroupBy
    orderBy: SessionOrderBy
    archivedFilter: ArchivedFilter
-@@ -150,8 +153,9 @@ function ViewOptionsMenu({ groupBy, orderBy, archivedFilter, onGroupPick, onOrde
+@@ -136,8 +139,9 @@ function ViewOptionsMenu({ groupBy, orderBy, archivedFilter, onGroupPick, onOrde
    onArchivedFilterPick: (filter: ArchivedFilter) => void
    t: WorkspaceBrowserProps['t']
  }) {
@@ -1203,7 +1216,7 @@ index c719749..d49b047 100644
    const selectOption = useCallback((id: string): void => {
      if (id === 'workspace' || id === 'workspace-tree' || id === 'flat') onGroupPick(id)
      else if (id === 'manual' || id === 'updated') onOrderPick(id)
-@@ -159,7 +163,7 @@ function ViewOptionsMenu({ groupBy, orderBy, archivedFilter, onGroupPick, onOrde
+@@ -145,7 +149,7 @@ function ViewOptionsMenu({ groupBy, orderBy, archivedFilter, onGroupPick, onOrde
      else if (id === 'show-archived') onArchivedFilterPick('show')
      else if (id === 'only-archived') onArchivedFilterPick('only')
      setOpen(false)
@@ -1212,7 +1225,7 @@ index c719749..d49b047 100644
    return (
      <Menu
        open={open}
-@@ -258,7 +262,7 @@ type SessionTreeProps = Pick<
+@@ -244,7 +248,7 @@ type SessionTreeProps = Pick<
    WorkspaceBrowserProps,
    'useSessionStatus' | 'startSession' | 'open' | 'renderFactorySlot' | 'useContextMenuOpener' | 'useContextMenu'
    | 'insertWorkspaceBefore' | 't' | 'usePanelInfo'
@@ -1221,7 +1234,7 @@ index c719749..d49b047 100644
  > & PropsRenderSlots<
    | 'sidebar.workspaces.session.row.action'
    | 'sidebar.session.row.trailing'
-@@ -350,7 +354,7 @@ Omit<ComponentProps<typeof ProjectRowItem>, 'group' | 'onToggle' | 'onCreate'> &
+@@ -336,7 +340,7 @@ Omit<ComponentProps<typeof ProjectRowItem>, 'group' | 'onToggle' | 'onCreate'> &
  
  /** The scrolling session tree; unmounting drops the sessions subscription and the session watermarks. */
  function SessionTree({
@@ -1230,7 +1243,7 @@ index c719749..d49b047 100644
    rowState, onLeaveArchivedOnly,
    workspaceReady, animationResetKey, usePanelInfo, useSessionAccess, useWorkspaceAccess,
    onSessionRenameRequest,
-@@ -362,6 +366,7 @@ function SessionTree({
+@@ -348,6 +352,7 @@ function SessionTree({
  }: SessionTreeProps) {
    const panelActive = usePanelInfo(info => info.activePanelId !== null)
    const statuses = useSessionStatus(s => s)
@@ -1238,7 +1251,7 @@ index c719749..d49b047 100644
    const current = panelActive
      ? undefined
      : currentRowSessionId(list)
-@@ -412,8 +417,9 @@ function SessionTree({
+@@ -398,8 +403,9 @@ function SessionTree({
      () => deriveGroups(list, workspaces, rowState, statuses, {
        expandedGroups,
        ungroupedOrder: ungroupedSessionIds,
@@ -1249,7 +1262,7 @@ index c719749..d49b047 100644
    )
    useEffect(() => {
      for (let key = revealGroup; key !== undefined; key = parents.get(key)) {
-@@ -646,6 +652,7 @@ function SessionTree({
+@@ -632,6 +638,7 @@ function SessionTree({
                renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
                useContextMenuOpener={useContextMenuOpener}
                onReveal={node.id === revealSessionId && group.key === revealGroup ? revealSession : undefined}
@@ -1257,7 +1270,7 @@ index c719749..d49b047 100644
                drag={dragProps}
                home={home}
                useSessionAccess={useSessionAccess}
-@@ -703,12 +710,13 @@ function SessionTree({
+@@ -689,12 +696,13 @@ function SessionTree({
  
  /** The flat "In one list" body: every session is one draggable top-level row. */
  function FlatList({
@@ -1272,7 +1285,7 @@ index c719749..d49b047 100644
    | 'useSessionAccess'
    | 'open'
    | 'onSessionRenameRequest'
-@@ -731,9 +739,10 @@ function FlatList({
+@@ -717,9 +725,10 @@ function FlatList({
    const revealSession = useCallback((node: SessionNode): void => { onSessionRevealed(node.id) }, [onSessionRevealed])
    const panelActive = usePanelInfo(info => info.activePanelId !== null)
    const statuses = useSessionStatus(s => s)
@@ -1285,7 +1298,7 @@ index c719749..d49b047 100644
    )
    const [drag, setDrag] = useState<DragState | null>(null)
    const dropCommitted = useRef(false)
-@@ -777,6 +786,7 @@ function FlatList({
+@@ -763,6 +772,7 @@ function FlatList({
                renderSlot={renderSlot}
                renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
                useContextMenuOpener={useContextMenuOpener}
@@ -1293,7 +1306,7 @@ index c719749..d49b047 100644
                onReveal={node.id === revealSessionId ? revealSession : undefined}
                useSessionAccess={useSessionAccess}
                drag={{
-@@ -810,6 +820,31 @@ function FlatList({
+@@ -796,6 +806,31 @@ function FlatList({
    )
  }
  
@@ -1324,8 +1337,8 @@ index c719749..d49b047 100644
 +
  interface RemoteSearchState {
    query: string
-   status: 'idle' | 'loading' | 'ready' | 'error'
-@@ -936,6 +971,8 @@ export function WorkspaceBrowser({
+   /** `loading` may already carry the hits streamed so far. */
+@@ -953,6 +988,8 @@ export function WorkspaceBrowser({
    useSectionScroller,
    useSessions,
    useSessionStatus,
@@ -1334,7 +1347,7 @@ index c719749..d49b047 100644
    useSessionAccess,
    useWorkspaceAccess,
    useWorkspaces,
-@@ -970,6 +1007,9 @@ export function WorkspaceBrowser({
+@@ -992,6 +1029,9 @@ export function WorkspaceBrowser({
    const shortcutState = useWorkspaceShortcuts(state => state)
    // Ordering remains live while the rail or search replaces the list body.
    const list = useSessions(state => state)
@@ -1344,7 +1357,7 @@ index c719749..d49b047 100644
    const storedWorkspaces = useWorkspaces(state => state.items)
    // The resolved name, not `t`, is the memo dependency: the bound seat keeps
    // its identity across a language switch.
-@@ -1034,6 +1074,28 @@ export function WorkspaceBrowser({
+@@ -1059,6 +1099,28 @@ export function WorkspaceBrowser({
        ),
      }
    }), [currentBlank, list.byId, orderBy, orderState, sessionOrderByAccount, workspaces])
@@ -1373,15 +1386,15 @@ index c719749..d49b047 100644
    const orderedUngroupedSessionIds = useMemo(() => {
      const baseOrder = orderBy === 'updated'
        ? orderByRecency(ungroupedMemberIds, list.byId)
-@@ -1108,6 +1170,7 @@ export function WorkspaceBrowser({
+@@ -1133,6 +1195,7 @@ export function WorkspaceBrowser({
    // does not silently drop an in-progress filter.
    const [query, setQuery] = useState('')
    const [searchExpanded, setSearchExpanded] = useState(false)
 +  const [optionsOpen, setOptionsOpen] = useState(false)
    const [searchSpacingMotionEnabled, setSearchSpacingMotionEnabled] = useState(false)
-   const [searchOnExpand, setSearchOnExpand] = useState(false)
    const [lastSearchRequest, setLastSearchRequest] = useState(0)
-@@ -1146,6 +1209,13 @@ export function WorkspaceBrowser({
+   // Search state must commit before the effect expands the shell's external store.
+@@ -1170,6 +1233,13 @@ export function WorkspaceBrowser({
    // states; the menu anchors on this button).
    const wsPickerOpen = shortcutState.addRequested
    const wsPlusRef = useRef<HTMLButtonElement>(null)
@@ -1392,10 +1405,10 @@ index c719749..d49b047 100644
 +    if (huiCode) pickMode('code', true)
 +    else closeAddWorkspace()
 +  }, [wsPickerOpen, huiMode, huiCode, pickMode, closeAddWorkspace])
-   const workspaceActionRequest = useWorkspaceActionRequest(value => value)
- 
-   const openSearchResult = useCallback((sessionId: SessionId): void => {
-@@ -1264,11 +1334,12 @@ export function WorkspaceBrowser({
+   const pickFlow = useRef<WorkspacePickFlowHandle>(null)
+   // The flow below adopts a header action's directory as it adopts one of its own picks. An action that answers
+   // after this region is gone finds no flow and adds nothing.
+@@ -1338,11 +1408,12 @@ export function WorkspaceBrowser({
    }, [closeAddWorkspace, startSession])
    const closePicker = useCallback((): void => { closeAddWorkspace() }, [closeAddWorkspace])
    return (
@@ -1411,7 +1424,7 @@ index c719749..d49b047 100644
            </span>
          )}
          {wide && (
-@@ -1329,8 +1400,10 @@ export function WorkspaceBrowser({
+@@ -1403,8 +1474,10 @@ export function WorkspaceBrowser({
            </div>
          )}
          <div className={clsx(css.headerActions, wide && searchExpanded && css.headerActionsHidden)}>
@@ -1423,7 +1436,7 @@ index c719749..d49b047 100644
                groupBy={groupBy}
                orderBy={orderBy}
                archivedFilter={archivedFilter}
-@@ -1343,7 +1416,7 @@ export function WorkspaceBrowser({
+@@ -1417,7 +1490,7 @@ export function WorkspaceBrowser({
            {/* Adding is the button's one action, so a composition with no
                picking affordance has nothing to offer here: the region hides the
                button rather than leaving a dead one in the header. */}
@@ -1432,11 +1445,66 @@ index c719749..d49b047 100644
              <Tooltip label={t('workspace.add')} shortcutKeys={addShortcut?.keys} side="bottom" delayMs={500} portal>
                <button
                  ref={wsPlusRef}
-@@ -1415,12 +1488,29 @@ export function WorkspaceBrowser({
-               t={t}
-             />
-           )
-+          : huiMode?.lists !== undefined
+@@ -1506,61 +1579,79 @@ export function WorkspaceBrowser({
+             t={t}
+           />
+         )}
+-        {wide && normalizedQuery === '' && (groupBy === 'flat'
+-          ? (
+-            <FlatList
+-              useSessionAccess={useSessionAccess}
+-              usePanelInfo={usePanelInfo}
+-              list={list}
+-              sessionIds={orderedFlatSessionIds}
+-              rowState={rowState}
+-              onLeaveArchivedOnly={leaveArchivedOnly}
+-              workspaceReady={workspaceReady}
+-              animationResetKey={`${groupBy}/${orderBy}/${archivedFilter}`}
+-              useSessionStatus={useSessionStatus}
+-              open={guardedOpen}
+-              onSessionRenameRequest={requestSessionRename}
+-              renderSlot={renderSlot}
+-              renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
+-              useContextMenuOpener={useContextMenuOpener}
+-              setSessionOrder={saveSessionOrder}
+-              revealSessionId={revealSessionId}
+-              onSessionRevealed={acknowledgeSessionReveal}
+-              home={home}
+-              t={t}
+-            />
+-          )
+-          : (
+-            <SessionTree
+-              useSessionAccess={useSessionAccess}
+-              useWorkspaceAccess={useWorkspaceAccess}
+-              usePanelInfo={usePanelInfo}
+-              list={list}
+-              shortcuts={shortcuts}
+-              useSessionStatus={useSessionStatus}
+-              onSessionRenameRequest={requestSessionRename}
+-              renderSlot={renderSlot}
+-              renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
+-              useContextMenuOpener={useContextMenuOpener}
+-              workspaces={orderedWorkspaces}
+-              ungroupedSessionIds={orderedUngroupedSessionIds}
+-              workspaceReady={workspaceReady}
+-              nestWorkspaces={groupBy === 'workspace-tree'}
+-              animationResetKey={`${groupBy}/${orderBy}/${archivedFilter}`}
+-              groupExpansion={groupExpansion}
+-              setGroupExpanded={actions.setGroupExpanded}
+-              setSessionOrder={saveSessionOrder}
+-              rowState={rowState}
+-              onLeaveArchivedOnly={leaveArchivedOnly}
+-              startSession={startSession}
+-              open={guardedOpen}
+-              insertWorkspaceBefore={insertWorkspaceBefore}
+-              revealSessionId={revealSessionId}
+-              onSessionRevealed={acknowledgeSessionReveal}
+-              home={home}
+-              t={t}
+-            />
+-          ))}
++        {wide && normalizedQuery === '' && (huiMode?.lists !== undefined
 +            ? (
 +              <HoverCardGroup className={clsx(css.treeBody, css.wide)}><div data-hui-chats="">
 +                {(huiPinned ? ['pinned', 'recents'] as const : ['recents'] as const).map((kind, at) => (
@@ -1452,35 +1520,66 @@ index c719749..d49b047 100644
 +            )
 +          : huiMode !== undefined
 +            ? renderSlot('hookah.mode', {}, { only: huiMode.id })
-           : groupBy === 'flat'
-             ? (
-               <FlatList
++          : groupBy === 'flat'
++            ? (
++              <FlatList
 +                useSessionOwners={useSessionOwners}
-                 useSessionAccess={useSessionAccess}
-                 usePanelInfo={usePanelInfo}
--                list={list}
++                useSessionAccess={useSessionAccess}
++                usePanelInfo={usePanelInfo}
 +                list={huiListed}
-                 sessionIds={orderedFlatSessionIds}
-                 rowState={rowState}
-                 onLeaveArchivedOnly={leaveArchivedOnly}
-@@ -1444,14 +1534,15 @@ export function WorkspaceBrowser({
-                 useSessionAccess={useSessionAccess}
-                 useWorkspaceAccess={useWorkspaceAccess}
-                 usePanelInfo={usePanelInfo}
--                list={list}
++                sessionIds={orderedFlatSessionIds}
++                rowState={rowState}
++                onLeaveArchivedOnly={leaveArchivedOnly}
++                workspaceReady={workspaceReady}
++                animationResetKey={`${groupBy}/${orderBy}/${archivedFilter}`}
++                useSessionStatus={useSessionStatus}
++                open={guardedOpen}
++                onSessionRenameRequest={requestSessionRename}
++                renderSlot={renderSlot}
++                renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
++                useContextMenuOpener={useContextMenuOpener}
++                setSessionOrder={saveSessionOrder}
++                revealSessionId={revealSessionId}
++                onSessionRevealed={acknowledgeSessionReveal}
++                home={home}
++                t={t}
++              />
++            )
++            : (
++              <SessionTree
++                useSessionAccess={useSessionAccess}
++                useWorkspaceAccess={useWorkspaceAccess}
++                usePanelInfo={usePanelInfo}
 +                list={huiListed}
-                 shortcuts={shortcuts}
-                 useSessionStatus={useSessionStatus}
++                shortcuts={shortcuts}
++                useSessionStatus={useSessionStatus}
 +                useSessionOwners={useSessionOwners}
-                 onSessionRenameRequest={requestSessionRename}
-                 renderSlot={renderSlot}
-                 renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
-                 useContextMenuOpener={useContextMenuOpener}
--                workspaces={orderedWorkspaces}
++                onSessionRenameRequest={requestSessionRename}
++                renderSlot={renderSlot}
++                renderFactorySlot={renderFactorySlot} useContextMenu={useContextMenu}
++                useContextMenuOpener={useContextMenuOpener}
 +                workspaces={huiWorkspaces}
-                 ungroupedSessionIds={orderedUngroupedSessionIds}
-                 workspaceReady={workspaceReady}
-                 nestWorkspaces={groupBy === 'workspace-tree'}
++                ungroupedSessionIds={orderedUngroupedSessionIds}
++                workspaceReady={workspaceReady}
++                nestWorkspaces={groupBy === 'workspace-tree'}
++                animationResetKey={`${groupBy}/${orderBy}/${archivedFilter}`}
++                groupExpansion={groupExpansion}
++                setGroupExpanded={actions.setGroupExpanded}
++                setSessionOrder={saveSessionOrder}
++                rowState={rowState}
++                onLeaveArchivedOnly={leaveArchivedOnly}
++                startSession={startSession}
++                open={guardedOpen}
++                insertWorkspaceBefore={insertWorkspaceBefore}
++                revealSessionId={revealSessionId}
++                onSessionRevealed={acknowledgeSessionReveal}
++                home={home}
++                t={t}
++              />
++            ))}
+       </div>
+ 
+       {workspaceActionRequest !== null && <WorkspaceDialogs key={`${workspaceActionRequest.action}/${workspaceActionRequest.workspaceId}`}
 diff --git a/src/client/rows/hover-status.ts b/src/client/rows/hover-status.ts
 new file mode 100644
 index 0000000..c405874
@@ -1925,10 +2024,10 @@ index 0000000..22db90c
 +export const toastsWait = (): boolean => document.querySelector(
 +  `[data-hui-toast][role]:focus-within${pointer === 'mouse' ? ', [data-hui-toast][role]:hover' : ''}`) !== null
 diff --git a/src/client/tree.ts b/src/client/tree.ts
-index 6c97fc4..69b5182 100644
+index fb423fd..ceb5bb0 100644
 --- a/src/client/tree.ts
 +++ b/src/client/tree.ts
-@@ -78,6 +78,8 @@ export interface SessionNode {
+@@ -77,6 +77,8 @@ export interface SessionNode {
    updatedAt: number
    /** Workspace root the Session works in; absent when the Host reports none or an empty path. */
    cwd?: string
@@ -1937,7 +2036,7 @@ index 6c97fc4..69b5182 100644
  }
  
  /** Session order selected by the Workspace browser. */
-@@ -132,6 +134,8 @@ export interface TreeView {
+@@ -123,6 +125,8 @@ export interface TreeView {
    expandedGroups: readonly string[]
    /** Browser-local order for Sessions without a backing Workspace account. */
    ungroupedOrder?: readonly string[]
@@ -1946,7 +2045,7 @@ index 6c97fc4..69b5182 100644
  }
  
  interface Group {
-@@ -278,23 +282,23 @@ export interface SessionRowState {
+@@ -269,23 +273,23 @@ export interface SessionRowState {
  }
  
  /**
@@ -1976,7 +2075,7 @@ index 6c97fc4..69b5182 100644
  }
  
  /**
-@@ -429,9 +433,73 @@ function sessionNode(
+@@ -420,9 +424,73 @@ function sessionNode(
      updatedAt: s.updatedAt,
      ...(root === undefined || root === '' ? {} : { cwd: root }),
      ...(pendingInteraction === undefined ? {} : { pendingInteraction }),
@@ -2050,7 +2149,7 @@ index 6c97fc4..69b5182 100644
  /**
   * Derive the workspace browser groups with every session as a top-level row.
   *
-@@ -475,8 +543,7 @@ export function deriveGroups(
+@@ -466,8 +534,7 @@ export function deriveGroups(
        expanded,
        containsCurrent: g.key === currentGroup,
        sessions: expanded
@@ -2060,7 +2159,7 @@ index 6c97fc4..69b5182 100644
          : [],
      })
    }
-@@ -526,6 +593,7 @@ export function deriveFlat(
+@@ -517,6 +584,7 @@ export function deriveFlat(
    sessionIds: readonly SessionId[],
    rowState: SessionRowState,
    statuses: SessionStatuses,
@@ -2068,7 +2167,7 @@ index 6c97fc4..69b5182 100644
  ): SessionNode[] {
    const archived = new Set(rowState.archivedSessionIds)
    const pinned = new Set(rowState.pinnedSessionIds)
-@@ -536,8 +604,7 @@ export function deriveFlat(
+@@ -527,8 +595,7 @@ export function deriveFlat(
        ? [session]
        : []
    })
