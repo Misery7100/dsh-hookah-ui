@@ -1462,3 +1462,25 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
   action: decided
+- n: 156
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T13:10:05Z"
+  attempt: 1
+  claim: |-
+    Spec 0173: a stop, a second step cap and a failed go-on are told to the project's coordinator alone; the message tool still reaches only its own project's threads
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; "only the owner lets it go on (0173 rows 17-21)" passed
+  action: decided
+- n: 157
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T13:10:05Z"
+  attempt: 1
+  claim: |-
+    Spec 0173: a thread stopped to go on wakes nobody, and a stop for its tokens is told once, also after a restart; lastReportedTurn is still recorded before the wake
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; "a stop is reported and keeps its messages whatever happens around it (0173 rows 18, 20)" passed
+  action: decided

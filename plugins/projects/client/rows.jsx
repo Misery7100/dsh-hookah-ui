@@ -9,7 +9,7 @@ import { fill } from './words.js'
 
 // Amber waits for the owner, red has failed, grey works, green is ready, a clock waits for its time, a check is done, a dash rests (0162 row 3).
 const TONE = {
-  asksYou: 'ask', reviewOwed: 'ask', asks: 'ask', blocked: 'ask', paused: 'ask', ruleProposed: 'ask', reviewNotSettled: 'ask',
+  asksYou: 'ask', stopped: 'ask', reviewOwed: 'ask', asks: 'ask', blocked: 'ask', paused: 'ask', ruleProposed: 'ask', reviewNotSettled: 'ask',
   notCloned: 'bad', checkFailed: 'bad', ciFailed: 'bad', mergeConflict: 'bad', prFailed: 'bad',
   working: 'work', fixing: 'work', prOpening: 'work', checksRunning: 'work',
   readyToMerge: 'good', queued: 'clock', resolved: 'done', merged: 'done',
@@ -34,7 +34,7 @@ export const Track = ({ stage, tone, t }) => {
 /** A review Hookah runs is work; every other state has the colour of its mark, and what is ready waits for the owner. */
 const trackTone = row => row.theirs && row.state === 'reviewOwed' ? 'work' : lineTone(row)
 const lineTone = row => row.state === 'readyToMerge' ? 'ask' : toneOf(row)
-const lineLabel = (row, t) => row.state === 'working' && row.thread.step !== undefined ? fill(t('workingStep'), { n: row.thread.step }) : row.theirs && row.state === 'reviewOwed' ? t('inReview') : stateLabel(row, t)
+const lineLabel = (row, t) => row.state === 'working' && row.thread.step !== undefined ? fill(t('workingStep'), { n: row.thread.step }) : row.state === 'stopped' ? fill(t('usedTokens'), { tokens: kilo(row.thread.stopped) }) : row.theirs && row.state === 'reviewOwed' ? t('inReview') : stateLabel(row, t)
 
 const CHECKS = { success: 'prChecksSuccess', failure: 'prChecksFailure', pending: 'prChecksPending' }
 const REVIEW = { approved: 'reviewApproved', 'changes-requested': 'reviewChangesRequested', 'review-required': 'reviewReviewRequired' }
@@ -132,6 +132,8 @@ function Action({ row, open, openSession, reload, onToggle, onArchive, t }) {
   // The coordinator's turn: nothing to press here.
   if (theirs) return null
   if (state === 'asksYou') return <Button aria-label={fill(t('answerOf'), { task: kind === 'thread' ? thread.task : project.name })} onClick={() => openSession(kind === 'thread' ? thread.sessionId : project.coordinator.sessionId)}>{t('answer')}</Button>
+  if (state === 'stopped') return <Post url="/hookah/projects/thread/go-on" body={{ sessionId: thread.sessionId }} failed="goOnFailed" wording={reason => scrub(reason, thread)} reload={reload} t={t}
+    aria-label={about('goOnOf')}>{t('goOn')}</Post>
   if (state === 'reviewOwed') return <Button kind="main" aria-label={about('reviewOf')} onClick={() => openSession(thread.sessionId)}>{t('review')}</Button>
   if (state === 'checkFailed') return <Button aria-expanded={open} onClick={onToggle}>{t('seeFailure')}</Button>
   // A new coordinator's brief names the threads that wait; with an archived one dsh has to unarchive it first.

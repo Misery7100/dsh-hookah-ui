@@ -72,6 +72,7 @@ export const ThreadLimits = ({ v }) => <>
   <NumberValue v={v} of="maxThreadsPerDay" title={v.t('threadsPerDay')} none={v.t('budgetNone')} />
   <NumberValue v={v} of="maxStepsPerTurn" title={v.t('stepsLabel')} hint={v.t('stepsHint')} unit={v.t('steps')} />
   <NumberValue v={v} of="runawayUsd" title={v.t('runawayLabel')} hint={v.t('runawayHint')} />
+  <NumberValue v={v} of="threadStopTokens" title={v.t('stopLabel')} hint={v.t('stopHint')} unit={v.t('tokens')} />
   {/* The same problem for threads, solved by dsh's summary (0135 row 1). */}
   <NumberValue v={v} of="threadCompactTokens" title={v.t('compactLabel')} hint={v.t('compactHint')} unit={v.t('tokens')} />
 </>

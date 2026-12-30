@@ -106,6 +106,12 @@ export function recovery(app) {
   async function finishStops() {
     const kept = new Map()
     for (const [id, thread] of Object.entries(store.data.threads)) {
+      // One stopped for its tokens keeps what it has not read until the owner's press, and nothing here starts it.
+      if (thread.stopped !== undefined) {
+        kept.set(id, new Set(thread.stopped.messages.map((m) => m.id)))
+        // The reload came before its report.
+        if (thread.removedAt === undefined && thread.state !== 'resolved' && !app.archivedIds().has(id)) app.tellStop(id, thread)
+      }
       if (thread.goOn === undefined) continue
       try {
         const { end, open } = await lastTurn({ kind: 'session', sessionId: id })

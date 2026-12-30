@@ -656,3 +656,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
   action: decided
+- n: 67
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T13:10:06Z"
+  attempt: 1
+  claim: |-
+    Spec 0173: a review is still skipped only by project.reviewSkip; a criterion's inputs tell the reviewer what to try and skip no review
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; plugins/projects/test/reviews.test.js passed
+  action: decided

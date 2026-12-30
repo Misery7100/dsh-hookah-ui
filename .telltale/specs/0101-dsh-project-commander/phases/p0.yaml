@@ -2635,3 +2635,36 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
   action: decided
+- n: 270
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T13:10:05Z"
+  attempt: 1
+  claim: |-
+    Spec 0173: the live count and the summaries' tokens are read from dsh's own events; what a stop keeps is in the plugin's store
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; `git diff origin/main -- plugins/projects/host | grep "session.append"` prints no added line
+  action: decided
+- n: 271
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T13:10:05Z"
+  attempt: 1
+  claim: |-
+    Spec 0173: the panel's new row and setting use the controls it had; no new import from outside the client's own files
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; `node build/index.mjs --check` exits 0
+  action: decided
+- n: 272
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T13:10:05Z"
+  attempt: 1
+  claim: |-
+    Spec 0173: no model or provider is named in what was added; the counts take the names dsh logs
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; `git diff origin/main -- plugins/projects/host plugins/projects/client | grep -iE "deepseek|qwen|claude-"` prints no added line
+  action: decided

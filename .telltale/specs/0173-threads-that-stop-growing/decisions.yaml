@@ -209,6 +209,46 @@ decisions:
   text: |-
     In a pull request round a finding whose input the criteria's inputs cannot produce is answered on the pull request with that reason, and the coordinator is not woken for it; it reads it in the thread's next report that is not a round.
   from: p2#7
+- id: 35
+  grade: ASSUMED
+  text: |-
+    the count of row 18 is the ledgers of the task plus the calls of the turns that run, kept in memory by session until the ledger has them; after a restart in the middle of a turn those calls count again once that turn has ended.
+  from: p3#2
+- id: 36
+  grade: ASSUMED
+  text: |-
+    the setting's label is 'Stop a thread at' with the unit 'tokens' after its field, and a field of tokens shows and reads millions as M: 30M, 2.5M.
+  from: p3#4
+- id: 37
+  grade: ASSUMED
+  text: |-
+    projects_spawn_thread with escalates naming a stopped thread is refused with the same words as a message to it, for its replacement would stop at its first step.
+  from: p3#8
+- id: 38
+  grade: ASSUMED
+  text: |-
+    resolving a stopped thread keeps its stop and the messages it has not read; it leaves Needs you while it is resolved, a message to it is still refused, and a restart keeps both. Replaces what p3#5 proposed.
+  from: p3#9
+- id: 39
+  grade: ASSUMED
+  text: |-
+    a subagent refused at the limit just ends and leaves no record; the thread is marked stopped at its own next step. The tokens of a summary count, in the ledger, the cost and the limit. The So far line of a report reads the ledger alone, so it may be lower than its Stopped line while a subagent runs.
+  from: p3#10
+- id: 40
+  grade: ASSUMED
+  text: |-
+    a stop is reported once, with the Stopped line, however its turn ended, and at the next start when a restart came before the report.
+  from: p3#11
+- id: 41
+  grade: ASSUMED
+  text: |-
+    Go on allows threadStopTokens, as it is at the press, on top of what the task has used by then, and sends 'Your task has used {tokens} tokens, and the owner lets you go on. Go on from where you stopped.' before the kept messages. A thread dsh cannot open stays stopped, with the reason beside the button. A limit changed later does not lift a stop.
+  from: p3#12
+- id: 42
+  grade: ASSUMED
+  text: |-
+    a stopped thread comes second in Needs you, after what asks you; the project's page says 'Used {tokens} tokens' as its state, the start screen 'Stopped' and then the tokens. Every token figure from a million on is written with M. The brief of a new coordinator says that the thread is stopped until the owner lets it go on.
+  from: p3#13
 declined:
 - from: p1#2
   at: "2026-12-30T12:35:48Z"
@@ -216,3 +256,7 @@ declined:
 - from: p1#3
   at: "2026-12-30T12:35:48Z"
   why: "p1#5 says it as built: only the last message is steered"
+- from: p3#5
+  at: "2026-12-30T13:09:30Z"
+  why: |-
+    p3#9 replaces it: a coordinator can resolve a thread, so dropping the stop there would go against row 19.

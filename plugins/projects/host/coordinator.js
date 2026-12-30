@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto'
 import { PROPOSE_RULE_TOOL, userMessage } from './common.js'
 import { coordinatorBrief } from './prompts.js'
+import { inTokens } from './store.js'
 
 export function coordinator(app) {
   const { ctx, store } = app
@@ -70,7 +71,7 @@ export function coordinator(app) {
       .map(([id, t]) => {
         const state = t.state === 'resolved' ? 'resolved' : app.atWork(id) ? 'working' : 'idle'
         const status = /\bstatus="([^"]*)"/.exec(t.lastReport ?? '')?.[1]
-        const report = status === undefined ? 'no report yet' : `last report ${status} on turn ${t.lastReportedTurn}`
+        const report = `${t.stopped === undefined ? '' : `stopped at ${inTokens(t.stopped.tokens)} tokens until the owner lets it go on, `}${status === undefined ? 'no report yet' : `last report ${status} on turn ${t.lastReportedTurn}`}`
         return `- ${t.branch} (${id})${t.title === undefined ? '' : ` "${t.title}"`}: ${state}, ${report}${app.reviewing.has(id) ? ', under review, its report comes to you' : state !== 'resolved' && app.reviewOwed(t) ? ', review owed' : ''}${t.check?.passed === false ? ', check failed' : ''}`
       })
     // As the card words them (0125 row 9, 0119 row 4).

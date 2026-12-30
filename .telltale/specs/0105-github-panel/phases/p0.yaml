@@ -758,3 +758,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
   action: decided
+- n: 80
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T13:10:05Z"
+  attempt: 1
+  claim: |-
+    Spec 0173: the size of a change is read by git with an argument array; the So far line stays out of the pull request's title and body, and no tool gained an argument for a push
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; "pull request title, body and the setting command (0105 rows 3, 6)" passed
+  action: decided

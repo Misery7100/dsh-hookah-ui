@@ -63,6 +63,12 @@ export function reports(app) {
           if (stop.cap !== undefined) delete thread.capped
           store.save()
         }
+        // Stopped for its tokens: told once, and a turn refused later is the same stop (0173 row 18).
+        const stopped = thread.stopped?.turn === event.data.turn ? thread.stopped : undefined
+        if (stopped !== undefined) {
+          tellStop(session.id, thread, summary)
+          return
+        }
         const capped = app.stepCapped.get(session.id)
         app.stepCapped.delete(session.id)
         const stepCap = event.data.reason?.kind === 'blocked' && capped?.turn === event.data.turn ? capped.cap : undefined
@@ -80,17 +86,31 @@ export function reports(app) {
     })
   }
 
+  /** Stops whose report is on its way. */
+  const telling = new WeakSet()
+  /** Tell the coordinator of a thread stopped for its tokens, unless a report of its first refused turn has (0173 row 18). */
+  function tellStop(sessionId, thread, summary = '') {
+    const stop = thread.stopped
+    if (telling.has(stop) || (thread.lastReportedTurn ?? 0) >= stop.since) return
+    telling.add(stop)
+    wake(sessionId, thread, { turn: stop.turn, reason: { kind: 'blocked' }, tokenStop: stop.tokens }, summary).catch((error) => {
+      telling.delete(stop)
+      ctx.logger?.warn?.(`hookah-projects: the stop of ${sessionId} not reported: ${error?.message ?? error}`)
+    })
+  }
+
   /** Report one finished thread turn to its project's coordinator, at most once per turn. */
-  async function wake(sessionId, thread, { turn, reason, stepCap }, summary, check) {
+  async function wake(sessionId, thread, { turn, reason, stepCap, tokenStop }, summary, check) {
+    const cut = stepCap !== undefined || tokenStop !== undefined
     const project = store.data.projects[thread.projectId]
     // A thread mid-task reports when it ends a later turn, but only while something runs that starts that turn: a working turn
     // with nothing in flight would wait forever unheard (0141 row 1, superseding 0115 row 10's hold). A turn the step cap
     // stopped reports whatever it last said: only its coordinator's message starts it again (0126 row 10).
     const said = reportStatus(summary)
-    const held = stepCap === undefined && (said === 'working' || said === 'unknown') && inFlight(sessionId) > 0
+    const held = !cut && (said === 'working' || said === 'unknown') && inFlight(sessionId) > 0
     // A round ends at its turn's first end that is not held: a clean done finishes it and wakes nobody; any other end hands the
     // thread to its coordinator with its report, as any thread's (0105 p2#10).
-    const round = thread.pr?.round !== undefined && stepCap === undefined && said === 'done' && check?.status !== 'failed'
+    const round = thread.pr?.round !== undefined && !cut && said === 'done' && check?.status !== 'failed'
     if (thread.pr?.round !== undefined && !round && !held) {
       delete thread.pr.round
       store.save()
@@ -103,7 +123,7 @@ export function reports(app) {
         ctx.logger?.info?.(`hookah-projects: ${project.id} ${archived ? 'has an archived coordinator' : 'has no coordinator'}; thread reports are skipped`)
       }
       // Skipped, yet the panel still shows what it said (0128 p1#7).
-      thread.lastStatus = stepCap === undefined ? reportStatus(summary) : 'working'
+      thread.lastStatus = cut ? 'working' : reportStatus(summary)
       thread.lastReportAt = Date.now()
       delete thread.capped
       delete thread.full
@@ -129,8 +149,8 @@ export function reports(app) {
       const subagents = Object.entries(store.data.usageCursors).filter(([id, cursor]) => cursor.root === sessionId && id !== sessionId)
       await Promise.all([app.catchUp(sessionId), app.recounting, ...subagents.map(([id]) => app.catching.get(id))])
     }
-    // A turn the step cap stopped is mid-task, whatever its last text said: its Status line came before more calls.
-    const status = stepCap === undefined ? reportStatus(summary) : 'working'
+    // A turn the step cap or the limit on tokens stopped is mid-task, whatever its last text said: its Status line came before more calls.
+    const status = cut ? 'working' : reportStatus(summary)
     const outside = status === 'done' && thread.contract?.scope?.length > 0 ? await outsideScope(sessionId, thread) : undefined
     // A done report that would owe a review carries the last one when nothing it must see changed (0137 row 4).
     const carrying = !round && thread.contract !== undefined && status === 'done' && check?.status !== 'failed' ? await app.carriedReview(thread) : undefined
@@ -145,7 +165,7 @@ export function reports(app) {
     })
     const say = (reviewLine) => reportText({
       sessionId, projectId: project.id, turn, reason: reason?.kind ?? String(reason), dir: thread.dir, branch: thread.branch, task: thread.title ?? thread.task, check, contract: thread.contract,
-      outside, usage: used, prices: store.data.prices, stepCap, reviewLine, soFar: soFar(),
+      outside, usage: used, prices: store.data.prices, stepCap, tokenStop, reviewLine, soFar: soFar(),
     }, summary, cfg.wakeSummaryChars)
     const text = say(carried)
     // Counted once, when the report is recorded, as a review is owed (0122 rows 8, 16): a re-send never counts again.
@@ -354,6 +374,6 @@ export function reports(app) {
     .catch((error) => ctx.logger?.warn?.(`hookah-projects: report of ${sessionId} turn ${turn.turn} not delivered: ${error?.message ?? error}`))
 
   Object.assign(app, {
-    reportTurn, lastText, inFlight, runningChildren, changedFiles, matchesAny, joinTurn, watchThreads, sendPending,
+    reportTurn, tellStop, lastText, inFlight, runningChildren, changedFiles, matchesAny, joinTurn, watchThreads, sendPending,
   })
 }

@@ -85,8 +85,9 @@ export const subagentAddress = (sessionId, parent) => ({ kind: 'subagent', paren
 
 /** A model call's { model, period, usage } under the price in force at its time, or undefined for any other log entry. */
 export function callOf(prices, event) {
-  if (event.type !== 'assistant/message' || event.data?.usage === undefined) return undefined
-  const source = event.data.message?.source ?? {}
+  // A summary is a model call too, and names its model beside its usage.
+  const source = event.type === 'assistant/message' ? event.data?.message?.source ?? {} : event.type === 'compaction/summary' ? event.data : undefined
+  if (source === undefined || event.data?.usage === undefined) return undefined
   const model = `${source.provider}/${source.model}`
   return { model, period: periodOf(priceAt(prices, model, event.time), event.time), usage: event.data.usage }
 }

@@ -677,3 +677,13 @@ entries:
   claim: removing a repository touches no DSH workspace and no session
   evidence: "`node --test plugins/projects/test/clones.test.js` 14 tests, 0 failed"
   action: decided
+- n: 82
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T13:10:05Z"
+  attempt: 1
+  claim: "Spec 0173: nothing added touches dsh's workspaces"
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; `git diff origin/main -- plugins/projects/host | grep -E "archiveAllSessions|workspaceRegistry"` prints no added line
+  action: decided

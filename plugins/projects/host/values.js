@@ -35,6 +35,8 @@ export const USUAL = {
   rolloverTokens: 150000,
   // A thread past this many tokens of context is summarized, also in the middle of a turn; 0 is never (0135 row 1, 0173 row 1).
   threadCompactTokens: 120000,
+  // A thread stops for its owner once its task has used this many tokens in all; 0 is never (0173 row 17).
+  threadStopTokens: 30000000,
   // The rungs an escalation climbs, in order (0120 row 4).
   ladder: [],
   // The tools a coordinator does without (0148 row 1).
@@ -116,7 +118,7 @@ export function values(app) {
   const CHECKS = {
     threadModel: model, coordinatorModel: model, reviewerModel: model, preset, coordinatorPreset: preset,
     runawayUsd: (key, value) => number(key, value, (n) => Number.isFinite(n) && n >= 0, 'a number >= 0, 0 for off'),
-    maxStepsPerTurn: whole, rolloverTokens: whole, threadCompactTokens: whole,
+    maxStepsPerTurn: whole, rolloverTokens: whole, threadCompactTokens: whole, threadStopTokens: whole,
     ladder: (key, value) => app.checkLadder(value),
     coordinatorHiddenTools: (key, value) => {
       if (!Array.isArray(value) || value.some((name) => typeof name !== 'string')) throw new Error(`${key} must be a list of tool names`)

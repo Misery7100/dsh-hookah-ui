@@ -93,7 +93,7 @@ const Checks = ({ v, t, ...rest }) => <>
 /** The pages, and the values of all projects each has; those a project has for itself are counted in the list. */
 const PAGES = [['generalGroup', IconSettingsOutlineRegular, General, ['budgetDaily', 'budgetWeekly', 'pauseAtBudget']],
   ['coordinator', IconAgentPresetOutlineRegular, Coordinator, ['coordinatorModel', 'coordinatorPreset', 'rolloverTokens', 'coordinatorHiddenTools']],
-  ['threadList', IconBranchOutlineRegular, Threads, ['threadModel', 'preset', 'ladder', 'maxThreadsPerDay', 'maxStepsPerTurn', 'runawayUsd', 'threadCompactTokens']],
+  ['threadList', IconBranchOutlineRegular, Threads, ['threadModel', 'preset', 'ladder', 'maxThreadsPerDay', 'maxStepsPerTurn', 'runawayUsd', 'threadStopTokens', 'threadCompactTokens']],
   ['checksGroup', IconShieldOutlineRegular, Checks, ['reviewerModel', 'pullRequests']], ['rulesGroup', IconListPenOutlineRegular, Rules, []], ['memory', IconDatabaseOutlineRegular, Memory, []]]
 
 /** Long enough for a refusal to be seen before a second press goes past it. */

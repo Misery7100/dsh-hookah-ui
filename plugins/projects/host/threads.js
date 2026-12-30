@@ -5,7 +5,7 @@ import {
   CLOSE_TOOL, MESSAGE_TOOL, REVIEW_BRIEF_TOOL, REVIEW_RECORD_TOOL, SPAWN_TOOL, STRING_OUTPUT, openThreadCap, userMessage,
 } from './common.js'
 import { threadProtocol } from './prompts.js'
-import { withoutFigures, cheapestStart, checkContract, checkInputs, contractText, nextThreadName, priceAt, prTitle, priceFactor } from './store.js'
+import { inTokens, withoutFigures, cheapestStart, checkContract, checkInputs, contractText, nextThreadName, priceAt, prTitle, priceFactor } from './store.js'
 
 export function threads(app) {
   const { ctx, cfg, store } = app
@@ -105,7 +105,8 @@ export function threads(app) {
       // did not help is not tried again (row 6).
       const summary = project.pausedAt === undefined && !(stop.cap !== undefined && thread.full) && await compact(sessionId, agent, project)?.summarized
       if (over()) return
-      const text = stop.cap === undefined ? 'Go on with your task from where you stopped.'
+      const text = stop.tokens !== undefined ? `Your task has used ${inTokens(stop.tokens)} tokens, and the owner lets you go on. Go on from where you stopped.`
+        : stop.cap === undefined ? 'Go on with your task from where you stopped.'
         : `Hookah stopped this turn after ${stop.cap} model calls. Go on from where you are. If the same thing keeps failing, end with Status: blocked and say what fails.`
       // All in DSH's queue for the next step, and only the last one wakes the thread: its first call reads them all.
       const messages = [app.notice(project, summary ? `${COMPACTED_LINE}\n\n${text}` : text), ...stop.messages]
@@ -115,6 +116,11 @@ export function threads(app) {
     } catch (error) {
       ctx.logger?.warn?.(`hookah-projects: thread ${sessionId} did not go on by itself: ${error?.message ?? error}`)
       if (gone) return
+      // One the owner let go on is stopped as before, with all it has not read: its row is there to press again.
+      if (stop.tokens !== undefined) {
+        thread.stopped = { tokens: stop.tokens, since: stop.since, turn: stop.turn, messages: stop.messages }
+        return
+      }
       // Nothing else would tell its coordinator that it stands still.
       app.reportTurn(sessionId, thread, { turn: stop.turn, reason: { kind: 'blocked' } },
         `Hookah stopped this turn and could not have the thread go on: ${error?.message ?? error}.${stop.messages.length === 0 ? '' : ` Messages it has not read: ${stop.messages.length}.`} Send it a message to go on.`)
@@ -126,6 +132,51 @@ export function threads(app) {
         store.flush()
       }
     }
+  }
+  /**
+   * Whether a task has used what it may, so that its next step does not run (0173 row 18). Only a thread's own step, with
+   * its `payload`, records the stop: a subagent's just ends, and the thread's next one follows.
+   */
+  function stopForTokens(thread, payload) {
+    const limit = app.valueOf(store.data.projects[thread.projectId], 'threadStopTokens')
+    // A thread stopped once stays so whatever the setting is now: its messages wait for the owner's press.
+    if (thread.stopped === undefined) {
+      if (!(limit > 0)) return false
+      const tokens = app.tokensOf(thread)
+      if (tokens < Math.max(limit, ...chainOf(thread).map((t) => t.tokensAllowed ?? 0))) return false
+      if (payload === undefined) return true
+      // Told once its first turn is reported; `turn` is the last one refused.
+      thread.stopped = { tokens, since: payload.turn, turn: payload.turn, messages: [] }
+    }
+    if (payload !== undefined) {
+      thread.stopped.turn = payload.turn
+      thread.stopped.messages.push(...payload.messages ?? [])
+      store.save()
+      store.flush()
+    }
+    return true
+  }
+  const refuseStopped = (thread) => {
+    if (thread.stopped !== undefined) throw new Error(`thread ${thread.branch} stopped at ${inTokens(thread.stopped.tokens)} tokens; the owner lets it go on with Go on in the project, or close it`)
+  }
+  /** The owner's Go on: as many tokens again, and what the thread has not read (0173 rows 19, 20). No tool calls this. */
+  async function letGoOn(sessionId) {
+    const thread = threadOf(sessionId), stop = thread.stopped
+    const check = () => {
+      if (stop === undefined || thread.stopped !== stop || app.archivedIds().has(sessionId)) throw new Error(`thread ${sessionId} is not stopped`)
+    }
+    check()
+    // Before anything changes, so that a thread dsh cannot open keeps its stop and the owner reads why.
+    const resolved = await ctx.get('sessionController')?.resolveAgent(sessionId)
+    if (resolved?.agent === undefined) throw resolved?.error ?? new Error('it could not be resolved')
+    check()
+    thread.tokensAllowed = app.tokensOf(thread) + app.valueOf(store.data.projects[thread.projectId], 'threadStopTokens')
+    thread.goOn = { ...stop }
+    delete thread.stopped
+    store.save()
+    store.flush()
+    goOn(sessionId)
+    return `thread ${sessionId} goes on`
   }
   /** A thread's record and those it was escalated from, newest first: one task. */
   const chainOf = (thread) => (thread === undefined ? [] : [thread, ...chainOf(store.data.threads[thread.escalatedFrom])])
@@ -167,6 +218,8 @@ export function threads(app) {
     const [id, thread] = found
     if (app.archivedIds().has(id)) throw new Error(`thread ${thread.branch} is archived; only the owner can unarchive it`)
     if (atWork(id)) throw new Error(`thread ${thread.branch} is working; escalate it once its turn ends`)
+    // Its replacement would stop at its first step: the count goes on (0173 row 19).
+    refuseStopped(thread)
     // Its replacement carries the task on: a second escalation would run it twice.
     if (thread.escalatedTo !== undefined) {
       throw new Error(`thread ${thread.branch} was already escalated to ${store.data.threads[thread.escalatedTo]?.branch ?? thread.escalatedTo}; escalate that one`)
@@ -573,6 +626,7 @@ export function threads(app) {
         if (thread === undefined || thread.projectId !== project.id || thread.removedAt !== undefined) throw new Error(`${id} is not a thread of project ${project.id}`)
         const archived = `thread ${id} is archived; unarchive it or start a new thread`
         if (app.archivedIds().has(id)) throw new Error(archived)
+        refuseStopped(thread)
         const resolver = ctx.get('sessionController')
         if (resolver === undefined) throw new Error('the sessionController service is unavailable to reach the thread')
         const resolved = await resolver.resolveAgent(id)
@@ -727,7 +781,7 @@ export function threads(app) {
 
   Object.assign(app, {
     checkQueue,
-    followupTo, followupThread, contextFull, goOn, atWork, chainOf, startThread, cancelQueued, dropQueued, spawnThread, skipLogged, nameSession, spawnTool, projectThread,
+    followupTo, followupThread, contextFull, goOn, atWork, chainOf, stopForTokens, letGoOn, startThread, cancelQueued, dropQueued, spawnThread, skipLogged, nameSession, spawnTool, projectThread,
     threadParameter, closeTool, messageTool, threadOf, resolveThread, archiveThread, keepEffort, watchQueue, watchResolved,
   })
 }

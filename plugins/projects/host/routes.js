@@ -97,6 +97,7 @@ export function routes(app) {
       ...(thread.contract === undefined ? {} : {
         criteria: thread.contract.criteria.map((c) => ({ id: c.id, text: named(c.text, sessionId), named: thread.lastNamed?.includes(c.id) ?? false, ...(c.by === undefined ? {} : { by: c.by }) })),
       }),
+      ...(thread.stopped === undefined ? {} : { stopped: thread.stopped.tokens }),
       ...(app.liveSteps.has(sessionId) ? { step: app.liveSteps.get(sessionId) } : {}),
       // Nothing is owed by a thread already closed.
       reviewOwed: !archived.has(sessionId) && thread.state !== 'resolved' && app.reviewOwed(thread),
@@ -471,6 +472,9 @@ export function routes(app) {
       ctx.effect(() => ctx.webServer.register({
         kind: 'exact', path: '/hookah/projects/thread/resolve', auth: 'required', handler: jsonPost(async (body) => ({ text: app.resolveThread(resolveRequest(body)) })),
       }), 'hookah-projects: thread resolve route')
+      ctx.effect(() => ctx.webServer.register({
+        kind: 'exact', path: '/hookah/projects/thread/go-on', auth: 'required', handler: jsonPost(async (body) => ({ text: await app.letGoOn(resolveRequest(body)) })),
+      }), 'hookah-projects: thread go on route')
       ctx.effect(() => ctx.webServer.register({
         kind: 'exact', path: '/hookah/projects/thread/pr', auth: 'required', handler: jsonPost(async (body) => ({ text: await app.retryPullRequest(resolveRequest(body)) })),
       }), 'hookah-projects: thread pull request route')

@@ -504,10 +504,11 @@ export function reportText(report, summary, max) {
   const named = criteriaNamed(all, summary)
   // What CI or the owner settles is not the thread's to show (0143 row 7).
   const criteria = all.filter((c) => c.by === undefined)
-  const open = reportStatus(summary) === 'done' && report.stepCap === undefined ? all.filter((c) => c.by !== undefined) : []
+  const cut = report.stepCap !== undefined || report.tokenStop !== undefined
+  const open = reportStatus(summary) === 'done' && !cut ? all.filter((c) => c.by !== undefined) : []
   // Files changed outside the contract's scope are told, never refused (0122 row 19).
   const outside = report.outside ?? []
-  const fields = { ...report, status: report.stepCap === undefined ? reportStatus(summary) : 'working', criteria: `${named.length}/${criteria.length}`, scope: `${outside.length} outside` }
+  const fields = { ...report, status: cut ? 'working' : reportStatus(summary), criteria: `${named.length}/${criteria.length}`, scope: `${outside.length} outside` }
   const check = report.check
   const head = ['session', 'project', 'turn', 'reason', 'status', ...(check === undefined ? [] : ['check']), ...(criteria.length === 0 ? [] : ['criteria']), ...(outside.length === 0 ? [] : ['scope']), 'dir', 'branch']
     .map((key) => `${key}="${attr(key === 'check' ? check.status : fields[key === 'session' ? 'sessionId' : key === 'project' ? 'projectId' : key])}"`)
@@ -522,7 +523,7 @@ export function reportText(report, summary, max) {
   const verdict = check?.status === 'failed' ? `\n\nCheck failed: ${check.command}\n${check.exit}\n${check.output}`
     : check?.status === 'not-run' ? `\n\nCheck not run: ${check.reason}` : ''
   // Right after the opening tag, so the coordinator reads why the turn ended first (0126 row 10).
-  const stopped = report.stepCap === undefined ? '' : `Stopped: the step cap of ${report.stepCap} model calls in one turn\n`
+  const stopped = report.tokenStop !== undefined ? `Stopped: ${inTokens(report.tokenStop)} tokens used on this task; only the owner lets it go on\n` : report.stepCap === undefined ? '' : `Stopped: the step cap of ${report.stepCap} model calls in one turn\n`
   // An earlier review that stands for this report (0137 row 5).
   const review = report.reviewLine === undefined ? '' : `\n\n${report.reviewLine}`
   return `<thread-report ${head}>\n${stopped}Task: ${prTitle(report.task)}\n\n${body}${unnamed}${verdict}${review}${usageLine(report.usage, report.prices)}${soFarLine(report.soFar, report.prices)}\n</thread-report>`

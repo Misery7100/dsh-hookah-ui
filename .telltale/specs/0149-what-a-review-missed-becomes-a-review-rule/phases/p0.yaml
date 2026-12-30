@@ -229,3 +229,13 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
   action: decided
+- n: 23
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T13:10:06Z"
+  attempt: 1
+  claim: "Spec 0173: nothing added writes the review rules"
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; "what a review missed becomes a review rule: proposed from one thread, added by the owner alone" passed
+  action: decided

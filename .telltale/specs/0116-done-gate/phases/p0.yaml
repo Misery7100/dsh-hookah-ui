@@ -676,3 +676,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
   action: decided
+- n: 77
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T13:10:05Z"
+  attempt: 1
+  claim: |-
+    Spec 0173: a check command still comes from project.checks alone; only what happens to its result when a turn goes on changed
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; the gate tests in plugins/projects/test/goon.test.js passed
+  action: decided

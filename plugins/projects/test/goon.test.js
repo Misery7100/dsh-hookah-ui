@@ -39,7 +39,7 @@ async function bench() {
       },
       get: (id) => live.get(id), list: () => [...live.values()],
     },
-    sessionController: { resolveAgent: async (id) => ({ agent: live.get(id) ?? newAgent(id) }), events: async () => ({ records: b.log.map((event) => ({ event })), hasMore: false }) },
+    sessionController: { resolveAgent: async (id) => (b.shut ? { error: new Error('its log is broken') } : { agent: live.get(id) ?? newAgent(id) }), events: async ({ address }) => ({ records: b.log.filter(({ of }) => of === undefined || of === (address.childSessionId ?? address.sessionId)).map((event) => ({ event })), hasMore: false }) },
     workspaceRegistry: { get archivedSessionIds() { return b.archived }, create: async () => ({ attachSession: async () => {} }) },
     modelController: { catalog: async () => ({ groups: [{ id: 'p', models: [{ id: 'm' }] }] }) },
     tools: {},
@@ -68,6 +68,18 @@ async function bench() {
   b.check = async (command) => {
     const req = { method: 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify({ id: 'dot', changes: { checks: { [repo]: command } } })) } }
     await routes['/hookah/projects/project'].handler(req, { setHeader() {}, writeHead() {}, end() {} }, { principal: { kind: 'owner' } })
+  }
+  b.post = async (path, body, kind = 'owner') => {
+    const req = { method: 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify(body)) } }
+    const res = { setHeader() {}, writeHead(status) { this.status = status }, end(said) { this.body = JSON.parse(said) } }
+    await routes[path].handler(req, res, { principal: { kind } })
+    return [res.status, res.body.error ?? res.body.text]
+  }
+  /** One model call of `id`, as dsh logs it. */
+  b.call = async (tokens, id = b.mine, summary = false) => {
+    const event = { of: id, seq: b.log.length + 1, time: Date.now(), type: 'assistant/message', ...summary && { type: 'compaction/summary' }, data: summary ? { provider: 'p', model: 'm', usage: { inputTokens: tokens, outputTokens: 0 } } : { message: { source: { provider: 'p', model: 'm' }, content: [{ type: 'text', text: 'Status: working' }] }, usage: { inputTokens: 0, cacheReadTokens: tokens, outputTokens: 0 } } }
+    b.log.push(event)
+    for (const handler of b.ctx.handlers['session/event']) await handler({ id }, event)
   }
   b.stats = async () => { await wait(300); return JSON.parse(readFileSync(join(root, 'store.json'), 'utf8')).projects.dot.stats }
   b.clear()
@@ -302,5 +314,145 @@ test('an older thread: its rule for any input is refused when it is escalated, a
   await event('turn/end', { turn: 3, reason: { kind: 'completed' } })
   await until(() => b.reports().length === 1)
   assert.match(b.reports()[0].content[0].text, /\nSo far: 2M tokens, 7 turns\n<\/thread-report>$/)
+  b.ctx.dispose()
+})
+
+test('a task that has used its tokens stops at the next step, in the middle of a turn too, and only the owner lets it go on (0173 rows 17-21)', async () => {
+  const b = await bench()
+  const go = (kind) => b.post('/hookah/projects/thread/go-on', { sessionId: b.mine }, kind)
+  await b.call(29e6)
+  assert.equal(await b.step(3), 'next')
+  assert.deepEqual(await go(), [400, `thread ${b.mine} is not stopped`])
+  // Counted before the turn has ended, when the ledger takes it; a summary or the step cap would only spend more.
+  await b.call(2e6)
+  b.pressure = 200000
+  assert.deepEqual(await b.step(101, [said('k1', 'also this')]), { kind: 'reject' })
+  await b.end(1)
+  await until(() => b.reports().length === 1)
+  const report = b.reports()[0].content[0].text
+  assert.match(report, /^<thread-report [^>]*reason="blocked" status="working"[^>]*>\nStopped: 31M tokens used on this task; only the owner lets it go on\nTask: One\n/)
+  assert.match(report, /\nSo far: 31M tokens, 1 turn, 0 reviews/)
+  assert.ok(!b.order.includes('/compact'))
+  assert.equal((await b.state()).stopped, 31e6)
+
+  // No tool gets past it, an escalation neither; what comes to it otherwise is kept and told no second time.
+  const refusal = { message: 'thread hookah/dot-1 stopped at 31M tokens; the owner lets it go on with Go on in the project, or close it' }
+  await assert.rejects(b.tool('projects_message_thread').execute({ thread: b.mine, text: 'go on' }, { agent: b.live.get(b.hub) }), refusal)
+  await assert.rejects(b.tool('projects_spawn_thread').execute({ task: 'again', escalates: 'hookah/dot-1', provider: 'p', model: 'm' }, { agent: b.live.get(b.hub), signal: new AbortController().signal }), refusal)
+  assert.deepEqual(await b.step(1, [said('k2', 'typed by hand')], 2), { kind: 'reject' })
+  await b.end(2)
+  await wait(100)
+  assert.equal(b.reports().length, 1)
+  assert.equal(b.texts().length, 0)
+  assert.equal((await go('agent'))[0], 403)
+
+  // It stays so over a reload; Go on brings what it has not read, once, and allows as much again.
+  await b.thread()
+  b.ctx.dispose()
+  b.log.push({ seq: b.log.length + 1, type: 'turn/start', data: { turn: 2 } }, { seq: b.log.length + 2, type: 'turn/end', data: { turn: 2, reason: { kind: 'blocked' } } })
+  b.start()
+  await wait(100)
+  assert.equal(b.texts().length, 0)
+  b.pressure = 1000
+  assert.deepEqual(await go(), [200, `thread ${b.mine} goes on`])
+  await until(() => b.texts().length === 3)
+  assert.deepEqual(b.texts(), [notice('Your task has used 31M tokens, and the owner lets you go on. Go on from where you stopped.'), 'also this', 'typed by hand'])
+  assert.equal((await go())[0], 400, 'one press, one time')
+  assert.equal((await b.state()).stopped, undefined)
+  assert.equal(await b.step(1, [], 3), 'next')
+  await b.call(29e6)
+  assert.equal(await b.step(2, [], 3), 'next')
+  await b.call(1e6)
+  assert.deepEqual(await b.step(3, [], 3), { kind: 'reject' }, 'as much again')
+  await b.end(3)
+  await until(() => b.reports().length === 2)
+  // Closing it does not lift the stop: its coordinator can close a thread too.
+  await b.run(`thread resolve ${b.mine}`)
+  assert.equal((await b.state()).state, 'resolved')
+  await assert.rejects(b.tool('projects_message_thread').execute({ thread: b.mine, text: 'go on' }, { agent: b.live.get(b.hub) }), /stopped at 61M tokens; the owner lets it go on/)
+  assert.equal((await b.post('/hookah/projects/project', { id: 'dot', changes: { threadStopTokens: 0 } }))[0], 200)
+  assert.deepEqual(await b.step(1, [], 4), { kind: 'reject' }, 'a changed limit does not lift it either')
+  b.ctx.dispose()
+})
+
+test('the count is the whole task: its subagents, and the threads it was escalated from; 0 never stops (0173 rows 17, 18)', async () => {
+  const b = await bench()
+  const spawn = () => b.tool('projects_spawn_thread').execute({ task: 'again', escalates: 'hookah/dot-1', provider: 'p', model: 'm' }, { agent: b.live.get(b.hub), signal: new AbortController().signal })
+  for (const handler of b.ctx.handlers['subagent/start']) handler({ id: 'sub-1', parentSessionId: b.mine })
+  await b.call(10e6)
+  await b.call(15e6, 'sub-1')
+  assert.equal(await b.step(2), 'next')
+  await b.end(1, { kind: 'completed' })
+  await b.thread()
+  await spawn()
+  const next = b.live.get([...b.live.keys()].at(-1)), step = () => b.ctx.handlers['agent/pre-step'][0]({ agent: next, messages: [], turn: 1, step: 2 }, async () => 'next')
+  assert.equal(await step(), 'next')
+  await b.call(6e6, next.id)
+  assert.equal((await b.post('/hookah/projects/project', { id: 'dot', changes: { threadStopTokens: 0 } }))[0], 200)
+  assert.equal(await step(), 'next')
+  assert.equal((await b.post('/hookah/projects/project', { id: 'dot', changes: { threadStopTokens: 31000000 } }))[0], 200)
+  assert.deepEqual(await step(), { kind: 'reject' })
+  b.ctx.dispose()
+})
+
+test('a stop is reported and keeps its messages whatever happens around it (0173 rows 18, 20)', async () => {
+  // Cancelled at the same moment: still told as a stop.
+  let b = await bench()
+  await b.call(30e6)
+  assert.deepEqual(await b.step(1, [said('k1', 'also this')]), { kind: 'reject' })
+  await b.end(1, { kind: 'aborted', reason: { kind: 'user' } })
+  await until(() => b.reports().length === 1)
+  assert.match(b.reports()[0].content[0].text, /\nStopped: 30M tokens used on this task/)
+  // dsh cannot open the thread: the owner reads why, and nothing is lost.
+  b.shut = true
+  assert.deepEqual(await b.post('/hookah/projects/thread/go-on', { sessionId: b.mine }), [400, 'its log is broken'])
+  b.shut = false
+  assert.equal((await b.state()).stopped, 30e6)
+  // It fails later: stopped as before, and the next press brings the message.
+  const agent = b.live.get(b.mine), { steer } = agent
+  agent.steer = () => { throw new Error('busy') }
+  await b.post('/hookah/projects/thread/go-on', { sessionId: b.mine })
+  await until(() => b.warned.some((line) => /did not go on by itself: busy/.test(line)))
+  assert.equal((await b.state()).stopped, 30e6)
+  assert.equal(b.reports().length, 1)
+  agent.steer = steer
+  b.clear()
+  await b.post('/hookah/projects/thread/go-on', { sessionId: b.mine })
+  await until(() => b.texts().includes('also this'))
+  b.ctx.dispose()
+
+  // A reload before its turn ended: told at start.
+  b = await bench()
+  await b.call(30e6)
+  assert.deepEqual(await b.step(1), { kind: 'reject' })
+  await b.thread()
+  b.ctx.dispose()
+  b.start()
+  await until(() => b.reports().length === 1)
+  assert.match(b.reports()[0].content[0].text, /\nStopped: 30M tokens used on this task/)
+  b.ctx.dispose()
+})
+
+test('the count has every call once: the turn that runs, a summary, a subagent; a subagent stops too (0173 row 18)', async () => {
+  const b = await bench()
+  for (const handler of b.ctx.handlers['subagent/start']) handler({ id: 'sub-1', parentSessionId: b.mine })
+  await b.call(10e6)
+  await b.call(5e6, b.mine, true)
+  await b.call(9e6, 'sub-1')
+  await b.end(1, { kind: 'completed' })
+  await until(() => b.reports().length === 1)
+  // Folded by another reader in the middle of the next turn.
+  await b.call(5e6)
+  for (const handler of b.ctx.handlers['subagent/end']) handler({ id: 'sub-1' })
+  assert.equal(await b.step(2, [], 2), 'next', '29M')
+  await b.end(2, { kind: 'completed' })
+  await until(() => b.reports().length === 2)
+  assert.equal(await b.step(2, [], 3), 'next', 'still 29M')
+  await b.call(1e6, 'sub-1')
+  const sub = { id: 'sub-1', session: { id: 'sub-1', header: { cwd: '/w', origin: 'subagent', parentSession: b.mine } } }
+  assert.deepEqual(await b.ctx.handlers['agent/pre-step'][0]({ agent: sub, messages: [], turn: 1, step: 5 }, async () => 'next'), { kind: 'reject' })
+  assert.equal((await b.state()).stopped, undefined, 'the thread stops at its own next step')
+  assert.deepEqual(await b.step(3, [], 3), { kind: 'reject' })
+  assert.equal((await b.state()).stopped, 30e6)
   b.ctx.dispose()
 })

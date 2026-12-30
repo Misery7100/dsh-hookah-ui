@@ -1,0 +1,192 @@
+# telltale: the log of phase 3 of spec 0173: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 173
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-30T12:56:16Z"
+  plan: |-
+    Files: host/values.js (row 17), spend.js (row 18: tokens of a task, with calls not yet folded), agents.js (row 18: the gate before the cap and the context), reports.js and store.js (row 18: told once, the Stopped line), threads.js (rows 19, 20: Go on, refusals of the message and spawn tools, resolve), recovery.js (messages kept over a reload), routes.js (row 19: owner-only), prompts.js (row 21), client state.js, rows.jsx, values.jsx, settings.jsx, changes.js, words.js (rows 17, 20), tests, CHANGELOG. Not settled: calls are folded into the ledger only when a turn ends, so the gate also counts the calls of the turn that runs; an escalation of a stopped thread is refused as a message is.
+- n: 2
+  decision: 18
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T12:59:44Z"
+  attempt: 1
+  claim: |-
+    a thread's ledger takes its calls only when a turn ends, so the ledger alone would let one turn of 100 calls pass the limit by 12 million tokens
+  evidence: plugins/projects/host/spend.js:240-275
+  action: departed
+  proposal: |-
+    ASSUMED: the count of row 18 is the ledgers of the task plus the calls of the turns that run, kept in memory by session until the ledger has them; after a restart in the middle of a turn those calls count again once that turn has ended.
+  options:
+  - "the ledger alone: one turn may pass the limit by up to 12M tokens"
+  - "read the log at each step: a page of events before every model call"
+  lean: ledger plus a live count
+- n: 3
+  decision: 19
+  grade: LOCKED
+  class: spec-gap
+  at: "2026-12-30T12:59:44Z"
+  attempt: 1
+  claim: |-
+    row 19 says an escalation does not start the count again but not what an escalation of a stopped thread gets
+  evidence: plugins/projects/host/threads.js:160-215
+  action: halted
+  proposal: |-
+    ASSUMED: projects_spawn_thread with escalates naming a stopped thread is refused with the same words as a message to it, for its replacement would stop at its first step.
+  options:
+  - "let it start: a thread that stops at once and reports"
+  lean: refuse
+- n: 4
+  decision: 17
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T12:59:44Z"
+  attempt: 1
+  claim: |-
+    the label's '(tokens)' repeats the unit the settings page writes after a number's field, and 30000000 is hard to read there
+  evidence: plugins/projects/client/values.jsx:70-80
+  action: departed
+  proposal: |-
+    ASSUMED: the setting's label is 'Stop a thread at' with the unit 'tokens' after its field, and a field of tokens shows and reads millions as M: 30M, 2.5M.
+  options:
+  - "the label as the row has it: the unit twice"
+  lean: the unit after the field
+- n: 5
+  decision: 20
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T12:59:44Z"
+  attempt: 1
+  claim: row 20 does not say what closing a stopped thread or a restart does
+  evidence: plugins/projects/host/recovery.js:106-115
+  action: departed
+  proposal: |-
+    ASSUMED: resolving a stopped thread drops the stop and the messages it had not read; a restart keeps both, and nothing but the owner's press starts the thread.
+  options:
+  - "keep the stop on a resolved thread: Needs you would still show it"
+  lean: drop it
+- n: 6
+  decision: 19
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T12:59:44Z"
+  attempt: 1
+  claim: |-
+    only the owner's route lifts the stop: the message tool, an escalation, a restart and a peer that is not the owner do not
+  evidence: |-
+    `node --test plugins/projects/test/goon.test.js` "only the owner lets it go on (0173 rows 17-21)" passed; whole suite 648 tests, 0 failed; on a trial dsh 0.4 a thread stopped at 249K of 200K, went on after one press, and a second press was refused
+  action: decided
+- n: 7
+  at: "2026-12-30T12:59:54Z"
+  note: |-
+    p3#3 is filed against the wrong row: refusing the escalation of a stopped thread does not contradict row 19, it is one way to keep it (the count goes on, no tool lifts the stop). The row stands as written and nothing was built around it; the choice itself is logged again as unlisted.
+- n: 8
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-30T12:59:54Z"
+  attempt: 1
+  claim: |-
+    no row says what an escalation that names a stopped thread gets; row 19 only says that the count goes on
+  evidence: plugins/projects/host/threads.js:160-215
+  action: decided
+  proposal: |-
+    ASSUMED: projects_spawn_thread with escalates naming a stopped thread is refused with the same words as a message to it, for its replacement would stop at its first step.
+  options:
+  - "let it start: a thread that stops at once and reports"
+  lean: refuse
+- n: 9
+  decision: 20
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T13:09:21Z"
+  attempt: 1
+  claim: |-
+    the first build dropped the stop when a thread was resolved, which its coordinator can do with projects_close_thread; that went against row 19 and is fixed
+  evidence: plugins/projects/host/threads.js:720-745
+  action: departed
+  proposal: |-
+    ASSUMED: resolving a stopped thread keeps its stop and the messages it has not read; it leaves Needs you while it is resolved, a message to it is still refused, and a restart keeps both. Replaces what p3#5 proposed.
+  options:
+  - "drop the stop only when the owner resolves: two meanings of one button"
+  lean: keep it always
+- n: 10
+  decision: 18
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T13:09:21Z"
+  attempt: 1
+  claim: |-
+    a subagent's refused step, a summary's tokens and the So far line are not named by row 18
+  evidence: plugins/projects/host/spend.js:240-285
+  action: departed
+  proposal: |-
+    ASSUMED: a subagent refused at the limit just ends and leaves no record; the thread is marked stopped at its own next step. The tokens of a summary count, in the ledger, the cost and the limit. The So far line of a report reads the ledger alone, so it may be lower than its Stopped line while a subagent runs.
+  options:
+  - |-
+    mark the thread at a subagent's step: a report in the middle of its parent's turn
+  - "leave summaries out: 120K or more tokens each unseen"
+  lean: as proposed
+- n: 11
+  decision: 18
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T13:09:21Z"
+  attempt: 1
+  claim: a cancel, a pause or a restart around the stop could lose its report
+  evidence: plugins/projects/host/reports.js:60-110
+  action: departed
+  proposal: |-
+    ASSUMED: a stop is reported once, with the Stopped line, however its turn ended, and at the next start when a restart came before the report.
+  options:
+  - |-
+    only a blocked turn is told: a cancel at that moment hides the stop from the coordinator
+  lean: always told
+- n: 12
+  decision: 20
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T13:09:21Z"
+  attempt: 1
+  claim: |-
+    row 20 does not say from where the allowance counts, what the thread reads, or what a failed press does
+  evidence: plugins/projects/host/threads.js:135-185
+  action: departed
+  proposal: |-
+    ASSUMED: Go on allows threadStopTokens, as it is at the press, on top of what the task has used by then, and sends 'Your task has used {tokens} tokens, and the owner lets you go on. Go on from where you stopped.' before the kept messages. A thread dsh cannot open stays stopped, with the reason beside the button. A limit changed later does not lift a stop.
+  options:
+  - "count from the stop: the same but for what subagents used since"
+  lean: from the press
+- n: 13
+  decision: 20
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T13:09:21Z"
+  attempt: 1
+  claim: |-
+    row 20 gives the row no place in the list, and the project's page has no line for a signal under a title
+  evidence: plugins/projects/client/state.js:1-70
+  action: departed
+  proposal: |-
+    ASSUMED: a stopped thread comes second in Needs you, after what asks you; the project's page says 'Used {tokens} tokens' as its state, the start screen 'Stopped' and then the tokens. Every token figure from a million on is written with M. The brief of a new coordinator says that the thread is stopped until the owner lets it go on.
+  options:
+  - "last in the list: it costs nothing while it waits"
+  lean: second
+- n: 14
+  decision: 19
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T13:09:21Z"
+  attempt: 1
+  claim: |-
+    after the review: resolving a stopped thread, a changed limit, a message, an escalation, a restart and a peer that is not the owner leave the stop in place; only the owner's route lifts it
+  evidence: |-
+    `node --test plugins/projects/test/goon.test.js` 0 failed, with "only the owner lets it go on (0173 rows 17-21)" and "a stop is reported and keeps its messages whatever happens around it"; whole suite 651 tests, 0 failed
+  action: decided
+- n: 15
+  at: "2026-12-30T13:09:21Z"
+  review: |-
+    21 findings: 11 fixed (1-8, 10, 11, 21; 12 and 13 with 1), 6 logged (p3#9-13), 2 already logged (p3#2, p3#4)

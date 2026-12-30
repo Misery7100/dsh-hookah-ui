@@ -227,6 +227,8 @@ export function agents(app) {
       const own = store.data.threads[agent.id]
       const root = own === undefined ? subagentRootOf(agent) : undefined
       const thread = own ?? (root?.kind === 'thread' ? store.data.threads[root.id] : undefined)
+      // Before the cap and the summary, which would spend more on it.
+      if (thread !== undefined && thread.removedAt === undefined && app.stopForTokens(thread, own === undefined ? undefined : payload)) return { kind: 'reject' }
       const cap = thread === undefined ? 0 : app.valueOf(store.data.projects[thread.projectId], 'maxStepsPerTurn')
       if (!(cap > 0) || !(payload.step > cap)) {
         // Past the context limit the turn ends here, and goes on once the thread is summarized (0173 row 2).

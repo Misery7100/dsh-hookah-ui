@@ -12,7 +12,7 @@ export const parseModelText = (text) => {
   return trimmed === '' ? { provider: '', model: '' } : { provider: slash === -1 ? '' : trimmed.slice(0, slash), model: slash === -1 ? trimmed : trimmed.slice(slash + 1) }
 }
 
-const MODELS = ['threadModel', 'coordinatorModel', 'reviewerModel'], TOKENS = ['rolloverTokens', 'threadCompactTokens'], MONEY = ['runawayUsd', 'budgetDaily', 'budgetWeekly']
+const MODELS = ['threadModel', 'coordinatorModel', 'reviewerModel'], TOKENS = ['rolloverTokens', 'threadCompactTokens', 'threadStopTokens'], MONEY = ['runawayUsd', 'budgetDaily', 'budgetWeekly']
 /** Those whose empty field means none; an empty one of the others goes back to the value of all projects. */
 const NONE = ['budgetDaily', 'budgetWeekly', 'maxThreadsPerDay']
 const NUMBERS = [...TOKENS, ...MONEY, 'maxStepsPerTurn', 'maxThreadsPerDay']
@@ -21,17 +21,17 @@ const SHARED = [...MODELS, ...NUMBERS, 'preset', 'coordinatorPreset', 'pauseAtBu
 export const isOwn = (base, key) => Object.hasOwn(base.own ?? {}, key)
 export const valueIn = (base, key) => (isOwn(base, key) ? base.own[key] : base.shared[key])
 
-/** A number as its field shows it: 150K, $5.00, 100, or nothing. */
+/** A number as its field shows it: 150K, 30M, $5.00, 100, or nothing. */
 export const numberText = (key, value) => {
   if (typeof value !== 'number') return String(value ?? '')
-  if (TOKENS.includes(key)) return value > 0 && value % 1000 === 0 ? `${value / 1000}K` : String(value)
+  if (TOKENS.includes(key)) return value > 0 && value % 1000000 === 0 ? `${value / 1000000}M` : value > 0 && value % 1000 === 0 ? `${value / 1000}K` : String(value)
   return MONEY.includes(key) ? `$${Number(value.toFixed(2)) === value ? value.toFixed(2) : value}` : String(value)
 }
 
 /** What was typed as a number; a text that is none goes as typed, for the host to refuse, so a typo never removes a limit. */
 export const numberFrom = (text) => {
-  const plain = text.trim().replace(/^\$\s*/, ''), kilo = /^([\d.]+)\s*k$/i.exec(plain)
-  const number = kilo ? Math.round(Number(kilo[1]) * 1000) : Number(plain)
+  const plain = text.trim().replace(/^\$\s*/, ''), short = /^([\d.]+)\s*([km])$/i.exec(plain)
+  const number = short ? Math.round(Number(short[1]) * (/k/i.test(short[2]) ? 1e3 : 1e6)) : Number(plain)
   return plain !== '' && Number.isFinite(number) ? number : text.trim()
 }
 

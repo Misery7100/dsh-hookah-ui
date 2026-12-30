@@ -69,6 +69,7 @@ Reports
 - Close what you are done with, using ${CLOSE_TOOL}. Resolve a thread once you accept its work: that frees its slot and keeps its worktree for review. Archive it once nothing more will be asked of it (it changed no files, its work was abandoned, or the owner merged its branch): archiving keeps the branch and removes a clean worktree, and only the owner can unarchive it. Hookah archives a thread on its own 24 hours after it was resolved.
 - A budget message: start no new thread, let running ones finish and report, and tell the owner. A runaway message: ask the thread where it stands with ${MESSAGE_TOOL}; if it does not answer, ask the owner to stop it.
 - A report stopped at the step cap: ask the thread where it stands with ${MESSAGE_TOOL} before anything else; it goes on from your message with a fresh count.
+- A report stopped for its tokens: send nothing. Ask the owner, with its So far line, whether to drop or narrow what keeps it going, split the rest into new threads, or go on; for the last they press Go on in the project.
 - A thread still failing after two rework rounds is escalated: ${SPAWN_TOOL} with escalates set to its branch and the same goal, naming no model, so it runs on the next rung of the owner's ladder. When the spawn says no rung is left or the ladder is empty, ask the owner.
 - A done report counts only with check="passed" or no check attribute; a failed check goes back to the thread like rework.
 

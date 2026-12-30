@@ -1,6 +1,6 @@
 /** Tokens and money: counting every call once, the budgets, and their alerts. */
 import { MESSAGE_TOOL, callOf, eventsAfter, subagentAddress } from './common.js'
-import { foldUsage, localDay, periodDays, pricedCost } from './store.js'
+import { allTokens, foldUsage, localDay, periodDays, pricedCost } from './store.js'
 
 export function spend(app) {
   const { ctx, store } = app
@@ -130,7 +130,7 @@ export function spend(app) {
       if (spend !== undefined) foldUsage(spend[localDay(event.time)] ??= {}, model, period, event.data.usage)
       if (coordinatorSpend !== undefined) foldUsage(coordinatorSpend[localDay(event.time)] ??= {}, model, period, event.data.usage)
       // The coordinator's context is its own newest call's whole prompt, never a subagent's or a previous coordinator's (0127 rows 1, 9).
-      if (owner[1] === 'coordinatorUsage' && sessionId === owner[0].coordinatorSessionId) {
+      if (event.type === 'assistant/message' && owner[1] === 'coordinatorUsage' && sessionId === owner[0].coordinatorSessionId) {
         const usage = event.data.usage
         owner[0].coordinatorContext = (usage.inputTokens ?? 0) + (usage.cacheReadTokens ?? 0) + (usage.cacheWriteTokens ?? 0)
       }
@@ -193,8 +193,11 @@ export function spend(app) {
   app.generation = 0
   /** The recount running now, or the last one done: a report waits for it (0106 row 10). */
   app.recounting = Promise.resolve()
+  /** What each thread had used when the recount running now began: its ledger is short until that ends (0173 row 18). */
+  const before = new Map()
   function recountUsage() {
-    app.generation += 1
+    const mine = app.generation += 1
+    for (const thread of Object.values(store.data.threads)) before.set(thread, Math.max(before.get(thread) ?? 0, allTokens(thread.usage)))
     for (const thread of Object.values(store.data.threads)) {
       delete thread.usage
       delete thread.unreported
@@ -206,7 +209,9 @@ export function spend(app) {
     }
     for (const cursor of Object.values(store.data.usageCursors)) cursor.seq = -1
     store.save()
-    app.recounting = Object.keys(store.data.usageCursors).reduce((chain, id) => chain.then(() => catchUp(id)), Promise.resolve())
+    app.recounting = Object.keys(store.data.usageCursors).reduce((chain, id) => chain.then(() => catchUp(id)), Promise.resolve()).then(() => {
+      if (app.generation === mine) before.clear()
+    })
     return app.recounting
   }
 
@@ -237,10 +242,34 @@ export function spend(app) {
     })
   }
 
+  /** [seq, tokens] of each call by session until a ledger has it, which is when its turn ends, up to 100 calls later (0173 p3). */
+  const uncounted = new Map()
+  /** Every token a task has used: its thread, the threads it was escalated from, and the subagents of them all (0173 row 18). */
+  function tokensOf(thread) {
+    const chain = app.chainOf(thread)
+    let tokens = chain.reduce((sum, t) => sum + Math.max(allTokens(t.usage), before.get(t) ?? 0), 0)
+    for (const [id, calls] of uncounted) {
+      const cursor = store.data.usageCursors[id]
+      if (chain.includes(store.data.threads[cursor?.root])) for (const [seq, n] of calls) if (seq > cursor.seq) tokens += n
+    }
+    return tokens
+  }
+
   function countCalls() {
     ctx.on('session/event', (session, event) => {
-      if (event.type !== 'turn/end' || cursorOf(session.id) === undefined) return
-      catchUp(session.id)
+      if (cursorOf(session.id) === undefined) return
+      const call = callOf(store.data.prices, event)
+      if (call !== undefined) {
+        const one = {}
+        foldUsage(one, call.model, call.period, call.usage)
+        uncounted.set(session.id, [...uncounted.get(session.id) ?? [], [event.seq, allTokens(one)]])
+      }
+      if (event.type !== 'turn/end') return
+      catchUp(session.id).then(() => {
+        const left = (uncounted.get(session.id) ?? []).filter(([seq]) => seq > (store.data.usageCursors[session.id]?.seq ?? Infinity))
+        if (left.length > 0) uncounted.set(session.id, left)
+        else uncounted.delete(session.id)
+      })
     })
     ctx.on('subagent/start', ({ id, parentSessionId }) => {
       const parent = cursorOf(parentSessionId)
@@ -351,7 +380,7 @@ export function spend(app) {
   }
 
   Object.assign(app, {
-    watchPrices, rootOwner, catching, catchUp, alertRunaway, recountUsage, lastDays, projectSpend, usd,
+    watchPrices, rootOwner, catching, catchUp, tokensOf, alertRunaway, recountUsage, lastDays, projectSpend, usd,
     checkBudgets, checkThreadCap, budgetWarning, countCalls, countEarlier,
   })
 }

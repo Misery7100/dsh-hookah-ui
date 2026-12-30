@@ -2,7 +2,7 @@
 import { fill, plural } from './words.js'
 
 // The Needs you states in their order, then In progress (0162 row 1, 0105 p3#2).
-export const NEEDS = ['asksYou', 'readyToMerge', 'ciFailed', 'mergeConflict', 'reviewNotSettled', 'prFailed', 'notCloned', 'checkFailed', 'reviewOwed', 'asks', 'blocked', 'ruleProposed', 'paused']
+export const NEEDS = ['asksYou', 'stopped', 'readyToMerge', 'ciFailed', 'mergeConflict', 'reviewNotSettled', 'prFailed', 'notCloned', 'checkFailed', 'reviewOwed', 'asks', 'blocked', 'ruleProposed', 'paused']
 
 // What a thread reports goes to its project's coordinator: these are the owner's only while there is none.
 const REPORTED = ['checkFailed', 'reviewOwed', 'asks', 'blocked']
@@ -37,6 +37,8 @@ export const pullShown = (thread, project) => thread.pr !== undefined && (thread
 /** A thread's state on the views: closed, working, or what it owes the owner, in Needs you order. */
 export const threadState = (thread, project) => (pullShown(thread, project) ? pullState(thread.pr, project?.pullRequests === true)
   : thread.state === 'archived' || thread.state === 'resolved' ? thread.state
+  // It has used its tokens, and only the owner lets it go on (0173 row 20).
+  : thread.stopped !== undefined ? 'stopped'
   // A round's turns are the pull request's, unless the thread asks or is blocked (0105 p3#2).
   : thread.pr?.round !== undefined && thread.lastStatus !== 'question' && thread.lastStatus !== 'blocked' ? 'fixing'
   : thread.state === 'working' ? 'working'
@@ -60,7 +62,8 @@ export const clock = (at) => { const d = new Date(at); return `${String(d.getHou
 export const money = (n) => (n > 0 && n < 0.01 ? '<$0.01' : `$${n.toFixed(2)}`)
 
 export const thousands = (n) => n < 1000 ? String(n) : `${(n / 1000).toFixed(1).replace('.0', '')}K`
-export const kilo = (n) => `${Math.round(n / 1000)}K`
+/** 150K, 5.6M or 157M. */
+export const kilo = (n) => n >= 1e6 ? `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0).replace('.0', '')}M` : `${Math.round(n / 1000)}K`
 
 export const rolloverLimit = (project) => project.rolloverTokens ?? 150000
 
@@ -186,6 +189,7 @@ export function signalOf(row, now, t) {
   if (state === 'notCloned') return row.clone.error
   if (state === 'queued') return waitOf(entry, t) ?? (entry.startsAt === undefined ? t('startsUnchecked') : fill(t('startsAt'), { time: clock(entry.startsAt), factor: entry.factor }))
   if (state === 'asksYou') return ''
+  if (state === 'stopped') return fill(t('usedTokens'), { tokens: kilo(thread.stopped) })
   if (state === 'ruleProposed') return row.proposal.at > 0 ? ago(row.proposal.at, now, t) : ''
   if (state === 'paused') return fill(t('since'), { time: clock(project.pausedAt) })
   const pr = thread?.pr

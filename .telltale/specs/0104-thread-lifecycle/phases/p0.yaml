@@ -717,3 +717,13 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
   action: decided
+- n: 85
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T13:10:05Z"
+  attempt: 1
+  claim: "Spec 0173: nothing added removes a worktree or a branch"
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; `git diff origin/main -- plugins/projects/host | grep -E "worktree remove|branch -[dD]|rmSync|unlink"` prints no added line
+  action: decided
