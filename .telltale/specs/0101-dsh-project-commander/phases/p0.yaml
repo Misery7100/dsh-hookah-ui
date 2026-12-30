@@ -2503,3 +2503,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
   action: decided
+- n: 258
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T05:09:48Z"
+  attempt: 1
+  claim: |-
+    Only the start screen's figures and the alignment of its rows changed; the row held
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
+  action: decided

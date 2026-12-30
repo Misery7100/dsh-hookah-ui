@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- On the start screen of Projects the small bars of the week stand beside Last 7 days, not beside Today.
+
+### Fixed
+
+- A row on the start screen of Projects has its icon, cost and button on one line again. Before, only the button stood at its middle.
+
 ## [0.9.0] - 2026-12-30
 
 ### Added

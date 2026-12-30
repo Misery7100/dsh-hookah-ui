@@ -217,7 +217,7 @@ decisions:
 - id: 14
   grade: ASSUMED
   text: |-
-    The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now, In review (what Hookah reviews, and threads with an open pull request, also one the coordinator had opened and follows, resolved threads too, until it merges or closes) and the figures of all projects. Needs you has a row for each rule a coordinator proposes, 'Rule proposed' and its project and age under the rule; Review or a click opens it to whom it is for, why and where it was seen, with Add to rules and Dismiss. The start screen of a project without a coordinator shows its proposed rules above its threads. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today with the week's bars, Last 7 days, Cache hit and First-try passes. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. When a coordinator cannot start, the reason stands in the field's place and the chooser stays.
+    The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now, In review (what Hookah reviews, and threads with an open pull request, also one the coordinator had opened and follows, resolved threads too, until it merges or closes) and the figures of all projects. Needs you has a row for each rule a coordinator proposes, 'Rule proposed' and its project and age under the rule; Review or a click opens it to whom it is for, why and where it was seen, with Add to rules and Dismiss. The start screen of a project without a coordinator shows its proposed rules above its threads. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today, Last 7 days with the week's bars, Cache hit and First-try passes. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. When a coordinator cannot start, the reason stands in the field's place and the chooser stays.
   paths:
   - "plugins/ui/client/**"
   - "plugins/projects/client/**"
@@ -241,6 +241,12 @@ decisions:
       The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now, In review (what Hookah reviews, and threads with an open pull request, also one the coordinator had opened and follows, resolved threads too, until it merges or closes) and the figures of all projects. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today with the week's bars, Last 7 days, Read from the cache, and Passed at the first try, as on the canvas. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. When a coordinator cannot start, the reason stands in the field's place and the chooser stays.
     why: The owner asked for it on 2026-12-30
     from: p0#36
+  - at: "2026-12-30T05:09:31Z"
+    field: text
+    was: |-
+      The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now, In review (what Hookah reviews, and threads with an open pull request, also one the coordinator had opened and follows, resolved threads too, until it merges or closes) and the figures of all projects. Needs you has a row for each rule a coordinator proposes, 'Rule proposed' and its project and age under the rule; Review or a click opens it to whom it is for, why and where it was seen, with Add to rules and Dismiss. The start screen of a project without a coordinator shows its proposed rules above its threads. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today with the week's bars, Last 7 days, Cache hit and First-try passes. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. When a coordinator cannot start, the reason stands in the field's place and the chooser stays.
+    why: "Owner, 2026-12-30: the small bars belong to Last 7 days"
+    from: p0#37
 - id: 15
   grade: ASSUMED
   text: |-
@@ -537,7 +543,7 @@ decisions:
 - id: 43
   grade: ASSUMED
   text: |-
-    The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are Cache hit and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14; no lines stand between the figures, and Today has half as much room again as the others there. Without anything to count these two show a grey dash; why is in its tooltip and for screen readers. The panel of the figures begins and ends with the field, at every width.
+    The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are Cache hit and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14; no lines stand between the figures, and Last 7 days, which has the bars, has half as much room again as the others there; a closed row of the lists above has its icon, cost and button at the middle of its two lines, an open one at its top. Without anything to count these two show a grey dash; why is in its tooltip and for screen readers. The panel of the figures begins and ends with the field, at every width.
   from: p0#13
   history:
   - at: "2026-12-29T01:51:47Z"
@@ -557,6 +563,12 @@ decisions:
       The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are Cache hit and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14; no lines stand between the figures, and Today has half as much room again as the others there. The panel of the figures begins and ends with the field, at every width.
     why: The owner asked for it on 2026-12-30
     from: p0#35
+  - at: "2026-12-30T05:09:31Z"
+    field: text
+    was: |-
+      The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are Cache hit and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14; no lines stand between the figures, and Today has half as much room again as the others there. Without anything to count these two show a grey dash; why is in its tooltip and for screen readers. The panel of the figures begins and ends with the field, at every width.
+    why: "Owner, 2026-12-30: the layout of a row is broken"
+    from: p0#38
 - id: 44
   grade: ASSUMED
   text: |-

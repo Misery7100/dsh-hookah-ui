@@ -457,3 +457,33 @@ entries:
   - |-
     One row a project, '2 rules proposed', that opens its view Project: shorter, but one more page before the answer
   lean: A row for each rule, answered in place
+- n: 37
+  decision: 14
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T05:09:31Z"
+  attempt: 1
+  claim: |-
+    The week's bars stand beside today's cost, though they show the seven days
+  evidence: plugins/projects/client/Overview.jsx:45-60
+  action: departed
+  proposal: |-
+    ASSUMED: The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now, In review (what Hookah reviews, and threads with an open pull request, also one the coordinator had opened and follows, resolved threads too, until it merges or closes) and the figures of all projects. Needs you has a row for each rule a coordinator proposes, 'Rule proposed' and its project and age under the rule; Review or a click opens it to whom it is for, why and where it was seen, with Add to rules and Dismiss. The start screen of a project without a coordinator shows its proposed rules above its threads. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today, Last 7 days with the week's bars, Cache hit and First-try passes. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. When a coordinator cannot start, the reason stands in the field's place and the chooser stays.
+  options:
+  - "leave the row as it is: the owner objected to it"
+  lean: change it as proposed
+- n: 38
+  decision: 43
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T05:09:31Z"
+  attempt: 1
+  claim: |-
+    The room for the bars goes with them, and a closed row had its button at its middle but icon and cost at its top
+  evidence: plugins/projects/client/page.css:48-54
+  action: departed
+  proposal: |-
+    ASSUMED: The input field of every start screen is 640px wide at most, that of Projects too, whose lists and figures go with it. The figures' labels are Cache hit and First-try passes everywhere in Projects, in place of the longer ones in 0162 and in row 14; no lines stand between the figures, and Last 7 days, which has the bars, has half as much room again as the others there; a closed row of the lists above has its icon, cost and button at the middle of its two lines, an open one at its top. Without anything to count these two show a grey dash; why is in its tooltip and for screen readers. The panel of the figures begins and ends with the field, at every width.
+  options:
+  - "leave the row as it is: the owner objected to it"
+  lean: change it as proposed

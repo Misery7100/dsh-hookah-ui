@@ -48,6 +48,8 @@ button.hui-pj-name:focus-visible, .hui-pj-back:focus-visible, .hui-pj-all > butt
 .hui-pj-table > .hui-pj-list { grid-template-columns: subgrid }
 .hui-pj-list > .hui-pj-row { grid-template-columns: subgrid }
 .hui-pj-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; align-items: start; margin: 0 -12px; padding: 9px 12px; border-radius: 10px }
+/* Closed, a row of two lines has its mark, cost and button at its middle; opened, they stay at its top. */
+.hui-pj-row:not([data-line], [data-open]) { align-items: center }
 .hui-pj-row[data-click] { cursor: pointer }
 .hui-pj-row[data-click]:hover { background: var(--dsw-alias-interactive-bg-hover) }
 .hui-pj-row[data-open], .hui-pj-row[data-open]:hover { background: var(--dsw-alias-interactive-bg-hover) }
@@ -384,7 +386,7 @@ button.hui-pj-name { cursor: pointer }
 /* As wide as the field: it reaches out as the rows do. */
 .hui-pj-under > .hui-pj-strip { margin: 32px -12px 0 }
 /* 640px for four: the week's bars need more than a number does. */
-@container hui-pj (width >= 900px) { .hui-pj-under > .hui-pj-strip { grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr)) } }
+@container hui-pj (width >= 900px) { .hui-pj-under > .hui-pj-strip { grid-template-columns: minmax(0, 1fr) 1.5fr repeat(2, minmax(0, 1fr)) } }
 .hui-pj-under > .hui-pj-sections { margin-top: 20px }
 .hui-pj-place { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary) }
 .hui-pj-place:not(.hui-kit) { padding-inline: 8px }
