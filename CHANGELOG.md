@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- A plugin's page has its text at the left and facts at the right: version, category, downloads, stars, where it is from. Below stand others of its category that you can add. Uninstall is in the menu of three dots.
+
+- A plugin of the catalog opens such a page too, with its versions and what dsh says about trust. A long text shows its beginning first.
+
 - The Plugins page lists plugins in two columns of plain rows, with Added by you and Part of dsh as headings. Check for updates and the catalog's sources are in the menu beside the title.
 
 - Discover lists the most downloaded plugins first. Its categories are in a filter menu with the number of plugins in each, and give each plugin its icon. A plugin that does not fit your dsh says which version it needs.

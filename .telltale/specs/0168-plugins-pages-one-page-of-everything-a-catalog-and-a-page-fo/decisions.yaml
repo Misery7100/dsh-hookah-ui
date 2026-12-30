@@ -58,7 +58,14 @@ decisions:
 - id: 9
   grade: ASSUMED
   text: |-
-    A plugin's page: a link back, a head of a 48px picture, the title, one line 'By <author> · <description>' and the actions at the end, then the text at the left and 304px of facts at the right; below 860px the facts come first, in a row. Uninstall is in the menu of three dots.
+    A plugin's page: a link back that names the list it leads to, a head of a 48px picture, the title, one line 'By <author> · <description>' ('Part of dsh' or 'Official connector' for dsh's own) and the actions at the end, then the text at the left and 304px of facts at the right; below 860px the facts come first, in a row. Check for updates and Uninstall are in the menu of three dots.
+  history:
+  - at: "2026-12-30T03:36:12Z"
+    field: text
+    was: |-
+      A plugin's page: a link back, a head of a 48px picture, the title, one line 'By <author> · <description>' and the actions at the end, then the text at the left and 304px of facts at the right; below 860px the facts come first, in a row. Uninstall is in the menu of three dots.
+    why: "built so; the check stands far down in Versions"
+    from: p2#6
 - id: 10
   grade: ASSUMED
   text: |-
@@ -66,7 +73,14 @@ decisions:
 - id: 11
   grade: ASSUMED
   text: |-
-    Under a plugin's page stand up to 4 others of its category, most downloaded first, that the running dsh can run and you do not have; under a connector's page 4 other connectors.
+    Under a plugin's page stand up to 4 others of its category, among its 30 most downloaded, that the running dsh can run and you do not have, under the heading Also in <category>; under a connector's page 4 other connectors with Show all. Back from any page leads to the list the first page was opened from, at the place where it was left.
+  history:
+  - at: "2026-12-30T03:36:12Z"
+    field: text
+    was: |-
+      Under a plugin's page stand up to 4 others of its category, most downloaded first, that the running dsh can run and you do not have; under a connector's page 4 other connectors.
+    why: one request per page
+    from: p2#5
 - id: 12
   grade: ASSUMED
   text: |-
@@ -101,3 +115,23 @@ decisions:
   text: |-
     Check for updates looks for new versions of your plugins, as dsh's Refresh does, and on All and Discover also reads the catalog again.
   from: p1#10
+- id: 19
+  grade: ASSUMED
+  text: |-
+    The pages of dsh's own tool settings and of a plugin's component have the head of a plugin's page; a component's facts are its id and its module, a tool's settings have none. The pages of an MCP server keep dsh's body under the same link back.
+  from: p2#2
+- id: 20
+  grade: ASSUMED
+  text: |-
+    A plugin's document taller than 460px shows its first 400px and a button Show all; a link in it that gets the focus opens it.
+  from: p2#3
+- id: 21
+  grade: ASSUMED
+  text: |-
+    Facts and related plugins of a plugin you have come from the index picked on Discover, by the exact package name.
+  from: p2#4
+- id: 22
+  grade: ASSUMED
+  text: |-
+    A connector's facts are its developer (DeepSeek, as part of dsh), version and package. A version that does not fit says Needs dsh X, with dsh's whole sentence as its hint. When the catalog cannot be read, a catalog plugin's page says so and offers Retry; the page of a plugin you have leaves the catalog's facts out.
+  from: p2#7

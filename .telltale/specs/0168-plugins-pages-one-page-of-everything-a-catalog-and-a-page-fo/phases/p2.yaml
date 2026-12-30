@@ -1,0 +1,103 @@
+# telltale: the log of phase 2 of spec 0168: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 168
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-30T03:23:30Z"
+  plan: |-
+    P2, the pages. Files, all in the copy: new hui-pages.tsx (the page's frame, facts, related plugins, the catalog plugin's page, the connector's page; rows 9-12), hui-pages.module.css, hui-sources.ts (one catalog entry by package name; row 10), PluginManagerPage.tsx (PackageDetail, ItemDetail and RowDetail in the same frame, catalog names open their page; rows 9, 10), hui-facts.ts if a fact needs computing; CHANGELOG. Not settled by the spec: which catalog a plugin you have is looked up in (the one picked on Discover), and whether the pages of dsh's own tool settings and of components share the head (yes, without facts of a catalog).
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-30T03:27:59Z"
+  attempt: 1
+  claim: |-
+    the pages of dsh's own tool settings and of a plugin's component share the old head with a plugin's page; left as they were, three heads would differ
+  evidence: plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+  action: decided
+  proposal: |-
+    ASSUMED: The pages of dsh's own tool settings and of a plugin's component have the head of a plugin's page; a component's facts are its id and its module, a tool's settings have none. The pages of an MCP server keep dsh's body under the same link back.
+  options:
+  - "leave them in dsh's look: another head one click away"
+  lean: one head
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-30T03:27:59Z"
+  attempt: 1
+  claim: |-
+    a README can be many screens long, and components, settings and versions stand below it
+  evidence: plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+  action: decided
+  proposal: |-
+    ASSUMED: A plugin's document taller than 460px shows its first 400px and a button Show all; a link in it that gets the focus opens it.
+  options:
+  - "dsh's box that scrolls inside the page: two scrollbars"
+  - "the whole text: settings are far down"
+  lean: fold it
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-30T03:27:59Z"
+  attempt: 1
+  claim: with several indexes a plugin you have can be in more than one
+  evidence: plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+  action: decided
+  proposal: |-
+    ASSUMED: Facts and related plugins of a plugin you have come from the index picked on Discover, by the exact package name.
+  options:
+  - "ask every index: a request each, and two answers to choose between"
+  lean: the picked one
+- n: 5
+  decision: 11
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T03:27:59Z"
+  attempt: 1
+  claim: the others of a category are asked for once per page, thirty at a time
+  evidence: plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+  action: departed
+  proposal: |-
+    ASSUMED: Under a plugin's page stand up to 4 others of its category, among its 30 most downloaded, that the running dsh can run and you do not have, under the heading Also in <category>; under a connector's page 4 other connectors with Show all. Back from any page leads to the list the first page was opened from, at the place where it was left.
+  options:
+  - "ask on until four are found: more requests for a list nobody asked for"
+  lean: one request
+- n: 6
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T03:35:38Z"
+  attempt: 1
+  claim: |-
+    the menu of three dots also holds Check for updates, since the button for it stands far down in Versions
+  evidence: plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+  action: departed
+  proposal: |-
+    ASSUMED: A plugin's page: a link back that names the list it leads to, a head of a 48px picture, the title, one line 'By <author> · <description>' ('Part of dsh' or 'Official connector' for dsh's own) and the actions at the end, then the text at the left and 304px of facts at the right; below 860px the facts come first, in a row. Check for updates and Uninstall are in the menu of three dots.
+  options:
+  - "Uninstall alone: the check only in Versions, under a long text"
+  lean: both
+- n: 7
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-30T03:35:38Z"
+  attempt: 1
+  claim: |-
+    a connector has no catalog entry, and dsh's package scope is what says who made it; a version that does not fit shows the short reason
+  evidence: plugins/ui/patches/dsh-client-ui-plugin-manager.patch
+  action: departed
+  proposal: |-
+    ASSUMED: A connector's facts are its developer (DeepSeek, as part of dsh), version and package. A version that does not fit says Needs dsh X, with dsh's whole sentence as its hint. When the catalog cannot be read, a catalog plugin's page says so and offers Retry; the page of a plugin you have leaves the catalog's facts out.
+  options:
+  - |-
+    no developer for a connector: the line under the title says it is official
+  lean: name it
+- n: 8
+  at: "2026-12-30T03:35:59Z"
+  review: "16 findings: 11 fixed, 1 logged now (p2#6), 4 already logged (p2#2-5)"
