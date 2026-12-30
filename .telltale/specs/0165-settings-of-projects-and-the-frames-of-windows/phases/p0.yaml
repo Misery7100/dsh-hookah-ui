@@ -47,3 +47,17 @@ entries:
   action: decided
   proposal: |-
     ASSUMED: In our dialogs a text field takes the dialog's width, unless it stands at the end of a row, and a hint under a field keeps 8px off it. The name in New project stands above its field. Radio buttons are the look's blue (#2a7bdc).
+- n: 4
+  decision: 12
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T04:04:09Z"
+  attempt: 1
+  claim: The page counted what is off and gave no idea of what a tool costs
+  evidence: plugins/projects/host/agents.js:238-258
+  action: departed
+  proposal: |-
+    ASSUMED: The coordinator's tools are groups with a switch each: Read GitHub, Change GitHub, artifacts, dsh itself, worktrees, agents, goals and to-dos, pictures, MCP resources, then one for each other MCP server, and Others for hidden names in no group. A group opens to its tools; the names stored stay those of coordinatorHiddenTools. The page and its row say how many are on ('21 of 76 are on') and what those add to each request, a group the same for itself; the size is dsh's own measure, the characters of name, description and parameters by four, read from dsh and its running sessions, and it says 'at least' where the size of one that is on is not known. A tool dsh has that fits no group and is not hidden is not listed, as it is one a coordinator works with.
+  options:
+  - "leave the row as it is: the owner objected to it"
+  lean: change it as proposed

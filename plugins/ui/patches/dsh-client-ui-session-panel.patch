@@ -1467,10 +1467,10 @@ index 0000000..e6fbcc6
 +  )
 +}
 diff --git a/src/client/PanelDetails.module.css b/src/client/PanelDetails.module.css
-index 406e7a2..f59ac47 100644
+index 406e7a2..2f46859 100644
 --- a/src/client/PanelDetails.module.css
 +++ b/src/client/PanelDetails.module.css
-@@ -1,94 +1,123 @@
+@@ -1,94 +1,126 @@
  /* The details of a panel row in its HoverCard, following the app light/dark
 -   surface: title in primary ink, state row (icon + label + time),
 -   description lines in secondary ink, and optional usage measures in tertiary
@@ -1592,7 +1592,10 @@ index 406e7a2..f59ac47 100644
 +.request[data-icon='approved']:empty { mask-image: var(--hui-pr-approved); }
 +.request[data-icon='failed']:empty { mask-image: var(--hui-pr-failed); }
 +.request[data-icon='draft']:empty { mask-image: var(--hui-pr-draft); }
-+.request[data-icon='closed']:empty { mask-image: var(--hui-pr-closed); }
++.request[data-icon='closed']:empty {
++  color: var(--hui-red, var(--dsw-alias-state-error-primary));
++  mask-image: var(--hui-pr-closed);
++}
 +.request[data-icon='merged']:empty {
 +  color: var(--dsw-alias-state-done-primary);
 +  mask-image: var(--hui-pr-merged);
@@ -2503,7 +2506,7 @@ index 530f999..c9800a8 100644
    )
  }
 diff --git a/src/client/SessionPanelToggle.module.css b/src/client/SessionPanelToggle.module.css
-index c4b6f32..9faee6c 100644
+index c4b6f32..8c2f451 100644
 --- a/src/client/SessionPanelToggle.module.css
 +++ b/src/client/SessionPanelToggle.module.css
 @@ -1,12 +1,8 @@
@@ -2520,7 +2523,7 @@ index c4b6f32..9faee6c 100644
    gap: 0;
    padding: 0;
    color: var(--dsw-alias-label-secondary);
-@@ -47,226 +43,45 @@
+@@ -47,226 +43,46 @@
    white-space: nowrap;
  }
  
@@ -2735,7 +2738,8 @@ index c4b6f32..9faee6c 100644
 +  height: 6px;
    border-radius: 50%;
    corner-shape: round;
-+  background: var(--dsw-alias-brand-primary);
++  /* Grey, as every dot of something that works. */
++  background: var(--dsw-alias-label-secondary);
 +  animation: hui-work-dot 1s ease-in-out infinite alternate;
  }
  

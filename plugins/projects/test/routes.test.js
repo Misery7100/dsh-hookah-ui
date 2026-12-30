@@ -131,10 +131,14 @@ test('settings routes: catalog and presets for the dropdowns; an owner-only JSON
     { provider: 'p', model: 'flash', name: 'Flash', efforts: ['high'], effortNames: { high: 'High' }, defaultEffort: 'high' },
   ]], 'each model with its name and efforts, and which is dsh\'s default (0120 row 5, 0165 row 13)')
   // What a coordinator can do without: the list Hookah starts with, and what dsh has beside it (0165 row 12).
-  services.tools = { getAll: () => [{ name: 'mcp__shop__orders' }, { name: 'projects_threads' }] }
+  services.agents.list = () => [coordinator]
+  services.tools = { getAll: (agent) => [{ name: 'mcp__shop__orders', description: 'x'.repeat(400), parameters: {}, execute() {} }, { name: 'projects_threads' }, ...agent === coordinator ? [{ name: 'todo_write', description: '', parameters: {} }] : []] }
   const tools = (await read('/hookah/projects/tools'))[1]
   delete services.tools
-  assert.deepEqual([tools.includes('Artifact'), tools.includes('mcp__shop__orders'), tools.some((name) => name.startsWith('projects_'))], [true, true, false])
+  delete services.agents.list
+  const tool = (name) => tools.find((one) => one.name === name)
+  assert.ok(tool('todo_write').tokens > 0, 'one only a running session has')
+  assert.deepEqual([tool('Artifact'), tool('mcp__shop__orders'), tools.some(({ name }) => name.startsWith('projects_'))], [{ name: 'Artifact' }, { name: 'mcp__shop__orders', tokens: 116 }, false], 'each with what it adds to a request')
   // Memory: the file every session starts with, then its topics; never the rules (0165 row 13).
   const home = join(root, 'projects', 'dot')
   mkdirSync(home, { recursive: true })

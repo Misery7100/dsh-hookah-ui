@@ -3131,3 +3131,14 @@ entries:
     updates.js still asks for dsh's own Refresh and presses its button on dsh's own page
   evidence: "`node --test plugins/ui/test/updates.test.mjs` 0 failed"
   action: decided
+- n: 301
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T04:04:09Z"
+  attempt: 1
+  claim: |-
+    Icons, spacing, a dot, hover facts and Mr. Coal's height changed inside the look; the row held
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/` 433 tests, 0 failed
+  action: decided

@@ -34,6 +34,7 @@ html[data-hookah-ui~="requests"] :is([data-forge-row-change="draft"], [data-forg
 }
 html[data-hookah-ui~="requests"] :is([data-forge-row-change="closed"], [data-forge-session-hover-change="closed"]) {
   --hui-request: var(--hui-pr-closed);
+  --hui-request-ink: var(--hui-red);
 }
 html[data-hookah-ui~="requests"] :is([data-forge-row-change="merged"], [data-forge-session-hover-change="merged"]) {
   --hui-request: var(--hui-pr-merged);

@@ -2470,3 +2470,36 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
   action: decided
+- n: 255
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T04:04:09Z"
+  attempt: 1
+  claim: |-
+    The list of a coordinator's tools has a size each and its page counts what is on; nothing else of Projects changed
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
+  action: decided
+- n: 256
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T04:04:09Z"
+  attempt: 1
+  claim: |-
+    The list of a coordinator's tools has a size each and its page counts what is on; nothing else of Projects changed
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
+  action: decided
+- n: 257
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T04:04:09Z"
+  attempt: 1
+  claim: |-
+    The list of a coordinator's tools has a size each and its page counts what is on; nothing else of Projects changed
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
+  action: decided

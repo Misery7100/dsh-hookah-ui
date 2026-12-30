@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    The session panel's button in the header is always the list icon, in one width (owner 1A, 2026-12-25). While background work runs and the panel is not open it has a 6px dot at the icon's top right corner, in the accent and pulsing as the sidebar's running dot does, or still and amber when an item needs the reader ('Action required' in the tooltip then). dsh's own subagents and jobs never do (p1#4); another plugin's activity may. What runs stands in the tooltip under 'Show session panel' and in the button's name, in the words of the line at the end of the chat (spec 0020). No border, no moving light, no icons per kind of work.
+    The session panel's button in the header is always the list icon, in one width (owner 1A, 2026-12-25). While background work runs and the panel is not open it has a 6px dot at the icon's top right corner, grey (label-secondary) and pulsing as the sidebar's running dot is, or still and amber when an item needs the reader ('Action required' in the tooltip then). dsh's own subagents and jobs never do (p1#4); another plugin's activity may. What runs stands in the tooltip under 'Show session panel' and in the button's name, in the words of the line at the end of the chat (spec 0020). No border, no moving light, no icons per kind of work.
   paths:
   - |-
     plugins/ui/.forks/dsh-client-ui-session-panel/src/client/SessionPanelToggle.tsx
@@ -17,6 +17,12 @@ decisions:
     was: |-
       The session panel's button in the header is always the list icon, in one width (owner 1A, 2026-12-25). While background work runs and the panel is not open it has a 6px dot at the icon's top right corner, in the accent and pulsing as the sidebar's running dot does, or still and amber when an item needs the reader. What runs stands in the tooltip under 'Show session panel' and in the button's name, in the words of the line at the end of the chat (spec 0020). No border, no moving light, no icons per kind of work.
     why: Review of P1 (p1#4)
+  - at: "2026-12-30T04:03:53Z"
+    field: text
+    was: |-
+      The session panel's button in the header is always the list icon, in one width (owner 1A, 2026-12-25). While background work runs and the panel is not open it has a 6px dot at the icon's top right corner, in the accent and pulsing as the sidebar's running dot does, or still and amber when an item needs the reader ('Action required' in the tooltip then). dsh's own subagents and jobs never do (p1#4); another plugin's activity may. What runs stands in the tooltip under 'Show session panel' and in the button's name, in the words of the line at the end of the chat (spec 0020). No border, no moving light, no icons per kind of work.
+    why: "Owner, 2026-12-30: grey like all dots of something that works"
+    from: p0#1
 - id: 2
   grade: ASSUMED
   text: |-

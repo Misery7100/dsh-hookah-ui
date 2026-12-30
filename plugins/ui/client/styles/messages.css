@@ -302,18 +302,17 @@ html[data-hookah-ui] [data-chat-flow-key][data-hui-line-state="notice"] + [data-
 }
 
 /* Row 10: an answered question card reads as part of the agent's turn: no
-   time, no copy button, 16px from the text around it, like a paragraph (a
-   group after it keeps spec 0017 row 4's 24px). */
+   time, no copy button, and 24px on either side, as around a group (spec 0017 row 4). */
 html[data-hookah-ui] [data-question-reply] > [class*="_actions"] {
   display: none;
 }
 html[data-hookah-ui] [data-chat-flow-kind="question-reply"],
 html[data-hookah-ui] [data-chat-flow-kind="question-reply"] + [data-chat-flow-key]:not([hidden], [data-step-process]),
 html[data-hookah-ui] [data-chat-flow-kind="question-reply"] + [hidden] + [data-chat-flow-key]:not([hidden], [data-step-process]) {
-  margin-top: 16px !important;
+  margin-top: 24px !important;
 }
 /* Spec 0047 row 1: a message the agent takes in while it works stays where it waited, 52px (ChatView.module.css) under a
-   trace line or an answered question, not at their 24px and 16px. */
+   trace line or an answered question, not at their 24px. */
 html[data-hookah-ui] [data-chat-flow-key]:is([data-step-process], [data-chat-flow-kind="question-reply"], [data-chat-flow-kind="command"], [data-chat-flow-kind="compaction"], [data-chat-flow-kind="manual-compaction"], [data-chat-flow-kind="model-retry"], [data-chat-flow-kind="turn-error"], [data-chat-flow-kind="turn-max-tokens"], [data-hui-line-state="receipt"]):not([hidden]) + [data-chat-flow-key][data-chat-flow-kind="steering"]:not([hidden], [data-hui-new]) {
   margin-top: calc(52px + var(--dsh-content-font-delta, 0px)) !important;
 }

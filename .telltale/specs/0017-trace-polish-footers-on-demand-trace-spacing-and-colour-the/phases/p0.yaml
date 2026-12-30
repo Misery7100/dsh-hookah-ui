@@ -195,3 +195,18 @@ entries:
   - |-
     Hide the card while the line is open and show the answer inside the Question step: the answer is one press further away
   lean: The card under the work
+- n: 16
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T04:03:53Z"
+  attempt: 1
+  claim: |-
+    The room around an answered question card is 24px on one side and 16px on the other, which reads as uneven
+  evidence: plugins/ui/client/styles/messages.css:300-320
+  action: departed
+  proposal: |-
+    ASSUMED: Room around trace lines (owner 2A, values reset by the owner 2026-12-21): every trace line ('Completed in', a notice line, a top-level group header, the Edited line) is a 24px box with line-height 24px and no padding, and sits 24px from the seat before and after it, also through folded seats and next to an answered question card; what an opened 'Completed in' or notice line shows starts 8px under it, like a group's card under its header, and the rail starts there; text keeps dsh's 16px between paragraphs, also between two replies; an answered question card has 24px on either side, as a trace line; a group header keeps 8px to its own card; the owner's messages keep 24px around them.
+  options:
+  - "leave the row as it is: the owner objected to it"
+  lean: change it as proposed

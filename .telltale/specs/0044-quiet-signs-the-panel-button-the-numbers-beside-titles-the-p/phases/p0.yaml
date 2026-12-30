@@ -1,0 +1,21 @@
+# telltale: the log of spec 0044 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 44
+phase: 0
+entries:
+- n: 1
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T04:03:53Z"
+  attempt: 1
+  claim: The dot on the button is the only dot of running work in the accent
+  evidence: plugins/ui/patches/dsh-client-ui-session-panel.patch
+  action: departed
+  proposal: |-
+    ASSUMED: The session panel's button in the header is always the list icon, in one width (owner 1A, 2026-12-25). While background work runs and the panel is not open it has a 6px dot at the icon's top right corner, grey (label-secondary) and pulsing as the sidebar's running dot is, or still and amber when an item needs the reader ('Action required' in the tooltip then). dsh's own subagents and jobs never do (p1#4); another plugin's activity may. What runs stands in the tooltip under 'Show session panel' and in the button's name, in the words of the line at the end of the chat (spec 0020). No border, no moving light, no icons per kind of work.
+  options:
+  - "leave the row as it is: the owner objected to it"
+  lean: change it as proposed

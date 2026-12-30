@@ -15,6 +15,12 @@ export function requestSection(slots, sessionId) {
   } catch { return NOTHING }
 }
 
+/** Checks passed of all that ran, as '27/35'. Skipped and neutral ones say nothing, as on GitHub; of a list that is cut off, neither number is right. */
+function checksPassed({ checks, checksTruncated }) {
+  const ran = checks.filter(({ state }) => state !== 'skipped' && state !== 'neutral')
+  return ran.length > 0 && !checksTruncated ? `${ran.filter(({ state }) => state === 'success').length}/${ran.length}` : undefined
+}
+
 /**
  * What stands at the end of the line: the one thing that matters most.
  * @param {object | null | undefined} snapshot - the request's status as dsh reads it from the code host.
@@ -23,11 +29,7 @@ export function requestSection(slots, sessionId) {
  */
 export function verdict(snapshot) {
   if (snapshot?.state !== 'open') return undefined
-  // Skipped and neutral ones say nothing, as on GitHub.
-  const ran = snapshot.checks.filter(({ state }) => state !== 'skipped' && state !== 'neutral')
-  const passed = ran.filter(({ state }) => state === 'success').length
-  // Of a list that is cut off, neither number is right.
-  const count = ran.length > 0 && !snapshot.checksTruncated ? `${passed}/${ran.length}` : undefined
+  const count = checksPassed(snapshot)
   if (snapshot.checksRollup === 'failure') return { tone: 'bad', count }
   if (snapshot.mergeability === 'conflicting') return { tone: 'warn', flag: 'conflicting' }
   if (snapshot.reviewDecision === 'changes-requested') return { tone: 'warn', flag: 'changesRequested' }
@@ -69,7 +71,8 @@ export function choices({ ref, snapshot }) {
 /**
  * What the card over a request says, one line for each (spec 0045 row 3): `key` ends the name of dsh's word for it.
  * A review is waited for only where the code host's rules ask for one, which GitHub says as 'review-required'.
- * @returns {{ icon: string, tone: 'bad' | 'warn' | 'good' | 'quiet', key: string, values?: object }[] | undefined}
+ * While checks run, `count` is how many have passed: the row's own end may say something more urgent.
+ * @returns {{ icon: string, tone: 'bad' | 'warn' | 'good' | 'quiet', key: string, values?: object, count?: string }[] | undefined}
  *   undefined for a request that is not open: dsh's own word has the time it ended.
  */
 export function cardFacts(snapshot) {
@@ -82,7 +85,7 @@ export function cardFacts(snapshot) {
   if (review === 'review-required' && !draft) all.push({ icon: 'review', tone: 'quiet', key: 'review.required' })
   // dsh's words have no singular: '1 checks failed'.
   if (checks === 'failure') all.push({ icon: 'failed', tone: 'bad', ...key === 'ci.failed' && values.count === 1 ? { key: 'ci.failedUnlisted' } : { key, values } })
-  if (checks === 'pending') all.push({ icon: 'running', tone: 'quiet', key })
+  if (checks === 'pending') all.push({ icon: 'running', tone: 'quiet', key, count: checksPassed(snapshot) })
   if (checks === 'success') all.push({ icon: 'passed', tone: 'good', key })
   return all.length > 0 ? all : [{ icon: 'open', tone: 'quiet', key: 'state.open' }]
 }
@@ -108,7 +111,7 @@ export function cardOf(requests, title, line) {
 export const requestOf = (ctx, sessionId, dressed) => (title, line) => {
   if (!dressed()?.split(' ').includes('requests')) return undefined
   const card = cardOf(requestSection(ctx.slots, sessionId).hooks.panel.getSnapshot().state?.changeRequests, title, line), say = ctx.locale.bind('forgePanel')
-  return card && { ...card, facts: card.facts?.map(({ icon, tone, key, values }) => ({ icon, tone, text: say(`change.${key}`, values) })) }
+  return card && { ...card, facts: card.facts?.map(({ icon, tone, key, values, count }) => ({ icon, tone, text: [say(`change.${key}`, values), count].filter(Boolean).join(' · ') })) }
 }
 
 const WAITS = { none: 'ci.none', pending: 'ci.running', success: 'ci.passed' }

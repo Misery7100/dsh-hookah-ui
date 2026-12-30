@@ -1584,7 +1584,7 @@ index 0000000..a5ae52c
 +  )
 +}
 diff --git a/src/client/chat/MessageIconActions.module.css b/src/client/chat/MessageIconActions.module.css
-index de70efe..7a4b008 100644
+index de70efe..b74ddcc 100644
 --- a/src/client/chat/MessageIconActions.module.css
 +++ b/src/client/chat/MessageIconActions.module.css
 @@ -36,26 +36,22 @@
@@ -1594,8 +1594,8 @@ index de70efe..7a4b008 100644
 -/* Earlier user-authored flow rows and opted-in turn tails reveal the complete
 -   actions row on hover or focus-within. Opacity keeps layout stable, and
 -   devices without hover keep every row visible. */
-+/* hookah-harness (spec 0018 row 2): every user-authored flow row and turn tail,
-+   the last ones included, reveals its actions row while the message is hovered
++/* hookah-harness (spec 0018 row 2): every user-authored flow row, also one
++   that waits to be taken in, and turn tail, the last ones included, reveals its actions row while the message is hovered
 +   (a tail: while the pointer is on any Turn of its exchange, footer-reveal.ts),
 +   a button in it has keyboard focus, or its menu or panel is open. Opacity keeps
 +   layout stable. Without hover a tap on the message shows its row (spec 0029
@@ -1606,7 +1606,7 @@ index de70efe..7a4b008 100644
 -  :is([data-chat-flow-kind='user'], [data-chat-flow-kind='steering']):has(
 -    ~ :is([data-chat-flow-kind='user'], [data-chat-flow-kind='steering'])
 -  ) .actions {
-+  :is([data-actions-reveal='hover'], [data-chat-flow-kind='user'], [data-chat-flow-kind='steering']) .actions {
++  :is([data-actions-reveal='hover'], [data-chat-flow-kind='user'], [data-chat-flow-kind='steering'], [data-pending-steering], [data-submission-echo]) .actions {
      opacity: 0;
 -    transition: opacity 80ms ease;
 +    transition: opacity 80ms ease 100ms;
@@ -1620,9 +1620,9 @@ index de70efe..7a4b008 100644
 -  :is([data-chat-flow-kind='user'], [data-chat-flow-kind='steering']):has(
 -    ~ :is([data-chat-flow-kind='user'], [data-chat-flow-kind='steering'])
 -  ):focus-within .actions {
-+  :is([data-actions-reveal='hover'], [data-chat-flow-kind='user'], [data-chat-flow-kind='steering']):hover .actions,
++  :is([data-actions-reveal='hover'], [data-chat-flow-kind='user'], [data-chat-flow-kind='steering'], [data-pending-steering], [data-submission-echo]):hover .actions,
 +  [data-hui-reveal] .actions,
-+  :is([data-actions-reveal='hover'], [data-chat-flow-kind='user'], [data-chat-flow-kind='steering']) .actions:has(:focus-visible, [aria-expanded='true']) {
++  :is([data-actions-reveal='hover'], [data-chat-flow-kind='user'], [data-chat-flow-kind='steering'], [data-pending-steering], [data-submission-echo]) .actions:has(:focus-visible, [aria-expanded='true']) {
      opacity: 1;
    }
  
@@ -1631,7 +1631,7 @@ index de70efe..7a4b008 100644
  }
  
 +@media (hover: none) {
-+  :is([data-actions-reveal='hover'], [data-chat-flow-kind='user'], [data-chat-flow-kind='steering'])
++  :is([data-actions-reveal='hover'], [data-chat-flow-kind='user'], [data-chat-flow-kind='steering'], [data-pending-steering], [data-submission-echo])
 +    .actions:not([data-hui-reveal] *, :has(:focus-visible, [aria-expanded='true'], [data-action-ongoing])) {
 +    opacity: 0;
 +    pointer-events: none;

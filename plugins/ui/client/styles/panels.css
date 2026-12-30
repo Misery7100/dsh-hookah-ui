@@ -311,7 +311,7 @@ html[data-hookah-ui~="requests"] [data-forge-change] [data-row-part="icon"] > [d
 }
 html[data-hookah-ui~="requests"] [data-forge-change] [data-row-part="icon"] > [data-forge-glyph="closed"] {
   --hui-request: var(--hui-pr-closed);
-  --hui-request-ink: var(--dsw-alias-label-tertiary);
+  --hui-request-ink: var(--hui-red);
 }
 html[data-hookah-ui~="requests"] [data-forge-change] [data-row-part="icon"] > [data-forge-glyph="merged"] {
   --hui-request: var(--hui-pr-merged);

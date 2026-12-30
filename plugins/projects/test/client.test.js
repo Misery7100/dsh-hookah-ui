@@ -679,13 +679,14 @@ test('rules: a line each, added, changed and removed in place; stored as one tex
 
 test('the coordinator\'s tools: groups with a switch each, opening to their tools; names stored under no group stay (0165 row 12)', async () => {
   const defaults = { coordinatorHiddenTools: ['Artifact', 'ArtifactData', 'mcp__github__merge_pull_request', 'my_tool'] }
-  const tools = ['Artifact', 'ArtifactData', 'bash', 'mcp__github__actions_list', 'mcp__github__get_me', 'mcp__github__issue_read', 'mcp__github__merge_pull_request', 'mcp__shop__orders']
+  const tools = ['Artifact', 'ArtifactData', 'bash', 'mcp__github__actions_list', 'mcp__github__get_me', 'mcp__github__issue_read', 'mcp__github__merge_pull_request', 'mcp__shop__orders'].map((name) => ({ name, tokens: name === 'mcp__shop__orders' ? 1200 : 100 }))
   await over({ defaults, tools, projects: [projectOf('dot', 'Dot')] }, {}, async (page) => {
     const { go, start, sent, back } = settingsOf(page), on = () => nodes(page.dialog()).filter((n) => n.props.role === 'switch').map((n) => [n.props['aria-label'], n.props['aria-checked']])
     await start()
     await go('coordinator')
     await page.click('changeTools')
     await page.refresh()
+    assert.match(flat(page.dialog()), /toolsSome[^·]* · 1\.2K tokens/, 'what the group adds to each request')
     assert.deepEqual(on(), [['toolGroup_readGithub', true], ['toolGroup_changeGithub', false], ['toolGroup_artifacts', false], ['shop', true], ['toolGroup_others', false]], 'what every coordinator needs is not listed')
     await page.press(page.switched('toolGroup_artifacts'))
     assert.deepEqual(sent(), [{ coordinatorHiddenTools: ['mcp__github__merge_pull_request', 'my_tool'] }])

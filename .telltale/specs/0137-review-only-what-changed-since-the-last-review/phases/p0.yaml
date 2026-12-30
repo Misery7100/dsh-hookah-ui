@@ -581,3 +581,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
   action: decided
+- n: 60
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T04:04:09Z"
+  attempt: 1
+  claim: |-
+    Reviews were not touched; only the settings page of the coordinator's tools changed
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
+  action: decided

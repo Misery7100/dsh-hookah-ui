@@ -69,3 +69,18 @@ entries:
     B of the canvas: one state line that names the most urgent fact, less to read but hides the rest
   - "A: one line for each fact"
   lean: "A: one line for each fact"
+- n: 5
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T04:03:54Z"
+  attempt: 1
+  claim: |-
+    While checks run the row may show changes requested in place of the count, and the card said only that checks run
+  evidence: plugins/ui/client/requests.js:1-60
+  action: departed
+  proposal: |-
+    ASSUMED: The hover card over a row of the session panel has the form of the session card (owner 1A, 2026-12-25): 272px wide, 12px 14px inside, 12px corners; the title, then one line per fact, a 14px icon and its text at one left edge, 13px over 18px, 6px apart. In this order: the state with its duration and age ('Done after 4m 58s · now', 'Running · 2m 34s'), the tokens ('3M tokens'; other languages keep dsh's 'tok'), of a subagent with what its own calls cost while Providers runs and has the price of each model ('1.4M tokens · $0.04', each call at today's price in the hours of its time), a duration only where the state does not say it, then what is particular: where a subagent comes from, a job's exit code ('Exit code 3') and its reason. A subagent's name ('reviewer-2') and mode ('continuable') are left out, and how a job was stopped ('Signal SIGTERM', 'Killed before exit') where a reason stands. A line another plugin gives stands at the same edge without an icon; one that ends in 'head → base' has the branch icon. The card over a change request (owner A, 2026-12-29) has after its title a line for each fact, with dsh's words: 'Draft', 'Conflicts' (amber), the review ('Approved' green, 'Changes requested' amber, 'Review required' grey with an eye), the checks ('Checks running · 27/35' with passed of all that count, without the number where the list is cut off, 'Checks passed' green, '2 checks failed' red, 'Checks failed' for one); 'Open' where there is none of these. 'Review required' stands only where the code host says its rules ask for a review of this request and it is no draft; a reviewer who was merely asked gives no line. A merged or closed one, and one whose last read failed, keeps dsh's one state line. Last the branches on one line without the number, a long head cut by an ellipsis. With change requests left as dsh has them in Settings, Look, the card has dsh's lines.
+  options:
+  - "leave the row as it is: the owner objected to it"
+  lean: change it as proposed

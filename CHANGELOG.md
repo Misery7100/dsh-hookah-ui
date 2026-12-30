@@ -51,9 +51,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - On the dark theme the input field and the cards in its place have a brighter outline.
 
+- The tools of a coordinator are counted by what is on, as "21 of 76 are on", with an estimate of the tokens they add to each request, in all and for each group.
+
+- The hover card of a change request says how many checks have passed while they run, also when the row shows something else. The icon of a request that was closed without a merge is red.
+
+- The dot on the session panel's button is grey, like every dot of running work. An answered question has the same space above and below.
+
 - Providers lists plans first, then balances, on its page and in the card at the ring.
 
 ### Fixed
+
+- A message you send while the agent works shows its time and copy button only under the pointer, also while it waits to be taken in. Before, they stayed until then.
+
+- Mr. Coal no longer stands over the buttons of a waiting message.
 
 - A rule that a coordinator proposes stands under "Needs you" on the start screen of Projects, where you can read why and add or dismiss it. Before, only the sidebar counted it.
 

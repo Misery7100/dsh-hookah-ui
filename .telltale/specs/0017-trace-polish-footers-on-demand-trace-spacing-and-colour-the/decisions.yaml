@@ -52,7 +52,7 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    Room around trace lines (owner 2A, values reset by the owner 2026-12-21): every trace line ('Completed in', a notice line, a top-level group header, the Edited line) is a 24px box with line-height 24px and no padding, and sits 24px from the seat before and after it, also through folded seats and next to an answered question card; what an opened 'Completed in' or notice line shows starts 8px under it, like a group's card under its header, and the rail starts there; text keeps dsh's 16px between paragraphs, also between two replies and around an answered question card; a group header keeps 8px to its own card; the owner's messages keep 24px around them.
+    Room around trace lines (owner 2A, values reset by the owner 2026-12-21): every trace line ('Completed in', a notice line, a top-level group header, the Edited line) is a 24px box with line-height 24px and no padding, and sits 24px from the seat before and after it, also through folded seats and next to an answered question card; what an opened 'Completed in' or notice line shows starts 8px under it, like a group's card under its header, and the rail starts there; text keeps dsh's 16px between paragraphs, also between two replies; an answered question card has 24px on either side, as a trace line; a group header keeps 8px to its own card; the owner's messages keep 24px around them.
   paths:
   - "plugins/ui/client/styles/**"
   history:
@@ -82,6 +82,12 @@ decisions:
     - plugins/ui/client/styles.css
     why: |-
       0051 P6 cut client/styles.css into files; the row now names their folder.
+  - at: "2026-12-30T04:03:53Z"
+    field: text
+    was: |-
+      Room around trace lines (owner 2A, values reset by the owner 2026-12-21): every trace line ('Completed in', a notice line, a top-level group header, the Edited line) is a 24px box with line-height 24px and no padding, and sits 24px from the seat before and after it, also through folded seats and next to an answered question card; what an opened 'Completed in' or notice line shows starts 8px under it, like a group's card under its header, and the rail starts there; text keeps dsh's 16px between paragraphs, also between two replies and around an answered question card; a group header keeps 8px to its own card; the owner's messages keep 24px around them.
+    why: "Owner, 2026-12-30: the spacing should be symmetrical, as at the top"
+    from: p0#16
 - id: 5
   grade: ASSUMED
   text: |-

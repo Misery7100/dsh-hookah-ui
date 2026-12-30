@@ -59,6 +59,7 @@ export const clock = (at) => { const d = new Date(at); return `${String(d.getHou
 
 export const money = (n) => (n > 0 && n < 0.01 ? '<$0.01' : `$${n.toFixed(2)}`)
 
+export const thousands = (n) => n < 1000 ? String(n) : `${(n / 1000).toFixed(1).replace('.0', '')}K`
 export const kilo = (n) => `${Math.round(n / 1000)}K`
 
 export const rolloverLimit = (project) => project.rolloverTokens ?? 150000

@@ -114,7 +114,7 @@ decisions:
 - id: 12
   grade: ASSUMED
   text: |-
-    The coordinator's tools are groups with a switch each: Read GitHub, Change GitHub, artifacts, dsh itself, worktrees, agents, goals and to-dos, pictures, MCP resources, then one for each other MCP server, and Others for hidden names in no group. A group opens to its tools; the names stored stay those of coordinatorHiddenTools. A tool dsh has that fits no group and is not hidden is not listed, as it is one a coordinator works with.
+    The coordinator's tools are groups with a switch each: Read GitHub, Change GitHub, artifacts, dsh itself, worktrees, agents, goals and to-dos, pictures, MCP resources, then one for each other MCP server, and Others for hidden names in no group. A group opens to its tools; the names stored stay those of coordinatorHiddenTools. The page and its row say how many are on ('21 of 76 are on') and what those add to each request, a group the same for itself; the size is dsh's own measure, the characters of name, description and parameters by four, read from dsh and its running sessions, and it says 'at least' where the size of one that is on is not known. A tool dsh has that fits no group and is not hidden is not listed, as it is one a coordinator works with.
   paths:
   - "plugins/projects/client/*.jsx"
   history:
@@ -124,6 +124,12 @@ decisions:
       The coordinator's tools are groups with a switch each (dsh itself, artifacts, worktrees, agents, goals and to-dos, pictures, MCP resources, GitHub), a group opening to its tools; the names stored stay those of coordinatorHiddenTools. The tools a coordinator needs are not listed.
     why: "GitHub's tools split by what they do, and other names had no place"
     from: p3#6
+  - at: "2026-12-30T04:04:09Z"
+    field: text
+    was: |-
+      The coordinator's tools are groups with a switch each: Read GitHub, Change GitHub, artifacts, dsh itself, worktrees, agents, goals and to-dos, pictures, MCP resources, then one for each other MCP server, and Others for hidden names in no group. A group opens to its tools; the names stored stay those of coordinatorHiddenTools. A tool dsh has that fits no group and is not hidden is not listed, as it is one a coordinator works with.
+    why: "Owner, 2026-12-30: show how many are on, with an estimate in tokens"
+    from: p0#4
 - id: 13
   grade: ASSUMED
   text: |-

@@ -3,11 +3,11 @@ import { useEffect, useState } from 'react'
 import { IconCheckOutlineRegular, IconChevronRightOutlineRegular, IconCopyOutlineRegular, MarkdownText, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Failed, Group } from '../../../kit/kit.jsx'
 import { getJson } from './api.js'
+import { thousands } from './state.js'
 import { IconButton, Return } from './values.jsx'
 import { fill } from './words.js'
 
 /** 820, 3.1K, 8K. */
-const thousands = n => n < 1000 ? String(n) : `${(n / 1000).toFixed(1).replace('.0', '')}K`
 
 /** For code in a file; dsh has no words of its own for these outside a conversation. */
 const labelsOf = t => ({ code: { copyLabel: t('copy'), copiedLabel: t('copied') }, footnotes: t('footnotes') })

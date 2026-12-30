@@ -124,6 +124,11 @@ test('the panel hands a card its request from dsh\'s own section, unless Setting
   const ctx = { slots: { entries: () => [section] }, locale: { bind: ns => key => `${ns}:${key}` } }
   assert.deepEqual(requestOf(ctx, 's1', () => 'requests insights')('Fix', '#7 · a → main'), { head: 'a', base: 'main', ended: undefined, facts: [{ icon: 'review', tone: 'quiet', text: 'forgePanel:change.review.required' }] })
   assert.deepEqual(asked, ['s1'])
+  // Checks that run say how many have passed, whatever the row's end says; a list that is cut off has no number.
+  const running = { ...snapshot, reviewDecision: 'none', checksRollup: 'pending', checks: [{ state: 'success' }, { state: 'pending' }, { state: 'skipped' }] }
+  const said = (more) => { Object.assign(snapshot, running, more); return requestOf(ctx, 's1', () => 'requests')('Fix', '#7 · a → main').facts.map(({ text }) => text) }
+  assert.deepEqual([said({}), said({ checksTruncated: true })], [['forgePanel:change.ci.running · 1/2'], ['forgePanel:change.ci.running']])
+  Object.assign(snapshot, { reviewDecision: 'review-required', checksRollup: 'none', checks: [], checksTruncated: undefined })
   assert.deepEqual([requestOf(ctx, 's1', () => 'insights')('Fix', '#7 · a → main'), requestOf(ctx, 's1', () => undefined)('Fix', '#7 · a → main')], [undefined, undefined])
   assert.equal(requestOf({ ...ctx, slots: { entries: () => [] } }, 's1', () => 'requests')('Fix', '#7 · a → main'), undefined, 'without dsh\'s plugin')
 })

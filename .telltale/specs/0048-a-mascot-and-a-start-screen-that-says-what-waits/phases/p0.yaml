@@ -457,3 +457,18 @@ entries:
   action: departed
   proposal: |-
     ASSUMED: Each list shows 4 rows, the rest is behind 'Show N more'. 'Since you were here' has the newest first; 'Next' has change requests before automation. A change request counts when dsh calls it blocked (failed checks, a conflict, requested changes) and its session neither runs nor waits, once per address, and opens its session; a task when it is active and due within 24 hours, and opens the page of tasks. Archived sessions are left out, and those of another mode, unless the setting shows them in Code (0163 row 11). A subagent's question has the name of the session it works for, and opens the subagent. Times are the sidebar's: of the session's last message.
+- n: 64
+  decision: 11
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T04:03:54Z"
+  attempt: 1
+  claim: |-
+    Chrome measures what a slot without a box holds through a Range; Safari may see only its text, so he stood too low over a waiting message
+  evidence: plugins/ui/client/peek.jsx:1-60
+  action: departed
+  proposal: |-
+    ASSUMED: In a session he is 62 by 56 px at the end of the input field, in the main conversation only, not in a subagent's beside it. While the agent works or rests he looks over the edge, eyes just above it, and his heat starts higher than his hidden foot, so that it is seen, but stays below his eyes except for a moment on each draw; once his work is finished or stopped it stays on him where it is, though he climbs or sinks, no part of him gets hotter, and the crack keeps its heat longer than the skin; he climbs up while a question or an approval waits, after a failure, and for 7 s after a finish, and then sinks back. He shows that session: waiting, at work (its subagents' work counts), then how its last turn ended; a turn that was stopped leaves him cold. A subagent's question is shown by its own small coal (row 14) and he goes on working; a side conversation's is his, and so is the question of a subagent whose own conversation is open. Writing wakes him: the ash is shaken off, a heap makes way for a new coal. Over waiting messages and other rows above the field he looks over them, measured by the boxes of the elements themselves; more than 48 px from the end of the conversation he hides. Small, he takes 12 pictures a second at work, 4 asleep, 1 after two minutes, with 10 steps in a gradient. The working line's sign stays.
+  options:
+  - "leave the row as it is: the owner objected to it"
+  lean: change it as proposed

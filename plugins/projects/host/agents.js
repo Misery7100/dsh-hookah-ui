@@ -238,11 +238,19 @@ export function agents(app) {
   /** Per thread session: its current turn's latest step, until the turn ends (0128 row 21). */
   const liveSteps = new Map()
 
-  /** What a coordinator can do without: every tool dsh has registered now, and those hidden from the start. */
+  /**
+   * What a coordinator can do without: every tool dsh has for all sessions or for one that runs now, and those hidden from
+   * the start. `tokens` is what the tool adds to each request, by dsh's own measure of four characters a token; none for a
+   * tool that no session has now.
+   */
   function toolNames() {
-    let registered = []
-    try { registered = ctx.get('tools')?.getAll?.().map((tool) => tool.name) ?? [] } catch (error) { ctx.logger?.warn?.(`hookah-projects: the tools were not read: ${error?.message ?? error}`) }
-    return [...new Set([...COORDINATOR_HIDDEN_TOOLS, ...registered])].filter((name) => !name.startsWith('projects_')).sort()
+    const sizes = new Map()
+    for (const agent of [undefined, ...ctx.agents?.list?.() ?? []]) {
+      try {
+        for (const { name, description, parameters } of ctx.get('tools')?.getAll?.(agent) ?? []) if (!sizes.has(name)) sizes.set(name, Math.ceil(JSON.stringify({ name, description, parameters }).length / 4))
+      } catch (error) { ctx.logger?.warn?.(`hookah-projects: the tools were not read: ${error?.message ?? error}`) }
+    }
+    return [...new Set([...COORDINATOR_HIDDEN_TOOLS, ...sizes.keys()])].filter((name) => !name.startsWith('projects_')).sort().map((name) => ({ name, tokens: sizes.get(name) }))
   }
 
   Object.assign(app, {

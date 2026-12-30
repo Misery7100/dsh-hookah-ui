@@ -6,6 +6,7 @@ import { Button, Failed, Field, Group, Row } from '../../../kit/kit.jsx'
 import { getJson } from './api.js'
 import { numberText, rungName } from './changes.js'
 import { ModelField, ModelMenu, PresetField } from './fields.jsx'
+import { thousands } from './state.js'
 import { toolGroups } from './tools.js'
 import { fill, plural } from './words.js'
 
@@ -45,8 +46,27 @@ export const Spending = ({ v }) => <Group title={v.t('spending')} hint={v.t('bud
 </Group>
 
 export const RolloverAt = ({ v }) => <NumberValue v={v} of="rolloverTokens" title={v.t('rolloverLabel')} hint={v.t('rolloverHint')} unit={v.t('tokens')} />
-export const ToolsValue = ({ v, onOpen }) => <Value v={v} of="coordinatorHiddenTools" title={plural(v.t, 'toolsOff', v.form.coordinatorHiddenTools.length)} hint={v.t('hiddenToolsHint')}>
-  <Button aria-label={v.t('changeTools')} onClick={onOpen}>{v.t('change')}</Button></Value>
+/** dsh's tools as last read, for the next page that shows them: a list, or why it was not read. */
+let lastTools
+function useTools() {
+  const [known, setKnown] = useState(lastTools)
+  useEffect(() => { getJson('/hookah/projects/tools').then(list => { lastTools = list; setKnown(list) }, error => setKnown({ error: String(error?.message ?? error) })) }, [])
+  return known
+}
+/** How many of the tools listed are on, and what those add to each request; `every`: the size of each of them is known. */
+export function toolSums(known, hidden, listed) {
+  const list = Array.isArray(known) ? known : [], sizes = new Map(list.map(({ name, tokens = 0 }) => [name, tokens]))
+  const groups = toolGroups([...sizes.keys()], hidden, listed), isOn = name => !hidden.includes(name), tokensOf = names => names.filter(isOn).reduce((sum, name) => sum + (sizes.get(name) ?? 0), 0)
+  const all = groups.flatMap(({ tools }) => tools), lit = all.filter(isOn)
+  return { groups, isOn, tokensOf, on: lit.length, n: all.length, tokens: tokensOf(all), every: lit.every(name => sizes.get(name) > 0) }
+}
+const sizeOf = (t, { tokens, every }) => tokens > 0 ? fill(t(every ? 'toolsSize' : 'toolsSizeLeast'), { size: thousands(tokens) }) : t('hiddenToolsHint')
+
+export function ToolsValue({ v, onOpen }) {
+  const { t } = v, hidden = v.form.coordinatorHiddenTools, known = useTools(), sums = toolSums(known, hidden)
+  return <Value v={v} of="coordinatorHiddenTools" title={Array.isArray(known) ? fill(t('toolsOn'), sums) : plural(t, 'toolsOff', hidden.length)} hint={sizeOf(t, sums)}>
+    <Button aria-label={t('changeTools')} onClick={onOpen}>{t('change')}</Button></Value>
+}
 
 export const ThreadLimits = ({ v }) => <>
   <NumberValue v={v} of="maxThreadsPerDay" title={v.t('threadsPerDay')} none={v.t('budgetNone')} />
@@ -90,19 +110,18 @@ export const Return = ({ children, ...rest }) => <button type="button" className
 
 /** The coordinator's tools in groups, each with a switch, opening to its tools (0165 row 12). */
 export function Tools({ v, onBack }) {
-  const { t } = v, [known, setKnown] = useState(undefined), [open, setOpen] = useState({}), hidden = v.form.coordinatorHiddenTools, [listed] = useState(hidden)
-  useEffect(() => { getJson('/hookah/projects/tools').then(setKnown, error => setKnown({ error: String(error?.message ?? error) })) }, [])
-  const groups = toolGroups(Array.isArray(known) ? known : [], hidden, listed), all = groups.flatMap(({ tools }) => tools), isOn = name => !hidden.includes(name), on = all.filter(isOn).length
+  const { t } = v, known = useTools(), [open, setOpen] = useState({}), hidden = v.form.coordinatorHiddenTools, [listed] = useState(hidden)
+  const sums = toolSums(known, hidden, listed), { groups, isOn, tokensOf } = sums
   const turn = (names, to) => v.keep({ coordinatorHiddenTools: to ? hidden.filter(name => !names.includes(name)) : [...new Set([...hidden, ...names])] })
   return <>
     <div className="hui-kit-group-head"><Return onClick={onBack}>{t('coordinator')}</Return><Back v={v} of="coordinatorHiddenTools" name={t('tools')} /></div>
-    <p className="hui-kit-hint hui-pj-toolsabout">{fill(t('toolsCount'), { off: all.length - on, n: all.length })}</p>
+    <p className="hui-kit-hint hui-pj-toolsabout">{fill(t('toolsCount'), sums)} {sizeOf(t, sums)} {t('toolsFrom')}</p>
     {known?.error !== undefined && <Failed>{fill(t('readFailed'), { reason: known.error })}</Failed>}
     {groups.map(({ id, tools, ours }) => {
-      const lit = tools.filter(isOn).length, name = ours ? t(`toolGroup_${id}`) : id
+      const lit = tools.filter(isOn).length, adds = tokensOf(tools), name = ours ? t(`toolGroup_${id}`) : id
       return <div key={id} className="hui-pj-tools"><div>
         <button type="button" aria-expanded={open[id] === true} onClick={() => setOpen({ ...open, [id]: !open[id] })}><IconChevronRightOutlineRegular size={14} aria-hidden="true" />
-          <span>{name} <small>{lit === 0 || lit === tools.length ? tools.length : fill(t('toolsSome'), { on: lit, n: tools.length })}</small>{ours && <span className="hui-kit-hint">{t(`toolAbout_${id}`)}</span>}</span></button>
+          <span>{name} <small>{fill(t('toolsSome'), { on: lit, n: tools.length })}{adds > 0 && ` · ${thousands(adds)} ${t('tokens')}`}</small>{ours && <span className="hui-kit-hint">{t(`toolAbout_${id}`)}</span>}</span></button>
         <Switch label={name} checked={lit > 0} onChange={() => turn(tools, lit === 0)} /></div>
         {open[id] && <ul>{tools.map(tool => <li key={tool}>{tool.replace(/^mcp__.+?__/, '')}<Switch label={tool} checked={isOn(tool)} onChange={to => turn([tool], to)} /></li>)}</ul>}</div>
     })}

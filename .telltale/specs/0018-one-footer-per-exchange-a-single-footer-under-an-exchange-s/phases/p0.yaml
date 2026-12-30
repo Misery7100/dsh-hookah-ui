@@ -76,3 +76,18 @@ entries:
   at: "2026-12-22T15:56:28Z"
   note: |-
     Owner 2026-12-22: hover on any Turn of an exchange shows its footer. footer-reveal.ts marks it with one pointerover listener; a sibling selector would restyle every later seat on each move (spec 0022). Style per mouse move 8.2 ms against 8 before.
+- n: 7
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T04:03:53Z"
+  attempt: 1
+  claim: |-
+    A message that waits to be taken in has no kind of its own, so its time and copy button never hide
+  evidence: plugins/ui/patches/dsh-client-ui-chat.patch
+  action: departed
+  proposal: |-
+    ASSUMED: Only the exchange's footer turn shows footer actions: the last turn of the exchange whose turn tail has a closing reply. Every other turn's tail renders only its tail slot (the Edited line), never actions, and takes no room when that slot is empty. Every footer, the owner's messages' (one that still waits to be taken in among them) and the exchange's alike, the last ones included, keeps its room but is invisible until the message (for a reply: any seat of its exchange but the owner's messages; between two seats the footer stays, beside the column it goes) or the footer is hovered, a button in it has keyboard focus, its menu or panel is open, or an action in it is ongoing; it fades over 80ms after 100ms. Devices without hover show every footer always.
+  options:
+  - "leave the row as it is: the owner objected to it"
+  lean: change it as proposed
