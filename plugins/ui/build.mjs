@@ -3,7 +3,7 @@
 // patches/<pkg>.patch, rebuilt to forks/<pkg>, and swapped in by cordis.patch.yml.
 import { build } from 'esbuild'
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { splashRows } from '../../build/splash.mjs'
 import { check, dshRoot, fail, iconOf, minify, put, stale } from '../../build/tools.mjs'
@@ -154,6 +154,9 @@ async function copies() {
     }
     if (!check) writeFileSync(applied, diff)
 
+    const bare = unstyled(work).filter(line => !BARE.has(line))
+    if (bare.length) fail(`${work} uses classes its stylesheets do not have (dsh may have dropped them): ${bare.join(', ')}`)
+
     // Third-party code the upstream bundle inlined (lexical with dsh's patch,
     // clsx) is not installed anywhere: restore it from the shipped source map.
     const vendor = `${HERE}/.forks/.vendor/${pkg}/node_modules`
@@ -224,6 +227,25 @@ return module.exports},meta:()=>({stylesheets:{${JSON.stringify(`src/client/${pk
     // cordis.patch.yml runs the copy only while the running dsh has this version and the host half's imports (host/copies.cjs).
     writeFileSync(join(copy, 'upstream.json'), `${JSON.stringify({ version, imports: host.imports }, null, 2)}\n`)
   }
+}
+
+// Classes without a rule that draw nothing: dsh's own MessageItem names one, and nothing uses RunningWhaleTail with the look.
+const BARE = new Set(['MessageItem.actions', 'RunningWhaleTail.runningIcon', 'RunningWhaleTail.runningWhaleAnimated', 'RunningWhaleTail.runningWhaleStill'])
+
+/** The classes a copy takes from a CSS module that has no rule for them, as File.class: they would silently draw nothing. */
+function unstyled(work) {
+  const found = new Set()
+  for (const file of readdirSync(`${work}/src/client`, { recursive: true }).filter(name => /\.tsx?$/.test(name))) {
+    const path = join(work, 'src/client', file), code = readFileSync(path, 'utf8')
+    for (const [, name, from] of code.matchAll(/^import (\w+) from '([^']+\.module\.css)'/gm)) {
+      const css = readFileSync(from.startsWith('.') ? join(dirname(path), from) : join(dshRoot, 'node_modules', from), 'utf8').replace(/\/\*[^]*?\*\//g, '')
+      const known = new Set([...css.matchAll(/\.([A-Za-z_][\w-]*)/g)].map(([, one]) => one))
+      for (const [, one] of code.matchAll(new RegExp(`(?<![\\w'./-])${name}\\.([A-Za-z_]\\w*)`, 'g'))) {
+        if (!known.has(one)) found.add(`${file.split('/').at(-1).replace(/\.tsx?$/, '')}.${one}`)
+      }
+    }
+  }
+  return [...found]
 }
 
 export default async () => ({

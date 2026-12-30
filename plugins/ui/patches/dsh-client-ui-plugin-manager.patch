@@ -139,7 +139,7 @@ index 1261004..092d112 100644
 +.huiPreview:empty { display: none; }
 +.huiPreview > * { max-width: 720px; }
 diff --git a/src/client/PluginManagerPage.tsx b/src/client/PluginManagerPage.tsx
-index 4abaf53..37e850a 100644
+index 4abaf53..ee68530 100644
 --- a/src/client/PluginManagerPage.tsx
 +++ b/src/client/PluginManagerPage.tsx
 @@ -8,17 +8,19 @@
@@ -167,7 +167,7 @@ index 4abaf53..37e850a 100644
    type IconProps, type StateDotState, type TerminalBlockLabels,
  } from '@deepseek-ai/dsh-client-ui-primitives/client'
  import type { ClientEntryState } from '@deepseek-ai/dsh-client-modules/client'
-@@ -49,15 +51,21 @@ import {
+@@ -49,17 +51,24 @@ import {
    BundleDetailSection, bundleDocumentHasOverview, bundleDocumentImage,
    type BundleDetailSectionProps, type BundleDocumentImage,
  } from './BundleDetailSection.tsx'
@@ -194,8 +194,11 @@ index 4abaf53..37e850a 100644
 +import { BundleFeaturePreview, CARD_ARTWORK_SIZE, PackageArtwork } from './PluginDetailShell.tsx'
  import unified from './UnifiedPluginDetail.module.css'
  import css from './PluginManagerPage.module.css'
++import lists from './hui-lists.module.css'
  
-@@ -72,7 +80,7 @@ export type PluginManagerPageProps =
+ /** Full component props assembled by the main slot renderer. */
+ export type PluginManagerPageProps =
+@@ -72,7 +81,7 @@ export type PluginManagerPageProps =
      | 'plugins.detail.actions' | 'plugins.detail.badge' | 'plugins.detail.section'
    >
    & PropsRenderFactories
@@ -204,7 +207,7 @@ index 4abaf53..37e850a 100644
    & InjectFace<ClientSyncFace>
    & PropsStore<ReturnType<typeof createNavigationStore>>
  
-@@ -90,20 +98,6 @@ type RenderFactory = PluginManagerPageProps['renderFactorySlot']
+@@ -90,20 +99,6 @@ type RenderFactory = PluginManagerPageProps['renderFactorySlot']
  
  type RowPhase = NonNullable<PackageRow['phase']>
  
@@ -225,7 +228,7 @@ index 4abaf53..37e850a 100644
  /** The primary action installs; the adjacent menu offers every add-plugin path. */
  function AddPluginMenu({ t, disabled, openInstall, renderSlot }: {
    readonly t: Translate
-@@ -113,37 +107,29 @@ function AddPluginMenu({ t, disabled, openInstall, renderSlot }: {
+@@ -113,37 +108,29 @@ function AddPluginMenu({ t, disabled, openInstall, renderSlot }: {
  }): ReactNode {
    const [open, setOpen] = useState(false)
    const onDismiss = useCallback((): void => { setOpen(false) }, [])
@@ -276,7 +279,7 @@ index 4abaf53..37e850a 100644
    )
  }
  
-@@ -318,7 +304,7 @@ function RowsSection({ rows, t, resolveText, toggle, configure }: {
+@@ -318,7 +305,7 @@ function RowsSection({ rows, t, resolveText, toggle, configure }: {
    return (
      <section className={css.detailSection} data-plugin-rows>
        <div className={css.sectionHead}>
@@ -285,7 +288,7 @@ index 4abaf53..37e850a 100644
          {rows.length === 0 ? null : <span className={css.sectionCount}>{partsSummary(rows, t)}</span>}
        </div>
        {rows.length === 0 ? <p className={css.status}>{t('partsEmpty')}</p> : null}
-@@ -382,52 +368,49 @@ function RowsSection({ rows, t, resolveText, toggle, configure }: {
+@@ -382,52 +369,49 @@ function RowsSection({ rows, t, resolveText, toggle, configure }: {
    )
  }
  
@@ -377,7 +380,7 @@ index 4abaf53..37e850a 100644
    )
  }
  
-@@ -456,30 +439,20 @@ function StatusTag({ status, t }: { readonly status: PackageStatus; readonly t:
+@@ -456,30 +440,20 @@ function StatusTag({ status, t }: { readonly status: PackageStatus; readonly t:
  }
  
  /**
@@ -413,7 +416,7 @@ index 4abaf53..37e850a 100644
      </div>
    )
  }
-@@ -489,11 +462,20 @@ function versionUpdate(check: VersionCheck | undefined): string | undefined {
+@@ -489,11 +463,20 @@ function versionUpdate(check: VersionCheck | undefined): string | undefined {
    return check?.phase === 'done' ? updateCandidate(check.list)?.version : undefined
  }
  
@@ -439,7 +442,7 @@ index 4abaf53..37e850a 100644
  }
  
  function needsInstallation(pkg: PackageView): boolean {
-@@ -508,6 +490,46 @@ function updateAvailable(pkg: PackageView): boolean {
+@@ -508,6 +491,46 @@ function updateAvailable(pkg: PackageView): boolean {
      || ((target.spec.startsWith('link:') || pkg.source?.startsWith('link:') === true) && pkg.source !== target.spec)
  }
  
@@ -486,7 +489,7 @@ index 4abaf53..37e850a 100644
  /** One row as the detail slots see it. */
  function rowRef(row: PackageRow): PluginRowRef {
    return { rowId: row.rowId, moduleName: row.moduleName, enabled: row.enabled }
-@@ -546,45 +568,42 @@ export function PluginEnableButton({
+@@ -546,45 +569,42 @@ export function PluginEnableButton({
    )
  }
  
@@ -557,7 +560,7 @@ index 4abaf53..37e850a 100644
  /**
   * A row's configuration page keeps its technical identity beside local package
   * text and the form supplied by its configuration entry.
-@@ -594,7 +613,7 @@ function RowDetail({ pkg, row, t, resolveText, onBack, renderSlot, renderFactory
+@@ -594,7 +614,7 @@ function RowDetail({ pkg, row, t, resolveText, onBack, renderSlot, renderFactory
    readonly row: PackageRow
    readonly t: Translate
    readonly resolveText: ResolveText
@@ -566,7 +569,7 @@ index 4abaf53..37e850a 100644
    readonly renderSlot: RenderConfig
    readonly renderFactory: RenderFactory
    readonly form: ConfigPageForm | undefined
-@@ -605,80 +624,65 @@ function RowDetail({ pkg, row, t, resolveText, onBack, renderSlot, renderFactory
+@@ -605,80 +625,65 @@ function RowDetail({ pkg, row, t, resolveText, onBack, renderSlot, renderFactory
    const { title: rowTitle, description } = rowText(row, resolveText)
    const key = rowConfigKey(pkg.name, row.rowId)
    const subject: PluginsSubject = { kind: 'row', pkg: packageRef(pkg), row: rowRef(row) }
@@ -682,7 +685,7 @@ index 4abaf53..37e850a 100644
    readonly t: Translate
    readonly resolveText: ResolveText
    readonly busy: boolean
-@@ -694,228 +698,115 @@ function PackageDetail({
+@@ -694,228 +699,115 @@ function PackageDetail({
    readonly sections: readonly SettingsSectionItem[]
    readonly renderSlot: RenderConfig
    readonly renderFactory: RenderFactory
@@ -1004,7 +1007,7 @@ index 4abaf53..37e850a 100644
    )
  }
  
-@@ -984,6 +875,10 @@ const FAILURE_KIND_KEYS = {
+@@ -984,6 +876,10 @@ const FAILURE_KIND_KEYS = {
  
  /** The navigation value of the page's own tab; contributed tabs use their registration ids. */
  const INSTALLED_TAB = 'installed'
@@ -1015,7 +1018,7 @@ index 4abaf53..37e850a 100644
  
  /** The heading of each screen past the spec. */
  const SCREEN_TITLE_KEYS = {
-@@ -1656,7 +1551,7 @@ function ActionFailureDialog({ title, target, detail, t, onClose }: {
+@@ -1656,7 +1552,7 @@ function ActionFailureDialog({ title, target, detail, t, onClose }: {
    )
  }
  
@@ -1024,7 +1027,7 @@ index 4abaf53..37e850a 100644
  export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
    const { t, ensure, renderSlot, resolveText } = props
    const Portal = props.useDocumentPortal()
-@@ -1666,666 +1561,524 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -1666,666 +1562,524 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
      const form = props.configForm<Record<string, unknown>>(id)
      return { state: form.getSnapshot(), mutate: (ops, revision) => form.mutate(ops, revision) }
    }
@@ -1675,7 +1678,7 @@ index 4abaf53..37e850a 100644
 +    clearSelection: backToList,
 +  }, { entryKey: openSection.id })
 +  // What a part lists beside the bundles this page knows, with its own switches and its own way to add one.
-+  const partOf = (id: string, title: string, { entries, action }: (typeof sections)[number]['snapshot']): ReactNode => {
++  const partOf = (id: string, title: string, { entries, action }: (typeof sections)[number]['snapshot'], search: string): ReactNode => {
 +    const shown = entries.filter(entry => found(search, entry.label))
 +    return shown.length === 0 && (action === undefined || search !== '') ? null : (
 +      <Section key={id} title={title} count={shown.length === 0 ? undefined : String(shown.length)} data-plugin-group={id}
@@ -1800,8 +1803,8 @@ index 4abaf53..37e850a 100644
 -              />
 +    <section ref={panel} className={css.page} data-plugin-panel {...canRefresh && showsMainList && (onAll || onInstalled) ? { 'data-hui-refresh': '' } : {}} aria-busy={state.status === 'loading' || refreshing}>
 +      {showsMoreList ? (
-+        <header className={css.moreHead} data-window-drag>
-+          <Button size="sm" className={css.moreBack} aria-label={t('backToList')} onClick={backToList}>
++        <header className={lists.moreHead} data-window-drag>
++          <Button size="sm" className={lists.moreBack} aria-label={t('backToList')} onClick={backToList}>
 +            <IconChevronLeftOutlineMedium size={20} aria-hidden="true" />
 +          </Button>
 +          <h1 className={css.pageTitle}>{t('moreTitle')}</h1>
@@ -1817,8 +1820,8 @@ index 4abaf53..37e850a 100644
 +              ...hasCatalog ? [{ id: 'sources', label: market.t('manageSources'), icon: <CatalogIcon size={14} />, run: market.toggleSources }] : [],
 +            ]}
 +            note={state.refreshProgress?.phase === 'checking'
-+              ? <span role="status" className={css.updatesNote}>{t('refreshChecking', { current: String(state.refreshProgress.current), total: String(state.refreshProgress.total) })}</span>
-+              : updates === undefined || updates.hidden || !(onAll || onInstalled) ? null : <span role="status" className={css.updatesNote} data-tone={updates.tone}>{updates.text}</span>}
++              ? <span role="status" className={lists.note}>{t('refreshChecking', { current: String(state.refreshProgress.current), total: String(state.refreshProgress.total) })}</span>
++              : updates === undefined || updates.hidden || !(onAll || onInstalled) ? null : <span role="status" className={lists.note} data-tone={updates.tone}>{updates.text}</span>}
 +            filter={hasCatalog ? <CategoryMenu listing={listing} disabled={tab !== DISCOVER_TAB} market={market} language={language} /> : null}
 +            add={state.install.requestId === undefined
 +              ? <AddPluginMenu t={t} disabled={!loaded} openInstall={props.openInstall} renderSlot={renderSlot} />
@@ -1912,7 +1915,7 @@ index 4abaf53..37e850a 100644
 +              ) : null}
 +              {/* What a connector is not, such as your own MCP servers, stands under them; every tab hookah-ui does not know stays dsh's. */}
 +              {tab === CONNECTORS_TAB && connectorSection !== undefined
-+                ? partOf('servers', 'Your MCP servers', { ...connectorSection, entries: connectorSection.entries.filter(entry => entry.packageName === undefined) }) : null}
++                ? partOf('servers', 'Your MCP servers', { ...connectorSection, entries: connectorSection.entries.filter(entry => entry.packageName === undefined) }, '') : null}
 +              {tab === DISCOVER_TAB || tab === CONNECTORS_TAB ? null : contributed()}
 +            </div>
 +          )}
@@ -2037,7 +2040,7 @@ index 4abaf53..37e850a 100644
 +                        end={search === '' && more.length > extensions.length ? undefined : t('statusBeta')}
 +                        onAll={search === '' && more.length > extensions.length ? openMoreList : undefined}><List>{officialList.map(packageCard)}</List></Section>
 +                    )}
-+                    {sections.filter(({ id }) => id !== CONNECTORS_TAB).map(({ id, snapshot }) => partOf(id, snapshot.label, snapshot))}
++                    {sections.filter(({ id }) => id !== CONNECTORS_TAB).map(({ id, snapshot }) => partOf(id, snapshot.label, snapshot, search))}
 +                    {itemList.length === 0 ? null : (
 +                      <Section title="Settings of dsh’s own tools" data-plugin-group="basic">
 +                        <List>
@@ -2149,7 +2152,7 @@ index 4abaf53..37e850a 100644
        {state.update === null ? null : (
          <UpdateDialog
            update={state.update}
-@@ -2337,6 +2090,13 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -2337,6 +2091,13 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
            onApproveBuilds={props.approveUpdateBuildsAndRetry}
          />
        )}
@@ -2163,7 +2166,7 @@ index 4abaf53..37e850a 100644
        <InstallDialog
          install={state.install}
          t={t}
-@@ -2347,24 +2107,26 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
+@@ -2347,24 +2108,26 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
          onCancel={props.cancelInstall}
          onReconcile={props.reconcileInstall}
          onToggleDetails={props.toggleInstallDetails}
@@ -2484,10 +2487,10 @@ index 0000000..417e423
 +}
 diff --git a/src/client/hui-lists.module.css b/src/client/hui-lists.module.css
 new file mode 100644
-index 0000000..8f3ee3d
+index 0000000..36b81a7
 --- /dev/null
 +++ b/src/client/hui-lists.module.css
-@@ -0,0 +1,166 @@
+@@ -0,0 +1,175 @@
 +/* The lists of the Plugins page (spec 0168). Sizes are the canvas's; colours are the page's own. */
 +
 +.head {
@@ -2508,6 +2511,13 @@ index 0000000..8f3ee3d
 +.titleLine { gap: 12px; min-height: 32px; }
 +.title { flex: 1; margin: 0; font-size: 22px; font-weight: 500; line-height: 32px; }
 +.bar { gap: 10px; margin-top: 18px; }
++/* What a check for updates found. */
++.note { min-width: 0; font-size: 12px; line-height: 16px; text-align: end; color: var(--dsw-alias-label-tertiary); font-variant-numeric: tabular-nums; }
++.note[data-tone='info'] { color: var(--dsw-alias-state-business-primary); }
++.note[data-tone='error'] { color: var(--dsw-alias-state-error-primary); }
++/* The head of the list of dsh's own plugins. */
++.moreHead { display: flex; align-items: center; gap: 8px; padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px)); }
++.moreBack { width: 28px; padding: 0; color: var(--dsw-alias-label-secondary); }
 +
 +.head .search {
 +  box-sizing: border-box;
@@ -2644,6 +2654,8 @@ index 0000000..8f3ee3d
 +/* A phone: the button that adds stands beside the title, the tabs take the whole width. */
 +@media (max-width: 767px) {
 +  .titleLine { padding-inline-end: 0; }
++  /* Clear of the button that adds, which stands over this line. */
++  .note { margin-inline-end: 80px; }
 +  .bar { margin-top: 10px; }
 +  .head .search:not(:only-child) { flex: 1 1 60%; height: 40px; }
 +  .head .tabs { order: 3; flex: 1 1 100%; margin: 0; }

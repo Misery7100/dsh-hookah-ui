@@ -18,12 +18,13 @@ const pkg = (name, manifest) => {
   mkdirSync(join(root, 'dsh/node_modules', name), { recursive: true })
   writeFileSync(join(root, 'dsh/node_modules', name, 'package.json'), JSON.stringify({ name, ...manifest }))
 }
-pkg('@deepseek-ai/dsh-client-ui-workspace', { version: '0.3.0-rc.2' })
+const { version } = JSON.parse(readFileSync('plugins/ui/forks/dsh-client-ui-workspace/upstream.json', 'utf8'))
+pkg('@deepseek-ai/dsh-client-ui-workspace', { version })
 pkg('@deepseek-ai/schemastery', { exports: { '.': { types: './a.d.ts', import: './lib/index.mjs', require: './lib/index.cjs' } } })
 
 test('walks up from the bin to the nested package', () => {
   assert.equal(dshPackage('@deepseek-ai/dsh-client-ui-workspace', bin), join(root, 'dsh/node_modules/@deepseek-ai/dsh-client-ui-workspace'))
-  assert.equal(installed('dsh-client-ui-workspace', bin), '0.3.0-rc.2')
+  assert.equal(installed('dsh-client-ui-workspace', bin), version)
 })
 
 test('a package dsh does not have: null, not a throw', () => {
@@ -48,7 +49,7 @@ test('dshImport picks the ESM entry', () => {
 test('matches needs the version and every host import in dsh', () => {
   const built = JSON.parse(readFileSync('plugins/ui/forks/dsh-client-ui-workspace/upstream.json', 'utf8'))
   assert.deepEqual(built.imports, ['@deepseek-ai/schemastery'])
-  assert.equal(matches('dsh-client-ui-workspace', bin), built.version === '0.3.0-rc.2')
+  assert.equal(matches('dsh-client-ui-workspace', bin), true)
   // The same tree without schemastery: the stock row must stay on.
   const bare = join(mkdtempSync(join(tmpdir(), 'hookah-ui-')), 'dsh/lib/bin.js')
   mkdirSync(join(bare, '..'), { recursive: true }); writeFileSync(bare, '')

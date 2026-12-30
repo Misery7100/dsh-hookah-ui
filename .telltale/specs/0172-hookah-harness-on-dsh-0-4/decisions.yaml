@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    The package copies are made from dsh 0.4.0-rc.2 with every change of ours carried over; a change is dropped only where 0.4 does the same by itself, and each drop is logged. These changes of ours are dropped for dsh's own: the marks for the scroll area (0036 row 5), the gap between a turn's parts (0022 row 2), the check of a footer's last content (0043 row 1) and the probe's mark for the panel's reserve. The Project view takes the pane by its own CSS (flex: 1 1 0; min-height: 0). Dropped, because nothing in 0.4 has what they were for: the overlay mark's rules (0036 row 5), the rule for data-forge-row-worktree, the tool names Workflow and Ralph, and the exceptions for data-code-preview.
+    The package copies are made from dsh 0.4.0-rc.2 with every change of ours carried over; a change is dropped only where 0.4 does the same by itself, and each drop is logged. These changes of ours are dropped for dsh's own: the marks for the scroll area (0036 row 5), the gap between a turn's parts (0022 row 2), the check of a footer's last content (0043 row 1) and the probe's mark for the panel's reserve. The Project view takes the pane by its own CSS (flex: 1 1 0; min-height: 0). Dropped, because nothing in 0.4 has what they were for: the overlay mark's rules (0036 row 5), the rule for data-forge-row-worktree, the tool names Workflow and Ralph, and the exceptions for data-code-preview. The note, the head of the Experimental list and its back button have their styles in our own hui-lists.module.css; on a phone the note keeps 80px free for the Add button.
   paths:
   - "plugins/ui/patches/**"
   history:
@@ -25,6 +25,13 @@ decisions:
     why: |-
       0.4 has no mark for a view over the field; a view sets its own height, and dsh forgets forge's row icon, the workflow and ralph tools and the code preview
     from: p1#7
+  - at: "2026-12-30T11:04:46Z"
+    field: text
+    was: |-
+      The package copies are made from dsh 0.4.0-rc.2 with every change of ours carried over; a change is dropped only where 0.4 does the same by itself, and each drop is logged. These changes of ours are dropped for dsh's own: the marks for the scroll area (0036 row 5), the gap between a turn's parts (0022 row 2), the check of a footer's last content (0043 row 1) and the probe's mark for the panel's reserve. The Project view takes the pane by its own CSS (flex: 1 1 0; min-height: 0). Dropped, because nothing in 0.4 has what they were for: the overlay mark's rules (0036 row 5), the rule for data-forge-row-worktree, the tool names Workflow and Ralph, and the exceptions for data-code-preview.
+    why: |-
+      versions are checked as the Plugins page opens in 0.4, so its note of what was found shows every time
+    from: p3#3
 - id: 2
   grade: ASSUMED
   text: |-
@@ -78,9 +85,17 @@ decisions:
 - id: 4
   grade: ASSUMED
   text: |-
-    Projects calls the forge through ctx.forge.status, .review and .viewer and names forge:status, forge:review and forge:viewer in inject, with the parts that need none of them still running without a forge.
+    Projects calls the forge through ctx.forge.status, .review and .viewer and names forge:status, forge:review and forge:viewer in inject, with the parts that need none of them still running without a forge. Watching starts only when forge:status is there with the forge. forge and forge:status and forge:review stand in inject; forge:viewer is asked for by its route, which answers 503 without it.
   paths:
   - "plugins/projects/host/**"
+  history:
+  - at: "2026-12-30T11:04:46Z"
+    field: text
+    was: |-
+      Projects calls the forge through ctx.forge.status, .review and .viewer and names forge:status, forge:review and forge:viewer in inject, with the parts that need none of them still running without a forge.
+    why: |-
+      dsh 0.4 registers the forge and its parts as services of their own, and forge:viewer serves one route alone
+    from: p3#4
 - id: 5
   grade: ASSUMED
   text: |-
@@ -159,3 +174,13 @@ decisions:
   text: |-
     client/icons.json has a line for every glyph dsh has, a Lucide name or null, and the build fails on one it does not know. New for 0.4: git-branch, box, package-plus, circle-minus and arrow-big-up-dash; enable-fill keeps dsh's drawing.
   from: p2#6
+- id: 13
+  grade: ASSUMED
+  text: |-
+    The build fails when a copy takes a class from a CSS module that has no rule for it, except the four dsh's own sources name without a style.
+  from: p3#2
+- id: 14
+  grade: ASSUMED
+  text: |-
+    Dev runs dsh from ~/.local/share/dsh-dev-0.4 until the global dsh is 0.4, on the home ~/.dsh-dev, whose copy from before the move is ~/.dsh-dev.before-0.4.
+  from: p3#5

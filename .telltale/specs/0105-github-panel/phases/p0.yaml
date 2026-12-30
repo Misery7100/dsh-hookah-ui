@@ -736,3 +736,25 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
   action: decided
+- n: 78
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T11:05:03Z"
+  attempt: 1
+  claim: |-
+    0172 phase 3: watching a pull request starts only when the forge's status part is there; what is pushed, run and written did not change
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided
+- n: 79
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T11:05:03Z"
+  attempt: 1
+  claim: |-
+    0172 phase 3: watching a pull request starts only when the forge's status part is there; what is pushed, run and written did not change
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided

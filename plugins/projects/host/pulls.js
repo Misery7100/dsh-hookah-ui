@@ -31,6 +31,8 @@ export function pulls(app) {
   }
 
   const PR_URL = /https?:\/\/[^\s'"]+\/pull\/(\d+)/
+  /** DSH's forge once it can watch pull requests: its parts are services of their own, which come and go one by one (0172 row 4). */
+  function watchable() { return ctx.get('forge:status') === undefined ? undefined : ctx.get('forge') }
   /** Whether a project's resolves open pull requests now: its setting on and DSH's forge there (0105 p1#8). */
   function pullsOn(project) { return project !== undefined && app.valueOf(project, 'pullRequests') && ctx.get('forge') !== undefined }
   /** Watched pull requests by thread: the forge's ref and the watch's disposer. */
@@ -118,7 +120,7 @@ export function pulls(app) {
 
   /** Watch an open pull request through DSH's forge until it merges or closes (0105 row 8). */
   function watchPullRequest(sessionId) {
-    const forge = ctx.get('forge')
+    const forge = watchable()
     const url = store.data.threads[sessionId]?.pr?.url
     if (forge === undefined || url === undefined || prWatches.has(sessionId)) return
     const ref = forge.changeRequestFromUrl(url)
@@ -168,7 +170,7 @@ export function pulls(app) {
     if (Date.now() - Date.parse(snapshot.updatedAt) < QUIET_MS) return
     const seen = `${snapshot.updatedAt} ${snapshot.headSha} ${snapshot.checksRollup} ${snapshot.mergeability} ${snapshot.unresolvedThreads}`
     if (quietSeen.get(sessionId) === seen) return
-    const forge = ctx.get('forge')
+    const forge = watchable()
     const ref = prWatches.get(sessionId)?.ref
     if (forge === undefined || ref === undefined) return
     rounding.add(sessionId)
@@ -310,7 +312,7 @@ export function pulls(app) {
    * the thread's requests says whose it is. Of several threads that worked on it the newest has it.
    */
   function watchedPulls(project) {
-    const forge = ctx.get('forge'), of = {}
+    const forge = watchable(), of = {}
     for (const [url, { branch }] of Object.entries(project.prWaits ?? {})) {
       const ref = forge && refOf(forge, url)
       if (ref === undefined) continue
@@ -386,7 +388,7 @@ export function pulls(app) {
   }
   /** Follow one stored wait through forge.watch; no model runs while it waits (0138 rows 2, 5). */
   function waitOn(projectId, url) {
-    const forge = ctx.get('forge')
+    const forge = watchable()
     const key = `${projectId} ${url}`
     if (forge === undefined || waits.has(key)) return
     const ref = refOf(forge, url)

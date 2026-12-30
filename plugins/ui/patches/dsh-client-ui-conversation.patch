@@ -5440,7 +5440,7 @@ index 0000000..7f5d1c4
 +}
 diff --git a/src/client/skeleton/PhoneTitle.tsx b/src/client/skeleton/PhoneTitle.tsx
 new file mode 100644
-index 0000000..72f2088
+index 0000000..209f58b
 --- /dev/null
 +++ b/src/client/skeleton/PhoneTitle.tsx
 @@ -0,0 +1,116 @@
@@ -5527,7 +5527,7 @@ index 0000000..72f2088
 +  const dismiss = useCallback((): void => { setShown(false) }, [])
 +  const title = ancestry.at(-1)?.displayTitle ?? fallback
 +  return (
-+    <Menu open={shown} onClose={dismiss} portal autoFocus className={css.phoneTitleAnchor} listClassName={css.phoneTitleMenu}
++    <Menu open={shown} onClose={dismiss} portal autoFocus className={css.phoneTitleAnchor}
 +      anchor={(
 +        <button type="button" className={css.phoneTitle} aria-haspopup="menu" aria-expanded={shown} onClick={() => { setShown(value => !value) }}>
 +          <span>{title}</span>

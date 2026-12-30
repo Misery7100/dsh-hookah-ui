@@ -1,0 +1,84 @@
+# telltale: the log of phase 3 of spec 0172: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 172
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-30T10:56:01Z"
+  plan: |-
+    Every screen of 0.4 beside 0.3 on the two trials, dark, light and phone; whatever differs is fixed in the copy or the styles it belongs to (rows 1, 2). Then main gets the branch, dev gets an install of its own and a copy of its home first (row 8). Unsettled: where dev's own install stands.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-30T11:00:32Z"
+  attempt: 1
+  claim: |-
+    dsh 0.4 dropped three classes from the Plugins page's stylesheet that our copy still used; the update note then stood under the Add button on a phone, and nothing said so
+  evidence: plugins/ui/build.mjs:236
+  action: decided
+  proposal: |-
+    ASSUMED: The build fails when a copy takes a class from a CSS module that has no rule for it, except the four dsh's own sources name without a style.
+  options:
+  - look at every page by eye at each new dsh
+  - fail the build
+  lean: fail the build
+- n: 3
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T11:00:32Z"
+  attempt: 1
+  claim: |-
+    versions are checked as the Plugins page opens in 0.4, so its note of what was found shows every time
+  evidence: plugins/ui/patches/dsh-client-ui-plugin-manager.patch:2658
+  action: departed
+  proposal: |-
+    ASSUMED: The note, the head of the Experimental list and its back button have their styles in our own hui-lists.module.css; on a phone the note keeps 80px free for the Add button.
+  options:
+  - "leave the note out on a phone: a check asked for there says nothing"
+  - keep it clear of the button
+  lean: keep it clear of the button
+- n: 4
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T11:04:38Z"
+  attempt: 1
+  claim: |-
+    dsh 0.4 registers the forge and its parts as services of their own, and forge:viewer serves one route alone
+  evidence: plugins/projects/host/pulls.js:35
+  action: departed
+  proposal: |-
+    ASSUMED: Watching starts only when forge:status is there with the forge. forge and forge:status and forge:review stand in inject; forge:viewer is asked for by its route, which answers 503 without it.
+  options:
+  - |-
+    forge:viewer in inject too: the watches would wait for a part they do not use
+  - ask for it in its route
+  lean: ask for it in its route
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-30T11:04:38Z"
+  attempt: 1
+  claim: |-
+    dev's own dsh 0.4 needs a place that no global install and no scratch folder shares
+  evidence: |-
+    `node ~/.local/share/dsh-dev-0.4/node_modules/@deepseek-ai/dsh/lib/bin.js --version` 0.4.0-rc.2
+  action: decided
+  proposal: |-
+    ASSUMED: Dev runs dsh from ~/.local/share/dsh-dev-0.4 until the global dsh is 0.4, on the home ~/.dsh-dev, whose copy from before the move is ~/.dsh-dev.before-0.4.
+  options:
+  - "update the global dsh: the owner's main dsh would move with it"
+  - an install of its own
+  lean: an install of its own
+- n: 6
+  at: "2026-12-30T11:04:38Z"
+  note: |-
+    Looked at on both trials side by side, 0.3 left and 0.4 right: start screens of the three modes, a turn with tools, a question, a permission request (dark, light), steering, menus of the field, model, views, session and project, session panel and right sidebar, Plugins (All, Installed, Connectors, Discover, Experimental, dialogs, a forge page), Automation tasks, Code review, Settings (all pages), folder dialog, Projects start screen, a project's whole life; light theme and a 500px phone for the start screens, Plugins, Projects.
+- n: 7
+  at: "2026-12-30T11:04:38Z"
+  review: |-
+    12 findings: 5 fixed (3, 4, 5 but for css[...] lookups, 11, 12) and 10 by a check, 9 logged p3#4, 1 follows in this phase (p3#5), 2 noted, 6 and 7 already logged p3#2 and p3#3, 8 changes nothing on screen

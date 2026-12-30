@@ -1,6 +1,6 @@
 # Spec 0172 — Hookah Harness on dsh 0.4
 
-- **Status:** 🚧 In progress: phases 1 and 2 built (the package copies; our own code)
+- **Status:** 🚧 In progress: phases 1 to 3 built; dev moves next, the release waits for the owner
 - **Scope:** Moves Hookah Harness from dsh 0.3.0-rc.2 to 0.4.0-rc.2: the package copies of plugins/ui, the calls the
   plugins make to dsh's services, the tests, README and the pinned version. No new feature and no change to the look
   beyond what dsh's own new parts need to fit in. The release for 0.4 no longer runs on 0.3.

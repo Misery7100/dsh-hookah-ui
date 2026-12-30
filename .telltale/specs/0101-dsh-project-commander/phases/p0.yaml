@@ -2613,3 +2613,25 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
   action: decided
+- n: 268
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T11:05:03Z"
+  attempt: 1
+  claim: |-
+    0172 phase 3: watching a pull request starts only when the forge's status part is there; no event type and no model name came with it
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided
+- n: 269
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T11:05:03Z"
+  attempt: 1
+  claim: |-
+    0172 phase 3: watching a pull request starts only when the forge's status part is there; no event type and no model name came with it
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided
