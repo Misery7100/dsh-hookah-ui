@@ -115,6 +115,7 @@ export const EN = {
   newProject: 'New project',
   sideEmpty: 'No projects yet.',
   sideIdle: 'Idle',
+  sideUnread: 'Unread',
   sideNoCoordinator: 'No coordinator',
   sideArchived: 'Archived {ago}',
   addProjectHint: 'It uses the values in Settings › Hookah Harness › Projects and starts its coordinator.',

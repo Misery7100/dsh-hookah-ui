@@ -2420,3 +2420,46 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 177 tests, 0 failed
   action: decided
+- n: 230
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T06:25:47Z"
+  attempt: 1
+  claim: |-
+    what the main slot holds is as it was; only a sidebar row's word and dot changed
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 178 tests, 0 failed
+  action: decided
+- n: 231
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T06:25:47Z"
+  attempt: 1
+  claim: "rows open as before; only a sidebar row's word and dot changed"
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 178 tests, 0 failed
+  action: decided
+- n: 232
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T06:25:47Z"
+  attempt: 1
+  claim: |-
+    the start screen has no New thread button and its field still writes to the chosen project's coordinator
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 178 tests, 0 failed
+  action: decided
+- n: 233
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T06:25:47Z"
+  attempt: 1
+  claim: |-
+    the new word Unread stands in a project's row; no model, effort, id, branch or path is shown
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 178 tests, 0 failed
+  action: decided

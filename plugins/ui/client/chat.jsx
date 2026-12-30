@@ -1,4 +1,6 @@
 // Spec 0163 row 12: the mode Chat, conversations in a folder of their own.
+import { signOf } from './modes.js'
+
 export const CHAT = 'chat'
 
 // The bubbles of icons-open.json's messages-square: dsh has none (row 41).
@@ -22,7 +24,7 @@ export const chatTexts = {
  * @param {object} page
  * @param {string[]} page.folders - the folders of chats, that of the new ones first.
  * @param {{ getSnapshot(): { phase: string, items: { path: string, workspaceId: string, sessionIds: string[] }[] }, subscribe: Function }} page.workspaces
- * @param {{ getSnapshot(): Map<string, { pendingInteraction?: unknown }>, subscribe: Function }} page.status
+ * @param {{ getSnapshot(): Map<string, { pendingInteraction?: unknown, completionUnread?: boolean }>, subscribe: Function }} page.status
  * @param {(session: string) => boolean} page.known - whether a session can still be opened.
  * @param {(session: string) => void} page.show @param {(workspace: string) => void} page.begin @param {(key: string) => string} page.t
  */
@@ -38,7 +40,7 @@ export function chatMode({ folders, workspaces, status, known, show, begin, pres
     holds: session => workspaces.getSnapshot().phase === 'ready' ? own().some(({ sessionIds }) => sessionIds.includes(session)) : undefined,
     heard: told => workspaces.subscribe(told),
     waits: {
-      getSnapshot: () => { const all = status.getSnapshot(); return own().some(({ sessionIds }) => sessionIds.some(id => known(id) && all.get(id)?.pendingInteraction !== undefined)) },
+      getSnapshot: () => { const ids = new Set(own().flatMap(({ sessionIds }) => sessionIds)); return signOf(status.getSnapshot(), id => ids.has(id) && known(id) ? id : undefined) },
       subscribe: told => { const stops = [workspaces.subscribe(told), status.subscribe(told)]; return () => { for (const stop of stops) stop() } },
     },
   }

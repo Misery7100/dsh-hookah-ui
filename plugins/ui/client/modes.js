@@ -9,6 +9,25 @@ const PAGE = 'hookah-harness:mode-page'
 /** How long a window waits for the mode it is to start in: the one kept may belong to a plugin that is off now. */
 const PATIENCE = 10000
 
+/**
+ * What a mode's sessions have for the reader, the dot of its button (row 9): one that asks comes before one that ended unread.
+ * @param {Map<string, { pendingInteraction?: unknown, completionUnread?: boolean }>} status - dsh's word on each session.
+ * @param {(session: string) => string | undefined} own - the session of the mode it is or belongs to, as a subagent does.
+ * @returns {'asks' | 'news' | undefined}
+ */
+export function signOf(status, own) {
+  let news
+  for (const [id, { pendingInteraction, completionUnread }] of status) {
+    if (pendingInteraction === undefined && !completionUnread) continue
+    const at = own(id)
+    if (at === undefined) continue
+    if (pendingInteraction !== undefined) return 'asks'
+    // What a subagent ended with is its parent's to read.
+    if (at === id) news = 'news'
+  }
+  return news
+}
+
 /** The mode a window is to start in, by the look's setting: once for each window, so a reload stays where it was (row 13). */
 export function opens(page = globalThis) {
   try {
@@ -30,10 +49,12 @@ export function opens(page = globalThis) {
  * @param {{ getSnapshot(): boolean, subscribe(listener: () => void): () => void }} [page.hidden] - whether the reader has hidden Code; it stands in
  *   all the same while there is no other mode.
  * @param {(run: () => void) => void} [page.calm] - runs it once nothing stands over the main view that a change there would close.
+ * @param {{ getSnapshot(own: (session: string) => boolean): 'asks' | 'news' | undefined, subscribe(listener: () => void): () => void }} [page.sign] - what
+ *   Code's sessions have for the reader; `own` says whether a session is Code's.
  * @param {string} [page.opens] - the mode this window is to start in, whatever it was the last time.
  * @param {() => number} [page.now]
  */
-export function createModes({ storage, screen, all, show, astray = () => false, hidden = { getSnapshot: () => false, subscribe: () => () => {} }, calm = run => run(), opens, now = () => performance.now() }) {
+export function createModes({ storage, screen, all, show, astray = () => false, hidden = { getSnapshot: () => false, subscribe: () => () => {} }, calm = run => run(), sign = { getSnapshot: () => undefined, subscribe: () => () => {} }, opens, now = () => performance.now() }) {
   const entries = new Map(), listeners = new Set(), learners = new Set(), last = new Map()
   const born = now()
   let wanted = opens ?? CODE, seen, snapshot, arrived = false, first, homed, paged = false
@@ -47,16 +68,18 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
   const codeless = () => entries.size > 0 && hidden.getSnapshot()
   /** The mode wanted, or where that is not there, the first one there is. */
   const current = () => entries.has(wanted) ? wanted : codeless() ? sorted()[0].id : CODE
+  // Without another mode there is no switch, and what is not known to be Code's is not said to be.
+  const signed = () => entries.size > 0 && !codeless() ? sign.getSnapshot(session => modeOf(session) === CODE) : undefined
   const make = () => {
     const modes = sorted()
-    snapshot = { mode: current(), code: !codeless(), modes: modes.map(entry => ({ ...entry, waits: entry.waits.getSnapshot() })), home: homeNow() }
+    snapshot = { mode: current(), code: !codeless(), codeSign: signed(), modes: modes.map(entry => ({ ...entry, waits: entry.waits.getSnapshot() })), home: homeNow() }
   }
   const tell = () => {
     make()
     // One listener that fails must not cost the others their call.
     for (const listener of [...listeners]) try { listener() } catch (error) { console.error('hookahModes: a listener failed:', error) }
   }
-  const learn = () => { for (const listener of [...learners]) try { listener() } catch (error) { console.error('hookahModes: a listener failed:', error) } }
+  const learn = () => { if (snapshot.codeSign !== signed()) tell(); for (const listener of [...learners]) try { listener() } catch (error) { console.error('hookahModes: a listener failed:', error) } }
   const go = (id) => {
     if (id === wanted) return
     wanted = id
@@ -162,7 +185,7 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
      * Bring a mode. `label` and `first.label` are functions, for the language may change; `Icon` takes `size`; `first` is its
      * row in place of New session; `top` opens its start screen from the name above, where `first` does something else; `panel` the main panel that belongs to it; `open` shows its page, or the session it had
      * last, which it is given, with whether that or its page is on screen already; `holds` says whether a session is its own, undefined while that is not known, and `heard`
-     * calls back when its answers may have changed; `waits` is a store of whether something waits for the reader. A mode
+     * calls back when its answers may have changed; `waits` is a store of what its sessions have for the reader, as `signOf` says it. A mode
      * with workspaces of its own also has `keeps`, which knows them, `start`, the workspace a new session goes to, and
      * `home`, the greeting and the field's words of a new session, and the field's in a started one. With `lists` the sidebar
      * draws its sessions itself, under these headings, and the mode puts no list into `hookah.mode`.
@@ -200,6 +223,6 @@ export function createModes({ storage, screen, all, show, astray = () => false, 
     /** Calls back when what `elsewhere` says may have changed. */
     learnt: (listener) => { learners.add(listener); return () => { learners.delete(listener) } },
     /** Follow the main view from now on; returns the stop. */
-    start: () => { const stops = [screen.subscribe(follow), hidden.subscribe(() => { tell(); settle() })]; follow(); return () => { for (const stop of stops) stop() } },
+    start: () => { const stops = [sign.subscribe(() => { if (snapshot.codeSign !== signed()) tell() }), screen.subscribe(follow), hidden.subscribe(() => { tell(); settle() })]; follow(); return () => { for (const stop of stops) stop() } },
   }
 }

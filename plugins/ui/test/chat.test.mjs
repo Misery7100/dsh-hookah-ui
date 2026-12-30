@@ -65,8 +65,9 @@ test('its folders, old ones too, are its own; new chats go to the first', () => 
   assert.deepEqual(['/c', '/old', '/repo'].map(path => p.entry.keeps({ path })), [true, true, false])
   assert.equal(p.entry.start(), 'wc')
   assert.equal(page({ phase: 'loading' }).entry.holds('c1'), undefined, 'not known before dsh has told of its workspaces')
-  p.status.set(new Map([['c1', { pendingInteraction: {} }]])); assert.equal(p.entry.waits.getSnapshot(), true)
-  p.status.set(new Map([['s1', { pendingInteraction: {} }]])); assert.equal(p.entry.waits.getSnapshot(), false)
+  p.status.set(new Map([['c1', { pendingInteraction: {} }]])); assert.equal(p.entry.waits.getSnapshot(), 'asks')
+  p.status.set(new Map([['c1', { completionUnread: true }]])); assert.equal(p.entry.waits.getSnapshot(), 'news', 'a chat that ended unread')
+  p.status.set(new Map([['s1', { pendingInteraction: {} }]])); assert.equal(p.entry.waits.getSnapshot(), undefined)
 })
 
 test('a window that opens in Chat with a new session of Code goes to Chat, once', () => {

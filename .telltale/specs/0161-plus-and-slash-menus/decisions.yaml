@@ -7,7 +7,7 @@ decisions:
 - id: 1
   grade: ASSUMED
   text: |-
-    "+" opens a card 280px wide at the field's left end, 6px above it: 'Add a file', 'Goal', 'Plan mode' with a switch, 'Commands and skills', a line, the access choice, a line, then under 'Plugins' what plugins add (owner: 1A). Pressing a control leaves the card open. A command dsh does not offer has no row, as Goal after other text; the Plan mode switch stays wherever plan mode can be switched. 'Commands and skills', without ›, closes this card and types "/" before the draft, which opens the "/" card; the "/" goes again when the card closes with nothing picked and nothing typed after it. A "/" just typed at the caret serves as it is. Where the draft takes none, as with a command in it, the card opens without.
+    "+" opens a card 280px wide at the field's left end, 6px above it: 'Add a file', 'Goal', 'Plan mode' with a switch, 'Commands and skills', a line, the access choice, a line, then under 'Plugins' what plugins add (owner: 1A). A plugin's row that had something the last time has its place from the first moment; for rows not seen before the card waits up to 120 ms. Pressing a control leaves the card open. A command dsh does not offer has no row, as Goal after other text; the Plan mode switch stays wherever plan mode can be switched. 'Commands and skills', without ›, closes this card and types "/" before the draft, which opens the "/" card; the "/" goes again when the card closes with nothing picked and nothing typed after it. A "/" just typed at the caret serves as it is. Where the draft takes none, as with a command in it, the card opens without.
   paths:
   - plugins/ui/patches/dsh-client-ui-input-trigger.patch
   - plugins/ui/patches/dsh-client-ui-conversation.patch
@@ -25,10 +25,16 @@ decisions:
     why: |-
       the owner: as in the reference, to take less width; the review: nothing may stay behind
     from: p0#1
+  - at: "2026-12-30T06:25:03Z"
+    field: text
+    was: |-
+      "+" opens a card 280px wide at the field's left end, 6px above it: 'Add a file', 'Goal', 'Plan mode' with a switch, 'Commands and skills', a line, the access choice, a line, then under 'Plugins' what plugins add (owner: 1A). Pressing a control leaves the card open. A command dsh does not offer has no row, as Goal after other text; the Plan mode switch stays wherever plan mode can be switched. 'Commands and skills', without ›, closes this card and types "/" before the draft, which opens the "/" card; the "/" goes again when the card closes with nothing picked and nothing typed after it. A "/" just typed at the caret serves as it is. Where the draft takes none, as with a command in it, the card opens without.
+    why: "Owner, 2026-12-30: the card jumps as it opens"
+    from: p0#6
 - id: 2
   grade: ASSUMED
   text: |-
-    "/" opens the same card with up to three skills, 'All skills ›' when there are more, a line, 'Model' and 'Access' with their present values and ›, 'Compact session', 'Goal', a line and 'All commands ›' (owner: 2A). A press on Model or Access puts dsh's own list in the card's place.
+    "/" opens the same card with up to three skills, 'All skills ›' when there are more, a line, 'Model', 'Effort' and 'Access' with their present values and ›, 'Compact session', 'Goal', a line and 'All commands ›' (owner: 2A). A press on one of the three puts dsh's own list in the card's place. The label is never cut, the value is. Effort is a command of ours, /effort, with the levels the model menu lists; a model without levels has neither row nor command.
   paths:
   - plugins/ui/patches/dsh-client-ui-input-trigger.patch
   history:
@@ -38,6 +44,13 @@ decisions:
       "/" opens the same card with up to three skills, 'All skills ›' when there are more, a line, 'Model' and 'Access' with their present values, 'Compact session', 'Goal', a line and 'All commands ›' (owner: 2A).
     why: as on the canvas
     from: p1#8
+  - at: "2026-12-30T06:25:03Z"
+    field: text
+    was: |-
+      "/" opens the same card with up to three skills, 'All skills ›' when there are more, a line, 'Model' and 'Access' with their present values and ›, 'Compact session', 'Goal', a line and 'All commands ›' (owner: 2A). A press on Model or Access puts dsh's own list in the card's place.
+    why: |-
+      Owner, 2026-12-30: cut the model name instead, and let one select the effort
+    from: p0#7
 - id: 3
   grade: ASSUMED
   text: |-
@@ -139,10 +152,17 @@ decisions:
 - id: 11
   grade: ASSUMED
   text: |-
-    With a pointer, the search field over the access levels a command opens lies unseen behind the rows until one types; it has the focus, so arrows, Enter and Escape work, and a press beside the rows focuses it again. On touch, and in the list of models, it is in sight.
+    With a pointer, the search field over the access levels or efforts a command opens lies unseen behind the rows until one types; it has the focus, so arrows, Enter and Escape work, and a press beside the rows focuses it again. On touch, and in the list of models, it is in sight.
   paths:
   - plugins/ui/client/styles/overlays.css
   from: p3#3
+  history:
+  - at: "2026-12-30T06:25:03Z"
+    field: text
+    was: |-
+      With a pointer, the search field over the access levels a command opens lies unseen behind the rows until one types; it has the focus, so arrows, Enter and Escape work, and a press beside the rows focuses it again. On touch, and in the list of models, it is in sight.
+    why: the same rule for both short lists
+    from: p0#8
 - id: 12
   grade: ASSUMED
   text: |-

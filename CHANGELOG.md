@@ -7,7 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The switch of modes shows a blue dot when something in Chat, Code or Projects ended and you have not read it, and an amber one when something waits for you. The mode that is open has no dot beside its own list.
+
+- In the sidebar a project whose coordinator ended a turn you have not read says Unread and has a blue dot, once nothing of the project works any more.
+
+- The "/" menu has a row Effort under Model, and the command /effort opens the levels of the model in use.
+
 ### Changed
+
+- On the start screen of Projects you can write to a coordinator at work: the message is queued or steers it, by dsh's setting for Enter. The Stop button is gone there, and Escape twice stops nothing.
 
 - Figures, bars, meters, rings and charts have one style in Projects, Providers, interactive replies, the context card and Context Insights: numbers of one size, rounded bars on one grey track, one blue.
 
@@ -18,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Interactive replies: a step is one line, with the number of done steps and a small strip beside the title. An option's explanation stands beside its name, and titles, table heads and form labels have one size.
 
 ### Fixed
+
+- The "+" menu opens at its full height. Before, it jumped up a moment later when a plugin such as Tersio drew its row late.
+
+- In the "/" menu the word Model is no longer cut; a long model name is.
 
 - A row on the start screen of Projects has its icon, cost and button on one line again. Before, only the button stood at its middle.
 

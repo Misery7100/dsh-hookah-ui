@@ -1,7 +1,7 @@
 // Spec 0163 rows 8 to 11: which mode the sidebar is in.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createModes } from '../client/modes.js'
+import { createModes, signOf } from '../client/modes.js'
 
 const store = value => { const heard = new Set(); return { getSnapshot: () => value, set(next) { value = next; for (const tell of [...heard]) tell() }, subscribe(tell) { heard.add(tell); return () => { heard.delete(tell) } }, heard } }
 
@@ -114,6 +114,31 @@ test('where Code shows every session, a thread opened there leaves it on', () =>
   p.on('t1'); assert.equal(p.mode(), 'code')
   p.modes.pick('projects'); assert.equal(p.mode(), 'projects')
   p.on('chat'); assert.equal(p.mode(), 'code')
+})
+
+test('the dot of a mode: who asks before what ended unread, a subagent\'s question but not its end (0163 row 9)', () => {
+  const own = id => ({ a: 'a', b: 'b', sub: 'a' })[id], sign = (...all) => signOf(new Map(all), own)
+  assert.deepEqual([sign(), sign(['a', {}]), sign(['x', { pendingInteraction: {} }, 'x'])], [undefined, undefined, undefined])
+  assert.deepEqual([sign(['a', { completionUnread: true }]), sign(['a', { completionUnread: true }], ['b', { pendingInteraction: {} }])], ['news', 'asks'])
+  assert.deepEqual([sign(['sub', { completionUnread: true }]), sign(['sub', { pendingInteraction: {} }])], [undefined, 'asks'])
+})
+
+test('Code has a dot for its own sessions alone, and none while it is hidden or the only mode (0163 row 9)', () => {
+  const status = store(new Map()), hidden = store(false), ids = store(['t1'])
+  const modes = createModes({ storage: { getItem: () => null, setItem() {} }, screen: store({ panel: null }), hidden, all: () => false, show() {}, sign: { getSnapshot: own => signOf(status.getSnapshot(), id => own(id) ? id : undefined), subscribe: status.subscribe } })
+  modes.start()
+  let told = 0
+  const sign = () => modes.getSnapshot().codeSign
+  status.set(new Map([['s', { completionUnread: true }]])); assert.equal(sign(), undefined, 'no switch')
+  modes.register({ id: 'projects', order: 20, holds: id => ids.getSnapshot()?.includes(id), heard: ids.subscribe, waits: store(undefined), open() {} })
+  assert.equal(sign(), 'news')
+  modes.subscribe(() => { told++ })
+  status.set(new Map([['t1', { pendingInteraction: {} }]])); assert.deepEqual([sign(), told], [undefined, 1], 'a thread is not Code\'s')
+  status.set(new Map([['t1', { running: true }]])); assert.equal(told, 1, 'nothing new, nobody told')
+  status.set(new Map([['s', { pendingInteraction: {} }]])); assert.equal(sign(), 'asks')
+  ids.set(['s']); assert.equal(sign(), undefined, 'its mode has said so since')
+  ids.set([]); assert.equal(sign(), 'asks')
+  hidden.set(true); assert.equal(sign(), undefined)
 })
 
 test('a listener is told of a mode, of what waits and of nothing else; a storage that refuses costs only the memory', () => {

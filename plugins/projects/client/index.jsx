@@ -207,7 +207,8 @@ export function apply(ctx) {
       holds: id => { const { data } = owners.getSnapshot(); return data && (Object.hasOwn(data, id) || (panel.getSnapshot().data?.projects ?? []).some(({ coordinator, threads }) => [coordinator, ...threads].some(one => one?.sessionId === id))) },
       heard: told => { const stops = [owners.subscribe(told), panel.subscribe(told)]; return () => { for (const stop of stops) stop() } },
       waits: {
-        getSnapshot: () => (panel.getSnapshot().data?.projects ?? []).some(project => project.archivedAt === undefined && waitsOf(project, status.getSnapshot()) > 0),
+        getSnapshot: () => { const all = panel.getSnapshot().data?.projects.filter(project => project.archivedAt === undefined) ?? [], asking = status.getSnapshot(), now = Date.now()
+          return all.some(project => waitsOf(project, asking) > 0) ? 'asks' : all.some(project => sideRow(project, asking, now, t).tone === 'news') ? 'news' : undefined },
         subscribe: told => { const stops = [panel.subscribe(told), status.subscribe(told)]; return () => { for (const stop of stops) stop() } },
       },
     })

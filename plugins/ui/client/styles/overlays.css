@@ -59,10 +59,10 @@ html[data-hookah-ui] [data-menu-group-heading][data-stuck] {
     animation-range: calc(100% - 24px) 100%;
   }
 }
-/* A few levels of access need no search: with a pointer its field, which has the focus and so the keys, lies unseen
+/* A few levels of access or effort need no search: with a pointer its field, which has the focus and so the keys, lies unseen
    behind the rows until one types. A press beside them focuses it again. */
 @media (hover: hover) {
-  html[data-hookah-ui] [data-composer-overlay] [data-menu-material][aria-label*='/permission'] > input:placeholder-shown {
+  html[data-hookah-ui] [data-composer-overlay] [data-menu-material]:is([aria-label*='/permission'], [aria-label*='/effort']) > input:placeholder-shown {
     position: absolute;
     inset: 0;
     z-index: -1;

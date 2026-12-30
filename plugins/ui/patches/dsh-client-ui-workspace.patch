@@ -106,7 +106,7 @@ index 9dedc8d..110c993 100644
  }
  /** Pure localized display mapping owned by a keyed notice registration. */
 diff --git a/src/client/index.ts b/src/client/index.ts
-index dabb0b8..93fcdd5 100644
+index dabb0b8..2e36b6c 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
 @@ -25,7 +25,7 @@ import type { WorkspaceNavigationConfig } from '../types.ts'
@@ -118,17 +118,18 @@ index dabb0b8..93fcdd5 100644
  } from '@deepseek-ai/dsh-api-workspace-controller/client'
  import type { RemoteEndpoint } from '@deepseek-ai/dsh-api-remote-access/client'
  import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-@@ -52,6 +52,9 @@ import {
+@@ -52,6 +52,10 @@ import {
  } from './contract/slots.ts'
  import { createWorkspaceShortcutControls, installWorkspaceShortcuts } from './shortcuts.ts'
  import { UiWorkspaceService } from './navigation.ts'
 +import { createSessionOwners } from './session-owners.ts'
-+import { createModes, opens as huiOpens } from '../../../../client/modes.js'
++import { home as huiHomeOf } from '../../../../client/desk.js'
++import { createModes, opens as huiOpens, signOf } from '../../../../client/modes.js'
 +import { currentRowSessionId, huiOffered } from './tree.ts'
  import { createWorkspaceViewStore } from './stores.ts'
  import { WorkspaceBrowser } from './rows/WorkspaceBrowser.tsx'
  import { ArchiveSessionRowButton, SessionArchiveConfirmDialog } from './session-actions/ArchiveSession.tsx'
-@@ -61,10 +64,12 @@ import { PinSessionRowButton } from './session-actions/PinSession.tsx'
+@@ -61,10 +65,12 @@ import { PinSessionRowButton } from './session-actions/PinSession.tsx'
  import { SessionRenameDialog } from './session-actions/RenameSession.tsx'
  import { RowActionToast } from './session-actions/RowActionToast.tsx'
  import { registerToasts } from './toast/register.ts'
@@ -142,7 +143,7 @@ index dabb0b8..93fcdd5 100644
  export type {
    DirectoryFlowOwnerProps, DirectoryFlowSlotName, DirectoryPickingHooks, DirectoryPickingInjected,
    MenuOpenState, RowToast, SessionDragType, SessionRenameTarget, SessionRowOwnerProps, UseMenuOpenState, WorkspaceBrowserInjected,
-@@ -169,12 +174,78 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -169,12 +175,89 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
    const viewHandle = createWorkspaceViewStore()
    const viewInstance = viewHandle.create()
    const viewStore: typeof viewHandle = { ...viewHandle, create: () => viewInstance }
@@ -201,6 +202,17 @@ index dabb0b8..93fcdd5 100644
 +      if (!open()) { run(); return }
 +      const timer = setInterval(() => { if (!open()) { clearInterval(timer); run() } }, 100)
 +    },
++    // Of what the start screen of Code lists: no new session, no archived one, and a subagent's question is its session's.
++    sign: {
++      getSnapshot: (own: (session: string) => boolean) => {
++        const { byId } = sessions.list.getSnapshot(), { archivedSessionIds } = workspaces.list.getSnapshot()
++        return signOf(ctx.uiSession.sessionStatus.getSnapshot(), (id: string) => {
++          const one = huiHomeOf(byId, id)
++          return one !== undefined && !one.blank && !archivedSessionIds.includes(one.id) && own(one.id) ? one.id : undefined
++        })
++      },
++      subscribe: (listener: () => void) => { const stops = [ctx.uiSession.sessionStatus.subscribe(listener), workspaces.list.subscribe(listener)]; return () => { for (const stop of stops) stop() } },
++    },
 +    opens: huiOpens(),
 +    show: (id) => {
 +      const known = id !== undefined && sessions.list.getSnapshot().byId[id as SessionId] !== undefined && !workspaces.list.getSnapshot().archivedSessionIds.includes(id as SessionId)
@@ -223,7 +235,7 @@ index dabb0b8..93fcdd5 100644
    ctx.slots.provideRoot({
      hooks: { workspaces: workspaces.list },
      keyedHooks: {
-@@ -327,7 +398,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -327,7 +410,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
    registerToasts(ctx, viewStore, toastActions)
    const rowToastInjected = (): Pick<RowToastInjected, 'hooks' | 'dismissToast'> => ({
      hooks: { toast: rowToast },
@@ -232,7 +244,7 @@ index dabb0b8..93fcdd5 100644
    })
    const workspaceActionRequest = createSnapshotStore<WorkspaceActionRequest | null>(null)
    const requestWorkspaceAction = (workspaceId: WorkspaceId, displayTitle: string, action: 'rename' | 'delete'): void => {
-@@ -392,6 +463,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -392,6 +475,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
      // the current Session Workspace before the recent-Workspace fallback.
      startSession: (workspaceId, options) => { uiWorkspace.startSession(workspaceId, options) },
      open: openSession,
@@ -240,7 +252,7 @@ index dabb0b8..93fcdd5 100644
      searchSessions,
      searchResultLimit: sessions.searchResultLimit,
      requestSessionRename,
-@@ -408,7 +480,9 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -408,7 +492,9 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
      closeAddWorkspace: shortcutControls.closeAdd,
      setDirectoryBusy: shortcutControls.directoryBusy,
      hooks: { workspaceActionRequest, contextMenuOpener: ctx.contextMenus.opener, directoryFlow: browserFlowSource, hostInfo,
@@ -251,7 +263,7 @@ index dabb0b8..93fcdd5 100644
    })
    const pickerInjected = (directoryFlow: HostObservable<boolean>) => (): WorkspacePickerInjected => ({
      createWorkspace: input => workspaces.create(input),
-@@ -425,6 +499,8 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
+@@ -425,6 +511,8 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
          'sidebar.session.row.leading': { kind: 'list', scope: 'root', inline: true },
          'sidebar.session.row.trailing': { kind: 'list', scope: 'root', inline: true },
          'sidebar.session.row.hover': { kind: 'list', scope: 'root' },

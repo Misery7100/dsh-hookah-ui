@@ -487,3 +487,49 @@ entries:
   options:
   - "leave the row as it is: the owner objected to it"
   lean: change it as proposed
+- n: 39
+  decision: 9
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T06:25:03Z"
+  attempt: 1
+  claim: |-
+    Chat and Code have unread sessions too, and the dot of the mode that is open says again what its list shows
+  evidence: plugins/ui/client/modes.js:20-45
+  action: departed
+  proposal: |-
+    ASSUMED: A mode in the switch has one dot, by one rule for Chat, Code and Projects: amber while something in it waits for the owner, else blue while something in it ended unread; none for work that runs, and no numbers. The mode that is open has none beside its own list; the folded sidebar, which has no list, shows that one too. A question of a subagent of Code counts as its session's, its end does not. Projects is blue only for a coordinator that ended a turn unread while nothing of the project works or waits: between reports it ends many. A paused project and a proposed rule count, there and in the project's row, as on the overview.
+  options:
+  - "leave the row as it is: the owner objected to it"
+  lean: change it as proposed
+- n: 40
+  decision: 10
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T06:25:03Z"
+  attempt: 1
+  claim: |-
+    A coordinator's unread end had no mark in the sidebar, so a blue dot in the switch would lead to nothing
+  evidence: plugins/projects/client/state.js:150-176
+  action: departed
+  proposal: |-
+    ASSUMED: In Projects the sidebar lists projects, not sessions, by name: name, below it who waits ('3 need you · 2 threads working', 'Idle · 3h ago', 'No coordinator'), and the mark. Between a coordinator's own turns ('Working') the row says what it waits on, the first of: '2 threads working', '1 subagent working', '1 background job running'; only without any it is 'Idle', or 'Unread' with a blue dot when the coordinator's last turn has not been read. A job alone has no pulsing dot. A thread whose subagents work counts as working. A row opens the current coordinator's session; a project without a coordinator, or an archived one, opens its page until phase 3. Archived projects stand under one fold.
+  options:
+  - "leave the row as it is: the owner objected to it"
+  lean: change it as proposed
+- n: 41
+  decision: 14
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T06:25:03Z"
+  attempt: 1
+  claim: |-
+    The field of the start screen had the coordinator's Stop while it worked, and Escape twice stopped it
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-conversation/src/client/skeleton/InputBar.tsx:200-215
+  action: departed
+  proposal: |-
+    ASSUMED: The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now, In review (what Hookah reviews, and threads with an open pull request, also one the coordinator had opened and follows, resolved threads too, until it merges or closes) and the figures of all projects. Needs you has a row for each rule a coordinator proposes, 'Rule proposed' and its project and age under the rule; Review or a click opens it to whom it is for, why and where it was seen, with Add to rules and Dismiss. The start screen of a project without a coordinator shows its proposed rules above its threads. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today, Last 7 days, Cache hit and First-try passes. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. While the coordinator works, the message is queued or steers it, by dsh's setting for Enter; from a start screen nothing stops or retries a turn or steers what is queued, Escape twice included. When a coordinator cannot start, the reason stands in the field's place and the chooser stays. The figures are numbers only (0169 row 6).
+  options:
+  - "leave the row as it is: the owner objected to it"
+  lean: change it as proposed

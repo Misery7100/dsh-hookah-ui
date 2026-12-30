@@ -31,6 +31,13 @@ test('between its turns a row says what the coordinator waits on, in the session
   assert.deepEqual(said({ state: 'working' }, [a], { rollover: { from: 'c' } }), ['Rolling over · 1 thread working', 'work'])
 })
 
+test('a project at rest whose coordinator ended a turn unread says so; between its turns it does not (0163 row 9)', () => {
+  const said = extra => row({ coordinator: { sessionId: 'c', state: 'idle', ...extra?.coordinator }, ...extra?.more }, new Map([['c', { completionUnread: true }]])).slice(0, 2)
+  assert.deepEqual(said(), ['Unread', 'news'])
+  assert.deepEqual([said({ more: { threads: [thread('a', 'working')] } }), said({ coordinator: { subagents: 1 } }), said({ coordinator: { jobs: 1 } })], [['1 thread working', 'work'], ['1 subagent working', 'work'], ['1 background job running', undefined]])
+  assert.equal(said({ more: { ruleProposals: [{}] } })[1], 'ask')
+})
+
 test('under the coordinator\'s field stand the threads alone (0163 row 46)', () => {
   const counts = (extra, asking = new Map()) => { const { counts, need } = sideRow(project(extra), asking, now, key => EN[key]); return [counts, need] }
   assert.deepEqual(counts({}, new Map([['c', { running: true }]])), ['', 0], 'its own work is seen')

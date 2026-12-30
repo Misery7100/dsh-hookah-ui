@@ -3173,3 +3173,14 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/` 434 tests, 0 failed
   action: decided
+- n: 305
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T06:25:47Z"
+  attempt: 1
+  claim: |-
+    the blue dot and the list of efforts are styled under html[data-hookah-ui]; the copies' new rules use no role of the plugin's
+  evidence: |-
+    `node --test plugins/ui/test/ plugins/core/test/ test/` 438 tests, 0 failed
+  action: decided

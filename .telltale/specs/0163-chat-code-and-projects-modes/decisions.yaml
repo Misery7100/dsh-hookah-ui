@@ -107,7 +107,7 @@ decisions:
 - id: 9
   grade: ASSUMED
   text: |-
-    Projects in the switch has an amber dot while anything of any project waits for the owner, in every mode. A paused project and a proposed rule count, there and in the project's row, as on the overview.
+    A mode in the switch has one dot, by one rule for Chat, Code and Projects: amber while something in it waits for the owner, else blue while something in it ended unread; none for work that runs, and no numbers. The mode that is open has none beside its own list; the folded sidebar, which has no list, shows that one too. A question of a subagent of Code counts as its session's, its end does not. Projects is blue only for a coordinator that ended a turn unread while nothing of the project works or waits: between reports it ends many. A paused project and a proposed rule count, there and in the project's row, as on the overview.
   paths:
   - "plugins/ui/client/**"
   history:
@@ -117,10 +117,17 @@ decisions:
       Projects in the switch has an amber dot while anything of any project waits for the owner, in every mode.
     why: "Phase 2: says what counts"
     from: p2#14
+  - at: "2026-12-30T06:25:03Z"
+    field: text
+    was: |-
+      Projects in the switch has an amber dot while anything of any project waits for the owner, in every mode. A paused project and a proposed rule count, there and in the project's row, as on the overview.
+    why: |-
+      Owner, 2026-12-30: which dot is useful and consistent for all modes without being too much
+    from: p0#39
 - id: 10
   grade: ASSUMED
   text: |-
-    In Projects the sidebar lists projects, not sessions, by name: name, below it who waits ('3 need you · 2 threads working', 'Idle · 3h ago', 'No coordinator'), and the mark. Between a coordinator's own turns ('Working') the row says what it waits on, the first of: '2 threads working', '1 subagent working', '1 background job running'; only without any it is 'Idle'. A job alone has no pulsing dot. A thread whose subagents work counts as working. A row opens the current coordinator's session; a project without a coordinator, or an archived one, opens its page until phase 3. Archived projects stand under one fold.
+    In Projects the sidebar lists projects, not sessions, by name: name, below it who waits ('3 need you · 2 threads working', 'Idle · 3h ago', 'No coordinator'), and the mark. Between a coordinator's own turns ('Working') the row says what it waits on, the first of: '2 threads working', '1 subagent working', '1 background job running'; only without any it is 'Idle', or 'Unread' with a blue dot when the coordinator's last turn has not been read. A job alone has no pulsing dot. A thread whose subagents work counts as working. A row opens the current coordinator's session; a project without a coordinator, or an archived one, opens its page until phase 3. Archived projects stand under one fold.
   paths:
   - "plugins/ui/client/**"
   - "plugins/projects/client/**"
@@ -137,6 +144,12 @@ decisions:
       In Projects the sidebar lists projects, not sessions, by name: name, below it who waits ('3 need you · 2 working', 'Idle · 3h ago', 'No coordinator'), and the mark. A row opens the current coordinator's session; a project without a coordinator, or an archived one, opens its page until phase 3. Archived projects stand under one fold.
     why: "owner, 2026-12-29: idle, but subagents running"
     from: p0#31
+  - at: "2026-12-30T06:25:03Z"
+    field: text
+    was: |-
+      In Projects the sidebar lists projects, not sessions, by name: name, below it who waits ('3 need you · 2 threads working', 'Idle · 3h ago', 'No coordinator'), and the mark. Between a coordinator's own turns ('Working') the row says what it waits on, the first of: '2 threads working', '1 subagent working', '1 background job running'; only without any it is 'Idle'. A job alone has no pulsing dot. A thread whose subagents work counts as working. A row opens the current coordinator's session; a project without a coordinator, or an archived one, opens its page until phase 3. Archived projects stand under one fold.
+    why: "Owner, 2026-12-30: unread in Projects too"
+    from: p0#40
 - id: 11
   grade: ASSUMED
   text: |-
@@ -217,7 +230,7 @@ decisions:
 - id: 14
   grade: ASSUMED
   text: |-
-    The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now, In review (what Hookah reviews, and threads with an open pull request, also one the coordinator had opened and follows, resolved threads too, until it merges or closes) and the figures of all projects. Needs you has a row for each rule a coordinator proposes, 'Rule proposed' and its project and age under the rule; Review or a click opens it to whom it is for, why and where it was seen, with Add to rules and Dismiss. The start screen of a project without a coordinator shows its proposed rules above its threads. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today, Last 7 days, Cache hit and First-try passes. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. When a coordinator cannot start, the reason stands in the field's place and the chooser stays. The figures are numbers only (0169 row 6).
+    The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now, In review (what Hookah reviews, and threads with an open pull request, also one the coordinator had opened and follows, resolved threads too, until it merges or closes) and the figures of all projects. Needs you has a row for each rule a coordinator proposes, 'Rule proposed' and its project and age under the rule; Review or a click opens it to whom it is for, why and where it was seen, with Add to rules and Dismiss. The start screen of a project without a coordinator shows its proposed rules above its threads. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today, Last 7 days, Cache hit and First-try passes. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. While the coordinator works, the message is queued or steers it, by dsh's setting for Enter; from a start screen nothing stops or retries a turn or steers what is queued, Escape twice included. When a coordinator cannot start, the reason stands in the field's place and the chooser stays. The figures are numbers only (0169 row 6).
   paths:
   - "plugins/ui/client/**"
   - "plugins/projects/client/**"
@@ -253,6 +266,12 @@ decisions:
       The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now, In review (what Hookah reviews, and threads with an open pull request, also one the coordinator had opened and follows, resolved threads too, until it merges or closes) and the figures of all projects. Needs you has a row for each rule a coordinator proposes, 'Rule proposed' and its project and age under the rule; Review or a click opens it to whom it is for, why and where it was seen, with Add to rules and Dismiss. The start screen of a project without a coordinator shows its proposed rules above its threads. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today, Last 7 days with the week's bars, Cache hit and First-try passes. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. When a coordinator cannot start, the reason stands in the field's place and the chooser stays.
     why: |-
       Owner, 2026-12-30: 1A, and 2A without its chart, on the canvas of figures and charts (spec 0169)
+  - at: "2026-12-30T06:25:03Z"
+    field: text
+    was: |-
+      The start screen of Projects has the greeting, an input field that writes to the coordinator of the project chosen under it, Needs you, Working now, In review (what Hookah reviews, and threads with an open pull request, also one the coordinator had opened and follows, resolved threads too, until it merges or closes) and the figures of all projects. Needs you has a row for each rule a coordinator proposes, 'Rule proposed' and its project and age under the rule; Review or a click opens it to whom it is for, why and where it was seen, with Add to rules and Dismiss. The start screen of a project without a coordinator shows its proposed rules above its threads. Chat's has the greeting and the field. Code's stays as it is. The start screen's figures are Today, Last 7 days, Cache hit and First-try passes. Its field writes to the project chosen last, else to the one with most to answer; a sent message opens the coordinator's session. When a coordinator cannot start, the reason stands in the field's place and the chooser stays. The figures are numbers only (0169 row 6).
+    why: "Owner, 2026-12-30: queue or steer from there, never stop"
+    from: p0#41
 - id: 15
   grade: ASSUMED
   text: |-

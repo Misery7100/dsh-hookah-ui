@@ -70,3 +70,49 @@ entries:
   action: departed
   proposal: |-
     ASSUMED: The lists a command opens over the field, dsh's own models and access levels, have the measures of the "/" card: at most 280px wide, 6px over the field, 5px of padding, rows of 28px at 13px (44px at 14px below 480px), headings at dsh's 11px; at most min(320px, half the window less 60px) high. They have no icons. A menu of dsh's that a control in the "+" card opens stands beside the card, its lower edge on the card's, from 768px up. What a plugin draws inside its own row (role dialog, menu or listbox) does so at every width, at most 360px wide with the card's corners and shadow; without room beside the card it stands over it, from its left edge. A plugin that places its popup by inline styles keeps its place.
+- n: 6
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T06:25:03Z"
+  attempt: 1
+  claim: |-
+    Tersio asks its server before it draws, so the card came without Plugins and jumped up a moment later
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-input-trigger/src/client/HuiMenu.tsx:190-222
+  action: departed
+  proposal: |-
+    ASSUMED: "+" opens a card 280px wide at the field's left end, 6px above it: 'Add a file', 'Goal', 'Plan mode' with a switch, 'Commands and skills', a line, the access choice, a line, then under 'Plugins' what plugins add (owner: 1A). A plugin's row that had something the last time has its place from the first moment; for rows not seen before the card waits up to 120 ms. Pressing a control leaves the card open. A command dsh does not offer has no row, as Goal after other text; the Plan mode switch stays wherever plan mode can be switched. 'Commands and skills', without ›, closes this card and types "/" before the draft, which opens the "/" card; the "/" goes again when the card closes with nothing picked and nothing typed after it. A "/" just typed at the caret serves as it is. Where the draft takes none, as with a command in it, the card opens without.
+  options:
+  - "leave the row as it is: the owner objected to it"
+  lean: change it as proposed
+- n: 7
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T06:25:03Z"
+  attempt: 1
+  claim: |-
+    'Model' was cut to 'Mod…' by its long value, and dsh's list of models has no effort
+  evidence: |-
+    plugins/ui/.forks/dsh-client-ui-model-selection/src/client/index.ts:175-210
+  action: departed
+  proposal: |-
+    ASSUMED: "/" opens the same card with up to three skills, 'All skills ›' when there are more, a line, 'Model', 'Effort' and 'Access' with their present values and ›, 'Compact session', 'Goal', a line and 'All commands ›' (owner: 2A). A press on one of the three puts dsh's own list in the card's place. The label is never cut, the value is. Effort is a command of ours, /effort, with the levels the model menu lists; a model without levels has neither row nor command.
+  options:
+  - "leave the row as it is: the owner objected to it"
+  lean: change it as proposed
+- n: 8
+  decision: 11
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T06:25:03Z"
+  attempt: 1
+  claim: The list of efforts is as short as that of access levels
+  evidence: plugins/ui/client/styles/overlays.css:55-68
+  action: departed
+  proposal: |-
+    ASSUMED: With a pointer, the search field over the access levels or efforts a command opens lies unseen behind the rows until one types; it has the focus, so arrows, Enter and Escape work, and a press beside the rows focuses it again. On touch, and in the list of models, it is in sight.
+  options:
+  - "leave the row as it is: the owner objected to it"
+  lean: change it as proposed

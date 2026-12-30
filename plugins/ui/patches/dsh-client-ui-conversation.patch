@@ -263,7 +263,7 @@ index 302ba21..cbdd90f 100644
  
  declare module '@deepseek-ai/cordis' {
 diff --git a/src/client/contract/slots.ts b/src/client/contract/slots.ts
-index ea9c713..fcc7140 100644
+index ea9c713..129202f 100644
 --- a/src/client/contract/slots.ts
 +++ b/src/client/contract/slots.ts
 @@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react'
@@ -405,8 +405,8 @@ index ea9c713..fcc7140 100644
 +export interface HuiMenuFace {
 +  /** The access choice and what plugins add, each a whole row; one that draws nothing is not shown. */
 +  readonly rows: readonly { readonly key: string; readonly group: 'access' | 'plugin'; readonly node: ReactNode }[]
-+  /** What the rows Model and Access say at their end. */
-+  readonly values: { readonly model: ReactNode; readonly access: ReactNode }
++  /** What the rows Model, Effort and Access say at their end. */
++  readonly values: { readonly model: ReactNode; readonly effort: ReactNode; readonly access: ReactNode }
 +  /** Plan mode, absent where it cannot be switched. */
 +  readonly plan: { readonly on: boolean; readonly set: (on: boolean) => void } | undefined
 +  /** The "+" card came or went. */
@@ -4726,7 +4726,7 @@ index fc64245..a0fdeb8 100644
 +  }
 +}
 diff --git a/src/client/skeleton/InputBar.tsx b/src/client/skeleton/InputBar.tsx
-index 9ccf870..bb1d7da 100644
+index 9ccf870..649e220 100644
 --- a/src/client/skeleton/InputBar.tsx
 +++ b/src/client/skeleton/InputBar.tsx
 @@ -13,11 +13,11 @@
@@ -4838,7 +4838,7 @@ index 9ccf870..bb1d7da 100644
    const continuable = subagent?.address.mode === 'continuable'
    const disabled = removed || inert || !live || blocked !== undefined
    const locked = disabled
-@@ -171,6 +198,10 @@ export const InputBar = memo(function InputBar({
+@@ -171,10 +198,17 @@ export const InputBar = memo(function InputBar({
    // exists; the trigger itself is read-only rather than disabled so pointer
    // and keyboard users can reach the recovery action.
    const workspaceTrigger = inert && !removed && onRequestWorkspace !== undefined
@@ -4849,7 +4849,15 @@ index 9ccf870..bb1d7da 100644
    const editorDisabled = removed || (locked && !workspaceTrigger)
    const editable = live && !locked && !machineBusy
    const steeringAvailable = subagent === null || subagent.address.mode === 'continuable'
-@@ -204,6 +235,50 @@ export const InputBar = memo(function InputBar({
+-  const canSteerQueue = !locked && !machineBusy && !commandMenuOpen && empty && running && steeringAvailable
++  // hookah-harness (spec 0163 row 14): from a start screen one writes to the session, such as a coordinator at work; what it does is
++  // stopped, retried and steered where it is seen.
++  const seen = variant !== 'hero'
++  const canSteerQueue = seen && !locked && !machineBusy && !commandMenuOpen && empty && running && steeringAvailable
+     && input.queue.length > 0
+ 
+   useEffect(() => {
+@@ -204,6 +238,50 @@ export const InputBar = memo(function InputBar({
    // A read-only phase can move focus to the body. Restore the composer's
    // keyboard position without reopening the mobile keyboard or taking focus
    // from a control the user selected meanwhile.
@@ -4900,7 +4908,7 @@ index 9ccf870..bb1d7da 100644
    const busyPhaseSeen = useRef(false)
    useEffect(() => {
      if (machineBusy) {
-@@ -350,12 +425,21 @@ export const InputBar = memo(function InputBar({
+@@ -350,12 +428,21 @@ export const InputBar = memo(function InputBar({
  
    const onToggleCommandMenu = (): void => {
      if (keyboard === undefined) return
@@ -4923,7 +4931,25 @@ index 9ccf870..bb1d7da 100644
    }
  
    // The no-session Workspace trigger: the resident editable div acts as the
-@@ -437,6 +521,156 @@ export const InputBar = memo(function InputBar({
+@@ -376,14 +463,14 @@ export const InputBar = memo(function InputBar({
+   // pending upload) over a non-empty draft that is neither a claimed command
+   // nor a `/` line headed for adjudication — so it never describes a delivery
+   // the click cannot or does not perform; every other state keeps plain Send.
+-  const primaryStops = running && steeringAvailable && !sending && (empty || blocked !== undefined)
+-  const primaryRetries = !running && subagent === null && empty && retryableFailure !== undefined
++  const primaryStops = seen && running && steeringAvailable && !sending && (empty || blocked !== undefined)
++  const primaryRetries = seen && !running && subagent === null && empty && retryableFailure !== undefined
+     && !pendingHumanInput && historyOpen && !submissionPending && !disabled && input.queue.length === 0
+     && input.phase === 'plain' && retry !== undefined
+   // Disabled native buttons may omit mouseleave; their tooltip must close from state.
+   const primaryDisabled = primaryStops ? stopAction === undefined
+     : (!primaryRetries && empty) || disabled || machineBusy || uploadsPending
+-  const interruptible = running && steeringAvailable && sending
++  const interruptible = seen && running && steeringAvailable && sending
+   const primarySubmitMode = resolveSubmitMode(busyEnter, running, 'enter', steeringAvailable)
+   const plainMessageDraft = !empty && input?.phase === 'plain' && !draft.trimStart().startsWith('/')
+   const primaryLabel = primaryStops
+@@ -437,6 +524,157 @@ export const InputBar = memo(function InputBar({
        ? t('placeholder.steerQueue')
        : planActive ? t('placeholder.plan') : t('placeholder.default'))
  
@@ -5060,7 +5086,8 @@ index 9ccf870..bb1d7da 100644
 +      })),
 +    ],
 +    values: {
-+      model: <Reading>{modelSeat}</Reading>,
++      model: <Reading of="model">{modelSeat}</Reading>,
++      effort: <Reading of="effort">{modelSeat}</Reading>,
 +      access: <Reading>{permission}</Reading>,
 +    },
 +    plan: run === undefined || !hasPlan ? undefined : { on: planActive, set: (on) => { run(on ? '/plan' : '/plan off') } },
@@ -5080,7 +5107,7 @@ index 9ccf870..bb1d7da 100644
    return (
      <div className={clsx(css.root, variant === 'hero' && css.hero)}>
        {toast !== null && (
-@@ -461,14 +695,17 @@ export const InputBar = memo(function InputBar({
+@@ -461,14 +699,17 @@ export const InputBar = memo(function InputBar({
        <div
          ref={cardRef}
          tabIndex={-1}
@@ -5100,7 +5127,7 @@ index 9ccf870..bb1d7da 100644
          )}
          {accessory !== undefined && <div className={css.accessory}>{accessory}</div>}
          {renderSlot('conversation.input.attachments', {
-@@ -489,6 +726,7 @@ export const InputBar = memo(function InputBar({
+@@ -489,6 +730,7 @@ export const InputBar = memo(function InputBar({
              thing that scrolls. Chips are decorator portals inside the same
              surface, so wrapping, caret geometry, and scrolling are the
              browser's own. */}
@@ -5108,7 +5135,7 @@ index 9ccf870..bb1d7da 100644
          <DraftEditor
            classNames={css}
            editor={editor}
-@@ -496,7 +734,7 @@ export const InputBar = memo(function InputBar({
+@@ -496,7 +738,7 @@ export const InputBar = memo(function InputBar({
            editable={editable}
            editorDisabled={editorDisabled}
            phase={input?.phase ?? 'inert'}
@@ -5117,7 +5144,7 @@ index 9ccf870..bb1d7da 100644
            placeholderSessionId={editable && !canSteerQueue ? sessionId : undefined}
            renderSlotChain={renderSlotChain}
            ariaLabel={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
-@@ -504,107 +742,64 @@ export const InputBar = memo(function InputBar({
+@@ -504,107 +746,64 @@ export const InputBar = memo(function InputBar({
            workspacePickerOpen={workspacePickerOpen}
            onWorkspaceKeyDown={onWorkspaceKeyDown}
            hint={hint}
@@ -5280,10 +5307,10 @@ index 9ccf870..bb1d7da 100644
  })
 diff --git a/src/client/skeleton/MenuEntries.module.css b/src/client/skeleton/MenuEntries.module.css
 new file mode 100644
-index 0000000..26f67e1
+index 0000000..d7ba259
 --- /dev/null
 +++ b/src/client/skeleton/MenuEntries.module.css
-@@ -0,0 +1,133 @@
+@@ -0,0 +1,143 @@
 +/* hookah-harness (specs 0035, 0161): the access choice, then plugins, each with its name, in the "+" card. What a plugin
 +   draws stays its own; here its control has the row's size and colours. */
 +.entry {
@@ -5296,8 +5323,8 @@ index 0000000..26f67e1
 +  line-height: 20px;
 +}
 +
-+/* A plugin with nothing to show, and dsh's access choice before it has loaded. */
-+.entry:not(:has(.value :is(button, a[href], [role='button'], input, [data-slot-item]:not(:empty)))) {
++/* A plugin with nothing to show, and dsh's access choice before it has loaded; data-kept says it had something the last time. */
++.entry:not(:global([data-kept]) > *, :has(.value :is(button, a[href], [role='button'], input, [data-slot-item]:not(:empty)))) {
 +  display: none;
 +}
 +
@@ -5369,6 +5396,16 @@ index 0000000..26f67e1
 +  display: none;
 +}
 +
++/* The model control has both; each row of the "/" card says one. */
++.value[data-of='model'] :global([class*='_triggerEffort']),
++.value[data-of='effort'] :global([class*='_triggerLabel']) {
++  display: none;
++}
++
++.value[data-of='effort'] :global([class*='_triggerEffort']) {
++  color: inherit;
++}
++
 +@media (width < 480px) {
 +  .entry {
 +    min-height: 44px;
@@ -5419,10 +5456,10 @@ index 0000000..26f67e1
 +}
 diff --git a/src/client/skeleton/MenuEntries.tsx b/src/client/skeleton/MenuEntries.tsx
 new file mode 100644
-index 0000000..d35d7ad
+index 0000000..7f5d1c4
 --- /dev/null
 +++ b/src/client/skeleton/MenuEntries.tsx
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,59 @@
 +/**
 + * hookah-harness (specs 0035, 0161): the access choice and what plugins add around the input field, as rows of the "+"
 + * card. Until spec 0161 they were rows of the session card.
@@ -5461,10 +5498,11 @@ index 0000000..d35d7ad
 +/**
 + * A control shown for its reading only, in a row that does something else.
 + * @param props.children - the control.
++ * @param props.of - which part of the model control it is for.
 + * @returns it, out of reach of a press and of the keyboard.
 + */
-+export function Reading({ children }: { children: ReactNode }): ReactNode {
-+  return <span className={css.value} inert>{children}</span>
++export function Reading({ children, of }: { children: ReactNode; of?: 'model' | 'effort' }): ReactNode {
++  return <span className={css.value} data-of={of} inert>{children}</span>
 +}
 +
 +/** A field and its dock, as the icons of the rows beside it. */
@@ -6308,6 +6346,19 @@ index 0000000..ff1a904
 +    part('free', Math.max(0, context.contextWindow - context.usedTokens)),
 +  ]
 +}
+diff --git a/src/client/stop-shortcut.ts b/src/client/stop-shortcut.ts
+index 1c5a0cc..b8e61ab 100644
+--- a/src/client/stop-shortcut.ts
++++ b/src/client/stop-shortcut.ts
+@@ -39,6 +39,8 @@ export function installStopShortcut(
+     const region = target.closest('[data-conversation-region]')
+     if (occurrence === null || region === null || !occurrence.contains(region)
+       || target.closest('[data-approval-key], iframe, .xterm, [inert]') !== null) { reset(); return }
++    // hookah-harness (spec 0163 row 14): a start screen does not show the turn it would stop.
++    if (occurrence.dataset.contentPhase === 'hero') { reset(); return }
+     const sessionId = occurrence.dataset.conversationSession as SessionId
+     const binding = sessions.binding(sessionId)
+     if (binding === undefined) { reset(); return }
 diff --git a/src/client/user-text/UserText.module.css b/src/client/user-text/UserText.module.css
 index f43e80d..d31c626 100644
 --- a/src/client/user-text/UserText.module.css

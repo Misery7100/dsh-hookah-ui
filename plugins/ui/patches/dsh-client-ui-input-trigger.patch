@@ -1,9 +1,9 @@
 diff --git a/src/client/HuiMenu.module.css b/src/client/HuiMenu.module.css
 new file mode 100644
-index 0000000..efbff1a
+index 0000000..eaa2221
 --- /dev/null
 +++ b/src/client/HuiMenu.module.css
-@@ -0,0 +1,263 @@
+@@ -0,0 +1,272 @@
 +/* hookah-harness (spec 0161). Colours are the plugin's roles, dsh's where they are missing. */
 +
 +/* A line on the field's upper edge, as wide as the field: the lists stand on it. */
@@ -21,6 +21,10 @@ index 0000000..efbff1a
 +  bottom: 0;
 +  left: 0;
 +  width: min(280px, 100%);
++}
++
++.held {
++  visibility: hidden;
 +}
 +
 +.anchor {
@@ -98,6 +102,11 @@ index 0000000..efbff1a
 +  overflow: hidden;
 +  text-overflow: ellipsis;
 +  white-space: nowrap;
++}
++
++/* A command's name; what gives way is the value beside it. */
++.whole {
++  flex-shrink: 0;
 +}
 +
 +.end {
@@ -182,8 +191,8 @@ index 0000000..efbff1a
 +}
 +
 +/* A part whose controls draw nothing, such as Plugins without plugins, has no heading and no line. */
-+.entry:not(:has(button, a[href], [role='button'], input, [data-slot-item]:not(:empty))),
-+.group:not(:has(.entry :is(button, a[href], [role='button'], input, [data-slot-item]:not(:empty)))) {
++.entry:not([data-kept], :has(button, a[href], [role='button'], input, [data-slot-item]:not(:empty))),
++.group:not(:has(.entry[data-kept], .entry :is(button, a[href], [role='button'], input, [data-slot-item]:not(:empty)))) {
 +  display: none;
 +}
 +
@@ -269,10 +278,10 @@ index 0000000..efbff1a
 +}
 diff --git a/src/client/HuiMenu.tsx b/src/client/HuiMenu.tsx
 new file mode 100644
-index 0000000..7f200ab
+index 0000000..4a19f0b
 --- /dev/null
 +++ b/src/client/HuiMenu.tsx
-@@ -0,0 +1,275 @@
+@@ -0,0 +1,305 @@
 +/**
 + * hookah-harness (spec 0161): the "+" and "/" menus as a narrow card at the field's left end; a full list takes the
 + * first one's place, and what a command does stands beside its row. The focus stays in the field, as with dsh's menu, so its keys come through `onKeys`. Which row is
@@ -295,10 +304,17 @@ index 0000000..7f200ab
 +const TOP_MARGIN = 48
 +
 +const CONTROL = 'button:not(:disabled), a[href], [role="button"], input:not(:disabled)'
++/** What makes a plugin's row one that is shown; HuiMenu.module.css asks the same. */
++const DRAWN = 'button, a[href], [role="button"], input, [data-slot-item]:not(:empty)'
 +/** Key of the row back above a full list. */
 +const BACK = 'back'
 +/** A menu or dialog of dsh's that one of our rows opened. */
 +const OPEN_ELSEWHERE = '[data-menu-material]:not([data-composer-overlay] *), [role="dialog"][aria-modal="true"]'
++
++/** How long the "+" card waits for the rows of plugins it has not had before. */
++const PATIENCE_MS = 120
++/** Whether a plugin's row had something to show the last time, by its key. */
++const known = new Map<string, boolean>()
 +
 +type Props = Pick<MenuViewInjected, 'onPick' | 'onDismiss' | 'onSlash' | 'onKeys'> & PropsLocale<'slash.menu'> & { state: MenuState; hui: HuiMenuFace }
 +
@@ -420,6 +436,28 @@ index 0000000..7f200ab
 +  // Other words, another list.
 +  useLayoutEffect(() => { setSide(null) }, [query, plus])
 +
++  // Plugins may ask their server first and draw later than the card, which would then jump up by their rows. A row that had
++  // something the last time has its place at once; the first time the card waits a moment for them.
++  const [held, setHeld] = useState(plus)
++  useLayoutEffect(() => {
++    if (!plus) { setHeld(false); return }
++    const since = performance.now(), keys = hui.rows.filter(one => one.group === 'plugin').map(one => one.key)
++    const drew = (key: string): boolean => element(`entry:${key}`)?.querySelector(DRAWN) != null
++    let frame = 0
++    const look = (): void => {
++      const wait = keys.some(key => !known.has(key) && !drew(key)) && performance.now() - since < PATIENCE_MS
++      setHeld(wait)
++      if (wait) frame = requestAnimationFrame(look)
++      else for (const key of keys) if (!known.has(key)) known.set(key, false)
++    }
++    look()
++    return () => {
++      cancelAnimationFrame(frame)
++      for (const key of keys) known.set(key, drew(key))
++    }
++    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new face with every render of the field; the rows of this opening count.
++  }, [plus])
++
 +  // A press outside closes it. What a control in a row opens stands elsewhere in the page but reaches this card through
 +  // React, so a press there is one inside.
 +  const inside = useRef(false)
@@ -482,6 +520,7 @@ index 0000000..7f200ab
 +    const opener = 'open' in row, end = opener ? undefined : row.end
 +    const name = opener || row.word !== undefined ? t(`hui.${row.word as HuiWord}`) : row.item.label ?? row.item.name
 +    const Icon = opener ? IconTerminalOutlineRegular : row.item.icon === undefined && end === 'plan' ? IconPlanOutlineRegular : typeof row.item.icon === 'string' ? undefined : row.item.icon
++    const value = end === 'model' || end === 'effort' || end === 'access' ? hui.values[end] : undefined
 +    const kind = opener || end !== 'kind' ? undefined : t(row.source === 'skill' ? 'hui.a.skill' : 'hui.a.command')
 +    // A name in the reader's language is not what one types.
 +    const alias = !opener && end === 'alias' && name.toLowerCase() !== row.item.name.toLowerCase() ? row.item.name : undefined
@@ -500,11 +539,11 @@ index 0000000..7f200ab
 +        onMouseMove={() => { if (row.key !== at) setAt(row.key) }}
 +      >
 +        {icons && Icon !== undefined && <span className={css.icon} aria-hidden><Icon size={14} /></span>}
-+        <span className={css.name}>{name}</span>
-+        {end === 'model' || end === 'access' ? <span className={css.end}>{hui.values[end]}</span> : null}
++        <span className={clsx(css.name, value !== undefined && css.whole)}>{name}</span>
++        {value !== undefined ? <span className={css.end}>{value}</span> : null}
 +        {kind !== undefined || alias !== undefined ? <span className={css.end}>{kind ?? alias}</span> : null}
 +        {end === 'plan' && hui.plan !== undefined ? <span className={css.switch} data-on={hui.plan.on || undefined} aria-hidden /> : null}
-+        {(opener && row.open !== 'slash') || end === 'model' || end === 'access' ? <span className={css.icon} aria-hidden><IconChevronRightOutlineRegular size={12} /></span> : null}
++        {(opener && row.open !== 'slash') || value !== undefined ? <span className={css.icon} aria-hidden><IconChevronRightOutlineRegular size={12} /></span> : null}
 +      </div>
 +    )
 +  }
@@ -521,7 +560,7 @@ index 0000000..7f200ab
 +    <div role="listbox" aria-label={t('suggestions.aria')} aria-owns={open === null ? undefined : `${id}${BACK}`} aria-activedescendant={at === BACK || parts.some(one => one.rows.some(own => own.key === at)) ? `${id}${String(at)}` : undefined}>{content}</div>
 +  )
 +  const entries = (group: 'access' | 'plugin'): ReactNode => hui.rows.filter(one => one.group === group).map(one => (
-+    <div key={one.key} id={`${id}entry:${one.key}`} data-hui-pick={`entry:${one.key}`} className={clsx(css.entry, at === `entry:${one.key}` && css.at)} onMouseMove={() => { if (at !== `entry:${one.key}`) setAt(`entry:${one.key}`) }}>
++    <div key={one.key} id={`${id}entry:${one.key}`} data-hui-pick={`entry:${one.key}`} data-kept={known.get(one.key) || undefined} className={clsx(css.entry, at === `entry:${one.key}` && css.at)} onMouseMove={() => { if (at !== `entry:${one.key}`) setAt(`entry:${one.key}`) }}>
 +      {one.node}
 +    </div>
 +  ))
@@ -529,7 +568,7 @@ index 0000000..7f200ab
 +  if (main.length === 0 && !plus) return null
 +  return (
 +    <div ref={wrap} className={css.wrap} data-trigger-menu="" onMouseDown={keep} onPointerDownCapture={() => { inside.current = true }}>
-+      <div ref={box} className={clsx(css.box, plus && css.anchor)}>
++      <div ref={box} className={clsx(css.box, plus && css.anchor, held && css.held)}>
 +        <List key={open ?? ''} maxHeight={maxHeight} back={open === null ? undefined : (
 +          <button type="button" id={`${id}${BACK}`} role="option" aria-selected={at === BACK} data-hui-pick={BACK} className={clsx(css.back, at === BACK && css.at)} onMouseDown={press(BACK)} onMouseMove={() => { if (at !== BACK) setAt(BACK) }}>
 +            <span className={css.icon} aria-hidden><IconChevronLeftOutlineRegular size={12} /></span>{t(open === 'skills' ? 'hui.skills' : 'hui.commands')}
@@ -921,7 +960,7 @@ index d07fdc0..70e830a 100644
  }
 diff --git a/src/core/hui-lists.ts b/src/core/hui-lists.ts
 new file mode 100644
-index 0000000..812eebd
+index 0000000..5dd91d0
 --- /dev/null
 +++ b/src/core/hui-lists.ts
 @@ -0,0 +1,106 @@
@@ -947,7 +986,7 @@ index 0000000..812eebd
 +  /** Our name for it; else its own. */
 +  readonly word?: HuiWord
 +  /** What its end shows. */
-+  readonly end?: 'model' | 'access' | 'plan' | 'kind' | 'alias'
++  readonly end?: 'model' | 'effort' | 'access' | 'plan' | 'kind' | 'alias'
 +}
 +
 +/** A row that opens a list; `slash` is the "/" card. */
@@ -1022,7 +1061,7 @@ index 0000000..812eebd
 +      {
 +        key: 'session', ...wait,
 +        rows: [
-+          ...named('model', { end: 'model' }), ...named('permission', { word: 'access', end: 'access' }),
++          ...named('model', { end: 'model' }), ...named('effort', { end: 'effort' }), ...named('permission', { word: 'access', end: 'access' }),
 +          ...named('compact', { word: 'compact' }), ...named('goal'),
 +        ],
 +      },

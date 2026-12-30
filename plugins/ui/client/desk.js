@@ -10,7 +10,7 @@ const RECOMMENDED = /\s*(?:\((?:recommended|推荐)\)|（(?:recommended|推荐)�
 const ESCALATE = /^escalate sandbox to [\w-]+(?: on [^\n]+? in [^\n]+?)?: /
 
 /** The session a subagent or a side conversation belongs to; any other one is its own. */
-function home(byId, id) {
+export function home(byId, id) {
   const seen = new Set()
   let one = byId[id]
   while (one && (one.origin === 'subagent' || one.origin === 'side') && byId[one.parentId] && !seen.has(one.id)) {

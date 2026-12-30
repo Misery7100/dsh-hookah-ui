@@ -326,9 +326,9 @@ test('in the look\'s sidebar Projects is a mode, and an entry of the list only w
     const stops = [mode.heard(() => {}), mode.waits.subscribe(() => {})]
     await settle()
     assert.deepEqual(['t1', 'c1', 'new', 'chat', 'toString'].map(mode.holds), [true, true, true, false, false], 'one that has its row before its owner too')
-    assert.equal(mode.waits.getSnapshot(), false)
+    assert.equal(mode.waits.getSnapshot(), undefined)
     marks.set('t1', { pendingInteraction: 'question' })
-    assert.equal(mode.waits.getSnapshot(), true, 'a thread asks')
+    assert.equal(mode.waits.getSnapshot(), 'asks', 'a thread asks')
     mode.open()
     mode.first.run()
     assert.deepEqual([panels, opened], [['hookah-projects', 'hookah-projects'], []])

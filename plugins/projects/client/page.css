@@ -355,6 +355,7 @@ button.hui-pj-name { cursor: pointer }
 .hui-pj-side-row[aria-current] > small { color: var(--hui-selected-meta, var(--dsw-alias-label-secondary)) }
 .hui-pj-side-row > i { justify-self: center; width: 6px; height: 6px; border-radius: 50%; background: var(--dsw-alias-label-secondary) }
 .hui-pj-side-row > i[data-tone="ask"] { background: var(--hui-amber, var(--dsw-alias-state-warning-primary)) }
+.hui-pj-side-row > i[data-tone="news"] { background: var(--hui-blue, var(--dsw-alias-brand-primary)) }
 .hui-pj-side-row > i[data-tone="work"] { animation: hui-pj-work 1s ease-in-out infinite alternate }
 .hui-pj-side li { position: relative }
 /* dsh's button of a row's menu stands where the dot is, as on a session's row: under the pointer, in the open row and while its menu is open.

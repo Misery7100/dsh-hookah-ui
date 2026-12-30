@@ -160,9 +160,12 @@ export function sideRow(project, asking, now, t) {
     // Its own turn first, then what it waits on: threads, subagents, jobs.
     leading && !rolling ? t(need > 0 ? 'working' : 'stateWorking') : works || goingOn(project.coordinator, t), !led && t('sideNoCoordinator')].filter(Boolean)
   const last = Math.max(0, project.coordinator?.lastTurnAt ?? 0, ...project.threads.map((thread) => thread.lastReportAt ?? 0))
+  const tone = need > 0 || project.pausedAt !== undefined ? 'ask' : working > 0 || leading || rolling || project.coordinator?.subagents > 0 ? 'work'
+    // A coordinator ends a turn after every report; what it says counts once the project rests.
+    : asking?.get(sessionId)?.completionUnread === true && !(project.coordinator.jobs > 0) ? 'news' : undefined
   return {
-    words: said.join(' · ') || [t('sideIdle'), last > 0 && ago(last, now, briefly(t))].filter(Boolean).join(' · '),
-    tone: need > 0 || project.pausedAt !== undefined ? 'ask' : working > 0 || leading || rolling || project.coordinator?.subagents > 0 ? 'work' : undefined, sessionId,
+    words: said.join(' · ') || [t(tone === 'news' ? 'sideUnread' : 'sideIdle'), last > 0 && ago(last, now, briefly(t))].filter(Boolean).join(' · '),
+    tone, sessionId,
     // Under the coordinator's field, where the project's name and its own work are seen already (0163 row 46).
     counts: [asks, works].filter(Boolean).join(' · '), need,
   }

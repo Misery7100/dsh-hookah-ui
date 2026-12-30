@@ -10,7 +10,7 @@ const out = await build({
 const { huiLists, PLUS } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
 
 const group = (source, names, status = 'ready') => ({ source, status, items: names.map(name => ({ name })) })
-const commands = group('command', ['file', 'goal', 'plan', 'feedback', 'compact', 'permission', 'model', 'export'])
+const commands = group('command', ['file', 'goal', 'plan', 'feedback', 'compact', 'permission', 'model', 'export', 'effort'])
 const skills = group('skill', ['a', 'b', 'c', 'd'])
 const plus = group(PLUS, [])
 const seen = parts => parts.map(part => `${part.title ?? '-'}: ${part.rows.map(row => row.open === undefined ? row.item.name : `${row.open}>`).join(' ')}${part.pending ? ' …' : ''}`)
@@ -23,9 +23,9 @@ test('"+": a file, goal, plan mode, then the way to the "/" card', () => {
 
 test('"/": three skills, what the session has, then all commands', () => {
   const { main, side } = huiLists([commands, skills], false, '')
-  assert.deepEqual(seen(main), ['skill: a b c skills>', '-: model permission compact goal', '-: commands>'])
+  assert.deepEqual(seen(main), ['skill: a b c skills>', '-: model effort permission compact goal', '-: commands>'])
   assert.deepEqual(seen(side.skills), ['-: a b c d'])
-  assert.deepEqual(seen(side.commands), ['-: file goal plan feedback compact permission model export'])
+  assert.deepEqual(seen(side.commands), ['-: file goal plan feedback compact permission model export effort'])
 })
 
 test('three skills or fewer need no list of their own', () => {
@@ -41,7 +41,7 @@ test('typed: one list, each row with its kind and its place in its own source', 
 
 test('a row picks its own candidate, not its place in our list', () => {
   const rows = huiLists([commands, skills], false, '').main[1].rows
-  assert.deepEqual(rows.map(row => row.index), [6, 5, 4, 1])
+  assert.deepEqual(rows.map(row => row.index), [6, 8, 5, 4, 1])
 })
 
 test('no commands, as in a subagent\'s session: no rows and nothing to open', () => {

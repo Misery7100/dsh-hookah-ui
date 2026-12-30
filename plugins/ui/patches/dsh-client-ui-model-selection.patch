@@ -75,7 +75,7 @@ index 5f31baa..b7c6f78 100644
 +  color: var(--dsw-alias-label-primary);
 +}
 diff --git a/src/client/ModelSelect.tsx b/src/client/ModelSelect.tsx
-index 3cb84c2..85cf7bc 100644
+index 3cb84c2..4d5ccb0 100644
 --- a/src/client/ModelSelect.tsx
 +++ b/src/client/ModelSelect.tsx
 @@ -23,9 +23,8 @@
@@ -90,7 +90,26 @@ index 3cb84c2..85cf7bc 100644
   */
  import { MenuGroup, MenuSurface, observeStickyMenuGroups } from '@deepseek-ai/dsh-client-ui-primitives/client'
  import {
-@@ -79,8 +78,8 @@ interface EffortChoice {
+@@ -45,6 +44,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
+ import type { ModelLabelOwner, ModelMenuControls, ModelMenuPaneRef, ModelSelectInjected } from './slots.ts'
+ import css from './ModelSelect.module.css'
+ import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
++import { offeredEfforts } from './efforts.ts'
+ import { orderModelProviders } from './provider-order.ts'
+ 
+ /** Which pane the dropdown shows: the root menu, one drilled-in list, or a plugin-owned detail pane. */
+@@ -61,10 +61,6 @@ const ROOT_PANE: Pane = { kind: 'root' }
+ const MODEL_PANE: DrilledPane = { kind: 'model' }
+ const EFFORT_PANE: DrilledPane = { kind: 'effort' }
+ 
+-// DeepSeek's own routes accept `off` in requests, but conversations with thinking
+-// disabled give poor results, so the seat offers it only as the model's default.
+-const OFF_HIDDEN_PROVIDERS: ReadonlySet<string> = new Set(['deepseek-account', 'deepseek-official'])
+-
+ /** One dynamic effort row; undefined means preserve the provider default. */
+ interface EffortChoice {
+   key: string
+@@ -79,8 +75,8 @@ interface EffortChoice {
   * @returns the trigger and, while open, the two-level menu.
   */
  export function ModelSelect(
@@ -101,7 +120,7 @@ index 3cb84c2..85cf7bc 100644
      & Omit<PropsRenderSlots<'conversation.input.model.label' | 'conversation.input.model.options' | 'conversation.input.model.pane'>, 'SessionProvider'>,
  ) {
    const state = useSyncExternalStore(
-@@ -88,9 +87,13 @@ export function ModelSelect(
+@@ -88,9 +84,13 @@ export function ModelSelect(
      () => directory.getSnapshot(),
    )
    const mobile = useMobile()
@@ -115,7 +134,31 @@ index 3cb84c2..85cf7bc 100644
    const [query, setQuery] = useState('')
    const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null)
    const [selectionFocus, setSelectionFocus] = useState(false)
-@@ -251,10 +254,10 @@ export function ModelSelect(
+@@ -158,12 +158,10 @@ export function ModelSelect(
+       : effectiveEffort === undefined
+         ? t('effort.providerDefault')
+         : reasoning.efforts.find(level => level.id === effectiveEffort)?.name ?? effectiveEffort
+-  const hidesOff = currentChoice !== undefined && OFF_HIDDEN_PROVIDERS.has(currentChoice.selection.provider)
++  const provider = currentChoice?.selection.provider
+   const effortChoices = useMemo<readonly EffortChoice[]>(() => {
+     if (reasoning === undefined) return []
+-    const offered = hidesOff
+-      ? reasoning.efforts.filter(effort => effort.id !== 'off' || effort.id === reasoning.defaultEffort)
+-      : reasoning.efforts
++    const offered = offeredEfforts(provider, reasoning)
+     return [
+       ...reasoning.defaultEffort === undefined
+         ? [{ key: 'provider-default', effort: undefined, label: t('effort.providerDefault') }]
+@@ -174,7 +172,7 @@ export function ModelSelect(
+         label: effort.name,
+       })),
+     ]
+-  }, [reasoning, hidesOff, t])
++  }, [reasoning, provider, t])
+   const { pending } = state
+   const busy = pending !== null
+ 
+@@ -251,10 +249,10 @@ export function ModelSelect(
    }, [available, open, pane, filteredGroups])
  
    useLayoutEffect(() => {
@@ -128,7 +171,7 @@ index 3cb84c2..85cf7bc 100644
  
    const changeQuery = useCallback((next: string): void => {
      setQuery(next)
-@@ -273,7 +276,8 @@ export function ModelSelect(
+@@ -273,7 +271,8 @@ export function ModelSelect(
      setQuery('')
      setHighlightedIndex(null)
      if (currentChoice === undefined) paneFocus.current = 'drill'
@@ -138,7 +181,7 @@ index 3cb84c2..85cf7bc 100644
      setOpen(true)
      reload()
    }
-@@ -313,7 +317,7 @@ export function ModelSelect(
+@@ -313,7 +312,7 @@ export function ModelSelect(
  
    const moveFocus = (offset: number): void => {
      const items = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>(
@@ -147,7 +190,7 @@ index 3cb84c2..85cf7bc 100644
      ) ?? [])
      if (items.length === 0) return
      const active = items.findIndex(item => item === document.activeElement)
-@@ -341,7 +345,7 @@ export function ModelSelect(
+@@ -341,7 +340,7 @@ export function ModelSelect(
        close(true)
        return
      }
@@ -156,7 +199,7 @@ index 3cb84c2..85cf7bc 100644
        event.preventDefault()
        if (!busy && visibleModels.length > 0) {
          const direction = event.key === 'ArrowDown' ? 1 : -1
-@@ -351,7 +355,7 @@ export function ModelSelect(
+@@ -351,7 +350,7 @@ export function ModelSelect(
        return
      }
      // The search field is the model pane's only text input.
@@ -165,7 +208,7 @@ index 3cb84c2..85cf7bc 100644
        && (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey))) {
        if (event.key === 'Tab' && visibleModels.length === 0) return
        event.preventDefault()
-@@ -385,7 +389,7 @@ export function ModelSelect(
+@@ -385,7 +384,7 @@ export function ModelSelect(
        }
        if (focused !== triggerRef.current) return
        event.preventDefault()
@@ -174,7 +217,7 @@ index 3cb84c2..85cf7bc 100644
          setHighlightedIndex(null)
          searchRef.current?.focus()
          return
-@@ -540,9 +544,8 @@ export function ModelSelect(
+@@ -540,9 +539,8 @@ export function ModelSelect(
            {currentChoice === undefined ? modelLabel : renderModelLabel(currentChoice.group.provider, currentChoice.model, 'trigger', true)}
          </span>
          {effortLabel !== undefined && <span className={css.triggerEffort}>{effortLabel}</span>}
@@ -186,7 +229,7 @@ index 3cb84c2..85cf7bc 100644
        </button>
  
        {/* Portaled to the application document's body so the sidebar and
-@@ -557,11 +560,11 @@ export function ModelSelect(
+@@ -557,11 +555,11 @@ export function ModelSelect(
            className={clsx(css.menu, (pane.kind === 'root' || pane.kind === 'detail') && css.settingsMenu)}
            style={anchorStyle}
            // A detail pane holds plugin controls and prose, not menu items.
@@ -200,7 +243,7 @@ index 3cb84c2..85cf7bc 100644
              <>
                <button ref={itemRef()} type="button" role="menuitem" className={css.cell} onClick={() => { drill(MODEL_PANE) }}>
                  <span className={css.cellLabel}>{t('menu.model')}</span>
-@@ -577,11 +580,11 @@ export function ModelSelect(
+@@ -577,11 +575,11 @@ export function ModelSelect(
                    <IconChevronRightOutlineRegular className={css.cellChevron} />
                  </button>
                )}
@@ -214,7 +257,7 @@ index 3cb84c2..85cf7bc 100644
              <>
                {showSearch && <div className={css.searchRow}>
                  <Input
-@@ -684,6 +687,22 @@ export function ModelSelect(
+@@ -684,6 +682,22 @@ export function ModelSelect(
              </>
            )}
  
@@ -237,8 +280,34 @@ index 3cb84c2..85cf7bc 100644
            {pane.kind === 'effort' && (
              <>
                {state.error !== null && lastActionRef.current === 'load' && (
+diff --git a/src/client/efforts.ts b/src/client/efforts.ts
+new file mode 100644
+index 0000000..387a2c9
+--- /dev/null
++++ b/src/client/efforts.ts
+@@ -0,0 +1,20 @@
++/** hookah-harness (spec 0161 row 2): the efforts a model offers, for the model menu and the command /effort. */
++import type { ModelReasoningEffort } from '@deepseek-ai/dsh-api-settings-controller/types'
++
++// DeepSeek's own routes accept `off` in requests, but conversations with thinking
++// disabled give poor results, so it is offered only as the model's default.
++const OFF_HIDDEN_PROVIDERS: ReadonlySet<string> = new Set(['deepseek-account', 'deepseek-official'])
++
++/**
++ * The levels one can pick.
++ * @param provider - the model's provider.
++ * @param reasoning - what the catalog says of the model's reasoning.
++ * @returns its efforts, in the catalog's order.
++ */
++export function offeredEfforts(
++  provider: string | undefined, reasoning: { readonly efforts: readonly ModelReasoningEffort[]; readonly defaultEffort?: string },
++): readonly ModelReasoningEffort[] {
++  return provider !== undefined && OFF_HIDDEN_PROVIDERS.has(provider)
++    ? reasoning.efforts.filter(effort => effort.id !== 'off' || effort.id === reasoning.defaultEffort)
++    : reasoning.efforts
++}
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 3918baa..8c1ba75 100644
+index 3918baa..d11eb65 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
 @@ -9,6 +9,7 @@
@@ -249,7 +318,15 @@ index 3918baa..8c1ba75 100644
  import type { ModelSelection } from '@deepseek-ai/dsh-api-session-controller/types'
  import type {} from '@deepseek-ai/dsh-api-session-controller/client'
  import type { SessionId } from '@deepseek-ai/dsh-session/types'
-@@ -52,11 +53,13 @@ function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>): Sel
+@@ -27,6 +28,7 @@ import { ModelDirectoryResolver } from './service.ts'
+ import type { ModelSelectInjected } from './slots.ts'
+ import { ModelSelect } from './ModelSelect.tsx'
+ import { en, ja, es, fr, de, ru, pt, zh, type ModelKey } from './locales.ts'
++import { offeredEfforts } from './efforts.ts'
+ import { orderModelProviders } from './provider-order.ts'
+ 
+ export { ModelDirectory } from './directory.ts'
+@@ -52,11 +54,13 @@ function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>): Sel
    const rows: SelectOption[] = []
    for (const group of orderModelProviders(directory.groups)) {
      const name = group.id === 'deepseek-account' ? t('provider.account') : group.name
@@ -264,3 +341,129 @@ index 3918baa..8c1ba75 100644
          ...(directory.current !== null
            && directory.current.provider === group.id
            && directory.current.model === model.id
+@@ -99,6 +103,25 @@ function selectionOf(state: ModelDirectoryState, id: string): ModelSelection | u
+   return undefined
+ }
+ 
++/** The model in use as the catalog has it; undefined while that is not known. */
++function modelOf({ groups, current }: ModelDirectoryState) {
++  return groups.find(group => group.id === current?.provider)?.models.find(model => model.id === current?.model)
++}
++
++/** hookah-harness (spec 0161 row 2): the efforts of the model in use, as the model menu lists them. */
++function effortsOf(state: ModelDirectoryState, t: TranslateNS<'model'>): SelectOption[] {
++  const reasoning = modelOf(state)?.reasoning
++  if (reasoning === undefined) return []
++  const now = state.current?.reasoningEffort ?? reasoning.defaultEffort
++  return [
++    ...reasoning.defaultEffort === undefined ? [{ id: DEFAULT_EFFORT, label: t('effort.providerDefault'), active: now === undefined }] : [],
++    ...offeredEfforts(state.current?.provider, reasoning).map(({ id, name }) => ({ id: `effort:${id}`, label: name, active: id === now })),
++  ]
++}
++
++/** The row that leaves the effort to the provider. */
++const DEFAULT_EFFORT = 'provider-default'
++
+ /** Dictionary namespace owned by this plugin. */
+ const NS = 'model'
+ 
+@@ -165,6 +188,31 @@ export function apply(ctx: ClientContext): void {
+         },
+       },
+     }), 'ui-model-selection: /model contribution')
++    scope.effect(() => command.register({
++      name: 'effort',
++      label: () => t('menu.effort'),
++      description: () => t('command.effort'),
++      icon: IconDataOutlineRegular,
++      available: session => available(session.sessionId) && effortsOf(models.directoryFor(session.sessionId).store.getSnapshot(), t).length > 0,
++      ui: {
++        kind: 'popupSelect',
++        searchLabels: () => ({ placeholder: t('menu.effort'), empty: t('empty.efforts'), noResults: t('empty.efforts') }),
++        options: async session => effortsOf(await models.directoryFor(session.sessionId).load(), t),
++        onSelect: async (option, session) => {
++          const directory = models.directoryFor(session.sessionId)
++          const { current } = directory.store.getSnapshot()
++          if (current === null) throw new Error(t('empty.efforts'))
++          const result = await directory.select({
++            provider: current.provider, model: current.model,
++            ...option.id === DEFAULT_EFFORT ? {} : { reasoningEffort: option.id.slice('effort:'.length) },
++          })
++          if (!result.ok) {
++            if (result.error.code === 'session/writer-held') throw new Error(t('error.sessionInUse'))
++            throw result.error
++          }
++        },
++      },
++    }), 'ui-model-selection: /effort contribution')
+   })
+ 
+   // Entry 2: the composer's named model seat over the SAME directory.
+diff --git a/src/client/locales.ts b/src/client/locales.ts
+index cb2749f..1473604 100644
+--- a/src/client/locales.ts
++++ b/src/client/locales.ts
+@@ -13,6 +13,7 @@ export const zh = {
+   'provider.account': 'DeepSeek 账号',
+   'command.label': '模型',
+   'command.description': '选择本会话使用的模型',
++  'command.effort': '选择本会话使用的推理等级',
+   'option.loadError': '目录加载失败：{message}',
+   'trigger.fallback': '请选择模型',
+   'trigger.loading': '正在加载模型…',
+@@ -43,6 +44,7 @@ export const en = {
+   'provider.account': 'DeepSeek Account',
+   'command.label': 'Model',
+   'command.description': 'Select the model for this conversation',
++  'command.effort': 'Select the reasoning effort for this conversation',
+   'option.loadError': 'Catalog failed to load: {message}',
+   'trigger.fallback': 'Select model',
+   'trigger.loading': 'Loading models…',
+@@ -70,6 +72,7 @@ export const ja = {
+   'provider.account': 'DeepSeek アカウント',
+   'command.label': 'モデル',
+   'command.description': 'この会話で使用するモデルを選択',
++  'command.effort': 'この会話で使用する推論強度を選択',
+   'option.loadError': 'カタログの読み込みに失敗しました: {message}',
+   'trigger.fallback': 'モデルを選択',
+   'trigger.loading': 'モデルを読み込み中…',
+@@ -97,6 +100,7 @@ export const es = {
+   'provider.account': 'Cuenta DeepSeek',
+   'command.label': 'modelo',
+   'command.description': 'Selecciona el modelo para esta conversación',
++  'command.effort': 'Seleccionar el esfuerzo de razonamiento para esta conversación',
+   'option.loadError': 'No se pudo cargar el catálogo: {message}',
+   'trigger.fallback': 'Seleccionar modelo',
+   'trigger.loading': 'Cargando modelos…',
+@@ -124,6 +128,7 @@ export const fr = {
+   'provider.account': 'Compte DeepSeek',
+   'command.label': 'Modèle',
+   'command.description': 'Sélectionnez le modèle pour cette conversation',
++  'command.effort': 'Sélectionner l’effort de raisonnement pour cette conversation',
+   'option.loadError': 'Échec du chargement du catalogue : {message}',
+   'trigger.fallback': 'Sélectionnez le modèle',
+   'trigger.loading': 'Chargement des modèles…',
+@@ -151,6 +156,7 @@ export const de = {
+   'provider.account': 'DeepSeek-Konto',
+   'command.label': 'Modell',
+   'command.description': 'Wählen Sie das Modell für dieses Gespräch aus',
++  'command.effort': 'Argumentationsaufwand für diese Unterhaltung auswählen',
+   'option.loadError': 'Katalog konnte nicht geladen werden: {message}',
+   'trigger.fallback': 'Modell auswählen',
+   'trigger.loading': 'Modelle werden geladen…',
+@@ -178,6 +184,7 @@ export const ru = {
+   'provider.account': 'DeepSeek Аккаунт',
+   'command.label': 'Модель',
+   'command.description': 'Выберите модель для этого разговора',
++  'command.effort': 'Выбрать усилие рассуждения для этого разговора',
+   'option.loadError': 'Не удалось загрузить каталог: {message}.',
+   'trigger.fallback': 'Выберите модель',
+   'trigger.loading': 'Загрузка моделей…',
+@@ -205,6 +212,7 @@ export const pt = {
+   'provider.account': 'DeepSeek Conta',
+   'command.label': 'Modelo',
+   'command.description': 'Selecione o modelo para esta conversa',
++  'command.effort': 'Selecionar o esforço de raciocínio para esta conversa',
+   'option.loadError': 'Falha ao carregar o catálogo: {message}',
+   'trigger.fallback': 'Selecione o modelo',
+   'trigger.loading': 'Carregando modelos…',

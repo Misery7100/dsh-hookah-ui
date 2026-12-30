@@ -64,7 +64,7 @@ html[data-hookah-ui] [data-hui-modes] button[aria-pressed="true"] {
     height: 30px;
   }
 }
-/* What waits for the reader in that mode (row 9). */
+/* What waits for the reader in that mode, or ended unread (row 9). */
 html[data-hookah-ui] [data-hui-modes] i {
   position: absolute;
   top: 2px;
@@ -73,6 +73,9 @@ html[data-hookah-ui] [data-hui-modes] i {
   height: 7px;
   border-radius: 50%;
   background: var(--hui-amber);
+}
+html[data-hookah-ui] [data-hui-modes] i[data-sign="news"] {
+  background: var(--hui-blue);
 }
 html[data-hookah-ui] [data-hui-modes="rail"] {
   flex-direction: column;
