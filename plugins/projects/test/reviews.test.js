@@ -725,8 +725,8 @@ test('a start names the open work whose scope shares files, and a pull request t
   const watched = new Map()
   const forge = {
     changeRequestFromUrl: (url) => ({ repository: { forge: 'github', host: 'github.com', owner: 'o', name: 'r' }, number: Number(url.split('/').at(-1)) }),
-    watch: (ref, listener) => { watched.set(ref.number, listener); return () => watched.delete(ref.number) },
-    fetchChecks: async () => ({ checks: [] }), latest: () => undefined,
+    status: { watch: (ref, listener) => { watched.set(ref.number, listener); return () => watched.delete(ref.number) }, fetchChecks: async () => ({ checks: [] }), latest: () => undefined },
+    review: {},
   }
   const bench = await reviewBench({ forge, agentDefaultModel: { currentSelection: () => ({ provider: 'p', model: 'm' }) }, llm: { listProviders: () => ({ providers: [{ id: 'p' }], defaultProvider: 'p' }), listModels: async () => [{ id: 'm' }] } })
   const { root, repo, live, hub, ctx, run, toolOf, event, end, starts, services } = bench
@@ -916,8 +916,8 @@ test('a report and a pull request message join the coordinator\'s running turn, 
   let poll
   const forge = {
     changeRequestFromUrl: () => ({ repository: { forge: 'github', host: 'github.com', owner: 'o', name: 'r' }, number: 1 }),
-    watch: (_ref, listener) => { poll = listener; return () => {} },
-    fetchChecks: async () => ({ checks: [] }), latest: () => undefined,
+    status: { watch: (_ref, listener) => { poll = listener; return () => {} }, fetchChecks: async () => ({ checks: [] }), latest: () => undefined },
+    review: {},
   }
   const { hub, ctx, run, spawn, end, toolOf } = await reviewBench({ forge })
   const ask = 'Status: question\nQuestions: which one?'

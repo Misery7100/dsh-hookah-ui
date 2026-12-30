@@ -1440,3 +1440,25 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
   action: decided
+- n: 154
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T10:55:24Z"
+  attempt: 1
+  claim: |-
+    move to dsh 0.4 (0172 phase 2): only what counts as background work changed: a command the turn waits for no longer does; who is told and how often did not
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided
+- n: 155
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T10:55:24Z"
+  attempt: 1
+  claim: |-
+    move to dsh 0.4 (0172 phase 2): only what counts as background work changed: a command the turn waits for no longer does; who is told and how often did not
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided

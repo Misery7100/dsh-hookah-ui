@@ -27,7 +27,7 @@ export function apply(ctx) {
     return () => { stop(); look = undefined; tell() }
   }, 'hookah-harness: settings of the modes'))
   // For who may manage plugins: another reader could neither switch nor change anything on this page.
-  ctx.inject(['remote', 'remote.pluginManager', 'remoteAccess'], c => {
+  ctx.inject(['remote', 'remote:pluginManager', 'remoteAccess'], c => {
     c.remoteAccess.whenAccess('pluginManager/setPluginEnabled', () => {
       const stops = [
         source.open(c.remote.pluginManager, listener => {

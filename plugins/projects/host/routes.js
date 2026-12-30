@@ -199,10 +199,10 @@ export function routes(app) {
 
   /** The open pull requests of a project's repositories that the signed-in user authored or is asked to review (0105 row 16). */
   async function pullsRoute(request) {
-    const forge = ctx.get('forge')
+    const forge = ctx.get('forge'), viewer = ctx.get('forge:viewer')
     const id = new URL(request.url).searchParams.get('project')
     const project = store.data.projects[id]
-    if (forge === undefined) return json({ error: "pull requests need DSH's Change requests & worktrees plugin" }, 503)
+    if (forge === undefined || viewer === undefined) return json({ error: "pull requests need DSH's Change requests & worktrees plugin" }, 503)
     if (project === undefined) return json({ error: `unknown project ${id}` }, 404)
     const repos = new Map()
     for (const slug of project.repos ?? []) {
@@ -223,7 +223,7 @@ export function routes(app) {
     const errors = []
     await Promise.all([...repos.values()].flatMap((repo) => ['authored', 'review-requested'].map(async (filter) => {
       const query = { host: repo.host, filter, repository: { owner: repo.owner, name: repo.name }, limit: 20, state: 'open', order: 'updated', author: null }
-      const list = await forge.listForViewer(repo.forge, query, AbortSignal.timeout(30_000)).catch((error) => ({ message: error?.message ?? String(error) }))
+      const list = await viewer.list(repo.forge, query, AbortSignal.timeout(30_000)).catch((error) => ({ message: error?.message ?? String(error) }))
       if (list.items === undefined) {
         errors.push(`${repo.owner}/${repo.name}: ${String(list.message ?? list.code).split('\n')[0]}`)
         return

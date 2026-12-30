@@ -235,8 +235,8 @@ test('checkout: a merge brings every folder up to date before the coordinator he
   const forge = {
     changeRequestFromUrl: (u) => ({ repository, number: Number(u.split('/').at(-1)) }),
     repositoryFromRemote: () => repository,
-    watch: (ref, fn) => { watched.set(ref.number, fn); return () => watched.delete(ref.number) },
-    latest: () => undefined,
+    status: { watch: (ref, fn) => { watched.set(ref.number, fn); return () => watched.delete(ref.number) }, latest: () => undefined },
+    review: {},
   }
   const root = tmp()
   const { ctx, tool, said, warns } = await project([api.mine, sub, web.mine, plain], { root, forge })

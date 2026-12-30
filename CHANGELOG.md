@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Breaking:** Hookah Harness needs dsh 0.4.0-rc.2 or later. On dsh 0.3 stay on 0.9.0. Copy your dsh home before you move, because dsh 0.3 cannot read what dsh 0.4 has stored.
+
 - On the start screen of Projects you can write to a coordinator at work: the message is queued or steers it, by dsh's setting for Enter. The Stop button is gone there, and Escape twice stops nothing.
 
 - Figures, bars, meters, rings and charts have one style in Projects, Providers, interactive replies, the context card and Context Insights: numbers of one size, rounded bars on one grey track, one blue.

@@ -714,3 +714,25 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
   action: decided
+- n: 76
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T10:55:25Z"
+  attempt: 1
+  claim: |-
+    move to dsh 0.4 (0172 phase 2): the push and what is never done to a pull request are untouched
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided
+- n: 77
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T10:55:25Z"
+  attempt: 1
+  claim: |-
+    move to dsh 0.4 (0172 phase 2): dsh renamed ctx.forge.writeReview to write of forge:review; replies still reach GitHub only through it, and the arguments of git and gh are as they were
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided

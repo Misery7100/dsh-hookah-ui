@@ -24,9 +24,12 @@ test('pull request waits: the coordinator hears once when a pull request settles
   const repository = { forge: 'github', host: 'github.com', owner: 'o', name: 'r' }
   const forge = {
     changeRequestFromUrl: (url) => (readable && /^https:\/\/github\.com\/o\/r\/pull\/\d+$/.test(url) ? { repository, number: Number(url.split('/').at(-1)) } : undefined),
-    watch: (ref, fn) => { started.push(ref.number); watched.set(ref.number, fn); return () => { stopped.push(ref.number); watched.delete(ref.number) } },
-    fetchChecks: async () => { if (fullChecks === 'throw') throw new Error('forge down'); await slow; return { checks: fullChecks } },
-    latest: (ref) => latest.get(ref.number),
+    status: {
+      watch: (ref, fn) => { started.push(ref.number); watched.set(ref.number, fn); return () => { stopped.push(ref.number); watched.delete(ref.number) } },
+      fetchChecks: async () => { if (fullChecks === 'throw') throw new Error('forge down'); await slow; return { checks: fullChecks } },
+      latest: (ref) => latest.get(ref.number),
+    },
+    review: {},
   }
   const newAgent = (sessionId) => {
     const agent = {

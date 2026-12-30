@@ -1808,7 +1808,7 @@ async function inSession({ project, owners, sessions }, body) {
   const mounted = store(undefined), status = store(new Map()), locale = store({ revision: 1 })
   const services = {
     sessionPanelActivities: { register: (activity) => { services.activity = activity; return () => { services.activity = undefined } } },
-    'uiSession.sessionStatus': status, uiSession: { sessionStatus: status },
+    'uiSession:sessionStatus': status, uiSession: { sessionStatus: status },
     sidebarRight: { mounted, openResource: (...args) => { if (services.noTab) throw new Error('no type'); opened.push(args) } },
     ...sessions && { sessions, sessionOwners: { set: () => () => {} } },
   }

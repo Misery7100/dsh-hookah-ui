@@ -19,7 +19,7 @@ function dsh(threads, { lists = {}, archived = [], had, prWaits } = {}) {
     webServer: { register: (route) => { routes[route.path] = route; return () => {} } },
     agents: { get: () => undefined, list: () => [] },
     workspaceRegistry: { archivedSessionIds: archived, list: () => [] },
-    forge: { changeRequestFromUrl: (url) => url.startsWith(URL) ? { url } : undefined, watch: () => () => {}, latest: () => undefined },
+    forge: { changeRequestFromUrl: (url) => url.startsWith(URL) ? { url } : undefined, status: { watch: () => () => {}, latest: () => undefined }, review: {} },
     forgeSession: { track: change('on', false), dismiss: change('off', true) },
     sessionController: {
       projections: async ({ sessionId }) => ({ values: lists[sessionId] === undefined ? {} : { forgeChangeRequests: Object.entries(lists[sessionId]).map(([url, dismissed]) => ({ url, dismissed })) } }),
@@ -135,7 +135,7 @@ test('a pull request the coordinator follows is shown at its thread, whatever it
     prWaits: Object.fromEntries([wait(1, 'feature/one'), wait(2, 'hookah/dot-2'), wait(3, 'someone/else'), ['https://else.where/4', { at: 1, branch: 'hookah/dot-3' }]]),
   })
   b.services.forge.changeRequestFromUrl = (url) => url.startsWith(URL) ? { url, number: Number(url.slice(URL.length)) } : undefined
-  b.services.forge.latest = ({ number }) => number === 2 ? { snapshot: { state: 'open', checksRollup: 'pending', updatedAt: new Date().toISOString(), reviewDecision: 'approved' } } : undefined
+  b.services.forge.status.latest = ({ number }) => number === 2 ? { snapshot: { state: 'open', checksRollup: 'pending', updatedAt: new Date().toISOString(), reviewDecision: 'approved' } } : undefined
   await b.look()
   const pr = (number, rest = {}) => ({ state: 'open', watched: true, url: `${URL}${number}`, number, ...rest })
   assert.deepEqual(Object.fromEntries((await b.project()).threads.map((t) => [t.branch, t.pr])), { 'hookah/dot-1': pr(1), 'hookah/dot-2': pr(2, { review: 'approved' }), 'hookah/dot-3': undefined, 'hookah/dot-4': undefined })

@@ -84,7 +84,29 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    Our own code uses the keys with a colon (remote:pluginManager, uiSession:sessionStatus) and finds a workspace's folder through its environment's main directory. Nothing is kept for dsh 0.3.
+    Our own code uses the keys with a colon (remote:pluginManager, uiSession:sessionStatus) and finds a workspace's folder through its environment's main directory. Nothing is kept for dsh 0.3. The folder for chats is compared with environments.mainDirectory(defaultEnvironmentId) of every workspace that has sessions, so that a folder two workspaces share counts when either has some. Only jobs that are not attached count as background work: for a thread's report, the pause, the recovery and the coordinator's line. The coordinator's rules no longer name the workflow tool. The list of tools a coordinator's subagent is denied keeps workflow and ralph.
+  history:
+  - at: "2026-12-30T10:55:01Z"
+    field: text
+    was: |-
+      Our own code uses the keys with a colon (remote:pluginManager, uiSession:sessionStatus) and finds a workspace's folder through its environment's main directory. Nothing is kept for dsh 0.3.
+    why: |-
+      dsh 0.4 finds workspaces by folder only through promises, and the check whether a chat folder is in use answers at once
+    from: p2#2
+  - at: "2026-12-30T10:55:01Z"
+    field: text
+    was: |-
+      Our own code uses the keys with a colon (remote:pluginManager, uiSession:sessionStatus) and finds a workspace's folder through its environment's main directory. Nothing is kept for dsh 0.3. The folder for chats is compared with environments.mainDirectory(defaultEnvironmentId) of every workspace that has sessions, so that a folder two workspaces share counts when either has some.
+    why: |-
+      0.4 lists a command the turn itself waits for among a session's jobs, marked attached
+    from: p2#4
+  - at: "2026-12-30T10:55:01Z"
+    field: text
+    was: |-
+      Our own code uses the keys with a colon (remote:pluginManager, uiSession:sessionStatus) and finds a workspace's folder through its environment's main directory. Nothing is kept for dsh 0.3. The folder for chats is compared with environments.mainDirectory(defaultEnvironmentId) of every workspace that has sessions, so that a folder two workspaces share counts when either has some. Only jobs that are not attached count as background work: for a thread's report, the pause, the recovery and the coordinator's line.
+    why: |-
+      the workflow and ralph tools are gone from dsh, but a plugin of another may bring a tool of that name, which delegates
+    from: p2#5
 - id: 6
   grade: ASSUMED
   text: |-
@@ -102,9 +124,17 @@ decisions:
 - id: 7
   grade: ASSUMED
   text: |-
-    package.json config.dsh is 0.4.0-rc.2 and engines.dsh is '>=0.4.0-rc.2 <0.5.0'; a release for 0.4 does not run on 0.3.
+    package.json config.dsh is 0.4.0-rc.2 and engines.dsh is '>=0.4.0-rc.2 <0.5.0'; a release for 0.4 does not run on 0.3. README's Compatibility names 0.9.0 as the version for dsh 0.3 and says to copy ~/.dsh before moving to 0.4; the changelog has the same under Changed as breaking.
   paths:
   - package.json
+  history:
+  - at: "2026-12-30T10:55:01Z"
+    field: text
+    was: |-
+      package.json config.dsh is 0.4.0-rc.2 and engines.dsh is '>=0.4.0-rc.2 <0.5.0'; a release for 0.4 does not run on 0.3.
+    why: |-
+      someone on dsh 0.3 who reads the page of 0.10 needs to know which version is theirs, and that the move cannot be undone
+    from: p2#3
 - id: 8
   grade: ASSUMED
   text: |-
@@ -124,3 +154,8 @@ decisions:
   text: |-
     data-hui-view on a view's frame has the view's id, and only the chat gives up the free height while a question card stands below it.
   from: p1#10
+- id: 12
+  grade: ASSUMED
+  text: |-
+    client/icons.json has a line for every glyph dsh has, a Lucide name or null, and the build fails on one it does not know. New for 0.4: git-branch, box, package-plus, circle-minus and arrow-big-up-dash; enable-fill keeps dsh's drawing.
+  from: p2#6

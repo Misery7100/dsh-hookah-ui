@@ -2580,3 +2580,36 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
   action: decided
+- n: 265
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T10:55:24Z"
+  attempt: 1
+  claim: |-
+    move to dsh 0.4 (0172 phase 2): one line of the coordinator's rules left out; no session event type added
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided
+- n: 266
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T10:55:24Z"
+  attempt: 1
+  claim: |-
+    move to dsh 0.4 (0172 phase 2): only the keys of dsh's services have a colon now; the browser half is built and required as before
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided
+- n: 267
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T10:55:24Z"
+  attempt: 1
+  claim: |-
+    move to dsh 0.4 (0172 phase 2): no model or provider is named anywhere new
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided

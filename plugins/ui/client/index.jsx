@@ -126,7 +126,7 @@ export function apply(ctx) {
   })
   // Spec 0048 row 3. The automation tasks come when the host has them and this peer may read them.
   const tasks = taskSource()
-  ctx.inject(['remote', 'remote.schedule', 'remoteAccess'], c => {
+  ctx.inject(['remote', 'remote:schedule', 'remoteAccess'], c => {
     c.remoteAccess.whenAccess('schedule/catalog', () => tasks.open(() => c.remote.schedule.catalog(), listener => {
       const stops = [c.remote.$on('schedule/changed', listener), c.on('connection/reset', listener)]
       return () => { for (const stop of stops) stop() }
@@ -143,7 +143,7 @@ export function apply(ctx) {
     const source = id => { if (!sources.has(id)) sources.set(id, factSource(c.slots, id)); return sources.get(id) }
     c.slots.inject(name, () => c.slots.register({ name, id: 'hookah-ui-facts', locale: NS, inject: id => { const { hooks, ...rest } = source(id); return { ...rest, say, hooks: { ...hooks, owners: owners.face } } } }, Facts))
   })
-  ctx.inject(['locale', 'layout', 'uiWorkspace', 'uiSession', 'uiSession.sessionStatus'], c => {
+  ctx.inject(['locale', 'layout', 'uiWorkspace', 'uiSession', 'uiSession:sessionStatus'], c => {
     const marks = c.uiSession.sessionStatus
     c.effect(() => watchEnds(marks), 'hookah-ui ends of sessions')
     const face = {
@@ -156,7 +156,7 @@ export function apply(ctx) {
     c.slots.inject('conversation.hero.desk', () => c.slots.register({ name: 'conversation.hero.desk', locale: NS, inject: () => face }, Desk))
   })
   // Spec 0163 row 12: Chat, once the host half has told of its folders. What is saved later in this window counts from then on.
-  ctx.inject(['locale', 'hookahModes', 'sessions', 'workspaces', 'uiWorkspace', 'configForms', 'uiSession', 'uiSession.sessionStatus'], c => {
+  ctx.inject(['locale', 'hookahModes', 'sessions', 'workspaces', 'uiWorkspace', 'configForms', 'uiSession', 'uiSession:sessionStatus'], c => {
     const told = globalThis.__HOOKAH_UI_MODES__
     if (!Array.isArray(told?.folders)) return
     const form = c.configForms.get('hookah-ui'), { list: workspaces } = c.workspaces
@@ -191,7 +191,7 @@ export function apply(ctx) {
     }, 'hookah-ui: the mode Chat')
   })
   // Spec 0046: who may not manage plugins is told of no update.
-  ctx.inject(['locale', 'layout', 'remote', 'remote.pluginManager', 'remoteAccess'], c => {
+  ctx.inject(['locale', 'layout', 'remote', 'remote:pluginManager', 'remoteAccess'], c => {
     const updates = updateSource(), name = 'sidebar.panellist.trailing', words = c.locale.bind('pluginManager')
     c.remoteAccess.whenAccess('pluginManager/listVersions', () => {
       const stops = [
@@ -208,8 +208,8 @@ export function apply(ctx) {
   // build profile. The frame reads useTheme, which ui-theme publishes before it provides `theme`.
   cell('sidebar.brand.mark', { priority: -1 }, CoalMark)
   cell('sidebar.brand.name', { priority: -1 }, HookahName)
-  ctx.inject(['theme', 'uiSession', 'uiSession.sessionStatus'], c => c.slots.inject('conversation.input.overlay', () =>
+  ctx.inject(['theme', 'uiSession', 'uiSession:sessionStatus'], c => c.slots.inject('conversation.input.overlay', () =>
     c.slots.register({ name: 'conversation.input.overlay', id: 'hookah-ui-coal', order: -10 }, Peek)))
-  ctx.inject(['theme', 'uiSession', 'uiSession.sessionStatus'], c => c.slots.inject('conversation.hero.frame', () =>
+  ctx.inject(['theme', 'uiSession', 'uiSession:sessionStatus'], c => c.slots.inject('conversation.hero.frame', () =>
     c.slots.register({ name: 'conversation.hero.frame', id: 'pixel-whale', priority: -1, inject: () => ({ hooks: { ready: c.uiSession.sessionStatus.readingReady } }) }, CoalFrame)))
 }

@@ -1027,7 +1027,7 @@ test('report discipline: mid-task turns are held; a report a crash left pending 
   apply(ctx, { root })
   await wait(0)
   // An unowned job, which DSH lists to every caller, starts no turn of the thread's (0141 p1#2).
-  jobs = [{ status: 'failed' }, { status: 'running', owner: undefined }]
+  jobs = [{ status: 'failed' }, { status: 'running', owner: undefined }, { status: 'running', attached: true }]
   await turn(6, 'Committed; waiting for your grant.\nStatus: working')
   assert.deepEqual(hub.followups.map((m) => [m.id, /status="(\w+)"/.exec(m.content[0].text)[1]]), [[`projects-report-${thread}-6`, 'working']])
   assert.equal(stored().lastReportedTurn, 6)

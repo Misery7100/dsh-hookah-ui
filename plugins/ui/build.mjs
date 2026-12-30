@@ -45,8 +45,10 @@ const lucide = {
     b.onResolve({ filter: /^virtual:lucide$/ }, () => ({ path: 'lucide', namespace: 'lucide' }))
     b.onLoad({ filter: /.*/, namespace: 'lucide' }, () => {
       const artwork = readFileSync(join(dshRoot, 'node_modules/@deepseek-ai/dsh-client-ui-primitives/src/client/icons/artwork.ts'), 'utf8')
-      const icons = {}
-      for (const [glyph, target] of Object.entries(JSON.parse(readFileSync(`${HERE}/client/icons.json`, 'utf8')))) {
+      const icons = {}, map = JSON.parse(readFileSync(`${HERE}/client/icons.json`, 'utf8'))
+      const missing = [...artwork.matchAll(/^  '([a-z0-9-]+)': \{ size/gm)].map(([, glyph]) => glyph).filter(glyph => !(glyph in map))
+      if (missing.length > 0) fail(`client/icons.json has no line for dsh's ${missing.join(', ')}: name a Lucide icon, or null to keep dsh's drawing`)
+      for (const [glyph, target] of Object.entries(map)) {
         if (!artwork.includes(`\n  '${glyph}': {`)) fail(`client/icons.json: "${glyph}" is not a dsh icon glyph`)
         if (target === null) continue
         const [name, mode] = target.split(':')

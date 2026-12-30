@@ -3204,3 +3204,29 @@ entries:
     the changed rules in settings.css, chat.css, sidebar.css and messages.css stand under html[data-hookah-ui] (spec 0172 phase 1)
   evidence: "`node --test plugins/ui/test/css.test.mjs` 0 failed"
   action: decided
+- n: 308
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T10:55:25Z"
+  attempt: 1
+  claim: |-
+    icons.json got the six glyphs new in dsh 0.4 (0172 row 12); no style rule changed
+  evidence: "`node --test plugins/ui/test/css.test.mjs` 0 failed"
+  action: decided
+- n: 309
+  decision: 2
+  grade: LOCKED
+  class: discovery
+  at: "2026-12-30T10:55:25Z"
+  attempt: 1
+  claim: |-
+    the package copies are built from dsh 0.4.0-rc.2 and need its services, so the range of dsh 0.3 no longer holds
+  evidence: package.json:52
+  action: halted
+  proposal: "LOCKED: engines.dsh is \">=0.4.0-rc.2 <0.5.0\""
+  options:
+  - "stay on dsh 0.3: no new dsh"
+  - "one release for both: two sets of copies"
+  - "0.4 only, as the owner chose on 2026-12-30"
+  lean: "0.4 only, as the owner chose on 2026-12-30"

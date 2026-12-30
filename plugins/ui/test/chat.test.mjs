@@ -150,12 +150,15 @@ test('the host makes the folder while Chat is on, and tells the owner\'s page', 
   assert.deepEqual(chatFolders({}, dir), [join(dir, 'hookah-harness', 'chat')])
   assert.deepEqual(chatFolders({ chatFolders: { get: () => ['/x', '/y'] } }, dir), ['/x', '/y'])
   const made = [], heard = {}, config = { chat: false }
-  const ctx = { on: (name, fn) => { heard[name] = fn }, inject: (names, fn) => { fn(ctx) }, effect: fn => fn(), workspaceRegistry: { create: async path => { made.push(path) } }, webServer: { register: route => { heard.route = route; return () => {} } } }
+  const ctx = { on: (name, fn) => { heard[name] = fn }, inject: (names, fn) => { fn(ctx) }, effect: fn => fn(), workspaceRegistry: { create: async path => { made.push(path) }, list: () => [{ defaultEnvironmentId: 'e1', sessionIds: ['s1'] }], environments: { mainDirectory: id => id === 'e1' ? join(dir, 'busy') : undefined } }, webServer: { register: route => { heard.route = route; return () => {} } } }
   chat(ctx, config, dir)
   await new Promise(done => setTimeout(done, 20)); assert.deepEqual(made, [])
   config.chat = true; heard['settings/document-updated']('other'); heard['settings/document-updated']('hookah-ui')
   await new Promise(done => setTimeout(done, 50)); assert.deepEqual(made, [join(dir, 'hookah-harness', 'chat')])
   assert.deepEqual([heard.route.path, heard.route.auth], ['/hookah/ui/chat-folder', 'required'])
+  const asked = Object.assign(Readable.from([Buffer.from(JSON.stringify({ folder: join(dir, 'busy') }))]), { method: 'POST', headers: { 'content-type': 'application/json' } })
+  let said; await heard.route.handler(asked, { writeHead: status => { said = [status] }, end: body => { said.push(JSON.parse(body).error) } }, { principal: { kind: 'owner' } })
+  assert.equal(said[0], 400); assert.match(said[1], /is a workspace with sessions of its own/, 'a workspace is found by the folder of its environment (0172 row 5)')
   const table = []; heard['webserver/index-inject'](table, { principal: { kind: 'guest' } }); assert.equal(table.length, 0)
   heard['webserver/index-inject'](table, { principal: { kind: 'owner' } }); assert.deepEqual(table[0].value, { chat: true, folders: [join(dir, 'hookah-harness', 'chat')], openAt: undefined, preset: 'chat' })
 })

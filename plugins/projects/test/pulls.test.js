@@ -70,12 +70,15 @@ test('pull requests: resolve pushes the branch and opens its pull request, bound
     const forge = {
       repositoryFromRemote: () => ({ forge: 'github', host: 'github.com', owner: 'o', name: 'r' }),
       changeRequestFromUrl: (url) => ({ repository: { forge: 'github', host: 'github.com', owner: 'o', name: 'r' }, number: Number(url.split('/').at(-1)) }),
-      watch: (ref, listener) => {
-        const watch = { ref, listener, stopped: false }
-        watches.push(watch)
-        return () => { watch.stopped = true }
+      status: {
+        watch: (ref, listener) => {
+          const watch = { ref, listener, stopped: false }
+          watches.push(watch)
+          return () => { watch.stopped = true }
+        },
+        latest: () => latest,
       },
-      latest: () => latest,
+      review: {},
     }
     const services = {
       webServer: { register: (r) => { routes[r.path] = r; return () => {} } },
@@ -338,11 +341,13 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
     const forge = {
       repositoryFromRemote: () => ({ forge: 'github', host: 'github.com', owner: 'o', name: 'r' }),
       changeRequestFromUrl: (url) => ({ repository: { forge: 'github', host: 'github.com', owner: 'o', name: 'r' }, number: Number(url.split('/').at(-1)) }),
-      watch: (ref, listener) => { watches.push({ ref, listener }); return () => {} },
-      latest: () => undefined,
-      readReview: async () => { reads += 1; return review },
-      fetchChecks: async () => ({ checks: [{ name: 'lint', workflow: null, state: 'failure', url: null }] }),
-      writeReview: async (ref, write) => { replies.push(write); return { ok: true } },
+      status: {
+        watch: (ref, listener) => { watches.push({ ref, listener }); return () => {} },
+        latest: () => undefined,
+        fetchChecks: async () => ({ checks: [{ name: 'lint', workflow: null, state: 'failure', url: null }] }),
+      },
+      review: { read: async () => { reads += 1; return review }, write: async (ref, write) => { replies.push(write); return { ok: true } } },
+      viewer: {},
     }
     const services = {
       webServer: { register: (r) => { routes[r.path] = r; return () => {} } },
@@ -567,7 +572,7 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
     assert.equal(rounds().length, 3)
     assert.equal((await run('project edit dot pullRequests=on')).kind, 'success')
     // p2#11: a failed rollup whose checks the forge cannot list still says where to look.
-    forge.fetchChecks = async () => ({ checks: [] })
+    forge.status.fetchChecks = async () => ({ checks: [] })
     await poll({ checksRollup: 'failure', checks: [], headSha: 'h4' })
     assert.equal(rounds().length, 4)
     assert.match(rounds().at(-1)[1].content[0].text, /round="4" of="4">\nFailed checks:\n- checks: failure, https:\/\/github\.com\/o\/r\/pull\/7\/checks\n/)
@@ -597,7 +602,7 @@ test('pull requests: failed checks, a conflict and unanswered review threads go 
     const lists = []
     const item = (n, updatedAt) => ({ ref: { number: n }, url: `https://github.com/o/r/pull/${n}`, title: `T${n}`, author: { login: 'me' }, draft: false, checksRollup: 'success', reviewDecision: 'approved', updatedAt })
     let refuse = false
-    forge.listForViewer = async (family, query) => {
+    forge.viewer.list = async (family, query) => {
       lists.push([family, query])
       return query.filter === 'authored' ? { viewer: 'me', items: [item(7, '2026-01-01T00:00:00Z'), item(20, '2026-01-03T00:00:00Z')], total: 2 }
         : refuse ? { code: 'unauthenticated', message: 'gh auth login first\nmore' } : { viewer: 'me', items: [item(7, '2026-01-01T00:00:00Z')], total: 1 }

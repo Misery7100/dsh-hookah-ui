@@ -16,6 +16,8 @@ export const until = async (there) => { for (let i = 0; i < 500 && !there(); i++
 
 /** A minimal stand-in for the Cordis context apply() receives. */
 export function fakeCtx(services = {}) {
+  // A service's own parts have names of their own, such as forge:status for ctx.forge.status.
+  const get = (name) => services[name] ?? (name.includes(':') ? name.split(':').reduce((of, part) => of?.[part], services) : undefined)
   const listeners = {}
   const handlers = {}
   const disposers = []
@@ -26,8 +28,8 @@ export function fakeCtx(services = {}) {
       (handlers[name] ??= []).push(fn)
       listeners[name] ??= async (...args) => { for (const handler of handlers[name]) await handler(...args) }
     },
-    get: (name) => services[name],
-    inject: (names, fn) => { if (names.every((n) => services[n])) fn(ctx) },
+    get,
+    inject: (names, fn) => { if (names.every(get)) fn(ctx) },
     ...services,
     listeners,
     // Each event's handlers in order, for a waterfall such as agent/pre-step whose return value matters.

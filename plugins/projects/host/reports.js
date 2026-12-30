@@ -193,8 +193,9 @@ export function reports(app) {
   function inFlight(sessionId) {
     let jobs = 0
     try {
-      // list also returns unowned jobs: only the thread's own start its next turn (0141 p1#2).
-      jobs = ctx.get('jobs')?.list(sessionId)?.filter((job) => job.owner === sessionId && (job.status === 'running' || job.status === 'stopping')).length ?? 0
+      // list also returns unowned jobs: only the thread's own start its next turn (0141 p1#2). An attached one is a command
+      // the turn itself waits for (0172 row 5).
+      jobs = ctx.get('jobs')?.list(sessionId)?.filter((job) => job.owner === sessionId && !job.attached && (job.status === 'running' || job.status === 'stopping')).length ?? 0
     } catch {
       jobs = 0
     }

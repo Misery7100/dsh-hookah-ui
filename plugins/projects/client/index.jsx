@@ -193,7 +193,7 @@ export function apply(ctx) {
       },
     }), 'hookah-projects: menu of a project')
   })
-  ctx.inject(['hookahModes', 'uiSession', 'uiSession.sessionStatus'], scope => scope.effect(() => {
+  ctx.inject(['hookahModes', 'uiSession', 'uiSession:sessionStatus'], scope => scope.effect(() => {
     const status = scope.uiSession.sessionStatus
     listed?.()
     listed = undefined
@@ -227,7 +227,7 @@ export function apply(ctx) {
     catch (error) { console.error('hookah-projects: not opened beside:', error); ctx.uiWorkspace.openSession(sessionId) }
   }
   // A coordinator's threads in its session panel (0163 rows 1-4).
-  ctx.inject(['sessionPanelActivities', 'uiSession', 'uiSession.sessionStatus'], scope => {
+  ctx.inject(['sessionPanelActivities', 'uiSession', 'uiSession:sessionStatus'], scope => {
     scope.effect(() => scope.sessionPanelActivities.register(threadsActivity({ id: THREADS, status: scope.uiSession.sessionStatus, locale: ctx.locale, open: openBeside, t })), 'hookah-projects: threads in the session panel')
   })
   // Its project as a view beside Chat, there only while a coordinator is on screen, so no other session offers it (0163 row 6).

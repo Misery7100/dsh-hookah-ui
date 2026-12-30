@@ -165,7 +165,7 @@ the thread you click. A narrow pane has the figures on top and opens a thread un
 ## The coordinator's tools
 
 Every tool a session has is described in each request it makes. A coordinator starts
-without the ones its job never needs, such as DSH's artifact, workflow and daemon tools and
+without the ones its job never needs, such as DSH's artifact and daemon tools and
 the GitHub tools that write to a repository. They are in Settings, under Coordinator, Tools, in groups: switch one on and the coordinator has it from the next rollover on.
 
 ## Work while a merge waits

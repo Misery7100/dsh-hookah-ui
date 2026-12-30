@@ -1,0 +1,95 @@
+# telltale: the log of phase 2 of spec 0172: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 172
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-30T10:45:11Z"
+  plan: |-
+    plugins/projects/host/pulls.js, routes.js: forge calls through forge:status, forge:review, forge:viewer (row 4). plugins/ui/host/chat.js: a workspace's folder from its environment (row 5). plugins/{core,ui,projects}/client/index.jsx: keys with a colon (row 5). package.json engines, package-lock, README, THIRD_PARTY_NOTICES, CHANGELOG (row 7; LOCKED 0001 row 2 names the range and is amended with the owner's go-ahead for a release for 0.4 only). Tests: the forge stubs of projects, chat folder, client indexes. Unsettled: none known.
+- n: 2
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T10:48:23Z"
+  attempt: 1
+  claim: |-
+    dsh 0.4 finds workspaces by folder only through promises, and the check whether a chat folder is in use answers at once
+  evidence: plugins/ui/host/chat.js:81
+  action: departed
+  proposal: |-
+    ASSUMED: The folder for chats is compared with environments.mainDirectory(defaultEnvironmentId) of every workspace that has sessions, so that a folder two workspaces share counts when either has some.
+  options:
+  - |-
+    findByMainDirectory: a promise, and it rejects for a folder that is not there
+  - "compare every workspace's folder"
+  lean: "compare every workspace's folder"
+- n: 3
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T10:48:23Z"
+  attempt: 1
+  claim: |-
+    someone on dsh 0.3 who reads the page of 0.10 needs to know which version is theirs, and that the move cannot be undone
+  evidence: README.md:59
+  action: departed
+  proposal: |-
+    ASSUMED: README's Compatibility names 0.9.0 as the version for dsh 0.3 and says to copy ~/.dsh before moving to 0.4; the changelog has the same under Changed as breaking.
+  options:
+  - "leave it to dsh's own notes"
+  - say it
+  lean: say it
+- n: 4
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T10:55:01Z"
+  attempt: 1
+  claim: |-
+    0.4 lists a command the turn itself waits for among a session's jobs, marked attached
+  evidence: plugins/projects/host/reports.js:198
+  action: departed
+  proposal: |-
+    ASSUMED: Only jobs that are not attached count as background work: for a thread's report, the pause, the recovery and the coordinator's line.
+  options:
+  - "count all: a report waits for a command that has ended"
+  - leave attached ones out, as dsh does
+  lean: leave attached ones out, as dsh does
+- n: 5
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-30T10:55:01Z"
+  attempt: 1
+  claim: |-
+    the workflow and ralph tools are gone from dsh, but a plugin of another may bring a tool of that name, which delegates
+  evidence: plugins/projects/host/common.js:34
+  action: departed
+  proposal: |-
+    ASSUMED: The coordinator's rules no longer name the workflow tool. The list of tools a coordinator's subagent is denied keeps workflow and ralph.
+  options:
+  - "take them off the list: a plugin's tool of that name would be free"
+  - keep them denied
+  lean: keep them denied
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-30T10:55:01Z"
+  attempt: 1
+  claim: |-
+    dsh 0.4 has six glyphs our map of icons did not know, and nothing said so
+  evidence: plugins/ui/build.mjs:49
+  action: decided
+  proposal: |-
+    ASSUMED: client/icons.json has a line for every glyph dsh has, a Lucide name or null, and the build fails on one it does not know. New for 0.4: git-branch, box, package-plus, circle-minus and arrow-big-up-dash; enable-fill keeps dsh's drawing.
+  options:
+  - leave new glyphs to dsh unseen
+  - fail the build
+  lean: fail the build
+- n: 7
+  at: "2026-12-30T10:55:01Z"
+  review: |-
+    5 findings: 4 fixed (attached jobs, forge:viewer checked, the coordinator's rule, icons), 1 a LOCKED row to amend (0001 row 2), logged p2#4-6

@@ -695,3 +695,14 @@ entries:
     Hookah still removes no worktree and no branch of a thread by itself. New in 0171: the owner can tick Delete the clone too, which deletes a whole clone with the local branches in it; it is refused while a thread has a worktree there or a branch has a commit its origin lacks
   evidence: "`node --test plugins/projects/test/clones.test.js` 14 tests, 0 failed"
   action: decided
+- n: 83
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-30T10:55:24Z"
+  attempt: 1
+  claim: |-
+    move to dsh 0.4 (0172 phase 2): calls to the forge moved to its parts; no Git command changed
+  evidence: |-
+    `node --test plugins/projects/test/ plugins/providers/test/` 195 tests, 0 failed
+  action: decided

@@ -11,7 +11,7 @@ decisions:
 - id: 2
   grade: LOCKED
   text: |-
-    Delivered as one npm package named hookah-harness (spec 0051 row 1) that declares dsh.bundle.patch (a list of the cordis.patch.yml of each plugin: core inserts Loader row id hookah-harness, name hookah-harness; ui inserts row id hookah-ui, name ./host/index.js, plus the package-copy swap rows of row 8) and dsh.client {platform: web, inject: [], immediately: false}, with engines.dsh ">=0.3.0-rc.2 <0.4.0". No @deepseek-ai/* package is monkey-patched at runtime (no dsh function or object is replaced) and no installed dsh file is changed; the plugin may rewrite the attributes and children of the <symbol> elements in ui-theme's icon sprite (svg[data-dsh-icon-sprite]) to draw its icons, restoring them on dispose; it may ship its own patched copy of a dsh client package only under row 8 (built from the installed dsh's MIT source, swapped in by ui's cordis.patch.yml, kept under the stock package name), and nothing else of dsh is forked.
+    Delivered as one npm package named hookah-harness (spec 0051 row 1) that declares dsh.bundle.patch (a list of the cordis.patch.yml of each plugin: core inserts Loader row id hookah-harness, name hookah-harness; ui inserts row id hookah-ui, name ./host/index.js, plus the package-copy swap rows of row 8) and dsh.client {platform: web, inject: [], immediately: false}, with engines.dsh ">=0.4.0-rc.2 <0.5.0". No @deepseek-ai/* package is monkey-patched at runtime (no dsh function or object is replaced) and no installed dsh file is changed; the plugin may rewrite the attributes and children of the <symbol> elements in ui-theme's icon sprite (svg[data-dsh-icon-sprite]) to draw its icons, restoring them on dispose; it may ship its own patched copy of a dsh client package only under row 8 (built from the installed dsh's MIT source, swapped in by ui's cordis.patch.yml, kept under the stock package name), and nothing else of dsh is forked.
   paths:
   - package.json
   - plugins/ui/cordis.patch.yml
@@ -48,6 +48,13 @@ decisions:
       Delivered as one npm package named hookah-harness that declares dsh.bundle.patch (./cordis.patch.yml inserting Loader row id hookah-ui, name hookah-harness, plus the package-copy swap rows of row 8) and dsh.client {platform: web, inject: [], immediately: false}, with engines.dsh ">=0.3.0-rc.2 <0.4.0". No @deepseek-ai/* package is monkey-patched at runtime (no dsh function or object is replaced) and no installed dsh file is changed; the plugin may rewrite the attributes and children of the <symbol> elements in ui-theme's icon sprite (svg[data-dsh-icon-sprite]) to draw its icons, restoring them on dispose; it may ship its own patched copy of a dsh client package only under row 8 (built from the installed dsh's MIT source, swapped in by cordis.patch.yml, kept under the stock package name), and nothing else of dsh is forked.
     why: |-
       Owner 2026-12-27: agreed to spec 0051 ("Go ahead mate"), whose section 5.5 gives the package's own row to core and hookah-ui a row beside it
+  - at: "2026-12-30T10:55:36Z"
+    field: text
+    was: |-
+      Delivered as one npm package named hookah-harness (spec 0051 row 1) that declares dsh.bundle.patch (a list of the cordis.patch.yml of each plugin: core inserts Loader row id hookah-harness, name hookah-harness; ui inserts row id hookah-ui, name ./host/index.js, plus the package-copy swap rows of row 8) and dsh.client {platform: web, inject: [], immediately: false}, with engines.dsh ">=0.3.0-rc.2 <0.4.0". No @deepseek-ai/* package is monkey-patched at runtime (no dsh function or object is replaced) and no installed dsh file is changed; the plugin may rewrite the attributes and children of the <symbol> elements in ui-theme's icon sprite (svg[data-dsh-icon-sprite]) to draw its icons, restoring them on dispose; it may ship its own patched copy of a dsh client package only under row 8 (built from the installed dsh's MIT source, swapped in by ui's cordis.patch.yml, kept under the stock package name), and nothing else of dsh is forked.
+    why: |-
+      Owner 2026-12-30: 'Go ahead' to the move to dsh 0.4, with a release for dsh 0.4 only (spec 0172 row 7).
+    from: p0#309
 - id: 3
   grade: LOCKED
   text: |-

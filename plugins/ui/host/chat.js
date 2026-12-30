@@ -78,7 +78,7 @@ export function chat(ctx, config, home) {
     c.on('settings/document-updated', (id) => { if (id === 'hookah-ui') void ensure() })
     c.inject(['webServer'], w => w.effect(() => w.webServer.register({
       kind: 'exact', path: '/hookah/ui/chat-folder', auth: 'required',
-      handler: folderRoute({ folders, create: dir => c.workspaceRegistry.create(dir), used: dir => c.workspaceRegistry.list().some(({ path, sessionIds }) => path === dir && sessionIds.length > 0) }),
+      handler: folderRoute({ folders, create: dir => c.workspaceRegistry.create(dir), used: dir => c.workspaceRegistry.list().some(({ defaultEnvironmentId, sessionIds }) => sessionIds.length > 0 && c.workspaceRegistry.environments.mainDirectory(defaultEnvironmentId) === dir) }),
     }), 'hookah-ui: folder for chats'))
   })
 }

@@ -51,10 +51,14 @@ For how the repository is built and how a part is added, see
 
 ## Compatibility
 
-Works with dsh 0.3.0-rc.2 up to, not including, 0.4.0. Some parts, such as the composer,
+Works with dsh 0.4.0-rc.2 up to, not including, 0.5.0. Some parts, such as the composer,
 sidebar and session panel, are patched copies of dsh's own packages and run only on the
-dsh a release was built for, now 0.3.0-rc.2. On another version those parts look like
+dsh a release was built for, now 0.4.0-rc.2. On another version those parts look like
 stock dsh, and dsh says so at startup.
+
+For dsh 0.3, stay on `hookah-harness@0.9.0`. dsh 0.4 changes how it stores workspaces and
+schedules, and dsh 0.3 cannot read them any more: copy your dsh home, `~/.dsh`, before you
+move to 0.4.
 
 ## Licence
 

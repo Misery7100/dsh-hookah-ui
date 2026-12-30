@@ -125,7 +125,7 @@ export function pulls(app) {
     if (ref === undefined) return
     const watch = { ref }
     prWatches.set(sessionId, watch)
-    watch.stop = forge.watch(ref, (update) => {
+    watch.stop = ctx.get('forge:status').watch(ref, (update) => {
       if (update.snapshot === undefined) return
       settlePullRequest(sessionId, update.snapshot.state)
       considerRound(sessionId, update.snapshot).catch((error) => ctx.logger?.warn?.(`hookah-projects: thread ${sessionId}'s pull request round: ${error?.message ?? error}`))
@@ -177,7 +177,7 @@ export function pulls(app) {
       const conflict = snapshot.mergeability === 'conflicting'
       let threads = []
       if (snapshot.unresolvedThreads > 0) {
-        const review = await forge.readReview(ref, snapshot.headSha, AbortSignal.timeout(60_000))
+        const review = await ctx.get('forge:review').read(ref, snapshot.headSha, AbortSignal.timeout(60_000))
         if (review.threads === undefined) throw new Error(`review threads not read: ${review.message ?? review.code}`)
         threads = review.threads.filter(unanswered)
       }
@@ -201,7 +201,7 @@ export function pulls(app) {
       const failing = (c) => c.state === 'failure' || c.state === 'cancelled'
       let checks = failed ? snapshot.checks.filter(failing) : []
       if (failed && (checks.length === 0 || snapshot.checksTruncated)) {
-        const full = await forge.fetchChecks(ref, AbortSignal.timeout(60_000))
+        const full = await ctx.get('forge:status').fetchChecks(ref, AbortSignal.timeout(60_000))
         if (full.checks !== undefined) checks = full.checks.filter(failing)
       }
       // A failed rollup with no check to name still says where to look (0105 p2#11).
@@ -257,7 +257,7 @@ export function pulls(app) {
         const id = round.threads[rid]
         if (id === undefined || forge === undefined || ref === undefined) continue
         // Not posted is not lost: the review thread stays unanswered, so the next round lists it again.
-        const posted = await forge.writeReview(ref, { headSha: head, kind: 'reply', thread: id, body: `${REPLY_PREFIX}${thread.branch}): ${text}`, pending: false }, AbortSignal.timeout(60_000))
+        const posted = await ctx.get('forge:review').write(ref, { headSha: head, kind: 'reply', thread: id, body: `${REPLY_PREFIX}${thread.branch}): ${text}`, pending: false }, AbortSignal.timeout(60_000))
         if (!posted.ok) ctx.logger?.warn?.(`hookah-projects: reply to ${id} on ${pr.url} not posted: ${posted.message}`)
       }
       delete pr.error
@@ -298,7 +298,7 @@ export function pulls(app) {
   /** A thread's pr with the forge's latest checks, review and mergeability while it is watched (0105 P1). */
   function prState(sessionId, pr) {
     const watch = prWatches.get(sessionId)
-    const snapshot = watch === undefined ? undefined : ctx.get('forge')?.latest(watch.ref)?.snapshot
+    const snapshot = watch === undefined ? undefined : ctx.get('forge:status')?.latest(watch.ref)?.snapshot
     return snapshot === undefined ? pr : {
       ...pr, checks: snapshot.checksRollup, review: snapshot.reviewDecision, mergeability: snapshot.mergeability,
       mergeReady: snapshot.mergeReady, unresolved: snapshot.unresolvedThreads,
@@ -318,7 +318,7 @@ export function pulls(app) {
       const [last] = Object.entries(store.data.threads)
         .filter(([id, t]) => t.projectId === project.id && t.removedAt === undefined && (from.includes(id) || (branch !== undefined && t.branch === branch)))
         .sort(([, a], [, b]) => b.createdAt - a.createdAt)
-      if (last !== undefined) of[last[0]] = { state: 'open', watched: true, url, number: ref.number, review: forge.latest(ref)?.snapshot?.reviewDecision }
+      if (last !== undefined) of[last[0]] = { state: 'open', watched: true, url, number: ref.number, review: ctx.get('forge:status').latest(ref)?.snapshot?.reviewDecision }
     }
     return of
   }
@@ -366,7 +366,7 @@ export function pulls(app) {
       }
     })
     // Watched again once the forge is there; watches of a forge that went away went with it.
-    ctx.inject(['forge'], () => {
+    ctx.inject(['forge', 'forge:status', 'forge:review'], () => {
       stopWatches()
       watchStored()
     })
@@ -419,9 +419,9 @@ export function pulls(app) {
       }
     }
     const see = (update) => { if (update?.snapshot !== undefined && !wait.done) void wait.look(update.snapshot) }
-    wait.stop = forge.watch(ref, see)
+    wait.stop = ctx.get('forge:status').watch(ref, see)
     // What another watcher already saw: DSH does not poll a merged pull request for a new one (0142 p1#8).
-    see(forge.latest(ref))
+    see(ctx.get('forge:status').latest(ref))
     // A watch that reported from inside forge.watch stops now that its stop is known.
     if (wait.done) wait.stop?.()
   }
@@ -496,7 +496,7 @@ export function pulls(app) {
       let checks = (snapshot.checks ?? []).filter(failing)
       if (checks.length === 0 || snapshot.checksTruncated) {
         // A forge that cannot list them leaves the snapshot's names, rather than holding the report (p1#3).
-        const full = await ctx.get('forge')?.fetchChecks(ref, AbortSignal.timeout(60_000)).catch(() => undefined)
+        const full = await ctx.get('forge:status')?.fetchChecks(ref, AbortSignal.timeout(60_000)).catch(() => undefined)
         if (full?.checks !== undefined) checks = full.checks.filter(failing)
       }
       const names = checks.map((c) => c.name)

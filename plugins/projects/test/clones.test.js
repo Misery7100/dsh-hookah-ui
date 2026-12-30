@@ -139,8 +139,11 @@ test('a project with a repository is there at once; its thread waits for the clo
 })
 
 test('a clone that fails says why, tells the coordinator, and Try again starts what waited (0171 rows 5, 6)', async () => {
+  // Held until the coordinator is there: only a live one is told, a later one reads it in its brief.
+  holding(true)
   const at = tmp(), h = await hookah()
   await h.post('projects', { name: 'Shop', dirs: [`file://${at}/acme/web.git`] })
+  holding(false)
   const failed = await h.comes('failed'), [{ dir, error }] = failed.clones
   assert.match(error, /did not find it/)
   assert.deepEqual(readdirSync(join(h.root, 'repos', 'shop')), [])
