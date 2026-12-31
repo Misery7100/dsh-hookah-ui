@@ -1,0 +1,44 @@
+# telltale: the log of phase 3 of spec 0175: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 175
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-31T03:40:27Z"
+  plan: |-
+    No product code. Under ~/.cache/hookah-memory-test, outside the repository: a loopback relay that holds the key, asks only for sellers that keep no prompts, counts cost and stops at a limit; EverOS and MemOS in folders of their own; the feed made from the sessions; 30 questions by a fresh reader; answers by one model; marks by another fresh reader. Rows 10 to 13. Not settled: which session text is fed (what people, agents and reports said, without tool output, injected rules or memory).
+- n: 2
+  at: "2026-12-31T05:51:59Z"
+  note: |-
+    Result, 30 questions asked three times each, right when two of three answers are: memory as it was 8 (8 recent, 0 skipped, 0 sessions), our new memory 19 (10, 9, 0), EverOS 1.8.0 19 (6, 6, 7), MemOS 2.0.22 4 (3, 1, 0), MemOS with a wider filter 3. Answers of 90, right/partly/wrong: 25/0/1, 54/0/4, 55/9/1, 13/0/0, 11/3/2. Our memory and EverOS together would answer 26. Marked blind by two readers of one model, equal on all 205; 11 later answers by a third.
+- n: 3
+  at: "2026-12-31T05:51:59Z"
+  note: |-
+    Per question: tokens read 35,800 as it was, 14,772 new, 15,903 EverOS, 9,228 MemOS; seconds 7.3, 5.7, 9.7, 70.8 (MemOS searches one at a time, six asked at once). Building the memory from 435 sessions: EverOS about 15 minutes plus indexing and about 1.30 dollars, MemOS 86 minutes and about 0.08 dollars with the first exam's searches. All paid calls 1.58 dollars, embeddings counted by estimate.
+- n: 4
+  at: "2026-12-31T05:51:59Z"
+  note: |-
+    Limits: 20 of 30 questions come from our own memory files, which the engines never saw, only the sessions; 10 come from sessions alone. No agent case or skill came out of these sessions in EverOS, and MemOS ran in its default light mode. 59 answers that the test script had spoiled at the sixth search were asked again for all memories alike. EverOS embeds every fact past the ten thousandth again at each change.
+- n: 5
+  decision: 11
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-31T05:51:59Z"
+  attempt: 1
+  claim: |-
+    neither engine gets a spec: EverOS has as many right answers as the new memory (19 of 30), MemOS 4; row 11 asks for 5 more
+  evidence: |-
+    `python3 -I run/result.py` in the test folder: ours 19, everos 19, memos 4, memos2 3 questions right
+  action: decided
+- n: 6
+  decision: 10
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-31T05:51:59Z"
+  attempt: 1
+  claim: |-
+    30 questions by a fresh reader before any engine ran, marked by fresh readers who saw no names
+  evidence: |-
+    `python3 -I run/mix.py` 205 answers under random numbers, both readers equal on all
+  action: decided

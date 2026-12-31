@@ -1,6 +1,6 @@
 # Spec 0175 — Project memory that can be searched
 
-- **Status:** Accepted 2026-12-31 — the owner approved building phases 1 and 2; phase 3 waits for the owner on the provider (row 13).
+- **Status:** Accepted 2026-12-31 — the owner approved building phases 1 and 2, then phase 3 on their AI Exchange account (row 13). All three phases are done; no engine is adopted (phase 3, log).
 - **Scope:** reading a project's memory gives the newest lines first, in pages, and can search every topic; a long topic moves its oldest lines aside by itself; then our memory is compared with two outside memory engines on one real project. Touches `plugins/projects/host/memory.js` and `store.js`. What is injected into a session, `rules.md` and the way `MEMORY.md` is tidied stay as they are.
 - **Related:** 0111 (index and topic files; row 3 said a read is never cut, rows 6 and 10 the append and the archive), 0122 rows 12 to 15 (sources, retired lines), 0173 (memory given again after a summary). Outside: [EverOS](https://github.com/EverMind-AI/EverOS), [MemOS](https://github.com/MemTensor/MemOS).
 

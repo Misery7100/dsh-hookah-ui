@@ -71,14 +71,36 @@ decisions:
   text: |-
     EverOS and MemOS are tried in folders of their own under ~/.cache, on the loopback address, with usage reports switched off, and are not installed into the owner's dsh homes.
 - id: 13
-  grade: OPEN
+  grade: ASSUMED
   text: |-
-    Which provider and key the two engines and the answering model use in the comparison; the text of real sessions goes to it.
-  options:
-  - |-
-    A provider the project already uses: its text has been there already, at list price
-  - "A marketplace provider: cheaper, but the text goes to a new party"
-  lean: A provider the project already uses
+    The two engines and the answering model of the comparison use the owner's AI Exchange account; the owner puts the key into a file of its own, outside dsh.
+  history:
+  - at: "2026-12-31T03:38:35Z"
+    field: grade
+    was: OPEN
+    why: The owner chose Qwen Cloud on 2026-12-31.
+  - at: "2026-12-31T03:38:35Z"
+    field: options
+    was:
+    - |-
+      A provider the project already uses: its text has been there already, at list price
+    - "A marketplace provider: cheaper, but the text goes to a new party"
+    why: The owner chose Qwen Cloud on 2026-12-31.
+  - at: "2026-12-31T03:38:35Z"
+    field: lean
+    was: A provider the project already uses
+    why: The owner chose Qwen Cloud on 2026-12-31.
+  - at: "2026-12-31T03:38:35Z"
+    field: text
+    was: |-
+      Which provider and key the two engines and the answering model use in the comparison; the text of real sessions goes to it.
+    why: The owner chose Qwen Cloud on 2026-12-31.
+  - at: "2026-12-31T03:40:01Z"
+    field: text
+    was: |-
+      The two engines and the answering model of the comparison use the owner's Qwen Cloud account, which the project already uses; the owner puts the key in place.
+    why: |-
+      Qwen Cloud's subscription is for interactive tools, not for batch calls; asked again with that and with the text going to a new company, the owner chose AI Exchange on 2026-12-31.
 - id: 14
   grade: ASSUMED
   text: |-
