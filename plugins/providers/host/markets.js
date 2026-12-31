@@ -1,0 +1,79 @@
+/**
+ * Marketplaces the owner added to dsh as a provider of their own (0158 row 25): sellers bid there, so a model has no list
+ * price, and the market itself says what its calls cost lately. Known by the provider's address, whatever its name.
+ */
+
+const amount = (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0
+const digits = (n) => Number(n.toPrecision(6))
+
+async function json(fetch, who, url, init) {
+  const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(30_000), ...init })
+  if ([401, 403].includes(response.status)) return undefined
+  if (!response.ok) throw new Error(`${who} answered ${response.status}`)
+  // An answer to a tool call may come as one event of a stream.
+  const body = await response.text(), data = /^data:\s*(\{.*)$/m.exec(body)?.[1] ?? body
+  try { return JSON.parse(data) } catch { throw new Error(`${who} answered with something that is no JSON`) }
+}
+
+/** Rows [model, { miss, hit, output, of }] as a list; `of` is what the numbers stand for. */
+function listOf(who, rows) {
+  const good = rows.filter(([model, { miss, hit, output }]) => typeof model === 'string' && [miss, hit, output].every(amount))
+  if (good.length < 10) throw new Error(`${who} answered with something that is no price list`)
+  return Object.fromEntries(good.map(([model, { miss, hit, output, of }]) => [model, { miss: digits(miss), hit: digits(hit), output: digits(output), of }]))
+}
+const rowsOf = (who, rows) => { if (!Array.isArray(rows)) throw new Error(`${who} answered with something that is no price list`); return rows }
+
+/** What buyers paid on average in seven days where MartLLM says it, else its cheapest offer. Cached tokens fall as far below input as in the offer. */
+async function martPrices(fetch) {
+  const answer = await json(fetch, 'MartLLM', 'https://api.martllm.com/v1/models')
+  return listOf('MartLLM', rowsOf('MartLLM', answer?.data).map(({ id, pricing: p }) => {
+    const paid = amount(p?.paid_input_usd) && amount(p.paid_output_usd), miss = paid ? p.paid_input_usd : p?.input_usd
+    return [id, { miss, hit: amount(p?.cache_read_usd) && p.input_usd > 0 ? Math.min(1, p.cache_read_usd / p.input_usd) * miss : miss, output: paid ? p.paid_output_usd : p?.output_usd, of: paid || p?.price_basis === 'paid_7d' ? 'paid' : 'offer' }]
+  }))
+}
+
+/** AI Exchange's own "lowest price": the median over 24 hours of the cheapest offer, with its fee. */
+async function exchangePrices(fetch) {
+  const answer = await json(fetch, 'AI Exchange', 'https://router.inference.ai.exchange/v1/exchange/models')
+  return listOf('AI Exchange', rowsOf('AI Exchange', answer).map(({ model, lowest_price: p }) => [model, { miss: p?.input_usd_per_mtok, hit: p?.cache_read_usd_per_mtok ?? p?.input_usd_per_mtok, output: p?.output_usd_per_mtok, of: 'lowest' }]))
+}
+
+/** Dollars in one field; an unknown form is an error that names the fields there are and no value. */
+function wallet(who, answer, field) {
+  if (typeof answer?.[field] !== 'number' || !Number.isFinite(answer[field])) throw new Error(`${who} said what is left in a form this version does not know (${Object.keys(answer ?? {}).slice(0, 12).join(', ') || 'nothing'})`)
+  return { state: 'ready', wallets: [{ currency: 'USD', paid: answer[field], bonus: 0 }] }
+}
+
+async function martLeft(key, fetch) {
+  const answer = await json(fetch, 'MartLLM', 'https://api.martllm.com/v1/balance', { headers: { authorization: `Bearer ${key}` } })
+  return answer === undefined ? { state: 'signed-out' } : wallet('MartLLM', answer, 'available_usd')
+}
+
+/** AI Exchange tells it through its tools for agents only; this one reads and can buy nothing. */
+async function exchangeLeft(key, fetch) {
+  const answer = await json(fetch, 'AI Exchange', 'https://router.inference.ai.exchange/mcp', {
+    method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_balance', arguments: {} } }),
+  })
+  if (answer === undefined) return { state: 'signed-out' }
+  if (answer.error || answer.result?.isError) throw new Error('AI Exchange did not say what is left')
+  return wallet('AI Exchange', answer.result?.structuredContent, 'available')
+}
+
+/** By the host of a provider's address. */
+export const MARKETS = {
+  'api.martllm.com': { name: 'MartLLM', prices: martPrices, left: martLeft },
+  'router.inference.ai.exchange': { name: 'AI Exchange', prices: exchangePrices, left: exchangeLeft },
+}
+
+/**
+ * dsh's providers that are such a market: { [provider]: { host, keyRef } }. dsh's settings say where a provider goes and
+ * under which name its key is kept; the key itself is not among them.
+ */
+export function marketsOf(ctx) {
+  const entries = ctx.get('llm')?.listConfigurableProviders?.() ?? [], forms = new Map((ctx.get('settings')?.describe?.({ redactSecrets: true }) ?? []).map(({ ns, value }) => [ns, value]))
+  return Object.fromEntries(entries.flatMap(({ provider, settingsNs, settingsPath }) => {
+    const profile = settingsPath.reduce((value, step) => value?.[step], forms.get(settingsNs)), url = URL.parse(profile?.baseURL ?? '')
+    return url?.protocol === 'https:' && url.port === '' && Object.hasOwn(MARKETS, url.hostname) ? [[provider, { host: url.hostname, keyRef: profile.apiKeyEnv }]] : []
+  }))
+}

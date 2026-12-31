@@ -45,7 +45,7 @@ test('what is left, in words: money by currency, a plan by its tightest window (
 
 test('prices, in words: a tiny one is told from none (0158 row 4)', () => {
   assert.deepEqual([0, 0.0028, 0.071, 0.125, 0.15, 4.24, 15].map(dollars), ['0', '0.0028', '0.071', '0.125', '0.15', '4.24', '15.00'])
-  assert.deepEqual([undefined, { source: { kind: 'own' } }, { source: { kind: 'seller', name: 'Alibaba', cached: 'others' } }, { source: { kind: 'median', count: 102 } }].map(from), ['no price known', 'your price', 'Alibaba list, cached price of others', 'middle of 102 sellers'])
+  assert.deepEqual([undefined, { source: { kind: 'own' } }, { source: { kind: 'market', name: 'MartLLM', of: 'paid' } }, { source: { kind: 'seller', name: 'Alibaba', cached: 'others' } }, { source: { kind: 'median', count: 102 } }].map(from), ['no price known', 'your price', 'MartLLM, average paid in 7 days', 'Alibaba list, cached price of others', 'middle of 102 sellers'])
 })
 
 test('the model menu: a style per provider with a number, none when switched off (0158 row 3)', () => {

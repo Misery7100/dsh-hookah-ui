@@ -335,3 +335,10 @@ decisions:
   paths:
   - "plugins/providers/**"
   from: p4#3
+- id: 25
+  grade: ASSUMED
+  text: |-
+    A marketplace is known by the https host of a provider's address in dsh's settings, whatever its id: api.martllm.com and router.inference.ai.exchange. Its models take the market's own prices, before any other list and after the owner's own: MartLLM's average paid in 7 days, else its cheapest offer, with cached tokens as far below input as in the offer; AI Exchange's lowest_price, the median over 24 hours of the cheapest offer with its fee. They are read once a day under the switch of row 5, only while dsh has a provider there. What is left is asked with the key dsh has for that provider, sent to that market's own address only: GET /v1/balance (available_usd) at MartLLM, the read-only tool get_balance (available) at AI Exchange's /mcp. A refused key is signed out; an unknown form is an error that names its fields and no value.
+  paths:
+  - plugins/providers/host/markets.js
+  from: p0#16

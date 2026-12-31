@@ -8,13 +8,16 @@ import { readDeepseek, readHolidays, readQwen } from './hours.js'
 import { readList } from './list.js'
 import { callOf, eventsAfter, subagentAddress } from '../../projects/host/common.js'
 import { foldUsage, usageCost } from '../../projects/host/store.js'
+import { MARKETS, marketsOf } from './markets.js'
 import { checkOwn, isPlan, priceOf } from './prices.js'
 import { quotaLeft, signInOf as qwenSignIn } from './qwen.js'
 
 export const name = 'hookah-providers'
 
 /** The public pages prices and hours come from, and what they are called on the page (0158 rows 5, 16). */
-const LISTS = { prices: ['models.dev', readList], deepseek: ['LiteLLM', readDeepseek], qwen: ['Qwen Cloud', readQwen], holidays: ['holiday-cn', readHolidays] }
+const LISTS = { prices: ['models.dev', readList], deepseek: ['LiteLLM', readDeepseek], qwen: ['Qwen Cloud', readQwen], holidays: ['holiday-cn', readHolidays],
+  // A market's list is read only while dsh has a provider there (0158 row 25).
+  ...Object.fromEntries(Object.entries(MARKETS).map(([host, { name, prices }]) => [host, [name, prices]])) }
 
 const HOUR = 3600_000, DAY = 24 * HOUR
 /** A reading older than this is taken again when a page asks (0158 row 9). */
@@ -63,13 +66,19 @@ export function apply(ctx, config = {}) {
   const store = file(join(root, 'store.json'), { update: true, menu: true, own: [], names: {} })
   /** What was last read of each of LISTS: { at, value }. */
   const list = file(join(root, 'lists.json'), {})
-  const lists = () => Object.fromEntries(Object.entries(list.read()).map(([key, { value }]) => [key, value]))
+  const lists = () => {
+    const known = Object.fromEntries(Object.entries(list.read()).map(([key, { value }]) => [key, value]))
+    return { ...known, markets: Object.fromEntries(Object.entries(markets).map(([provider, { host }]) => [provider, { name: MARKETS[host].name, models: known[host] }])) }
+  }
   const warn = (what, error) => ctx.logger?.warn?.(`hookah-providers: ${what}: ${error?.message ?? error}`)
 
   /** dsh's providers and models. One that did not answer this time keeps the models it had. */
   let groups = new Map()
+  /** Which of them are markets: { [provider]: { host, keyRef } }. */
+  let markets = {}
   async function catalog() {
     const answer = await ctx.get('modelController')?.catalog()
+    try { markets = marketsOf(ctx) } catch (error) { warn('markets not found', error) }
     if (answer === undefined) return [...groups.values()]
     const failed = new Set(answer.failures?.map(({ id }) => id))
     const next = new Map([...groups].filter(([id]) => failed.has(id)))
@@ -128,12 +137,13 @@ export function apply(ctx, config = {}) {
 
   /** By list: when it was last asked for, and why it did not answer. */
   const tried = {}, failed = {}
+  const used = (key) => !Object.hasOwn(MARKETS, key) || Object.values(markets).some(({ host }) => host === key)
   let updating
   /** Read what is a day old; after a failure not before an hour has passed (0158 row 5). */
   function update() {
     if (updating !== undefined || !store.read().update) return updating
     const now = Date.now(), kept = list.read()
-    const due = Object.keys(LISTS).filter((key) => now - (kept[key]?.at ?? 0) >= DAY && now - (tried[key] ?? 0) >= HOUR - 60_000)
+    const due = Object.keys(LISTS).filter((key) => used(key) && now - (kept[key]?.at ?? 0) >= DAY && now - (tried[key] ?? 0) >= HOUR - 60_000)
     if (due.length === 0) return undefined
     // All at once and told once, so that a model's first price comes with its hours when both can be read.
     updating = Promise.all(due.map(async (key) => {
@@ -184,10 +194,19 @@ export function apply(ctx, config = {}) {
     ...Object.fromEntries(Object.keys(CONSOLES).map((provider) => [provider, () => consoleLeft(provider)])),
   }
 
+  /** With the key dsh has for a market, sent to that market's own address only. */
+  async function marketLeft({ host, keyRef }) {
+    const key = keyRef && (await credentials()?.resolve(keyRef))?.value?.trim()
+    if (!key) return { state: 'unknown' }
+    if (!sound(key)) throw new Error('the key kept by dsh cannot be sent')
+    return MARKETS[host].left(key, fetch)
+  }
+  const readerOf = (provider) => READERS[provider] ?? (Object.hasOwn(markets, provider) ? () => marketLeft(markets[provider]) : undefined)
+
   /** By provider: { state, wallets | windows, at, error }; `at` is when the number was read, `asked` when it was last tried. */
   const readings = new Map(), reading = new Map()
   function read(provider, now = false) {
-    const last = readings.get(provider), reader = READERS[provider]
+    const last = readings.get(provider), reader = readerOf(provider)
     if (reader === undefined || reading.has(provider)) return reading.get(provider)
     if (!now && last !== undefined && Date.now() - last.asked < FRESH_MS) return undefined
     const mark = {}
@@ -204,17 +223,17 @@ export function apply(ctx, config = {}) {
 
   // ---- routes ----
 
-  const rank = ({ id }) => isPlan(id) ? 0 : READERS[id] ? 1 : 2
+  const rank = ({ id }) => isPlan(id) ? 0 : readerOf(id) ? 1 : 2
   async function state() {
+    const all = await catalog(), { update: updates, menu, own, names } = store.read(), known = lists()
     update()
-    const { update: updates, menu, own, names } = store.read(), known = lists(), all = await catalog()
     for (const { id } of all) read(id)
     tell().catch((error) => warn('prices not told', error))
     return {
-      update: updates, menu, listAt: list.read().prices?.at, unread: Object.keys(LISTS).filter((key) => failed[key]).map((key) => ({ list: LISTS[key][0], why: failed[key], at: list.read()[key]?.at })), busy: updating !== undefined || reading.size > 0,
+      update: updates, menu, listAt: list.read().prices?.at, unread: Object.keys(LISTS).filter((key) => failed[key] && used(key)).map((key) => ({ list: LISTS[key][0], why: failed[key], at: list.read()[key]?.at })), busy: updating !== undefined || reading.size > 0,
       // Plans first, then what has a balance, then the rest; by id, so that no line moves when a number comes.
       providers: all.toSorted((one, other) => rank(one) - rank(other)).map(({ id, name, models }) => {
-        const { asked, ...left } = readings.get(id) ?? { state: READERS[id] === undefined ? 'unknown' : 'reading' }
+        const { asked, ...left } = readings.get(id) ?? { state: readerOf(id) === undefined ? 'unknown' : 'reading' }
         const usual = name === id && Object.hasOwn(NAMES, id) ? NAMES[id] : name, shown = Object.hasOwn(names, id) ? names[id] : usual
         // `renamed`: dsh's own menu may say another name; dsh's account it calls by a translated one.
         return { id, name: shown, usual, renamed: Object.hasOwn(names, id) || shown !== name, plan: isPlan(id), connects: Object.hasOwn(CONSOLES, id), left, models: models.map((model) => ({ ...model, price: priceOf(known, own, id, model.id), list: priceOf(known, [], id, model.id) })) }
@@ -258,7 +277,7 @@ export function apply(ctx, config = {}) {
       await tell()
     },
     async refresh({ provider }) {
-      if (READERS[provider] === undefined) throw new Error('What is left there is not known')
+      if (readerOf(provider) === undefined) throw new Error('What is left there is not known')
       await read(provider, true)
     },
     async connect({ provider, request }) {
@@ -313,7 +332,7 @@ export function apply(ctx, config = {}) {
   })
 
   // The list ages also while no page is open: Projects prices calls without one.
-  const hourly = async () => { try { update(); await tell() } catch (error) { warn('prices not told', error) } }
+  const hourly = async () => { try { await catalog(); update(); await tell() } catch (error) { warn('prices not told', error) } }
   const timer = setInterval(hourly, HOUR)
   timer.unref?.()
   ctx.effect(() => () => { clearInterval(timer); listeners.clear() }, 'hookah-providers: timer')

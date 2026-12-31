@@ -98,3 +98,24 @@ entries:
   action: departed
   proposal: |-
     ASSUMED: A provider has the name dsh gives it. Where dsh gives only its id for a name, the known ones have a proper one: qwen-token-plan-individual is Qwen Token Plan, deepseek-official DeepSeek API, deepseek-account DeepSeek, anthropic Anthropic. Rename, in the opened line on the Providers page, gives it another one of at most 40 characters; left empty, the former is back. The name is kept with the prices (store.json, names), and is used on the page, at the ring and in its card, and by a style in dsh's model menu and in the list of the command /model, there also while amounts are switched off. dsh's own settings keep dsh's name, and a screen reader may hear both names in the model menu, since a style cannot take dsh's out.
+- n: 15
+  at: "2026-12-31T02:15:57Z"
+  note: |-
+    The owner, 2026-12-31: prices and balance for the two marketplaces they added as custom providers, MartLLM and AI Exchange. Both looked at on dev with their real keys.
+- n: 16
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-31T02:15:57Z"
+  attempt: 1
+  claim: |-
+    A provider the owner adds by address has a balance and prices of its own that no list has: MartLLM and AI Exchange are markets where sellers bid
+  evidence: plugins/providers/host/markets.js
+  action: decided
+  proposal: |-
+    ASSUMED: A marketplace is known by the https host of a provider's address in dsh's settings, whatever its id: api.martllm.com and router.inference.ai.exchange. Its models take the market's own prices, before any other list and after the owner's own: MartLLM's average paid in 7 days, else its cheapest offer, with cached tokens as far below input as in the offer; AI Exchange's lowest_price, the median over 24 hours of the cheapest offer with its fee. They are read once a day under the switch of row 5, only while dsh has a provider there. What is left is asked with the key dsh has for that provider, sent to that market's own address only: GET /v1/balance (available_usd) at MartLLM, the read-only tool get_balance (available) at AI Exchange's /mcp. A refused key is signed out; an unknown form is an error that names its fields and no value.
+  options:
+  - |-
+    The cheapest offer of the moment: lower than what is paid, and another price every hour
+  - "What the answer itself says a call cost: exact, but dsh does not keep it"
+  lean: What was paid lately, once a day

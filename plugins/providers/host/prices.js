@@ -109,11 +109,13 @@ function withHours(price, { deepseek = {}, qwen = [], holidays = [] }, provider,
 /**
  * The price in force: { miss, hit, output, hours, peakFactor, except, source, hoursFrom }, or undefined when none is
  * known. What the owner typed wins: an own price has their hours or none, a list price theirs or else its provider's.
- * @param lists - { prices, deepseek, qwen, holidays } as last read.
+ * @param lists - { prices, deepseek, qwen, holidays, markets } as last read; markets by provider: { name, models } (0158 row 25).
  */
 export function priceOf(lists, own, provider, model) {
   const said = own.find((one) => one.provider === provider && one.model === model)
   if (said?.miss !== undefined) return { miss: said.miss, hit: said.hit, output: said.output, hours: said.hours, peakFactor: said.peakFactor, source: { kind: 'own' } }
+  const { name, models } = lists.markets?.[provider] ?? {}, { of, ...sold } = models && Object.hasOwn(models, model) ? models[model] : {}
+  if (of) return { ...sold, hours: said?.hours ?? '', peakFactor: said?.hours ? said.peakFactor : 1, source: { kind: 'market', name, of } }
   const list = listPrice(lists.prices ?? {}, provider, model)
   if (list === undefined) return undefined
   const { except, hoursFrom, ...price } = withHours(list, lists, provider, model)

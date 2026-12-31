@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Providers:** balance and prices of MartLLM and AI Exchange, when you add one of them to dsh as a provider of your own. Prices are what calls there cost lately, because sellers bid and there is no fixed list. The balance needs no extra sign-in.
+
 ### Changed
 
 - **Projects:** four reviewers read a change the first time instead of one, each with an eye for something else. In a test on three past changes they found 86% of the known defects, one reviewer 36%. Reviewers in Settings makes it fewer.

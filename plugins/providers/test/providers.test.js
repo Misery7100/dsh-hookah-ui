@@ -395,3 +395,59 @@ test('routes: for the owner of dsh only, and the files for this user only (0158 
   assert.equal(statSync(join(b.root, 'store.json')).mode & 0o077, 0)
   b.stop()
 })
+
+const FILL = [...Array(9)].map((_, n) => `fill-${n}`)
+/** What MartLLM and AI Exchange answered on 2026-12-31, cut to what is read. */
+const MART = { data: [
+  { id: 'deepseek/flash', pricing: { input_usd: 0.01, output_usd: 0.04, cache_read_usd: 0.0002, paid_input_usd: 0.03, paid_output_usd: 0.1, price_basis: 'offers_now' } },
+  { id: 'deepseek/pro', pricing: { input_usd: 0.1, output_usd: 0.3, price_basis: 'offers_now' } }, { id: 'picture', pricing: null },
+  ...FILL.map((id) => ({ id, pricing: { input_usd: 1, output_usd: 1, price_basis: 'paid_7d' } }))] }
+const EXCHANGE = [{ model: 'flash', lowest_price: { input_usd_per_mtok: 0.02, cache_read_usd_per_mtok: 0, output_usd_per_mtok: 0.05 }, reference_price: { input_usd_per_mtok: 9 } }, { model: 'video' },
+  ...FILL.map((model) => ({ model, lowest_price: { input_usd_per_mtok: 1, output_usd_per_mtok: 1 } }))]
+
+test('a marketplace is known by its address: its own prices, and what is left with the key dsh has (0158 row 25)', async () => {
+  const profiles = { cheap: { baseURL: 'https://api.martllm.com/v1', apiKeyEnv: 'CHEAP' }, swap: { baseURL: 'https://router.inference.ai.exchange/v1', apiKeyEnv: 'SWAP' },
+    plain: { baseURL: 'http://api.martllm.com/v1', apiKeyEnv: 'CHEAP' }, near: { baseURL: 'https://api.martllm.com.example.org/v1', apiKeyEnv: 'CHEAP' }, bare: {} }
+  const models = ['deepseek/flash', 'deepseek/pro', 'flash'].map((id) => ({ id, name: id })), sent = []
+  let balance = { object: 'balance', balance_usd: 12.4, held_usd: 0.4, available_usd: 12 }, tool = { structuredContent: { available: 4.2, credited: 2, deposited: 10, held: 0, spent: 7.8, withdrawn: 0 } }
+  const b = bench({
+    web: {
+      'martllm.com/v1/models': async () => Response.json(MART), 'v1/exchange/models': async () => Response.json(EXCHANGE),
+      'martllm.com/v1/balance': async (url, init) => { sent.push([url, init.headers.authorization, init.redirect]); return balance === 401 ? new Response('', { status: 401 }) : Response.json(balance) },
+      '/mcp': async (url, init) => { sent.push([url, init.headers.authorization, JSON.parse(init.body).params.name]); return new Response(`event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id: 1, result: tool })}\n\n`) },
+    },
+    llm: { listConfigurableProviders: () => Object.keys(profiles).map((provider) => ({ provider, settingsNs: 'llm-pi-ai', settingsPath: ['providers', provider] })) },
+    settings: { describe: () => [{ ns: 'llm-pi-ai', value: { providers: profiles } }] },
+    modelController: { catalog: async () => ({ groups: Object.keys(profiles).map((id) => ({ id, name: id, models })), failures: [] }) },
+  })
+  b.secrets.CHEAP = 'k-mart'
+  b.secrets.SWAP = 'k-swap'
+  await b.call('state')
+  await wait(20)
+  const state = await b.call('state'), price = (id, model) => { const { miss, hit, output, source } = line(state, id).models.find((one) => one.id === model).price ?? {}; return [miss, hit, output, source?.of] }
+  assert.deepEqual(price('cheap', 'deepseek/flash'), [0.03, 0.0006, 0.1, 'paid'], 'what was paid, cached as far below as in the offer')
+  assert.deepEqual(price('cheap', 'deepseek/pro'), [0.1, 0.1, 0.3, 'offer'])
+  assert.deepEqual(price('swap', 'flash'), [0.02, 0, 0.05, 'lowest'])
+  assert.deepEqual(price('near', 'deepseek/flash'), [undefined, undefined, undefined, undefined])
+  assert.deepEqual(['cheap', 'swap'].map((id) => line(state, id).left.wallets), [[{ currency: 'USD', paid: 12, bonus: 0 }], [{ currency: 'USD', paid: 4.2, bonus: 0 }]])
+  assert.deepEqual(['plain', 'near', 'bare'].map((id) => line(state, id).left.state), ['unknown', 'unknown', 'unknown'])
+  assert.deepEqual(sent.sort(), [['https://api.martllm.com/v1/balance', 'Bearer k-mart', 'error'], ['https://router.inference.ai.exchange/mcp', 'Bearer k-swap', 'get_balance']], 'each key to its own market only')
+  // An own price wins, own hours stand on the market's.
+  await b.call('price', { provider: 'cheap', model: 'deepseek/pro', hours: 'Sat 01:00-02:00', peakFactor: 3 })
+  await b.call('price', { provider: 'swap', model: 'flash', miss: 1, hit: 1, output: 1 })
+  const priced = await b.service.prices(), of = (provider, model) => priced.find((one) => one.provider === provider && one.model === model)
+  assert.deepEqual([of('cheap', 'deepseek/pro').miss, of('cheap', 'deepseek/pro').peakFactor, of('swap', 'flash').miss], [0.1, 3, 1])
+  tool = { structuredContent: { funds: 's3cret-number' } }
+  assert.match(line(await b.call('refresh', { provider: 'swap' }), 'swap').left.error, /does not know \(funds\)$/, 'the field, not its value')
+  tool = { isError: true }
+  assert.match(line(await b.call('refresh', { provider: 'swap' }), 'swap').left.error, /did not say/)
+  balance = 401
+  assert.equal(line(await b.call('refresh', { provider: 'cheap' }), 'cheap').left.state, 'signed-out')
+  b.stop()
+  // Without such a provider nobody is asked, and nothing is said of their lists.
+  const none = bench()
+  await none.call('state')
+  await wait(20)
+  assert.ok(!none.asked.some((url) => /martllm|ai\.exchange/.test(url)))
+  none.stop()
+})

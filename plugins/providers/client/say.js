@@ -65,8 +65,10 @@ export const parts = ({ wallets = [], windows = [] }) => [
 /** USD per million tokens: two or three decimals, and for less than ten cents what is needed to tell it from zero. */
 export const dollars = n => n === 0 ? '0' : n >= .1 ? n.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 3, useGrouping: false }) : String(Number(n.toPrecision(2)))
 
+const SOLD = { paid: 'average paid in 7 days', offer: 'cheapest offer', lowest: 'cheapest offer, middle of 24 hours' }
+
 export const from = price => price === undefined ? 'no price known' : {
-  own: 'your price', provider: `${price.source.name} list`, seller: `${price.source.name} list`, maker: `${price.source.name} list`, median: price.source.count === 1 ? 'price of one seller' : `middle of ${price.source.count} sellers`,
+  own: 'your price', market: `${price.source.name}, ${SOLD[price.source.of]}`, provider: `${price.source.name} list`, seller: `${price.source.name} list`, maker: `${price.source.name} list`, median: price.source.count === 1 ? 'price of one seller' : `middle of ${price.source.count} sellers`,
 }[price.source.kind] + (price.source.less ? ` less ${price.source.less}%` : '') + (price.source.cached ? ', cached price of others' : '')
 
 /** When a price is another one: '×2 Mon–Fri 01:00–04:00, 06:00–10:00 UTC (LiteLLM)', '60% off 14:00–00:00 UTC (Qwen Cloud)'. */
