@@ -1,0 +1,191 @@
+# telltale: the graded decision rows of spec 0174. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 174
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    A review is a first review when its thread has no thread.review. A first review started by Hookah runs valueOf(project, 'reviewers') reviewers at once; any other review, and one the coordinator starts with the brief tool, runs one.
+  paths:
+  - plugins/projects/host/reviews.js
+- id: 2
+  grade: ASSUMED
+  text: |-
+    A shared value reviewers: a whole number from 1 to 4, 4 unless changed, and a project may have its own. With 1 the first review's brief, run and report are those of before this spec.
+  paths:
+  - plugins/projects/host/values.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Reviewers are added in this order: 1 'the contract', 2 'unusual data', 3 'two at once', 4 'callers'. Reviewer 1 gets reviewBrief as it is. The others get it with 'Your focus: {name}. {text} Other reviewers take the rest, so spend everything on this. Criterion verdicts are optional; report what you find as defect lines, each with the input or order that shows it.', the three texts being those of the table in design section 5.1.
+  paths:
+  - plugins/projects/host/store.js
+- id: 4
+  grade: ASSUMED
+  text: |-
+    All reviewers of a first review and the sorter run on the project's reviewer model and effort (0131 row 17, 0147 row 11).
+  paths:
+  - plugins/projects/host/reviews.js
+- id: 5
+  grade: ASSUMED
+  text: |-
+    All reviewers share the thread's worktree, and no brief gets a sentence about writing into it. The briefs of reviewers 2 to 4 say 'Run only the tests nearest what you check, never the whole suite.' in place of the line that allows one full run.
+  paths:
+  - plugins/projects/host/store.js
+  history:
+  - at: "2026-12-31T01:16:06Z"
+    field: text
+    was: |-
+      All reviewers share the thread's worktree. When more than one reviews, each brief adds: 'Other reviewers read this worktree now: write nothing into it, and try things in a folder of your own outside it.' The briefs of reviewers 2 to 4 say 'Run only the tests nearest what you check, never the whole suite.' in place of the line that allows one full run.
+    why: "A coordinator's subagent cannot write."
+    from: p1#5
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Hookah's reviewers and sorters of one coordinator take at most subagents.maxActiveSubagents - 2 slots at once, at least 1. The others wait, in the order their threads reported. A start refused with the code ACTIVATION_LIMIT_REACHED waits for a free slot too and counts as no try.
+  paths:
+  - plugins/projects/host/reviews.js
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Supersedes 0147 row 5's 'There is no second try'. A reviewer or sorter whose activation ends with stopReason 'error' is started again after 1 minute and once more 5 minutes after that. One that was stopped, or completed with a reply that cannot be read, is not started again.
+  paths:
+  - plugins/projects/host/reviews.js
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Supersedes the 45 minutes of 0147 row 10 for a first review: each reviewer has 45 minutes from its own start, the whole review with waiting, tries and sorting has 90. What stops a review (0147 row 10, 0147 row 16) stops all of its reviewers and its sorter.
+  paths:
+  - plugins/projects/host/reviews.js
+- id: 9
+  grade: ASSUMED
+  text: |-
+    With no readable reply of reviewer 1 the review is not run, as 0147 row 5 has it, and the report still lists the open lines of the others. With one of the others missing the review is recorded and its Review part has the line 'Reviewers: {n} of {m} answered; missing: {names}.'
+  paths:
+  - plugins/projects/host/reviews.js
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Hookah numbers the open lines of the replies R{reviewer}.{n}: the lines store.js::openLines finds, without unproven criteria. Reviewer 1's unproven lines stand in the Review part as today; those of the others are left out. With two or more numbered lines in all, one fresh read-only subagent, the sorter, gets the contract, the numbered lines and the paths of the full replies. It answers one line for each problem: 'must|minor|known|wrong ({numbers}) {criterion id, when one is broken}: what goes wrong and when, path:line'. It checks each line against the code and looks for nothing new.
+  paths:
+  - plugins/projects/host/reviews.js
+  - plugins/projects/host/store.js
+  history:
+  - at: "2026-12-31T01:16:06Z"
+    field: text
+    was: |-
+      Hookah numbers the open lines of the replies R{reviewer}.{n}, an open line being what store.js::reviewLines shows today. With two or more in all, one fresh read-only subagent, the sorter, gets the contract, the numbered lines and the paths of the full replies. It answers one line for each problem: 'must|minor|known ({numbers}) {criterion id, when one is broken}: what goes wrong and when, path:line'. It checks each line against the code and looks for nothing new.
+    why: "Phase 1: an unproven criterion is nothing shown to be wrong."
+    from: p1#2
+- id: 11
+  grade: ASSUMED
+  text: |-
+    must: real callers or real data reach it, and it loses or damages data, gives a wrong result, lets in what must be refused, stops the work, or goes against a criterion or a decision. minor: true, and none of these. known: a decision of the contract or a comment in the code chose it. A finding the sorter cannot settle is must.
+  paths:
+  - plugins/projects/host/store.js
+- id: 12
+  grade: ASSUMED
+  text: |-
+    The sorter's answer is checked by code. A number it leaves out, names with no words, or names in brackets that hold more than numbers goes on the list as must in the reviewer's words; so does a criterion reviewer 1 called broken when the sorter calls it anything but must. A must line has every criterion it starts with and every criterion its lines called broken, and makes them broken in the record. Lines below it, up to an empty one, belong to it. The Review part says how many lines the sorter left out when there are any.
+  paths:
+  - plugins/projects/host/store.js
+  history:
+  - at: "2026-12-31T01:16:06Z"
+    field: text
+    was: |-
+      The sorter's answer is checked by code. A number it leaves out goes on the list as must in the reviewer's words. A criterion reviewer 1 called broken stays must. A must line that names a criterion makes it broken in the record. A sorter that fails or whose answer has no such line leaves every open line must, and the Review part says 'not sorted'.
+    why: Phase 1 tried odd answers.
+    from: p1#9
+- id: 13
+  grade: ASSUMED
+  text: |-
+    thread.review keeps must, the list's must lines, and minor, their number; project.stats counts minor beside departures, and departures counts the must lines that name no criterion. A first review counts as one review, however many reviewers it had.
+  paths:
+  - plugins/projects/host/reviews.js
+- id: 14
+  grade: ASSUMED
+  text: |-
+    The Review part keeps line 1 of 0147 row 4, with '{n} must fix' in place of the departures and '{n} minor' after it, then the must lines, cut at 4000 characters as before, then 'Minor, not to be sent back: {path}' when there are any, then 'Full replies: {path}'. The minor and known lines are in <home>/reviews/<thread>.minor.md; the replies, each under its reviewer's name, in <home>/reviews/<thread>.reply.md.
+  paths:
+  - plugins/projects/host/store.js
+  - plugins/projects/host/reviews.js
+- id: 15
+  grade: ASSUMED
+  text: |-
+    coordinatorProtocol's line on broken lines begins: '- Send every must line of a review back to the same thread in one message as rework with projects_message_thread. Never send a minor line back and never keep a thread open for one; when you report the finished work to the owner, give their number and the file.' The rest of the line, two rounds and unproven lines, stands.
+  paths:
+  - plugins/projects/host/prompts.js
+- id: 16
+  grade: ASSUMED
+  text: |-
+    Supersedes 0137 row 6 where it asks a later review for the whole change. A later brief lists the last review's must lines and asks for 'fixed' or 'still there' with evidence on each, then for defects in what changed since that review only. It says: 'Do not look for defects elsewhere; when you meet one that is must, report it.' It gives the meanings of row 11, and the reviewer writes must or minor on its own lines; no sorter runs. A line with neither word is must.
+  paths:
+  - plugins/projects/host/store.js
+- id: 17
+  grade: ASSUMED
+  text: |-
+    A later review gets the reviewers of a first one again when git diff --shortstat since the last review counts at least half the lines of the whole change since the base commit.
+  paths:
+  - plugins/projects/host/reviews.js
+  history:
+  - at: "2026-12-31T00:54:04Z"
+    field: grade
+    was: OPEN
+    why: The owner approved the lean on 2026-12-31.
+  - at: "2026-12-31T00:54:04Z"
+    field: options
+    was:
+    - |-
+      never: a redesign is then checked by one reviewer that finds about a third
+    - |-
+      when git diff --shortstat since the last review counts at least half the lines of the whole change: up to $0.27 more for such a round
+    - |-
+      after every escalation and design round only: Hookah would have to be told which rounds those are
+    why: The owner approved the lean on 2026-12-31.
+  - at: "2026-12-31T00:54:04Z"
+    field: lean
+    was: |-
+      when git diff --shortstat since the last review counts at least half the lines of the whole change
+    why: The owner approved the lean on 2026-12-31.
+  - at: "2026-12-31T00:54:04Z"
+    field: text
+    was: |-
+      Whether a later review gets the reviewers of a first one again when the rework rewrote the change.
+    why: The owner approved the lean on 2026-12-31.
+- id: 18
+  grade: ASSUMED
+  text: |-
+    Settings and a project's settings have a number field 'Reviewers' under Checks, below 'Reviewer', with the hint 'How many review a change the first time. Later reviews always have one.'
+  paths:
+  - "plugins/projects/client/**"
+- id: 19
+  grade: ASSUMED
+  text: |-
+    Phase 2 starts only when the sorter passed on the pilot's saved replies: 6 runs, 2 for each change, no finding lost, and at most 1 in 10 of the findings the blind check called real sorted as minor. A failed try allows one change of the prompt and one more try; then the owner decides.
+  paths:
+  - plugins/projects/host/store.js
+- id: 20
+  grade: ASSUMED
+  text: |-
+    Nothing reads git status around a review; the read-only sandbox of 0124 rows 2 and 3 is what keeps the worktree as it is.
+  paths:
+  - plugins/projects/host/reviews.js
+  history:
+  - at: "2026-12-31T01:16:06Z"
+    field: text
+    was: |-
+      git status of the worktree is read before and after a first review. When it differs and the thread started no turn meanwhile, the Review part says 'A reviewer changed files in the worktree: {files}.'; Hookah does not undo it.
+    why: "A coordinator's subagent cannot write."
+    from: p1#4
+- id: 21
+  grade: ASSUMED
+  text: |-
+    the sorter has a fourth word, wrong: the code shows that it does not happen, with the path:line that shows it. Such lines go to the minor file with the reason, and a criterion reviewer 1 called broken stays must all the same.
+  from: p1#3
+- id: 22
+  grade: ASSUMED
+  text: |-
+    a departure line may have a note in brackets or a number between its word and the colon, as in 'defect (minor): …', 'contradicts D3: …' and 'defect 2: …'; it is counted, shown and numbered like any other.
+  from: p1#10

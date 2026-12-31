@@ -585,8 +585,8 @@ export function reviewBrief(thread, ran, last, rules = '') {
 
 // A line's first word with the Markdown a reviewer may put around it: indent, quote, bullet or number, emphasis, code.
 const LEAD = String.raw`^[\s>]*(?:[-*+][ \t]+|\d+[.)][ \t]+)?[*_\x60]*`
-// 'defect: none' reports nothing, but 'defect: None is passed ...' does: only the whole text counts as none (0151 p1#2).
-const DEPARTURE_LINE = new RegExp(String.raw`${LEAD}(contradicts|omits|adds|settles|weakens|defect)[*_\x60]*[ \t]*:(?![\s*_\x60]*none(?: found)?[\s.;*_\x60]*$)`, 'i')
+// 'defect (minor): …' and 'contradicts D3: …' are lines reviewers write (0174 p1). 'defect: none' reports nothing, but 'defect: None is passed ...' does: only the whole text counts as none (0151 p1#2).
+const DEPARTURE_LINE = new RegExp(String.raw`${LEAD}(contradicts|omits|adds|settles|weakens|defect)[*_\x60]*(?:[ \t]+(?:\([^()]*\)|[A-Z]?\d+)[*_\x60]*)?[ \t]*:(?![\s*_\x60]*none(?: found)?[\s.;*_\x60]*$)`, 'i')
 /** A line that gives one of these criteria its verdict: the id, then the verdict. */
 const verdictLine = (criteria) => {
   // Built from the contract's own ids, which may hold any character but whitespace (0122 row 1).
@@ -620,6 +620,104 @@ export function parseReview(reply, criteria) {
   return { held: named('held'), broken: named('broken'), unproven: named('unproven'), missing: [...own].filter((id) => !verdicts.has(id)), departures }
 }
 
+/** A reply's lines that need an answer, as the reviewer wrote them: { line, broken?: its criterion, unproven? }. */
+function openLines(reply, criteria) {
+  const verdict = verdictLine(criteria)
+  // As the contract writes it: 'a1: broken' is about A1, unless the contract has an a1 of its own.
+  const idOf = (id) => (criteria.find((c) => c.id === id) ?? criteria.find((c) => c.id.toLowerCase() === id.toLowerCase())).id
+  return String(reply).split('\n').flatMap((line) => {
+    const [, id, word] = verdict.exec(line) ?? [], said = word?.toLowerCase()
+    if (said === undefined ? !DEPARTURE_LINE.test(line) : said === 'held') return []
+    return [{ line: line.trim(), ...(said === 'broken' ? { broken: idOf(id) } : {}), ...(said === 'unproven' ? { unproven: true } : {}) }]
+  })
+}
+
+/**
+ * What several reviewers of one change found, numbered for the sorter (0174 row 10): R2.3 is the third line of reviewer 2.
+ * An unproven criterion is no finding, so it has no number.
+ * @param {readonly { reply: string }[]} replies in the order of the reviewers; one that gave none has an empty reply
+ * @param {readonly { id: string }[]} criteria
+ */
+export const numberLines = (replies, criteria) => replies.flatMap(({ reply }, i) =>
+  openLines(reply, criteria).filter((l) => !l.unproven).map((l, n) => ({ id: `R${i + 1}.${n + 1}`, reviewer: i + 1, ...l })))
+
+/**
+ * The brief of the sorter, who makes one list of what several reviewers found (0174 rows 10, 11).
+ * @param {ReturnType<typeof numberLines>} lines
+ * @param {readonly { name: string, path?: string }[]} replies each reviewer's name, and where its full reply is
+ */
+export function sortBrief({ worktree, baseCommit, contract }, lines, replies) {
+  return [
+    'Several reviewers read one change. Make one list of what they found. You are read-only: change nothing.',
+    `Worktree: ${worktree}`,
+    `Read the change with: git -C ${worktree} diff ${baseCommit}, and git -C ${worktree} status for files not committed.`,
+    contractText(contract),
+    '',
+    'What they found, each line with its number:',
+    ...lines.map(({ id, line }) => `${id} ${line}`),
+    '',
+    `Their full replies, with the evidence: ${replies.flatMap(({ name, path }, i) => (path === undefined ? [] : [`R${i + 1} (${name}): ${path}`])).join('; ')}.`,
+    '',
+    'Check each line against the code. Look for nothing new, and run no test suite.',
+    "Answer one line for each problem, and put the numbers of all lines that report the same problem in it: 'must | minor | known | wrong (R1.2, R3.1): what goes wrong and when, path:line'. When it breaks an acceptance criterion, put the criterion's id before the colon: 'must (R1.2) A3: what goes wrong and when, path:line'.",
+    'must: real callers or real data reach it, and it loses or damages data, gives a wrong result, lets in what must be refused, stops the work, or goes against a criterion or a decision.',
+    'minor: it is true, and none of these.',
+    'known: a decision of the contract or a comment in the code chose it; name the decision or the line.',
+    'wrong: the code shows that it does not happen; name the line that shows it.',
+    'When you cannot tell, write must. Two problems with one cause but different fixes are two lines.',
+    'Every number is in at least one line; a number you leave out counts as must.',
+    'Your last message is the whole answer: Hookah reads it from there.',
+  ].join('\n')
+}
+
+// The word, then nothing but numbers in brackets: 'wrong (R2.1, not R2.2)' says something else, so it sorts neither.
+const SORTED_LINE = new RegExp(String.raw`^[#|]*[ \t]*${LEAD.slice(1)}(must|minor|known|wrong)[*_\x60]*[ \t]*:?[ \t]*[([]((?:[\s,;&*_\x60]|and|R\d+\.\d+)+)[)\]](.*)$`, 'i')
+
+/**
+ * The sorter's answer as one list (0174 row 12). Nothing it leaves out is lost: a number it does not name, or names with
+ * no words, comes back as must in the reviewer's own, and so does every line when it sorted none. So does a criterion
+ * reviewer 1 called broken when the sorter calls it anything but must.
+ * @param {ReturnType<typeof numberLines>} lines
+ * @param {readonly { id: string }[]} criteria
+ * @returns {{ must: object[], rest: object[], left: number }} each entry { word, ids, criteria, text }; left: how many lines the answer did not sort
+ */
+export function parseSort(answer, lines, criteria) {
+  const byId = new Map(lines.map((l) => [l.id, l])), said = []
+  let last
+  for (const line of String(answer ?? '').split(/\r?\n/)) {
+    const [, word, numbers, text] = SORTED_LINE.exec(line) ?? []
+    if (word !== undefined) said.push(last = { word: word.toLowerCase(), numbers: numbers.toUpperCase().match(/R\d+\.\d+/g) ?? [], text })
+    // A problem may go on in the lines below it, up to an empty one.
+    else if (line.trim() === '') last = undefined
+    else if (last !== undefined) last.text += ` ${line.trim()}`
+  }
+  const seen = new Set(), entries = []
+  for (const { word, numbers, text } of said) {
+    const ids = [...new Set(numbers)].filter((id) => byId.has(id) && (word === 'must' || byId.get(id).reviewer !== 1 || byId.get(id).broken === undefined))
+    const [named, words] = namedFirst(text, criteria)
+    if (ids.length === 0 || words === '') continue
+    ids.forEach((id) => seen.add(id))
+    const broken = word === 'must' ? ids.map((id) => byId.get(id).broken) : []
+    entries.push({ word, ids, criteria: criteria.map((c) => c.id).filter((id) => named.includes(id) || broken.includes(id)), text: words })
+  }
+  const left = lines.filter((l) => !seen.has(l.id)).map((l) => ({ word: 'must', ids: [l.id], criteria: l.broken === undefined ? [] : [l.broken], text: l.line }))
+  const all = [...entries, ...left]
+  return { must: all.filter((e) => e.word === 'must'), rest: all.filter((e) => e.word !== 'must'), left: left.length }
+}
+
+/** The criteria a sorted line starts with, as in 'A1, A3: what goes wrong', and the words after them. */
+function namedFirst(text, criteria) {
+  const EDGE = /^[\s:,;/&()[\]*_\x60—–-]+/, named = []
+  let rest = text.replace(EDGE, '')
+  for (;;) {
+    const found = criteria.find((c) => rest.slice(0, c.id.length).toLowerCase() === c.id.toLowerCase() && !/^[\w.]*\w/.test(rest.slice(c.id.length)))
+    // Only what stands apart from the words: 'A1 is red' is a sentence, 'A1: red' names a criterion.
+    if (found === undefined || !/^[*_\x60)\]]*[ \t]*(?:[:,/&—–-]|and\b)/.test(rest.slice(found.id.length))) return [named, rest.trim()]
+    named.push(found.id)
+    rest = rest.slice(found.id.length).replace(EDGE, '').replace(/^and\b\s*/, '')
+  }
+}
+
 /**
  * The Review part of a done report Hookah had reviewed (0147 row 4): the counts, then the reply's lines that need an
  * answer, as the reviewer wrote them, then where the whole reply is.
@@ -633,11 +731,7 @@ export function reviewLines(reply, review, criteria, path) {
     review.departures && `${review.departures} departure${review.departures === 1 ? '' : 's'}`,
     review.missing.length && `not named: ${review.missing.join(', ')}`,
   ].filter(Boolean).join(', ')
-  const verdict = verdictLine(criteria)
-  const open = String(reply).split('\n').filter((line) => {
-    const said = verdict.exec(line)?.[2].toLowerCase()
-    return said === undefined ? DEPARTURE_LINE.test(line) : said !== 'held'
-  }).map((line) => line.trim()).join('\n')
+  const open = openLines(reply, criteria).map(({ line }) => line).join('\n')
   return [`Review: ${counts}.`, ...(open === '' ? [] : [open.length > 4000 ? `${open.slice(0, 4000)} […]` : open]), `Full reply: ${path}`].join('\n')
 }
 

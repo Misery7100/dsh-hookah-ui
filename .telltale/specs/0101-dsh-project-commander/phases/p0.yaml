@@ -2668,3 +2668,23 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; `git diff origin/main -- plugins/projects/host plugins/projects/client | grep -iE "deepseek|qwen|claude-"` prints no added line
   action: decided
+- n: 273
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:12:57Z"
+  attempt: 1
+  claim: |-
+    0174 phase 1: The sorter's brief and parser only read text; they write no session event.
+  evidence: plugins/projects/host/store.js:623-720
+  action: decided
+- n: 274
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:12:57Z"
+  attempt: 1
+  claim: |-
+    0174 phase 1: The sorter's code names no model or provider; the model is the project's reviewer model, read by the caller in phase 2.
+  evidence: plugins/projects/host/store.js:623-720
+  action: decided

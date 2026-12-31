@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Projects:** after a session is summarized it gets the project's rules and memory again, and a thread its criteria. Until now they were gone from its context.
 
+- **Projects:** a reviewer's finding with a note beside its first word, such as `defect (minor): …`, is counted and reaches the coordinator. Until now it was left out of the report.
+
 ## [0.10.0] - 2026-12-30
 
 ### Added

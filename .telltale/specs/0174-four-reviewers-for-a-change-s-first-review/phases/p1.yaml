@@ -1,0 +1,137 @@
+# telltale: the log of phase 1 of spec 0174: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 174
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-31T00:54:31Z"
+  plan: |-
+    Files: plugins/projects/host/store.js (openLines taken out of reviewLines, numberLines, sortBrief, parseSort), plugins/projects/test/store.test.js, CHANGELOG untouched (nothing reaches a user before p2). Rows 10, 11, 12, 19. Outside the repo: a runner that builds 6 sorter briefs from the pilot's saved replies with this same code, for the owner to start on dev, and a scorer. Not settled by the spec: what becomes of unproven lines, which row 15 leaves to the coordinator while row 10 numbers them; and which word a line gets that the code shows to be wrong.
+- n: 2
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T00:54:31Z"
+  attempt: 1
+  claim: |-
+    Row 10 numbers unproven criteria too, while row 15 keeps today's rule that the coordinator has a subagent check them, so a sorter would send work back that nobody showed to be wrong.
+  evidence: plugins/projects/host/store.js:628-642
+  action: departed
+  proposal: |-
+    ASSUMED: unproven lines are not numbered and not sorted. Reviewer 1's stand in the Review part as today; those of the other reviewers are left out, since criterion verdicts are optional for them.
+  options:
+  - |-
+    sort them: an unproven line becomes must or minor, and the thread is sent back for a proof only CI may have
+  - "leave them out of the sorting: the coordinator handles them as today"
+  lean: leave them out of the sorting
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-31T00:54:31Z"
+  attempt: 1
+  claim: |-
+    Rows 10 and 11 have no word for a finding the code shows to be wrong; the sorter would have to call it must or minor, and both are false.
+  evidence: plugins/projects/host/store.js:604-621
+  action: decided
+  proposal: |-
+    ASSUMED: the sorter has a fourth word, wrong: the code shows that it does not happen, with the path:line that shows it. Such lines go to the minor file with the reason, and a criterion reviewer 1 called broken stays must all the same.
+  options:
+  - |-
+    three words only: a false finding goes back to the thread or into the minor list as if true
+  - |-
+    a fourth word, wrong: a real finding can be dismissed, but only into a file that keeps it
+  lean: a fourth word, wrong
+- n: 4
+  decision: 20
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T01:12:35Z"
+  attempt: 1
+  claim: |-
+    A coordinator's subagent already runs in dsh's read-only sandbox and has no file-writing tool, so a reviewer cannot change the shared worktree; section 3 of the design is wrong that only the brief keeps it from writing.
+  evidence: plugins/projects/host/agents.js:106-129
+  action: departed
+  proposal: |-
+    ASSUMED: nothing reads git status around a review; the read-only sandbox of 0124 rows 2 and 3 is what keeps the worktree as it is.
+  options:
+  - "keep the check: two git calls and a report line for what cannot happen"
+  - "drop it: rely on the sandbox"
+  lean: drop it
+- n: 5
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T01:12:35Z"
+  attempt: 1
+  claim: |-
+    In that sandbox the sentence 'write nothing into it, and try things in a folder of your own outside it' asks for what is already so, and may offer a folder the sandbox does not allow.
+  evidence: plugins/projects/host/agents.js:106-129
+  action: departed
+  proposal: |-
+    ASSUMED: all reviewers share the thread's worktree, and no brief gets a sentence about writing into it. The briefs of reviewers 2 to 4 say 'Run only the tests nearest what you check, never the whole suite.' in place of the line that allows one full run.
+  options:
+  - "keep the sentence: more text in each brief"
+  - drop it
+  lean: drop it
+- n: 6
+  decision: 19
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-31T01:12:35Z"
+  attempt: 1
+  claim: |-
+    The sorter passed on 6 runs over the pilot's saved replies: 209 numbered lines, none left out; of the 38 places where a known defect was in the input, 35 are must, 2 minor and 1 wrong; of the 16 lines a blind checker called real, 15 are must and 1 known. The lists have 64 must problems. One run sent its list with send_message and ended with a summary; that tool is denied to Hookah's own reviewers, so its list was read from the message.
+  evidence: plugins/projects/host/common.js:31-34
+  action: decided
+- n: 7
+  decision: 12
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-31T01:12:35Z"
+  attempt: 1
+  claim: |-
+    What the sorter leaves out comes back as must, a broken criterion of reviewer 1 stays must, and an answer without a list leaves every line must.
+  evidence: "`node --test plugins/projects/test/store.test.js` 22 tests, 0 failed"
+  action: decided
+- n: 8
+  at: "2026-12-31T01:12:35Z"
+  note: |-
+    The sorter joins well and is strict: 7 of the 9 lines a blind checker called minor are must in its lists. Few lines will be kept from a thread for being minor; the gain is one list instead of four and one round instead of several.
+- n: 9
+  decision: 12
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-31T01:15:36Z"
+  attempt: 1
+  claim: |-
+    Trying odd answers showed that row 12's one criterion for each line drops the others, that a dismissed criterion of reviewer 1 kept the sorter's words that it is fine, and that a line with no words lost its finding.
+  evidence: plugins/projects/host/store.js:675-735
+  action: departed
+  proposal: |-
+    ASSUMED: the sorter's answer is checked by code. A number it leaves out, names with no words, or names in brackets that hold more than numbers goes on the list as must in the reviewer's words; so does a criterion reviewer 1 called broken when the sorter calls it anything but must. A must line has every criterion it starts with and every criterion its lines called broken, and makes them broken in the record. Lines below it, up to an empty one, belong to it. The Review part says how many lines the sorter left out when there are any.
+  options:
+  - "one criterion for each line: the record misses broken ones"
+  - all of them
+  lean: all of them
+- n: 10
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2026-12-31T01:15:36Z"
+  attempt: 1
+  claim: |-
+    In the pilot's 69 replies reviewers wrote findings as 'defect (minor): …' and 'contradicts D3: …', which the reader of 0122 row 7 does not count, so today's single review loses them as well.
+  evidence: plugins/projects/host/store.js:586-590
+  action: decided
+  proposal: |-
+    ASSUMED: a departure line may have a note in brackets or a number between its word and the colon, as in 'defect (minor): …', 'contradicts D3: …' and 'defect 2: …'; it is counted, shown and numbered like any other.
+  options:
+  - "leave it: such findings are lost"
+  - count them
+  lean: count them
+- n: 11
+  at: "2026-12-31T01:16:06Z"
+  review: |-
+    15 findings: 8 fixed (1-7, 10), 5 logged or already logged (8 as p1#9, 9 as p1#10, 12, 13, 15), 2 kept: a thread with no contract is never reviewed by Hookah itself, and the two extra sentences of the brief stay

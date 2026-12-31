@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { cheapestStart, prBody, prReplies, prTitle, unanswered, reportBody, priceAt, periodOf, priceFactor, checkContract, checkInputs, contractText, criteriaNamed, failurePacket, parseReview, reviewBrief, reviewLines, reportStatus, withoutFigures, catalogRejects, checkTopic, newestMemory, datedLine, isPeak, usageCost, localDay, periodDays, nextThreadName, openStore, parseCommand, parsePeakHours, projectForCwd, reportText } from '../host/store.js'
+import { cheapestStart, prBody, prReplies, prTitle, unanswered, reportBody, priceAt, periodOf, priceFactor, checkContract, checkInputs, contractText, criteriaNamed, failurePacket, parseReview, reviewBrief, reviewLines, numberLines, parseSort, sortBrief, reportStatus, withoutFigures, catalogRejects, checkTopic, newestMemory, datedLine, isPeak, usageCost, localDay, periodDays, nextThreadName, openStore, parseCommand, parsePeakHours, projectForCwd, reportText } from '../host/store.js'
 import { tmp, wait } from './helpers.js'
 
 test('injected memory keeps the newest whole lines; topic names are checked (0111 rows 2, 4)', () => {
@@ -530,4 +530,36 @@ test('the Review part counts verdicts and keeps only the lines that need an answ
     'Review: 1 unproven, 3 departures, not named: A2, A3, A.4.\n> 1. **A1**: unproven — no way to run it\nsettles: a name, a.js:1\nadds: b, b.js:2\ndefect: none of c closes, c.js:3\nFull reply: /r.md')
   const long = part(`A1: held\nA2: broken — ${'x'.repeat(5000)}`)
   assert.equal(long.length, 'Review: 1 held (A1), 1 broken, not named: A3, A.4.'.length + 1 + 4000 + ' […]'.length + '\nFull reply: /r.md'.length)
+})
+
+test('several reviewers\' findings become one list, and none is lost (0174 rows 10-12)', () => {
+  const criteria = [{ id: 'A1', text: 'saves', check: 'npm test' }, { id: 'A.2', text: 'loads', check: 'npm test' }]
+  const replies = ['A1: held\nA.2: broken — an empty file, b.js:2\ndefect: none', 'defect: two rows, a.js:1\nnote: nothing real\nA1: unproven — no way to run it', '', 'A1: broken — a caller passes null, c.js:3\ndefect: slow, d.js:4']
+    .map((reply) => ({ reply }))
+  const lines = numberLines(replies, criteria)
+  assert.deepEqual(lines.map((l) => [l.id, l.broken]), [['R1.1', 'A.2'], ['R2.1', undefined], ['R4.1', 'A1'], ['R4.2', undefined]], 'neither held, notes nor unproven')
+
+  const brief = sortBrief({ worktree: '/w/t', baseCommit: 'b0', contract: { decisions: [], scope: [], criteria } }, lines, [{ name: 'the contract', path: '/r/1.md' }, { name: 'unusual data', path: '/r/2.md' }, { name: 'two at once' }, { name: 'callers', path: '/r/4.md' }])
+  assert.ok(brief.includes('\nR2.1 defect: two rows, a.js:1\nR4.1 A1: broken — a caller passes null, c.js:3\n'), brief)
+  assert.ok(brief.includes('R1 (the contract): /r/1.md; R2 (unusual data): /r/2.md; R4 (callers): /r/4.md.'), 'a reviewer with no reply has no file')
+
+  const of = (answer) => { const { must, rest, left } = parseSort(answer, lines, criteria); return [left, ...[must, rest].map((list) => list.map((e) => [e.word, e.ids.join(), e.criteria.join(), e.text]))] }
+  const own = { 'R1.1': ['must', 'R1.1', 'A.2', 'A.2: broken — an empty file, b.js:2'], 'R2.1': ['must', 'R2.1', '', 'defect: two rows, a.js:1'], 'R4.1': ['must', 'R4.1', 'A1', 'A1: broken — a caller passes null, c.js:3'], 'R4.2': ['must', 'R4.2', '', 'defect: slow, d.js:4'] }
+  assert.deepEqual(of('Here is the list.\n- **must** (R2.1, r4.1 and R1.1) `A1`: rows and null,\n  only when empty, a.js:1\nminor (R4.2): slow\nmust (R9.9): made up\n\nThat is all.'), [0,
+    [['must', 'R2.1,R4.1,R1.1', 'A1,A.2', 'rows and null, only when empty, a.js:1']],
+    [['minor', 'R4.2', '', 'slow']]], 'every criterion of its lines, and the lines below it')
+  assert.deepEqual(of('must (R2.1): rows\nwrong (R4.1): c.js:9 refuses null'), [2, [['must', 'R2.1', '', 'rows'], own['R1.1'], own['R4.2']], [['wrong', 'R4.1', '', 'c.js:9 refuses null']]], 'what it leaves out comes back as must')
+  assert.deepEqual(of('wrong (R1.1, R4.2): b.js:9 handles both\nminor (R2.1):\n\nknown (R4.1, not R2.1): D1'), [3, [own['R1.1'], own['R2.1'], own['R4.1']], [['wrong', 'R4.2', '', 'b.js:9 handles both']]],
+    'a criterion reviewer 1 called broken, a line with no words, and one that says more than numbers stay as their reviewers wrote them')
+  for (const [text, named, words] of [['a.2: x', 'A.2', 'x'], [': A1, A.2 — x', 'A1,A.2', 'x'], [' [A1]: x', 'A1', 'x'], [': A1 is red', '', 'A1 is red'], [': A12: x', '', 'A12: x']]) {
+    assert.deepEqual(of(`must (R2.1)${text.startsWith(':') || text.startsWith(' ') ? text : ` ${text}`}`)[1][0], ['must', 'R2.1', named, words], text)
+  }
+  for (const answer of ['', 'All good.', undefined]) assert.deepEqual(of(answer), [4, Object.values(own), []])
+})
+
+test('a reviewer may qualify a finding, or write a criterion in another case (0174 p1)', () => {
+  const criteria = [{ id: 'A1' }], found = (reply) => numberLines([{ reply }], criteria).map((l) => l.broken ?? l.line)
+  assert.deepEqual(found('defect (minor): a\n**defect** (only here): b\ncontradicts D3: c\ndefect 2: d\ndefect (x): none\nDefects:\ndefects are rare: e'), ['defect (minor): a', '**defect** (only here): b', 'contradicts D3: c', 'defect 2: d'])
+  assert.deepEqual(found('a1: broken — x'), ['A1'])
+  assert.equal(parseReview('A1: held\ndefect (minor): a', criteria).departures, 1)
 })
