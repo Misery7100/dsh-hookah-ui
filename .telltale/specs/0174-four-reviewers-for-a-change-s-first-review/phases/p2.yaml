@@ -1,0 +1,161 @@
+# telltale: the log of phase 2 of spec 0174: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 174
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-31T01:16:29Z"
+  plan: |-
+    Files: host/store.js (REVIEWERS, a focus for reviewBrief, listLines for the Review part), host/reviews.js (ask: one subagent with a slot, tries and 45 minutes; runReview for 1 to 4 reviewers and the sorter; keepReview with must and minor), host/values.js (reviewers, 1 to 4), host/prompts.js (the must line), host/coordinator.js (its own running reviewers counted by subagent), client changes.js, values.jsx, words.js, settings.jsx (the field), tests, README Reviews, CHANGELOG. Rows 1 to 15 and 18. Later reviews keep today's brief and report until phase 3, rows 16 and 17. Not settled: row 2 says a single reviewer runs as before this spec, while row 7 gives every reviewer its tries.
+- n: 2
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T01:16:29Z"
+  attempt: 1
+  claim: |-
+    Row 2 keeps the run of a single reviewer as it was, while row 7 starts every reviewer again after an error; a rate limit costs a single review just as much.
+  evidence: plugins/projects/host/reviews.js:231-262
+  action: departed
+  proposal: |-
+    ASSUMED: a shared value reviewers: a whole number from 1 to 4, 4 unless changed, and a project may have its own. With 1 the first review's brief and report are those of before this spec; its run has the slots, tries and times of rows 6 to 8, as every later review has.
+  options:
+  - "a single reviewer is never tried again: a rate limit costs the review"
+  - tries for all
+  lean: tries for all
+- n: 3
+  decision: 3
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T01:18:16Z"
+  attempt: 1
+  claim: |-
+    The design's texts for 'two at once' and 'callers' were reworded from memory; the pilot measured other words.
+  evidence: |-
+    .telltale/specs/0174-four-reviewers-for-a-change-s-first-review/design.md:76-83
+  action: departed
+  proposal: |-
+    ASSUMED: the focus texts are the pilot's. unusual but real data: 'For every collection, row or entry the change handles, take none, one, many, duplicates, and a mix of old and new ones: which one is handled wrongly?' two at once: 'For every piece of state the change reads and then writes, take two callers in the middle of each other: which order gives a wrong result?' callers and siblings: 'For every changed function, read every caller and every other function that does the same job elsewhere: which one now disagrees with the change?' The names in a report are the contract, unusual data, two at once and callers.
+  options:
+  - "the design's words: never tried"
+  - "the pilot's words: measured"
+  lean: "the pilot's words"
+- n: 4
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-31T01:21:13Z"
+  attempt: 1
+  claim: |-
+    An activation that started and then failed rejects its result instead of ending with stopReason 'error' (dsh-subagent captureLocalResult throws the work's failure), so a provider's error can come either way.
+  evidence: plugins/projects/host/reviews.js:241-300
+  action: departed
+  proposal: |-
+    ASSUMED: a reviewer or sorter that started and then ended with stopReason 'error', or whose result failed, is started again after 1 minute and once more 5 minutes after that. One DSH refused to start for another reason than its limit, one that was stopped, one that took 45 minutes, and one whose reply cannot be read are not.
+  options:
+  - "stopReason 'error' only: some provider errors cost the review"
+  - both
+  lean: both
+- n: 5
+  decision: 15
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T01:21:13Z"
+  attempt: 1
+  claim: |-
+    Later reviews, and those the coordinator starts, have no must lines, so a rule about must lines alone would leave their broken lines without one.
+  evidence: plugins/projects/host/prompts.js:63
+  action: departed
+  proposal: |-
+    ASSUMED: coordinatorProtocol's line begins 'Send every must line of a review, or its broken lines when it has no such words, back to the same thread in one message as rework with projects_message_thread, at most two rounds; a thread still failing after them is escalated as below. Never send a minor line back, and never keep a thread open for one: when you report the finished work to the owner, give their number and the file.' and goes on about unproven lines as before.
+  options:
+  - must lines only
+  - name both
+  lean: name both
+- n: 6
+  decision: 12
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T01:21:13Z"
+  attempt: 1
+  claim: Row 12 leaves the words open for lines the sorter did not sort.
+  evidence: plugins/projects/host/store.js:775-800
+  action: departed
+  proposal: |-
+    ASSUMED: with two or more numbered lines, the Review part says 'Not sorted: these are the reviewers' own lines, and some may be minor or tell of the same problem.' when the sorter sorted none, and '{left} of the reviewers' {total} lines were not sorted and stand here in their own words.' when it left some out.
+  options:
+  - the number alone
+  - a sentence
+  lean: a sentence
+- n: 7
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-31T01:29:52Z"
+  attempt: 1
+  claim: |-
+    Counted by coordinator and queued by asking, a rollover in the middle splits the count, a sorter waits behind later reviews, and a place given back at the stop is still taken in DSH.
+  evidence: plugins/projects/host/reviews.js:198-260
+  action: departed
+  proposal: |-
+    ASSUMED: Hookah's reviewers and sorters of one project take at most subagents.maxActiveSubagents - 2 slots at once, at least 1, over the old and the new coordinator together. The others wait, the review that began first before all others, its sorter and later tries too. A slot of a stopped one is free once it has left DSH, after 10 seconds at the latest. A start refused with the code ACTIVATION_LIMIT_REACHED keeps its slot, is asked again every 30 seconds and counts as no try.
+  options:
+  - by coordinator, in the order of asking
+  - by project, by review
+  lean: by project, by review
+- n: 8
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T01:29:52Z"
+  attempt: 1
+  claim: |-
+    Row 8 leaves open whether a later try has its own 45 minutes, and what the report says of a pause: DSH cancels only turns that run, so a reviewer that waits would start in the paused project.
+  evidence: plugins/projects/host/projects.js:334-338
+  action: departed
+  proposal: |-
+    ASSUMED: every try of a reviewer or sorter has 45 minutes of its own, within the review's 90. Pausing the project stops the review as a new turn does, and its report says 'Review: not run, the project was paused.'
+  options:
+  - "45 minutes over all tries"
+  - "45 minutes for each"
+  lean: "45 minutes for each"
+- n: 9
+  decision: 14
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T01:29:52Z"
+  attempt: 1
+  claim: |-
+    Cut at 4000 characters, the list lost must lines that no file held, while row 15 has every one sent back; and a later review deleted the minor file the owner is to hear of.
+  evidence: plugins/projects/host/store.js:750-775
+  action: departed
+  proposal: |-
+    ASSUMED: with several reviewers the must and unproven lines are shown whole up to 12000 characters; what has no room is counted as '{n} more lines are in the full replies, the must lines at their top.' <thread>.reply.md begins with '# One list' and every must line, then each reply under its reviewer's name, with why it broke off if it did. <thread>.minor.md is named whenever it was written, also for known and wrong lines alone, and stays after later reviews, as thread.review.minor does.
+  options:
+  - cut at 4000
+  - whole lines up to 12000, all in the file
+  lean: whole lines up to 12000, all in the file
+- n: 10
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T01:29:53Z"
+  attempt: 1
+  claim: "Row 9 speaks of one missing reviewer; two or three may be."
+  evidence: plugins/projects/host/reviews.js:330-375
+  action: departed
+  proposal: |-
+    ASSUMED: with a readable reply of reviewer 1 the review stands however many of the others are missing, and the line 'Reviewers: {n} of {m} answered; missing: {names}.' names them all.
+  options:
+  - not run from two missing on
+  - stands
+  lean: stands
+- n: 11
+  at: "2026-12-31T01:30:25Z"
+  review: |-
+    16 findings: 11 fixed, 4 logged (p2#7-10), 1 declined (a disk that fills between two writes of one review)
+- n: 12
+  at: "2026-12-31T01:35:23Z"
+  note: |-
+    Rehearsed on a trial dsh 0.4 with a scripted model: four reviewers at once, one refused by its provider and started again after a minute, the sorter, one list to the coordinator, its rework to the thread, one reviewer for the second report.

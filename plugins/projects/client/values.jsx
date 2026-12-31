@@ -80,7 +80,8 @@ export const ThreadLimits = ({ v }) => <>
 /** Under a reviewer model dsh keeps from agents (0147 p1#10); the list is null while dsh's own switch is off. */
 const refused = ({ form: { reviewerModel: value }, subagentModels: allowed }) => value.model && allowed !== undefined && !allowed?.includes(`${value.provider}/${value.model}`)
 export const Reviewer = ({ v }) => <><ModelValue v={v} of="reviewerModel" title={v.t('reviewer')} hint={v.t('reviewerHint')} first={v.t('reviewerUsual')} />
-  {refused(v) && <p className="hui-kit-hint" role="note">{v.t('reviewerRefused')}</p>}</>
+  {refused(v) && <p className="hui-kit-hint" role="note">{v.t('reviewerRefused')}</p>}
+  <NumberValue v={v} of="reviewers" title={v.t('reviewers')} hint={v.t('reviewersHint')} /></>
 
 // Off without dsh's forge, which reads and binds the pull requests; one that is on can still be turned off (0105 row 4).
 export const PullRequests = ({ v }) => <SwitchValue v={v} of="pullRequests" title={v.t('pullRequests')} hint={v.t(v.forge ? 'pullRequestsHint' : 'pullsNeedForge')} disabled={!v.forge} />

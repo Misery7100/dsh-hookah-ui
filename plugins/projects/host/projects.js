@@ -329,6 +329,10 @@ export function projects(app) {
     project.pausedAt = new Date().toISOString()
     project.pauseReason = reason
     project.pauseStopped = []
+    // Every reviewer of it, also one that waits to start: the pause holds the report, and its review is the coordinator's to start (0147 row 16).
+    for (const [sessionId, { stop }] of app.reviewing) {
+      if (store.data.threads[sessionId]?.projectId === id) stop(app.notRun('the project was paused'))
+    }
     for (const agent of ctx.agents?.list?.() ?? []) {
       if (agent.status !== 'running' || (app.projectOfAgent(agent) !== project && !project.archiveOwed?.includes(agent.id))) continue
       try {

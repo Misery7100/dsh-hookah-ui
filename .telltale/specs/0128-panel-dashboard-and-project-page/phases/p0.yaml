@@ -2639,3 +2639,43 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; "a thread stopped for its tokens needs its owner, who lets it go on from its row (0173 row 20)" passed: "Not let go on: this thread is not stopped"
   action: decided
+- n: 250
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:21:32Z"
+  attempt: 1
+  claim: |-
+    0174 phase 2: only the settings rows changed; no page, row or button of the panel did.
+  evidence: plugins/projects/client/values.jsx:80-86
+  action: decided
+- n: 251
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:21:32Z"
+  attempt: 1
+  claim: |-
+    0174 phase 2: only the settings rows changed; no page, row or button of the panel did.
+  evidence: plugins/projects/client/values.jsx:80-86
+  action: decided
+- n: 252
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:21:32Z"
+  attempt: 1
+  claim: |-
+    0174 phase 2: only the settings rows changed; no page, row or button of the panel did.
+  evidence: plugins/projects/client/values.jsx:80-86
+  action: decided
+- n: 253
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:21:32Z"
+  attempt: 1
+  claim: |-
+    0174 phase 2: only the settings rows changed; no page, row or button of the panel did.
+  evidence: plugins/projects/client/values.jsx:80-86
+  action: decided

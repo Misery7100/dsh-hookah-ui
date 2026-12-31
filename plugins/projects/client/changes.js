@@ -15,7 +15,7 @@ export const parseModelText = (text) => {
 const MODELS = ['threadModel', 'coordinatorModel', 'reviewerModel'], TOKENS = ['rolloverTokens', 'threadCompactTokens', 'threadStopTokens'], MONEY = ['runawayUsd', 'budgetDaily', 'budgetWeekly']
 /** Those whose empty field means none; an empty one of the others goes back to the value of all projects. */
 const NONE = ['budgetDaily', 'budgetWeekly', 'maxThreadsPerDay']
-const NUMBERS = [...TOKENS, ...MONEY, 'maxStepsPerTurn', 'maxThreadsPerDay']
+const NUMBERS = [...TOKENS, ...MONEY, 'maxStepsPerTurn', 'maxThreadsPerDay', 'reviewers']
 const SHARED = [...MODELS, ...NUMBERS, 'preset', 'coordinatorPreset', 'pauseAtBudget', 'pullRequests', 'ladder', 'coordinatorHiddenTools']
 
 export const isOwn = (base, key) => Object.hasOwn(base.own ?? {}, key)

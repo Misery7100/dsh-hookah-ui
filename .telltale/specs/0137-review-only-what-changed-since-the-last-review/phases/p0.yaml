@@ -667,3 +667,13 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; plugins/projects/test/reviews.test.js passed
   action: decided
+- n: 68
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:21:32Z"
+  attempt: 1
+  claim: |-
+    0174 phase 2: a review is still skipped by carriedReview and reviewSkip alone; the number of reviewers has no tool a model can call.
+  evidence: plugins/projects/host/values.js:115-140
+  action: decided

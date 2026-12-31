@@ -101,17 +101,29 @@ a value of their own.
 
 ## Reviews
 
-When a thread with acceptance criteria reports done, Hookah has a fresh reviewer read
-the change before the coordinator hears of it, unless the project's check failed. The
-reviewer is a read-only subagent of the coordinator. It runs on the project's Reviewer
-model, else on the one of all projects, else on DSH's default subagent model.
+When a thread with acceptance criteria reports done, Hookah has fresh reviewers read
+the change before the coordinator hears of it, unless the project's check failed. They
+are read-only subagents of the coordinator. They run on the project's Reviewer model,
+else on the one of all projects, else on DSH's default subagent model.
 
-- The coordinator gets one report with the verdict in it: the counts, every broken or
-  unproven criterion and every departure in the reviewer's words, and the path of the full
-  reply. What to do about it stays the coordinator's call.
-- When the review cannot run, takes longer than 45 minutes, or the thread goes on with
-  another turn, the report says so, and the coordinator starts a review itself. It cannot
-  resolve the thread without one.
+- The first review of a change has four reviewers at once. One goes through the criteria.
+  The others look for unusual data, two things at once, and callers that no longer fit.
+  Reviewers in Settings makes it fewer, for all projects or for one. Every later review
+  has one.
+- One more subagent joins what the four found into one list and marks each problem must or
+  minor. A finding it leaves out, or cannot judge, counts as must.
+- The coordinator gets one report with the verdict in it: the counts, every must line,
+  every criterion no one could prove, and the paths of the full replies and of the minor
+  findings. Must lines go back to the thread in one message; minor ones never do. After a
+  later review it gets the reviewer's own lines.
+- Hookah's reviewers leave two of DSH's places for subagents to the coordinator; the rest
+  wait their turn. One that ends with an error is started again after a minute, and once
+  more after five.
+- A reviewer has 45 minutes, and the whole review 90. When any of the other three do not
+  answer, the review stands and the report names them. When the one with the criteria does
+  not, the thread goes on with another turn, or you pause the project, the report says
+  that there was no review, and the coordinator starts one itself. It cannot resolve the
+  thread without one.
 - No review runs while the project is paused, or for the rounds in which a thread answers
   its own pull request.
 - When a bot, CI or you find a defect a review missed, the coordinator proposes a review

@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { mock, test } from 'node:test'
 import { COORDINATOR_HIDDEN_TOOLS } from '../host/values.js'
 import { apply } from '../host/index.js'
+import { listLines } from '../host/store.js'
 import { CRITERIA, isNews, tmp, wait, fakeCtx, pricesStub } from './helpers.js'
 
 test('carried reviews: a done report owes no new review when nothing changed since the last one, or only files Skip review lists; a later brief reads the delta first (0137 P1)', async () => {
@@ -374,8 +375,19 @@ test('an opened report names other threads by their tasks, the longest id first 
   ctx.dispose()
 })
 
+/** The waits before a reviewer is started again, told as they are set and over at once; the rest of the clock as it is. */
+function quickAgain(t) {
+  const real = globalThis.setTimeout, waits = []
+  t.mock.method(globalThis, 'setTimeout', (run, ms, ...rest) => {
+    if (![30000, 60000, 300000].includes(ms)) return real(run, ms, ...rest)
+    waits.push(ms)
+    return real(run, 5, ...rest)
+  })
+  return waits
+}
+
 /** A project with a coordinator, whose done threads Hookah reviews through a stand-in for DSH's subagent service. */
-async function reviewBench(more = {}) {
+async function reviewBench(more = {}, reviewers = 1) {
   const bench = {}
   const root = tmp()
   const repo = tmp()
@@ -458,10 +470,12 @@ async function reviewBench(more = {}) {
     return answer
   }
   const state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()).projects[0]
+  if (reviewers !== null) await post('/hookah/projects/defaults', { changes: { reviewers } })
   return Object.assign(bench, { state, tools, post, remove: () => post('/hookah/projects/project/delete', { projectId: 'dot' }), root, repo, live, hub, starts, services, ctx, run, toolOf, spawn, event, end, reports, reviewOf, store })
 }
 
-test('Hookah reviews a done thread itself and sends its report once, with the verdict (0147 P1)', async () => {
+test('Hookah reviews a done thread itself and sends its report once, with the verdict (0147 P1)', async (t) => {
+  const waits = quickAgain(t)
   const bench = await reviewBench()
   const { root, hub, starts, services, ctx, run, toolOf, spawn, event, end, reports, reviewOf, store } = bench
 
@@ -501,8 +515,13 @@ test('Hookah reviews a done thread itself and sends its report once, with the ve
   assert.equal(existsSync(kept(fails)), false)
   assert.equal(starts.length, 5)
   const by = (id) => starts.findLast((s) => s.spec.prompt[0].text.includes(id))
-  by(reason).end('half', 'error')
-  by(fails).fail(new Error('lost'))
+  // An error is met with a new start, twice, before it is told (0174 row 7).
+  for (let tries = 0; tries < 3; tries++) {
+    by(reason).end('half', 'error')
+    by(fails).fail(new Error('lost'))
+    await wait(60)
+  }
+  assert.deepEqual([starts.length, waits.sort((a, b) => a - b)], [9, [60000, 60000, 300000, 300000]])
   by(mute).end('Looks good to me.')
   // A thread that goes on ends its review (row 6).
   await event(moved, 'turn/start', { turn: 2 })
@@ -521,10 +540,10 @@ test('Hookah reviews a done thread itself and sends its report once, with the ve
 
   // Nothing owed, nothing reviewed: a question; and in a paused project the report goes out as it is (row 1).
   await end(plain, 1, 'Status: question\nWhich one?')
-  assert.deepEqual([starts.length, reports(plain).length, reviewOf(reports(plain)[0])], [5, 1, undefined])
+  assert.deepEqual([starts.length, reports(plain).length, reviewOf(reports(plain)[0])], [9, 1, undefined])
   await run('project pause dot')
   await end(paused, 1)
-  assert.deepEqual([starts.length, reports(paused).length, reviewOf(reports(paused)[0])], [5, 1, undefined])
+  assert.deepEqual([starts.length, reports(paused).length, reviewOf(reports(paused)[0])], [9, 1, undefined])
   await run('project resume dot')
 
   // Unloaded in the middle: the reviewer is ended, nothing is sent, and the next start sends the report as it was (row 6).
@@ -548,6 +567,7 @@ test('Hookah reviews a done thread itself and sends its report once, with the ve
     for (const [type, data] of [['turn/start', { turn }], ['assistant/message', { message: { content: [{ type: 'text', text: 'Status: done' }] } }], ['turn/end', { turn, reason: { kind: 'completed' } }]]) await again.listeners['session/event']({ id }, { type, data })
     await wait(150)
   }
+  t.mock.restoreAll()
   const timers = mock.method(globalThis, 'setTimeout')
   await say(plain, 3)
   assert.deepEqual(by(plain).spec.agentOptions, { provider: 'p', model: 'flash', reasoningEffort: 'high' })
@@ -941,4 +961,218 @@ test('a report and a pull request message join the coordinator\'s running turn, 
   assert.equal(hub.steered.length, 2)
   assert.deepEqual(hub.followups.slice(-3).map((m) => m.source.kind), ['projects-rollover', 'projects-report', 'projects-pr-wait'])
   ctx.dispose()
+})
+
+test('four reviewers read a change the first time, and their findings come as one list (0174 P2)', async (t) => {
+  const waits = quickAgain(t)
+  const { root, hub, starts, spawn, end, event, reports, reviewOf, store, toolOf } = await reviewBench({}, null)
+  const a = await spawn()
+  await end(a, 1)
+  const { branch } = (await store()).threads[a], file = (ending) => join(realpathSync(join(root, 'projects', 'dot')), 'reviews', `${a}${ending}`)
+  // Rows 1, 3: four unless changed, each with a brief of its own; only the first may run the whole suite (row 5).
+  assert.deepEqual(starts.map((s) => [s.spec.label, s.spec.prompt[0].text]), [['', '.md'], [': unusual data', '.r2.md'], [': two at once', '.r3.md'], [': callers', '.r4.md']]
+    .map(([name, ending]) => [`Review of ${branch}${name}`, `Read ${file(ending)} and do what it says.`]))
+  const [whole, ...focused] = ['.md', '.r2.md', '.r3.md', '.r4.md'].map((ending) => readFileSync(file(ending), 'utf8'))
+  assert.ok(whole.includes('and the whole suite at most once.') && !whole.includes('Your focus:'), whole)
+  assert.deepEqual(focused.map((text) => [text.includes('never the whole suite.'), /\nYour focus: ([^.]+)\. .* Other reviewers take the rest, .*\n$/.exec(text)?.[1]]), [[true, 'unusual but real data'], [true, 'two at once'], [true, 'callers and siblings']])
+
+  starts[0].end('A1: held\nA2: unproven — no way to run it\ndefect: two rows, a.js:1')
+  starts[1].end('A1: broken — two rows, a.js:1\ndefect: slow, b.js:2\nA2: unproven — nor I')
+  starts[2].end('Nothing found.')
+  await wait(50)
+  assert.deepEqual([starts.length, reports(a).length], [4, 0], 'one list, once all have answered')
+  starts[3].end('defect: a caller passes null, c.js:3')
+  await wait(50)
+  // Row 10: the sorter reads the numbered lines, and the replies where they are.
+  assert.deepEqual([starts.length, starts[4].spec.label, starts[4].spec.prompt[0].text], [5, `Review of ${branch}: one list`, `Read ${file('.sort.md')} and do what it says.`])
+  const brief = readFileSync(file('.sort.md'), 'utf8')
+  assert.ok(brief.includes('\nR1.1 defect: two rows, a.js:1\nR2.1 A1: broken — two rows, a.js:1\nR2.2 defect: slow, b.js:2\nR4.1 defect: a caller passes null, c.js:3\n'), brief)
+  assert.equal(readFileSync(file('.r4.reply.md'), 'utf8'), 'defect: a caller passes null, c.js:3\n')
+  starts[4].end('must (R1.1, R2.1): two rows lose one, a.js:1\nminor (R2.2): slow, b.js:2\nmust (R4.1): null, c.js:3')
+  await wait(50)
+  assert.equal(reviewOf(reports(a)[0]), ['Review: 1 broken, 1 unproven, 2 must fix, 1 minor.', 'must A1: two rows lose one, a.js:1', 'must: null, c.js:3', 'A2: unproven — no way to run it',
+    `Minor, not to be sent back: ${file('.minor.md')}`, `Full replies: ${file('.reply.md')}`].join('\n'))
+  assert.equal(readFileSync(file('.minor.md'), 'utf8'), 'minor: slow, b.js:2\n')
+  assert.match(readFileSync(file('.reply.md'), 'utf8'), /^# One list\n\nmust A1: two rows lose one, a\.js:1\nmust: null, c\.js:3\n\n# the contract\n\nA1: held\n[^]*\n# two at once\n\nNothing found\.\n\n# callers\n\ndefect: a caller/)
+  const { threads, projects } = await store(), { at, turn, head, ...kept } = threads[a].review
+  assert.deepEqual(kept, { held: [], broken: ['A1'], unproven: ['A2'], missing: [], departures: 1, must: ['must A1: two rows lose one, a.js:1', 'must: null, c.js:3'], minor: 1 })
+  assert.deepEqual([projects.dot.stats.reviews, projects.dot.stats.departures, projects.dot.stats.minor, threads[a].reviews], [1, 1, 1, 1], 'one review, however many read')
+  // Row 1: a later one has one reviewer.
+  await end(a, 2)
+  assert.deepEqual([starts.length, starts[5].spec.label], [6, `Review of ${branch}`])
+  starts[5].end('A1: held\nA2: held')
+  await wait(50)
+  // The owner is told of the minor ones when the work is finished, so a later review leaves them.
+  assert.deepEqual([existsSync(file('.minor.md')), existsSync(file('.sort.md')), (await store()).threads[a].review.minor], [true, false, 1])
+  await toolOf('projects_close_thread').execute({ thread: a, action: 'resolve' })
+
+  // Row 9: without one of the others it stands and says so. One finding needs no sorting.
+  const [b, c, d, e] = [await spawn(), await spawn(), await spawn(), await spawn()]
+  const from = (id) => starts.filter((s) => s.spec.prompt[0].text.includes(id))
+  await end(b, 1)
+  for (let tries = 0; tries < 3; tries++) { from(b).filter((s) => s.spec.label.endsWith('callers')).at(-1).end('defect: half', 'error'); await wait(30) }
+  assert.deepEqual(waits, [60000, 300000])
+  from(b)[0].end('A1: held\nA2: held')
+  from(b)[1].end('defect: x, a.js:1')
+  from(b)[2].end('')
+  await wait(2100)
+  assert.match(reviewOf(reports(b)[0]), /^Review: 2 held \(A1, A2\), 1 must fix\.\nReviewers: 2 of 4 answered; missing: two at once, callers\.\nmust: defect: x, a\.js:1\nFull replies: /)
+  // Without the first there is no verdict, but what the others found is told.
+  await end(c, 1)
+  from(c)[0].end('Fine.')
+  from(c)[1].end('defect: y, a.js:1')
+  from(c)[2].end('none')
+  from(c)[3].end('none')
+  await wait(50)
+  assert.match(reviewOf(reports(c)[0]), /^Review: not run, its reply names no criterion as held, broken or unproven\.\nThe other reviewers found, not sorted:\ndefect: y, a\.js:1\nFull replies: /)
+  // Row 12: a sorter that says nothing of use loses nothing.
+  await end(d, 1)
+  from(d).forEach((s, i) => s.end(i === 0 ? 'A1: broken — z, a.js:1\nA2: held' : 'defect: z, a.js:1'))
+  await wait(50)
+  from(d)[4].end('I sorted them all.')
+  await wait(50)
+  assert.match(reviewOf(reports(d)[0]), /^Review: 1 held \(A2\), 1 broken, 4 must fix\.\nNot sorted: [^\n]+\nmust A1: broken — z, a\.js:1\nmust: defect: z, a\.js:1\nmust: defect: z, a\.js:1\nmust: defect: z, a\.js:1\nFull replies: /)
+  // Row 8: another turn ends all of them, the sorter as well.
+  await end(e, 1)
+  from(e).slice(0, 2).forEach((s) => s.end('A1: held\nA2: held\ndefect: w'))
+  await event(e, 'turn/start', { turn: 2 })
+  await wait(50)
+  assert.deepEqual(from(e).map((s) => s.disposed), [0, 0, 1, 1])
+  assert.match(reviewOf(reports(e)[0]), /^Review: put off, /)
+  await event(e, 'turn/end', { turn: 2, reason: { kind: 'completed' } })
+  await wait(100)
+  await end(e, 3)
+  from(e).slice(4).forEach((s) => s.end('A1: held\nA2: held\ndefect: w'))
+  await wait(50)
+  await event(e, 'turn/start', { turn: 4 })
+  await wait(50)
+  assert.deepEqual([from(e).length, from(e).at(-1).disposed, (await store()).threads[e].review], [9, 1, undefined])
+})
+
+test('reviewers leave the coordinator two places for subagents, and wait for one without losing a try (0174 row 6)', async (t) => {
+  const waits = quickAgain(t), bench = await reviewBench({}, 4), { starts, spawn, end, reports, reviewOf, services } = bench
+  services.subagents.maxActiveSubagents = 8
+  const [a, b] = [await spawn(), await spawn()]
+  await end(a, 1)
+  await end(b, 1)
+  assert.equal(starts.length, 6)
+  starts[1].end('none')
+  await wait(30)
+  assert.equal(starts.length, 7)
+  assert.match(starts[6].spec.label, /: two at once$/, 'in the order they asked')
+  // DSH's own word that no place is free: the next start waits, as often as it takes.
+  bench.refuse = Object.assign(new Error('subagent limit reached'), { code: 'ACTIVATION_LIMIT_REACHED' })
+  starts[2].end('none')
+  await wait(80)
+  assert.deepEqual([starts.length, waits.length > 3, new Set(waits)], [7, true, new Set([30000])])
+  bench.refuse = undefined
+  await wait(30)
+  assert.equal(starts.length, 8)
+  starts.forEach((s, i) => s.end(i === 0 || i === 4 ? 'A1: held\nA2: held' : 'none'))
+  await wait(60)
+  for (const id of [a, b]) assert.match(reviewOf(reports(id)[0]), /^Review: 2 held \(A1, A2\)\.\nFull replies: /)
+})
+
+test('a pause, an unload, 90 minutes and a sorter that breaks: what several reviewers were at is ended or kept, never lost (0174 rows 8, 12)', async (t) => {
+  const waits = quickAgain(t), bench = await reviewBench({}, 4), { root, ctx, starts, services, run, spawn, end, reports, reviewOf, store } = bench
+  const from = (id) => starts.filter((s) => s.spec.prompt[0].text.includes(id))
+
+  // The sorter breaks three times, and then for want of its files: every line counts as must.
+  const a = await spawn()
+  await end(a, 1)
+  from(a).forEach((s, i) => s.end(i === 0 ? 'A1: held\nA2: held\ndefect: one' : i === 1 ? 'defect: two' : 'none'))
+  await wait(30)
+  for (let tries = 0; tries < 3; tries++) { from(a).at(-1).end('', 'error'); await wait(30) }
+  await wait(2100)
+  assert.deepEqual([from(a).length, waits], [7, [60000, 300000]])
+  assert.match(reviewOf(reports(a)[0]), /^Review: 2 held \(A1, A2\), 2 must fix\.\nNot sorted: [^\n]+\nmust: defect: one\nmust: defect: two\nFull replies: /)
+  const b = await spawn()
+  await end(b, 1)
+  mkdirSync(join(root, 'projects', 'dot', 'reviews', `${b}.r1.reply.md`))
+  from(b).forEach((s, i) => s.end(i === 0 ? 'A1: held\nA2: held\ndefect: one' : 'defect: two'))
+  await wait(60)
+  assert.match(reviewOf(reports(b)[0]), /^Review: 2 held \(A1, A2\), 4 must fix\.\nNot sorted: /)
+
+  // 90 minutes in all: what was said by then stands, unsorted.
+  const timers = []
+  t.mock.restoreAll()
+  const real = globalThis.setTimeout
+  t.mock.method(globalThis, 'setTimeout', (fn, ms, ...rest) => { if (ms === 90 * 60000) timers.push(fn); return real(fn, ms, ...rest) })
+  const c = await spawn()
+  await end(c, 1)
+  from(c)[0].end('A1: held\nA2: held\ndefect: one')
+  from(c)[1].end('defect: two')
+  await wait(30)
+  timers.at(-1)()
+  await wait(60)
+  assert.match(reviewOf(reports(c)[0]), /^Review: 2 held \(A1, A2\), 2 must fix\.\nReviewers: 2 of 4 answered; missing: two at once, callers\.\nNot sorted: /)
+  assert.deepEqual([from(c).length, from(c).map((s) => s.disposed)], [4, [0, 0, 1, 1]])
+
+  // A coordinator that never loads holds nothing up once the review is over.
+  const load = services.sessionController.resolveAgent, d = await spawn()
+  services.sessionController.resolveAgent = () => new Promise(() => {})
+  await end(d, 1)
+  services.sessionController.resolveAgent = load
+  timers.at(-1)()
+  await wait(60)
+  assert.deepEqual([from(d).length, reviewOf(reports(d)[0])], [0, 'Review: not run, the review took longer than 90 minutes.'])
+
+  // A pause ends the running ones and starts none that wait, for a place or for another try.
+  const [e, f] = [await spawn(), await spawn()]
+  await end(e, 1)
+  await end(f, 1)
+  assert.deepEqual([from(e).length, from(f).length], [4, 2])
+  from(e)[3].end('', 'error')
+  from(e)[0].end('A1: held\nA2: held\ndefect: one\ndefect: two')
+  await wait(30)
+  const before = starts.length
+  await run('project pause dot')
+  await wait(100)
+  assert.equal(starts.length, before)
+  assert.deepEqual([...from(e), ...from(f)].map((s) => s.disposed), [0, 1, 1, 0, 1, 1, 1, 1])
+  const { threads, projects } = await store()
+  assert.deepEqual([threads[e].review, threads[f].review], [undefined, undefined])
+  for (const id of [e, f]) assert.match(JSON.stringify([projects.dot.held, reports(id)]), /Review: not run, the project was paused\./)
+  await run('project resume dot')
+  await wait(100)
+
+  // Unloaded: all are ended, and the report waits for the next start.
+  const g = await spawn()
+  await end(g, 1)
+  ctx.dispose()
+  await wait(60)
+  assert.deepEqual([from(g).map((s) => s.disposed), reports(g).length], [[1, 1, 1, 1], 0])
+})
+
+test('a place goes to the review that began first, and comes free once a reviewer has left (0174 row 6)', async (t) => {
+  quickAgain(t)
+  const { starts, spawn, end, event, services } = await reviewBench({}, 4)
+  services.subagents.maxActiveSubagents = 6
+  const [a, b] = [await spawn(), await spawn()], from = (id) => starts.filter((s) => s.spec.prompt[0].text.includes(id))
+  await end(a, 1)
+  await end(b, 1)
+  from(a).forEach((s, i) => { if (i > 0) s.end('defect: x') })
+  await wait(30)
+  assert.deepEqual([from(a).length, from(b).length], [4, 3])
+  from(a)[0].end('A1: held\nA2: held')
+  await wait(30)
+  assert.deepEqual([from(a).length, from(b).length], [4, 4])
+  // The sorter of a asked after b's reviewers, and is next all the same once c waits too.
+  const c = await spawn()
+  await end(c, 1)
+  assert.equal(from(c).length, 0)
+  from(b)[1].end('none')
+  await wait(30)
+  assert.deepEqual([from(a).length, from(c).length], [5, 0])
+  // Overtaken, but its reviewers are slow to leave: DSH counts them still, so nobody gets their places.
+  from(b)[0].slow = from(b)[2].slow = from(b)[3].slow = true
+  await event(b, 'turn/start', { turn: 2 })
+  await wait(50)
+  assert.deepEqual([from(b).map((s) => s.disposed), from(c).length], [[1, 0, 1, 1], 0])
+})
+
+test('a list too long for a report loses no must line unsaid (0174 row 14)', () => {
+  const must = Array.from({ length: 40 }, (_, i) => `must: ${i} ${'x'.repeat(400)}`), review = { held: ['A1'], broken: [], unproven: [], missing: [], departures: 40, minor: 0, must }
+  const text = listLines({ review, first: 'A1: held', criteria: [{ id: 'A1' }], left: 0, total: 40, missing: [], asked: 4, path: '/r.md' })
+  assert.deepEqual([text.split('\n').filter((l) => l.startsWith('must: ')).length, text.split('\n').slice(-2)], [29, ['11 more lines are in the full replies, the must lines at their top.', 'Full replies: /r.md']])
 })

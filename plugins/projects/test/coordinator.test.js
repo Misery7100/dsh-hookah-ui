@@ -198,7 +198,7 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   ], [
     // 0137 row 7: unless the earlier review carried; 0152 row 2: never by the thread.
     "- done: the report carries a fresh reviewer's verdict under Review, or says Review: none owed. Only when it says Review: not run, or has no Review line, call projects_review_brief for the thread and start the subagent it describes, with its prompt as it is; its verdict is recorded when it finishes, and only if closing the thread then still says that a review is owed, call projects_review_record with its name, not its reply. You cannot resolve a thread that reported done until its review is recorded. Never ask a thread to review its change or to have it reviewed, in a task or in rework.",
-    '- Send broken lines back to the same thread as rework with projects_message_thread, at most two rounds; a thread still failing after them is escalated as below. Have a read-only subagent check unproven lines, and name any still unproven to the owner when you report the work.',
+    '- Send every must line of a review, or its broken lines when it has no such words, back to the same thread in one message as rework with projects_message_thread, at most two rounds; a thread still failing after them is escalated as below. Never send a minor line back, and never keep a thread open for one: when you report the finished work to the owner, give their number and the file. Have a read-only subagent check unproven lines, and name any still unproven to the owner when you report the work.',
     // 0143 rows 14, 15.
     "- Not settled yet in a done report names the criteria CI or the owner still settles: read CI's from the pull request watch, ask the owner for theirs, and have both before you call the work finished.",
     // 0152 row 3: a design pass, not another patch.
@@ -373,10 +373,12 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   await event('turn/start', { turn: 1 })
   await event('assistant/message', { message: { content: [{ type: 'text', text: 'working on it' }] } })
   await event('assistant/message', { message: { content: [{ type: 'thinking', text: 'hmm' }, { type: 'text', text: 'UI wired; tests pass.' }] } })
+  const hub = live.get(coordinator.sessionId)
   await event('turn/end', { turn: 1, reason: { kind: 'completed' } })
+  // Both read git first, so the second may only come once the first has reported.
+  await until(() => hub.followups.length > 0)
   await event('turn/end', { turn: 1, reason: { kind: 'completed' } })
   await wait(100)
-  const hub = live.get(coordinator.sessionId)
   assert.equal(hub.followups.length, 1, 'one wake per turn')
   assert.deepEqual(resolved, [coordinator.sessionId])
   const report = hub.followups[0]

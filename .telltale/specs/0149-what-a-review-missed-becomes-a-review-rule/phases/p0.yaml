@@ -239,3 +239,13 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; "what a review missed becomes a review rule: proposed from one thread, added by the owner alone" passed
   action: decided
+- n: 24
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:21:32Z"
+  attempt: 1
+  claim: |-
+    0174 phase 2: each brief carries the project's review rules as before; nothing here writes them.
+  evidence: plugins/projects/host/reviews.js:13-36
+  action: decided

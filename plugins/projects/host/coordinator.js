@@ -83,7 +83,7 @@ export function coordinator(app) {
     const waits = Object.entries(project.prWaits ?? {}).sort(([, a], [, b]) => a.at - b.at)
       .map(([url, { at }]) => `- Watching ${url} since ${new Date(at).toISOString().slice(11, 16)} UTC; Hookah tells you of each change once it settles, and when it merges or closes`)
     // A reviewer Hookah started answers to Hookah (0147 p1#8).
-    const own = [...app.reviewing.keys()].filter((id) => store.data.threads[id]?.projectId === project.id).length
+    const own = [...app.reviewing].reduce((sum, [id, { running }]) => sum + (store.data.threads[id]?.projectId === project.id ? running : 0), 0)
     const running = project.rollover === undefined ? 0 : Math.max(0, app.runningChildren(project.rollover.from) - own)
     const children = running === 0 ? [] : [running === 1 ? "- 1 of the previous coordinator's subagents still runs; its answer comes to you"
       : `- ${running} of the previous coordinator's subagents still run; their answers come to you`]

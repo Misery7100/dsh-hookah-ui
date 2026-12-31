@@ -26,6 +26,8 @@ export const USUAL = {
   threadModel: NO_MODEL, coordinatorModel: NO_MODEL,
   // The model a thread's fresh review runs on, read at each brief (0131 rows 4, 12).
   reviewerModel: NO_MODEL,
+  // How many review a change the first time (0174 row 2).
+  reviewers: 4,
   preset: '', coordinatorPreset: '',
   // Tell a thread's coordinator once past this much spend without a report; 0 is off (0119 row 8).
   runawayUsd: 1,
@@ -119,6 +121,7 @@ export function values(app) {
     threadModel: model, coordinatorModel: model, reviewerModel: model, preset, coordinatorPreset: preset,
     runawayUsd: (key, value) => number(key, value, (n) => Number.isFinite(n) && n >= 0, 'a number >= 0, 0 for off'),
     maxStepsPerTurn: whole, rolloverTokens: whole, threadCompactTokens: whole, threadStopTokens: whole,
+    reviewers: (key, value) => number(key, value, (n) => Number.isInteger(n) && n >= 1 && n <= 4, 'a whole number from 1 to 4'),
     ladder: (key, value) => app.checkLadder(value),
     coordinatorHiddenTools: (key, value) => {
       if (!Array.isArray(value) || value.some((name) => typeof name !== 'string')) throw new Error(`${key} must be a list of tool names`)

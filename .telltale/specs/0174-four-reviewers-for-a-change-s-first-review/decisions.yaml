@@ -13,15 +13,29 @@ decisions:
 - id: 2
   grade: ASSUMED
   text: |-
-    A shared value reviewers: a whole number from 1 to 4, 4 unless changed, and a project may have its own. With 1 the first review's brief, run and report are those of before this spec.
+    A shared value reviewers: a whole number from 1 to 4, 4 unless changed, and a project may have its own. With 1 the first review's brief and report are those of before this spec; its run has the slots, tries and times of rows 6 to 8, as every later review has.
   paths:
   - plugins/projects/host/values.js
+  history:
+  - at: "2026-12-31T01:35:41Z"
+    field: text
+    was: |-
+      A shared value reviewers: a whole number from 1 to 4, 4 unless changed, and a project may have its own. With 1 the first review's brief, run and report are those of before this spec.
+    why: as phase 2 built it
+    from: p2#2
 - id: 3
   grade: ASSUMED
   text: |-
-    Reviewers are added in this order: 1 'the contract', 2 'unusual data', 3 'two at once', 4 'callers'. Reviewer 1 gets reviewBrief as it is. The others get it with 'Your focus: {name}. {text} Other reviewers take the rest, so spend everything on this. Criterion verdicts are optional; report what you find as defect lines, each with the input or order that shows it.', the three texts being those of the table in design section 5.1.
+    Reviewers are added in this order: 1 'the contract', 2 'unusual data', 3 'two at once', 4 'callers'. Reviewer 1 gets reviewBrief as it is. The others get it with 'Your focus: {name}. {text} Other reviewers take the rest, so spend everything on this. Criterion verdicts are optional; report what you find as defect lines, each with the input or order that shows it.'. The focus texts are the pilot's. unusual but real data: 'For every collection, row or entry the change handles, take none, one, many, duplicates, and a mix of old and new ones: which one is handled wrongly?' two at once: 'For every piece of state the change reads and then writes, take two callers in the middle of each other: which order gives a wrong result?' callers and siblings: 'For every changed function, read every caller and every other function that does the same job elsewhere: which one now disagrees with the change?' The names in a report are the contract, unusual data, two at once and callers.
   paths:
   - plugins/projects/host/store.js
+  history:
+  - at: "2026-12-31T01:35:41Z"
+    field: text
+    was: |-
+      Reviewers are added in this order: 1 'the contract', 2 'unusual data', 3 'two at once', 4 'callers'. Reviewer 1 gets reviewBrief as it is. The others get it with 'Your focus: {name}. {text} Other reviewers take the rest, so spend everything on this. Criterion verdicts are optional; report what you find as defect lines, each with the input or order that shows it.', the three texts being those of the table in design section 5.1.
+    why: as phase 2 built it
+    from: p2#3
 - id: 4
   grade: ASSUMED
   text: |-
@@ -44,27 +58,55 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    Hookah's reviewers and sorters of one coordinator take at most subagents.maxActiveSubagents - 2 slots at once, at least 1. The others wait, in the order their threads reported. A start refused with the code ACTIVATION_LIMIT_REACHED waits for a free slot too and counts as no try.
+    Hookah's reviewers and sorters of one project take at most subagents.maxActiveSubagents - 2 slots at once, at least 1, over the old and the new coordinator together. The others wait, the review that began first before all others, its sorter and later tries too. A slot of a stopped one is free once it has left DSH, after 10 seconds at the latest. A start refused with the code ACTIVATION_LIMIT_REACHED keeps its slot, is asked again every 30 seconds and counts as no try.
   paths:
   - plugins/projects/host/reviews.js
+  history:
+  - at: "2026-12-31T01:35:42Z"
+    field: text
+    was: |-
+      Hookah's reviewers and sorters of one coordinator take at most subagents.maxActiveSubagents - 2 slots at once, at least 1. The others wait, in the order their threads reported. A start refused with the code ACTIVATION_LIMIT_REACHED waits for a free slot too and counts as no try.
+    why: as phase 2 built it
+    from: p2#7
 - id: 7
   grade: ASSUMED
   text: |-
-    Supersedes 0147 row 5's 'There is no second try'. A reviewer or sorter whose activation ends with stopReason 'error' is started again after 1 minute and once more 5 minutes after that. One that was stopped, or completed with a reply that cannot be read, is not started again.
+    Supersedes 0147 row 5's 'There is no second try'. A reviewer or sorter that started and then ended with stopReason 'error', or whose result failed, is started again after 1 minute and once more 5 minutes after that. One DSH refused to start for another reason than its limit, one that was stopped, one that took 45 minutes, and one whose reply cannot be read are not.
   paths:
   - plugins/projects/host/reviews.js
+  history:
+  - at: "2026-12-31T01:35:41Z"
+    field: text
+    was: |-
+      Supersedes 0147 row 5's 'There is no second try'. A reviewer or sorter whose activation ends with stopReason 'error' is started again after 1 minute and once more 5 minutes after that. One that was stopped, or completed with a reply that cannot be read, is not started again.
+    why: as phase 2 built it
+    from: p2#4
 - id: 8
   grade: ASSUMED
   text: |-
-    Supersedes the 45 minutes of 0147 row 10 for a first review: each reviewer has 45 minutes from its own start, the whole review with waiting, tries and sorting has 90. What stops a review (0147 row 10, 0147 row 16) stops all of its reviewers and its sorter.
+    Supersedes the 45 minutes of 0147 row 10 for a first review: each reviewer has 45 minutes from its own start, the whole review with waiting, tries and sorting has 90. What stops a review (0147 row 10, 0147 row 16) stops all of its reviewers and its sorter. Every try of a reviewer or sorter has 45 minutes of its own, within the review's 90. Pausing the project stops the review as a new turn does, and its report says 'Review: not run, the project was paused.'
   paths:
   - plugins/projects/host/reviews.js
+  history:
+  - at: "2026-12-31T01:35:42Z"
+    field: text
+    was: |-
+      Supersedes the 45 minutes of 0147 row 10 for a first review: each reviewer has 45 minutes from its own start, the whole review with waiting, tries and sorting has 90. What stops a review (0147 row 10, 0147 row 16) stops all of its reviewers and its sorter.
+    why: as phase 2 built it
+    from: p2#8
 - id: 9
   grade: ASSUMED
   text: |-
-    With no readable reply of reviewer 1 the review is not run, as 0147 row 5 has it, and the report still lists the open lines of the others. With one of the others missing the review is recorded and its Review part has the line 'Reviewers: {n} of {m} answered; missing: {names}.'
+    With no readable reply of reviewer 1 the review is not run, as 0147 row 5 has it, and the report still lists the open lines of the others. With one of the others missing the review is recorded and its Review part has the line 'Reviewers: {n} of {m} answered; missing: {names}.' With a readable reply of reviewer 1 the review stands however many of the others are missing, and the line 'Reviewers: {n} of {m} answered; missing: {names}.' names them all.
   paths:
   - plugins/projects/host/reviews.js
+  history:
+  - at: "2026-12-31T01:35:42Z"
+    field: text
+    was: |-
+      With no readable reply of reviewer 1 the review is not run, as 0147 row 5 has it, and the report still lists the open lines of the others. With one of the others missing the review is recorded and its Review part has the line 'Reviewers: {n} of {m} answered; missing: {names}.'
+    why: as phase 2 built it
+    from: p2#10
 - id: 10
   grade: ASSUMED
   text: |-
@@ -88,7 +130,7 @@ decisions:
 - id: 12
   grade: ASSUMED
   text: |-
-    The sorter's answer is checked by code. A number it leaves out, names with no words, or names in brackets that hold more than numbers goes on the list as must in the reviewer's words; so does a criterion reviewer 1 called broken when the sorter calls it anything but must. A must line has every criterion it starts with and every criterion its lines called broken, and makes them broken in the record. Lines below it, up to an empty one, belong to it. The Review part says how many lines the sorter left out when there are any.
+    The sorter's answer is checked by code. A number it leaves out, names with no words, or names in brackets that hold more than numbers goes on the list as must in the reviewer's words; so does a criterion reviewer 1 called broken when the sorter calls it anything but must. A must line has every criterion it starts with and every criterion its lines called broken, and makes them broken in the record. Lines below it, up to an empty one, belong to it. With two or more numbered lines, the Review part says 'Not sorted: these are the reviewers' own lines, and some may be minor or tell of the same problem.' when the sorter sorted none, and '{left} of the reviewers' {total} lines were not sorted and stand here in their own words.' when it left some out.
   paths:
   - plugins/projects/host/store.js
   history:
@@ -98,6 +140,12 @@ decisions:
       The sorter's answer is checked by code. A number it leaves out goes on the list as must in the reviewer's words. A criterion reviewer 1 called broken stays must. A must line that names a criterion makes it broken in the record. A sorter that fails or whose answer has no such line leaves every open line must, and the Review part says 'not sorted'.
     why: Phase 1 tried odd answers.
     from: p1#9
+  - at: "2026-12-31T01:35:41Z"
+    field: text
+    was: |-
+      The sorter's answer is checked by code. A number it leaves out, names with no words, or names in brackets that hold more than numbers goes on the list as must in the reviewer's words; so does a criterion reviewer 1 called broken when the sorter calls it anything but must. A must line has every criterion it starts with and every criterion its lines called broken, and makes them broken in the record. Lines below it, up to an empty one, belong to it. The Review part says how many lines the sorter left out when there are any.
+    why: as phase 2 built it
+    from: p2#6
 - id: 13
   grade: ASSUMED
   text: |-
@@ -107,16 +155,30 @@ decisions:
 - id: 14
   grade: ASSUMED
   text: |-
-    The Review part keeps line 1 of 0147 row 4, with '{n} must fix' in place of the departures and '{n} minor' after it, then the must lines, cut at 4000 characters as before, then 'Minor, not to be sent back: {path}' when there are any, then 'Full replies: {path}'. The minor and known lines are in <home>/reviews/<thread>.minor.md; the replies, each under its reviewer's name, in <home>/reviews/<thread>.reply.md.
+    The Review part keeps line 1 of 0147 row 4, with '{n} must fix' in place of the departures and '{n} minor' after it, then the must lines, then what reviewer 1 could not prove, then 'Minor, not to be sent back: {path}' when there are any, then 'Full replies: {path}'. The minor, known and wrong lines are in <home>/reviews/<thread>.minor.md; the replies, each under its reviewer's name, in <home>/reviews/<thread>.reply.md. With several reviewers the must and unproven lines are shown whole up to 12000 characters; what has no room is counted as '{n} more lines are in the full replies, the must lines at their top.' <thread>.reply.md begins with '# One list' and every must line, then each reply under its reviewer's name, with why it broke off if it did. <thread>.minor.md is named whenever it was written, also for known and wrong lines alone, and stays after later reviews, as thread.review.minor does.
   paths:
   - plugins/projects/host/store.js
   - plugins/projects/host/reviews.js
+  history:
+  - at: "2026-12-31T01:35:42Z"
+    field: text
+    was: |-
+      The Review part keeps line 1 of 0147 row 4, with '{n} must fix' in place of the departures and '{n} minor' after it, then the must lines, cut at 4000 characters as before, then 'Minor, not to be sent back: {path}' when there are any, then 'Full replies: {path}'. The minor and known lines are in <home>/reviews/<thread>.minor.md; the replies, each under its reviewer's name, in <home>/reviews/<thread>.reply.md.
+    why: as phase 2 built it
+    from: p2#9
 - id: 15
   grade: ASSUMED
   text: |-
-    coordinatorProtocol's line on broken lines begins: '- Send every must line of a review back to the same thread in one message as rework with projects_message_thread. Never send a minor line back and never keep a thread open for one; when you report the finished work to the owner, give their number and the file.' The rest of the line, two rounds and unproven lines, stands.
+    CoordinatorProtocol's line begins 'Send every must line of a review, or its broken lines when it has no such words, back to the same thread in one message as rework with projects_message_thread, at most two rounds; a thread still failing after them is escalated as below. Never send a minor line back, and never keep a thread open for one: when you report the finished work to the owner, give their number and the file.' and goes on about unproven lines as before.
   paths:
   - plugins/projects/host/prompts.js
+  history:
+  - at: "2026-12-31T01:35:41Z"
+    field: text
+    was: |-
+      coordinatorProtocol's line on broken lines begins: '- Send every must line of a review back to the same thread in one message as rework with projects_message_thread. Never send a minor line back and never keep a thread open for one; when you report the finished work to the owner, give their number and the file.' The rest of the line, two rounds and unproven lines, stands.
+    why: as phase 2 built it
+    from: p2#5
 - id: 16
   grade: ASSUMED
   text: |-

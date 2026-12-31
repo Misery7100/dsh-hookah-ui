@@ -875,7 +875,7 @@ test('the menu of models: dsh\'s names, its default model with a tag, the effort
 })
 
 test('Settings › Hookah Harness › Projects: the values of all projects, saved as you go, and which projects have their own (0165 row 8)', async () => {
-  const defaults = { coordinatorModel: { provider: 'p', model: 'm1', effort: '' }, threadCompactTokens: 120000, threadStopTokens: 30000000, ladder: [{ provider: 'p', model: 'pro', effort: 'high' }] }
+  const defaults = { coordinatorModel: { provider: 'p', model: 'm1', effort: '' }, threadCompactTokens: 120000, threadStopTokens: 30000000, reviewers: 4, ladder: [{ provider: 'p', model: 'pro', effort: 'high' }] }
   const names = ['One', 'Two', 'Three', 'Four', 'Five']
   const state = { defaults, subagentModels: null, forge: true, projects: [...names.map((name, i) => projectOf(name.toLowerCase(), name, { own: { ...i === 0 && { coordinatorPreset: 'plan', ladder: [] }, ...i < 2 && { pauseAtBudget: true }, runawayUsd: 2 } })), projectOf('old', 'Old', { archivedAt: 'x', own: { maxThreadsPerDay: 3 } })] }
   const page = await mount(state, {
@@ -911,7 +911,7 @@ test('Settings › Hookah Harness › Projects: the values of all projects, save
 
     // Numbers show the host's value, go as numbers, and as typed when they are none (0119 row 8, 0126 row 9, 0127 row 2, 0135 row 1); emptied, the usual one (0165 row 16).
     for (const [label, key, shown, typed] of [['runawayLabel', 'runawayUsd', '$1.00', [[' 0.5 ', 0.5], ['$2', 2], ['abc', 'abc']]], ['rolloverLabel', 'rolloverTokens', '150K', [[' 200000 ', 200000], ['180.5K', 180500]]],
-      ['compactLabel', 'threadCompactTokens', '120K', [[' 0 ', 0]]], ['stopLabel', 'threadStopTokens', '30M', [['45M', 45000000], ['2.5m', 2500000]]], ['stepsLabel', 'maxStepsPerTurn', '100', [[' 3 ', 3], ['', null]]], ['budgetDaily', 'budgetDaily', '', [['12', 12], ['', null]]]]) {
+      ['compactLabel', 'threadCompactTokens', '120K', [[' 0 ', 0]]], ['stopLabel', 'threadStopTokens', '30M', [['45M', 45000000], ['2.5m', 2500000]]], ['stepsLabel', 'maxStepsPerTurn', '100', [[' 3 ', 3], ['', null]]], ['reviewers', 'reviewers', '4', [['2', 2]]], ['budgetDaily', 'budgetDaily', '', [['12', 12], ['', null]]]]) {
       assert.equal(page.field(label).props.value, shown)
       for (const [text, value] of typed) {
         await leave(label, text)

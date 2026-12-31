@@ -530,6 +530,17 @@ export function reportText(report, summary, max) {
 }
 
 /**
+ * Who reviews a change the first time, in the order they are added (0174 rows 2, 3): today's reviewer, then three who each
+ * look for one kind of defect. `name` is what a report calls them. The words are those of the pilot that measured them.
+ */
+export const REVIEWERS = Object.freeze([
+  { name: 'the contract' },
+  { name: 'unusual data', focus: 'unusual but real data. For every collection, row or entry the change handles, take none, one, many, duplicates, and a mix of old and new ones: which one is handled wrongly?' },
+  { name: 'two at once', focus: 'two at once. For every piece of state the change reads and then writes, take two callers in the middle of each other: which order gives a wrong result?' },
+  { name: 'callers', focus: 'callers and siblings. For every changed function, read every caller and every other function that does the same job elsewhere: which one now disagrees with the change?' },
+])
+
+/**
  * The review brief for a thread with a contract (0122 row 6): where the change is, the contract as the thread got it,
  * and how to answer. Nothing of the thread's reports enters it.
  * @param {{ worktree: string, baseCommit: string, contract: { spec?: string, decisions?: readonly object[], scope?: readonly string[], criteria: readonly object[] } }} thread
@@ -537,7 +548,7 @@ export function reportText(report, summary, max) {
  * @param {{ head: string, held?: readonly string[], broken?: readonly string[] }} [last] the earlier review, when its commit is an ancestor of HEAD
  * @param {string} [rules] the project's review rules, which only the owner writes (0149 row 4)
  */
-export function reviewBrief(thread, ran, last, rules = '') {
+export function reviewBrief(thread, ran, last, rules = '', focus) {
   const { worktree, baseCommit, contract, task } = thread
   // A later review reads what changed since the last one first; only a review with criteria has verdicts to carry (0137 row 6).
   const verdict = (id) => (last.held?.includes(id) ? 'held' : last.broken?.includes(id) ? 'broken' : 'unproven')
@@ -546,7 +557,7 @@ export function reviewBrief(thread, ran, last, rules = '') {
     `Read first what changed since: git -C ${worktree} diff ${last.head}. A criterion that review held and the delta does not touch may be answered 'held: unchanged since ${last.head.slice(0, 7)}'. Check every broken or unproven criterion again.`,
   ]
   // One full run of the suite per reviewer at most (0136 row 6).
-  const targeted = 'Run the tests nearest the change first, and the whole suite at most once.'
+  const targeted = focus === undefined ? 'Run the tests nearest the change first, and the whole suite at most once.' : 'Run only the tests nearest what you check, never the whole suite.'
   const missed = rules === '' ? [] : ['Look for these in the changed code, one by one; earlier reviews in this project missed them:', rules, '']
   // A thread with no contract is reviewed against its task alone (0130 row 13).
   const against = contract === undefined
@@ -580,6 +591,7 @@ export function reviewBrief(thread, ran, last, rules = '') {
     'Finding nothing is a valid answer. Skip style.',
     // Reviewers looked for a tool to record it with, which only the coordinator has (0131 row 18).
     'Your last message is the whole answer: Hookah records it from there, so look for no tool to record it with.',
+    ...(focus === undefined ? [] : [`Your focus: ${focus} Other reviewers take the rest, so spend everything on this. Criterion verdicts are optional; report what you find as defect lines, each with the input or order that shows it.`]),
   ].join('\n')
 }
 
@@ -620,7 +632,7 @@ export function parseReview(reply, criteria) {
   return { held: named('held'), broken: named('broken'), unproven: named('unproven'), missing: [...own].filter((id) => !verdicts.has(id)), departures }
 }
 
-/** A reply's lines that need an answer, as the reviewer wrote them: { line, broken?: its criterion, unproven? }. */
+/** A reply's lines that need an answer, as the reviewer wrote them: { line, broken?: its criterion, unproven?: its criterion }. */
 function openLines(reply, criteria) {
   const verdict = verdictLine(criteria)
   // As the contract writes it: 'a1: broken' is about A1, unless the contract has an a1 of its own.
@@ -628,7 +640,7 @@ function openLines(reply, criteria) {
   return String(reply).split('\n').flatMap((line) => {
     const [, id, word] = verdict.exec(line) ?? [], said = word?.toLowerCase()
     if (said === undefined ? !DEPARTURE_LINE.test(line) : said === 'held') return []
-    return [{ line: line.trim(), ...(said === 'broken' ? { broken: idOf(id) } : {}), ...(said === 'unproven' ? { unproven: true } : {}) }]
+    return [{ line: line.trim(), ...(said === 'broken' ? { broken: idOf(id) } : {}), ...(said === 'unproven' ? { unproven: idOf(id) } : {}) }]
   })
 }
 
@@ -718,21 +730,66 @@ function namedFirst(text, criteria) {
   }
 }
 
+/** Several reviewers' findings on top of what reviewer 1 said of each criterion: what a must line names is broken (0174 rows 12, 13). */
+export function withFindings(review, list) {
+  const broken = new Set([...review.broken, ...list.must.flatMap((e) => e.criteria)])
+  const but = (ids) => ids.filter((id) => !broken.has(id))
+  return {
+    held: but(review.held), broken: [...broken], unproven: but(review.unproven), missing: but(review.missing),
+    departures: list.must.filter((e) => e.criteria.length === 0).length, must: list.must.map(sortedLine), minor: list.rest.filter((e) => e.word === 'minor').length,
+  }
+}
+
+/** One entry of the list as a line: 'must A3: what goes wrong'. */
+export const sortedLine = ({ word, criteria, text }) => {
+  const ids = criteria.join(', ')
+  return ids === '' ? `${word}: ${text}` : text.startsWith(`${ids}:`) ? `${word} ${text}` : `${word} ${ids}: ${text}`
+}
+
+const atMost4000 = (text) => (text.length > 4000 ? `${text.slice(0, 4000)} […]` : text)
+
+/**
+ * The Review part when several reviewed (0174 rows 9, 12, 14): the counts, who did not answer, the must lines, what
+ * reviewer 1 could not prove, and where the rest is.
+ * @param {{ review: ReturnType<typeof withFindings>, first: string, criteria: readonly { id: string }[], left: number, total: number,
+ *   missing: readonly string[], asked: number, minorPath?: string, path: string }} of `first` is reviewer 1's reply; `left` of
+ *   the `total` numbered lines the sorter did not sort
+ */
+export function listLines({ review, first, criteria, left, total, missing, asked, minorPath, path }) {
+  const unproven = openLines(first, criteria).filter((l) => review.unproven.includes(l.unproven)).map((l) => l.line)
+  // Whole lines only: each must line is to be sent back, so one that has no room here is named as missing.
+  const all = [...review.must, ...unproven]
+  let room = 12000
+  const shown = all.filter((line) => (room -= line.length + 1) >= 0)
+  return [
+    `Review: ${reviewCounts(review, [review.must.length && `${review.must.length} must fix`, review.minor && `${review.minor} minor`])}.`,
+    ...(missing.length === 0 ? [] : [`Reviewers: ${asked - missing.length} of ${asked} answered; missing: ${missing.join(', ')}.`]),
+    ...(total < 2 || left === 0 ? [] : [left === total ? 'Not sorted: these are the reviewers\' own lines, and some may be minor or tell of the same problem.' : `${left} of the reviewers' ${total} lines were not sorted and stand here in their own words.`]),
+    ...shown,
+    ...(shown.length === all.length ? [] : [`${all.length - shown.length} more lines are in the full replies, the must lines at their top.`]),
+    ...(minorPath === undefined ? [] : [`Minor, not to be sent back: ${minorPath}`]),
+    `Full replies: ${path}`,
+  ].join('\n')
+}
+
+/** What a review comes to, as the first line of a Review part says it; `found`: how it counts what no criterion covers. */
+const reviewCounts = (review, found) => [
+  review.held.length && `${review.held.length} held (${review.held.join(', ')})`,
+  review.broken.length && `${review.broken.length} broken`,
+  review.unproven.length && `${review.unproven.length} unproven`,
+  ...found,
+  review.missing.length && `not named: ${review.missing.join(', ')}`,
+].filter(Boolean).join(', ') || 'nothing found'
+
 /**
  * The Review part of a done report Hookah had reviewed (0147 row 4): the counts, then the reply's lines that need an
  * answer, as the reviewer wrote them, then where the whole reply is.
  * @param {string} reply @param {ReturnType<typeof parseReview>} review @param {readonly { id: string }[]} criteria @param {string} path
  */
 export function reviewLines(reply, review, criteria, path) {
-  const counts = [
-    review.held.length && `${review.held.length} held (${review.held.join(', ')})`,
-    review.broken.length && `${review.broken.length} broken`,
-    review.unproven.length && `${review.unproven.length} unproven`,
-    review.departures && `${review.departures} departure${review.departures === 1 ? '' : 's'}`,
-    review.missing.length && `not named: ${review.missing.join(', ')}`,
-  ].filter(Boolean).join(', ')
+  const counts = reviewCounts(review, [review.departures && `${review.departures} departure${review.departures === 1 ? '' : 's'}`])
   const open = openLines(reply, criteria).map(({ line }) => line).join('\n')
-  return [`Review: ${counts}.`, ...(open === '' ? [] : [open.length > 4000 ? `${open.slice(0, 4000)} […]` : open]), `Full reply: ${path}`].join('\n')
+  return [`Review: ${counts}.`, ...(open === '' ? [] : [atMost4000(open)]), `Full reply: ${path}`].join('\n')
 }
 
 // A line that reports a failure in common test runners' output (0122 row 11).

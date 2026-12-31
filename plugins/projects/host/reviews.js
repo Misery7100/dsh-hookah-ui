@@ -2,16 +2,16 @@
 import { mkdirSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { REVIEW_BRIEF_TOOL, REVIEW_RECORD_TOOL, STRING_OUTPUT, checkOf } from './common.js'
-import { parseReview, reviewBrief, reviewLines, writeAtomic } from './store.js'
+import { REVIEWERS, listLines, numberLines, parseReview, parseSort, reviewBrief, reviewLines, sortBrief, sortedLine, withFindings, writeAtomic } from './store.js'
 
 export function reviews(app) {
   const { ctx, store } = app
 
-  /** Where a thread's review files are: its brief, and the reviewer's last reply. */
+  /** Where a thread's review files are: its brief and the reviewer's last reply, and with several reviewers each one's of both. */
   const reviewFile = (project, sessionId, ending = '.md') => join(app.homeOf(project), 'reviews', `${sessionId}${ending}`)
 
-  /** Write the brief a fresh reviewer reads to its file, so no one copies it (0131 row 3, 0147 row 3); returns the path. */
-  async function writeBrief(project, sessionId, thread) {
+  /** Write the brief a fresh reviewer reads to its file, so no one copies it (0131 row 3, 0147 row 3); returns the path. `reviewers`: one brief for each. */
+  async function writeBriefs(project, sessionId, thread, reviewers = REVIEWERS.slice(0, 1)) {
     if (thread.baseCommit === undefined) throw new Error(`thread ${sessionId} has no base commit; review it from its task`)
     const path = reviewFile(project, sessionId)
     mkdirSync(dirname(path), { recursive: true })
@@ -27,8 +27,11 @@ export function reviews(app) {
     store.save()
     // A later review reads what changed since the last one first (0137 rows 6, 8); a first review reads it all.
     const last = reviewOwed(thread) && thread.review?.head !== undefined && await app.isAncestor(thread.worktree, thread.review.head) ? thread.review : undefined
-    writeAtomic(path, `${reviewBrief(thread, ran, last, app.projectOf(project.id).reviewRules)}\n`)
-    return path
+    return reviewers.map(({ focus }, i) => {
+      const at = i === 0 ? path : reviewFile(project, sessionId, `.r${i + 1}.md`)
+      writeAtomic(at, `${reviewBrief(thread, ran, last, app.projectOf(project.id).reviewRules, focus)}\n`)
+      return at
+    })
   }
 
   /** The brief a fresh reviewer gets, printed from the stored contract, never the thread's account (0122 row 6). */
@@ -41,7 +44,7 @@ export function reviews(app) {
       async execute(args, exec) {
         const thread = app.projectThread(project, args?.thread)
         if (reviewing.has(args.thread)) throw new Error(underReview(thread))
-        const path = await writeBrief(project, args.thread, thread)
+        const [path] = await writeBriefs(project, args.thread, thread)
         const { provider, model, effort } = app.reviewerModel(project)
         // DSH refuses a model its subagent setting does not allow, so such a model is not named (0131 p0#3).
         const lead = exec?.agent?.model.current() ?? ctx.get('agentDefaultModel')?.currentSelection()
@@ -103,8 +106,8 @@ export function reviews(app) {
 
   /** A reviewer's verdict kept on its thread and counted; it ends the review owed (0122 rows 7-8). */
   function keepReview(project, thread, review) {
-    const reviewedBefore = thread.review !== undefined
-    thread.review = { at: Date.now(), turn: thread.lastReportedTurn ?? 0, ...review, ...(thread.briefHead === undefined ? {} : { head: thread.briefHead }) }
+    const reviewedBefore = thread.review !== undefined, minor = review.minor ?? thread.review?.minor
+    thread.review = { at: Date.now(), turn: thread.lastReportedTurn ?? 0, ...review, ...(minor === undefined ? {} : { minor }), ...(thread.briefHead === undefined ? {} : { head: thread.briefHead }) }
     // One brief's commit for one record: a second record with no new brief keeps no commit (p1#7).
     delete thread.briefHead
     // Counted from its first review on: one reviewed before the count began has none to tell (0173 p2).
@@ -114,6 +117,7 @@ export function reviews(app) {
     app.count(stored, 'broken', review.broken.length)
     app.count(stored, 'unproven', review.unproven.length)
     app.count(stored, 'departures', review.departures)
+    app.count(stored, 'minor', review.minor ?? 0)
     store.save()
   }
 
@@ -167,10 +171,14 @@ export function reviews(app) {
     })
   }
 
-  const REVIEW_MS = 45 * 60000
+  const REVIEW_MS = 45 * 60000, ALL_MS = 90 * 60000
+  /** How long after an error a reviewer is started again, and once more (0174 row 7): a provider's limit passes. */
+  const AGAIN_MS = [60000, 5 * 60000]
+  /** How long one waits that DSH had no place for. */
+  const PLACE_MS = 30000
   /**
-   * Per thread under review by Hookah: { stop, gone }. stop(part) ends the review with that Review part, or with none
-   * sends no report; gone settles once the reviewer has left (0147 row 6).
+   * Per thread under review by Hookah: { stop, gone, running }. stop(part) ends the review with that Review part, or with
+   * none sends no report; gone settles once its reviewers have left (0147 row 6); running is how many of them work now.
    */
   const reviewing = new Map()
   /** Per thread, the newest turn it started; DSH starts one right after another when a message waits. */
@@ -188,68 +196,190 @@ export function reviews(app) {
   const underReview = (thread) => `Hookah is reviewing ${thread.branch}; its report brings the verdict`
 
   /**
-   * Review a thread's done turn, as a subagent of its coordinator that only Hookah hears from (0147 rows 1-3).
+   * Per project, the places for subagents Hookah's reviewers have, and who waits for one: { used, waiting }. By project, so
+   * that a rollover in between counts for the old coordinator and the new one alike.
+   */
+  const places = new Map()
+  let asked = 0
+  /** A place for one more subagent of the project's coordinator, the review that began first before the others, always two short of what DSH allows (0174 row 6); returns what gives it back, or nothing when the review ended first. */
+  function takePlace(projectId, run) {
+    const held = places.get(projectId) ?? { used: 0, waiting: [] }
+    places.set(projectId, held)
+    const next = () => {
+      const most = Math.max(1, (ctx.get('subagents')?.maxActiveSubagents ?? 8) - 2)
+      while (held.used < most && held.waiting.length > 0) {
+        held.used += 1
+        held.waiting.shift().take()
+      }
+    }
+    return new Promise((resolve) => {
+      const turn = { began: run.began, take: () => resolve(() => { held.used -= 1; next() }) }
+      const later = held.waiting.findIndex((other) => other.began > run.began)
+      held.waiting.splice(later === -1 ? held.waiting.length : later, 0, turn)
+      run.over.then(() => {
+        const at = held.waiting.indexOf(turn)
+        if (at !== -1) held.waiting.splice(at, 1)
+        resolve(undefined)
+      })
+      next()
+    })
+  }
+  /** Whether the review ended before `ms` were over. */
+  const endsWithin = (run, ms) => new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(false), ms)
+    timer.unref?.()
+    run.over.then(() => { clearTimeout(timer); resolve(true) })
+  })
+
+  /**
+   * Have one fresh subagent of the coordinator, heard by Hookah alone, do what the brief at `path` says (0147 row 2).
+   * Returns { reply } or { why, reply?, failed? }; failed: it broke, and DSH may be stopping. Never throws.
+   */
+  async function ask(run, project, label, path) {
+    for (let tries = 0; ;) {
+      if (run.why !== undefined) return { why: run.why }
+      const free = await takePlace(project.id, run)
+      if (free === undefined) return { why: run.why }
+      let said, gone
+      // Without room in DSH it asks again and keeps its place meanwhile, so no later review gets ahead.
+      do said = await askOnce(run, project, label, path, (leaving) => { gone = leaving })
+      while (said.full && !await endsWithin(run, PLACE_MS))
+      // DSH counts one that was ended until it has left; 10 seconds at most, so that one that never leaves costs no place.
+      if (gone === undefined) free()
+      else Promise.race([gone, new Promise((resolve) => { setTimeout(resolve, 10_000).unref?.() })]).then(free)
+      if (said.full) return { why: run.why }
+      const again = said.again ? AGAIN_MS[tries++] : undefined
+      if (again === undefined || await endsWithin(run, again)) return said
+    }
+  }
+  async function askOnce(run, project, label, path, leaves) {
+    const cancel = new AbortController()
+    let activation, timer, began = false
+    try {
+      const { provider, model, effort } = app.reviewerModel(project)
+      // DSH gives a subagent its parent's model unless told; its own default holds only for its tool (0147 p1#5).
+      const route = model ? { provider, model, ...(effort ? { reasoningEffort: effort } : {}) } : ctx.get('subagentModelSelection')?.defaultRoute?.()
+      const resolved = await Promise.race([ctx.get('sessionController')?.resolveAgent(app.projectOf(project.id).coordinatorSessionId), run.over])
+      if (run.why !== undefined) return { why: run.why }
+      if (resolved?.agent === undefined) throw resolved?.error ?? new Error('the coordinator could not be loaded')
+      const limit = new Promise((resolve) => { timer = setTimeout(() => resolve({ why: 'it took longer than 45 minutes' }), REVIEW_MS) })
+      timer.unref?.()
+      run.running += 1
+      activation = ctx.get('subagents').startActivation({
+        provider: 'spawn', label, prompt: [{ type: 'text', text: `Read ${path} and do what it says.` }],
+        parent: resolved.agent, delivery: 'caller', signal: cancel.signal, ...(route === undefined ? {} : { agentOptions: route }),
+      }).then((started) => {
+        began = true
+        // Hookah ends it itself, so the coordinator is never told that a reload stopped it (0147 p1#8).
+        const cursor = store.data.usageCursors[started.childId]
+        if (cursor !== undefined) cursor.stopNoticed = true
+        return started
+      })
+      const ended = await Promise.race([activation.then((started) => started.result), limit, run.over.then(() => ({ why: run.why }))])
+      if ('why' in ended) return ended
+      activation = undefined
+      const reply = ended.output.filter((block) => block.type === 'text').map((block) => block.text).join('')
+      return ended.stopReason === 'completed' ? { reply } : { reply, why: `the reviewer ended with ${ended.stopReason}`, failed: true, again: ended.stopReason === 'error' }
+    } catch (error) {
+      if (error?.code === 'ACTIVATION_LIMIT_REACHED') return { full: true }
+      // One that started and broke is tried again like one that ended with an error; one DSH refused to start is not.
+      return { why: error?.message ?? String(error), failed: true, again: began }
+    } finally {
+      if (timer !== undefined) {
+        clearTimeout(timer)
+        run.running -= 1
+      }
+      // Not waited for: the report does not depend on how long a stopped reviewer takes to go.
+      if (activation !== undefined) {
+        cancel.abort()
+        const gone = activation.then((started) => started.dispose()).catch((error) => {
+          if (began) ctx.logger?.warn?.(`hookah-projects: a reviewer of ${project.id} not stopped: ${error?.message ?? error}`)
+        })
+        run.leaving.push(gone)
+        leaves(gone)
+      }
+    }
+  }
+
+  /**
+   * Review a thread's done turn, with subagents of its coordinator that only Hookah hears from (0147 rows 1-3): several for
+   * a first review, whose findings become one list, and one for each later review (0174 row 1).
    * Returns the report's Review part, or undefined when no report may go out. Never throws.
    */
   async function runReview(sessionId, thread, project, turn) {
     // Unloaded before it began, so nothing was stored for the next start (p1#13).
     if (reviewsOver) return notRun('Hookah was reloaded')
     if ((newestTurn.get(sessionId) ?? turn) > turn) return PUT_OFF
-    let stop
-    let left
-    const stopped = new Promise((resolve) => { stop = (part) => resolve({ part }) })
-    const entry = { stop, gone: new Promise((resolve) => { left = resolve }) }
-    reviewing.set(sessionId, entry)
-    const timer = setTimeout(() => stop(notRun('it took longer than 45 minutes')), REVIEW_MS)
+    let end, left, stopped
+    // `why` once it is over: no reviewer starts or is waited for after that. `stopped` when someone stopped it, with what the report says.
+    const run = { began: asked++, running: 0, leaving: [], why: undefined, over: new Promise((resolve) => { end = resolve }), gone: new Promise((resolve) => { left = resolve }) }
+    const finish = (why) => { run.why ??= why; end() }
+    run.stop = (part) => { stopped ??= { part }; finish('it was stopped') }
+    reviewing.set(sessionId, run)
+    const timer = setTimeout(() => finish('the review took longer than 90 minutes'), ALL_MS)
     timer.unref?.()
-    // DSH ends the reviewer first when it stops: a report sent then goes into a queue it is about to empty (p1#2).
-    const failed = async (part) => {
-      const early = await Promise.race([new Promise((resolve) => setTimeout(resolve, 2000)), stopped])
-      return early === undefined ? part : early.part
-    }
-    const cancel = new AbortController()
-    let activation
+    // DSH ends its subagents first when it stops: a report sent then goes into a queue it is about to empty (p1#2).
+    const settled = async (answers) => { if (stopped === undefined && answers.some((a) => a.failed)) await endsWithin(run, 2000) }
     try {
-      const saved = reviewFile(project, sessionId, '.reply.md')
-      rmSync(saved, { force: true })
-      const subagents = ctx.get('subagents')
-      if (typeof subagents?.startActivation !== 'function') return notRun('DSH offers no subagents')
-      const path = await writeBrief(project, sessionId, thread)
-      const { provider, model, effort } = app.reviewerModel(project)
-      // DSH gives a subagent its parent's model unless told; its own default holds only for its tool (p1#5).
-      const route = model ? { provider, model, ...(effort ? { reasoningEffort: effort } : {}) } : ctx.get('subagentModelSelection')?.defaultRoute?.()
-      const resolved = await ctx.get('sessionController')?.resolveAgent(app.projectOf(project.id).coordinatorSessionId)
-      if (resolved?.agent === undefined) throw resolved?.error ?? new Error('the coordinator could not be loaded')
-      activation = subagents.startActivation({
-        provider: 'spawn', label: `Review of ${thread.branch}`, prompt: [{ type: 'text', text: `Read ${path} and do what it says.` }],
-        parent: resolved.agent, delivery: 'caller', signal: cancel.signal, ...(route === undefined ? {} : { agentOptions: route }),
-      }).then((started) => {
-        // Hookah ends it itself, so the coordinator is never told that a reload stopped it (p1#8).
-        const cursor = store.data.usageCursors[started.childId]
-        if (cursor !== undefined) cursor.stopNoticed = true
-        return started
+      const file = (ending) => reviewFile(project, sessionId, ending)
+      const saved = file('.reply.md'), minorPath = file('.minor.md')
+      // The minor findings of an earlier review stay: the owner hears of them when the work is finished (0174 row 15).
+      for (const ending of ['.reply.md', '.sort.md', ...REVIEWERS.flatMap((_, i) => [`.r${i + 1}.md`, `.r${i + 1}.reply.md`])]) rmSync(file(ending), { force: true })
+      if (typeof ctx.get('subagents')?.startActivation !== 'function') return notRun('DSH offers no subagents')
+      const reviewers = REVIEWERS.slice(0, thread.review === undefined ? app.valueOf(app.projectOf(project.id), 'reviewers') : 1)
+      const paths = await writeBriefs(project, sessionId, thread, reviewers)
+      const answers = await Promise.all(reviewers.map(({ name }, i) => ask(run, project, `Review of ${thread.branch}${i === 0 ? '' : `: ${name}`}`, paths[i])))
+      await settled(answers)
+      if (stopped !== undefined) return stopped.part
+      const { criteria } = thread.contract, several = reviewers.length > 1
+      const said = answers.map((a) => a.reply?.trim() ? a.reply : '')
+      const kept = said.every((reply) => reply === '') ? '' : `\n${several ? 'Full replies' : 'Full reply'}: ${saved}`
+      const replies = several ? said.map((reply, i) => `# ${reviewers[i].name}${answers[i].why === undefined ? '' : ` (${answers[i].why})`}\n\n${reply || '(no answer)'}\n`).join('\n') : `${said[0]}\n`
+      if (kept !== '') writeAtomic(saved, replies)
+      // A reviewer that broke off is not heard: its last words may be half a thought.
+      const heardOf = answers.map((a, i) => (a.why === undefined ? said[i] : ''))
+      const review = answers[0].why === undefined ? parseReview(said[0], criteria) : undefined
+      const lines = several ? numberLines(heardOf.map((reply) => ({ reply })), criteria) : []
+      if (review === undefined) {
+        const others = lines.filter((l) => l.reviewer > 1).map((l) => l.line).join('\n')
+        return `${notRun(answers[0].why ?? 'its reply names no criterion as held, broken or unproven')}${others === '' ? '' : `\nThe other reviewers found, not sorted:\n${others.slice(0, 4000)}`}${kept}`
+      }
+      if (!several) {
+        keepReview(project, thread, review)
+        return reviewLines(said[0], review, criteria, saved)
+      }
+      const sort = async () => ask(run, project, `Review of ${thread.branch}: one list`, writeSorting(thread, lines, reviewers, heardOf, file))
+      const sorter = lines.length > 1 ? await sort().catch((error) => ({ why: error?.message ?? String(error) })) : {}
+      await settled([sorter])
+      if (stopped !== undefined) return stopped.part
+      const list = parseSort(sorter.why === undefined ? sorter.reply : '', lines, criteria), found = withFindings(review, list)
+      if (list.rest.length > 0) writeAtomic(minorPath, `${list.rest.map(sortedLine).join('\n')}\n`)
+      if (found.must.length > 0) writeAtomic(saved, `# One list\n\n${found.must.join('\n')}\n\n${replies}`)
+      keepReview(project, thread, found)
+      return listLines({
+        review: found, first: said[0], criteria, left: list.left, total: lines.length, asked: reviewers.length, path: saved,
+        missing: reviewers.filter((_, i) => heardOf[i] === '').map(({ name }) => name), minorPath: list.rest.length > 0 ? minorPath : undefined,
       })
-      const ended = await Promise.race([activation.then((started) => started.result), stopped])
-      if ('part' in ended) return ended.part
-      activation = undefined
-      const reply = ended.output.filter((block) => block.type === 'text').map((block) => block.text).join('')
-      const kept = reply.trim() === '' ? '' : `\nFull reply: ${saved}`
-      if (kept !== '') writeAtomic(saved, `${reply}\n`)
-      if (ended.stopReason !== 'completed') return await failed(`${notRun(`the reviewer ended with ${ended.stopReason}`)}${kept}`)
-      const review = parseReview(reply, thread.contract.criteria)
-      if (review === undefined) return `${notRun('its reply names no criterion as held, broken or unproven')}${kept}`
-      keepReview(project, thread, review)
-      return reviewLines(reply, review, thread.contract.criteria, saved)
     } catch (error) {
-      return await failed(notRun(error?.message ?? String(error)))
+      await settled([{ failed: true }])
+      return stopped === undefined ? notRun(error?.message ?? String(error)) : stopped.part
     } finally {
       clearTimeout(timer)
-      if (reviewing.get(sessionId) === entry) reviewing.delete(sessionId)
-      // Not waited for: the report does not depend on how long a stopped reviewer takes to go.
-      if (activation !== undefined) cancel.abort()
-      Promise.resolve(activation).then((started) => started?.dispose().catch((error) =>
-        ctx.logger?.warn?.(`hookah-projects: the reviewer of ${sessionId} not stopped: ${error?.message ?? error}`)), () => {}).then(left)
+      if (reviewing.get(sessionId) === run) reviewing.delete(sessionId)
+      Promise.all(run.leaving).then(left)
     }
+  }
+
+  /** The sorter's brief, and each reply in a file of its own for it to read (0174 row 10); returns the brief's path. */
+  function writeSorting(thread, lines, reviewers, replies, file) {
+    const from = reviewers.map(({ name }, i) => {
+      if (replies[i] === '') return { name }
+      const path = file(`.r${i + 1}.reply.md`)
+      writeAtomic(path, `${replies[i]}\n`)
+      return { name, path }
+    })
+    writeAtomic(file('.sort.md'), `${sortBrief(thread, lines, from)}\n`)
+    return file('.sort.md')
   }
 
   /** The reviewer's reply as the coordinator hands it over, counted per criterion (0122 row 7). */

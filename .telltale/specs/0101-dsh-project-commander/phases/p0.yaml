@@ -2688,3 +2688,33 @@ entries:
     0174 phase 1: The sorter's code names no model or provider; the model is the project's reviewer model, read by the caller in phase 2.
   evidence: plugins/projects/host/store.js:623-720
   action: decided
+- n: 275
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:21:32Z"
+  attempt: 1
+  claim: |-
+    0174 phase 2: several reviewers and their sorter are plain subagents; no new event type is written.
+  evidence: plugins/projects/host/reviews.js:241-300
+  action: decided
+- n: 276
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:21:32Z"
+  attempt: 1
+  claim: |-
+    0174 phase 2: one more number field in the shared settings rows; the client requires nothing new and node build/index.mjs --check is clean.
+  evidence: plugins/projects/client/values.jsx:80-86
+  action: decided
+- n: 277
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:21:32Z"
+  attempt: 1
+  claim: |-
+    0174 phase 2: all of them run on the model app.reviewerModel gives; no model name is in the code.
+  evidence: plugins/projects/host/reviews.js:241-250
+  action: decided

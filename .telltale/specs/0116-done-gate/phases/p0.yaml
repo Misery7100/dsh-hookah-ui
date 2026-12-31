@@ -687,3 +687,13 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; the gate tests in plugins/projects/test/goon.test.js passed
   action: decided
+- n: 78
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:36:07Z"
+  attempt: 1
+  claim: |-
+    0174 phase 2: only pauseProject changed in projects.js; it ends the project's reviews and touches no check, check file, session or workspace.
+  evidence: plugins/projects/host/projects.js:334-338
+  action: decided

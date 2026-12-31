@@ -154,6 +154,8 @@ export const EN = {
   memoryHint: 'The coordinator writes it as it works. You read it here.',
   hiddenToolsHint: 'Every tool it has makes each of its requests bigger.',
   reviewerHint: 'A finished thread is reviewed on this model.',
+  reviewers: 'Reviewers',
+  reviewersHint: 'How many review a change the first time. Later reviews always have one.',
   reviewerRefused: "DSH does not let an agent pick this model for a subagent. Hookah's own reviews use it all the same; a review the coordinator has to start itself runs on DSH's default subagent model.",
   ladderTitle: 'If a thread fails',
   ladderHint: 'Its task starts again on the next model of this list. With none, the coordinator chooses.',

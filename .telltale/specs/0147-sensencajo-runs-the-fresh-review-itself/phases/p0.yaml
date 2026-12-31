@@ -16,3 +16,13 @@ entries:
   action: departed
   proposal: |-
     ASSUMED: coordinatorProtocol's done line under Reports reads: '- done: the report carries a fresh reviewer's verdict under Review, or says Review: none owed. Only when it says Review: not run, or has no Review line, call sensencajo_review_brief for the thread and start the subagent it describes, with its prompt as it is; its verdict is recorded when it finishes, and only if closing the thread then still says that a review is owed, call sensencajo_review_record with its name, not its reply. You cannot resolve a thread that reported done until its review is recorded.' Supersedes 0131 row 7 and 0137 row 7.
+- n: 2
+  decision: 16
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-31T01:29:53Z"
+  attempt: 1
+  claim: |-
+    0174 phase 2: a pause still ends the review and the coordinator starts one after Resume; its line now says 'the project was paused' (0174 row 8).
+  evidence: plugins/projects/host/projects.js:334-338
+  action: decided

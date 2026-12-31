@@ -1484,3 +1484,13 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; "a stop is reported and keeps its messages whatever happens around it (0173 rows 18, 20)" passed
   action: decided
+- n: 158
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:21:32Z"
+  attempt: 1
+  claim: |-
+    0174 phase 2: reviewers and the sorter are subagents of the coordinator that Hookah alone hears; the list reaches the thread only through the coordinator.
+  evidence: plugins/projects/host/reviews.js:300-375
+  action: decided
