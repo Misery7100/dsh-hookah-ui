@@ -261,7 +261,7 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   const memoryTool = registered[1][1]
   assert.deepEqual(memoryTool.parameters.required, ['text', 'source'])
   assert.doesNotMatch(memoryTool.description, /decisions and conventions/, 'decisions live in specs (0122 row 13)')
-  assert.match(memoryTool.description, /Keep only what neither a spec nor the code holds: the owner's preferences, facts that span repositories, approaches tried and rejected, and lessons a passing check proved\.$/)
+  assert.match(memoryTool.description, /Keep only what neither a spec nor the code holds: the owner's preferences, facts that span repositories, approaches tried and rejected, and lessons a passing check proved\. Do not log each step of a pull request or a thread; write one line when it settles\.$/)
   assert.match(await memoryTool.execute({ text: 'API and web\ndeploy together', source: ' owner ' }), /appended to the memory of shop/)
   assert.match(readFileSync(join(root, 'projects', 'shop', 'memory', 'MEMORY.md'), 'utf8'), /^- \d{4}-\d{2}-\d{2}: API and web deploy together \(source: owner\)\n$/)
   await assert.rejects(memoryTool.execute({ text: ' ', source: 'owner' }), /non-empty/)

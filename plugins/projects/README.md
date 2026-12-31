@@ -241,3 +241,18 @@ and restart it:
   config:
     root: !!js dshHomePath('hookah-harness', 'projects-2')
 ```
+
+## Memory
+
+A project's memory is a folder of Markdown files: `MEMORY.md`, which each new session
+of the project gets, and one file for each topic, read when it is needed. The
+coordinator adds to it, one dated line for each fact, with its source; you can add lines
+yourself with `/projects memory append`.
+
+- A session reads a topic a page at a time, the newest page first. A page holds
+  about 12,000 characters and says which lines it left out.
+- A search looks for words in `MEMORY.md`, all topics and the archived lines. It uses
+  no model and no index.
+- A topic past 24,000 characters moves its oldest lines to
+  `archive/older/<topic>.md`, until one page is left. Nothing in `archive/` is ever
+  deleted; it also holds a copy of each file made before a rewrite.

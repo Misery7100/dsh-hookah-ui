@@ -478,6 +478,95 @@ export function newestMemory(text, max) {
   return omitted === 0 ? rest : `[${omitted} older lines omitted; read them with projects_memory_read]\n${rest}`
 }
 
+/** A memory file's lines without the blank ones; none for a missing file. */
+export const memoryLines = (text) => (text ?? '').split('\n').filter((line) => line.trim() !== '')
+const memoryDate = (line) => /^- (\d{4}-\d\d-\d\d)\b/.exec(line)?.[1] ?? ''
+
+/** The longest page and search reply, in characters: below what dsh cuts in the middle (0175 rows 2, 6). */
+export const MEMORY_PAGE = 12_000
+const SEARCH_LINES = 20
+/** A topic longer than this moves its oldest lines aside, until one page is left (0175 rows 7-8). */
+const TOPIC_MAX = 2 * MEMORY_PAGE
+
+/** `text` split where its oldest lines move aside, blank lines and all: { older: string[], text }, or undefined while it is short enough. */
+export function splitTopic(text, max = TOPIC_MAX, keep = MEMORY_PAGE) {
+  if (text.trim().length <= max) return undefined
+  const lines = text.trim().split('\n')
+  let start = lines.length - 1
+  let length = lines[start].length
+  while (start > 0 && length + 1 + lines[start - 1].length <= keep) length += lines[--start].length + 1
+  while (lines[start].trim() === '') start++
+  return start === 0 ? undefined : { older: lines.slice(0, start), text: `${lines.slice(start).join('\n')}\n` }
+}
+
+/** The archive `text` with `older` added at its end; lines a move that stopped halfway had added already are not repeated. */
+export function addOlder(text, older) {
+  const lines = text === '' ? [] : text.replace(/\n$/, '').split('\n')
+  let same = Math.min(lines.length, older.length)
+  while (same > 0 && !older.slice(0, same).every((line, n) => line === lines[lines.length - same + n])) same--
+  return `${[...lines, ...older.slice(same)].join('\n')}\n`
+}
+
+/**
+ * One page of a memory file: the newest whole lines before line `before` that fit in `max`, at least one, after a line
+ * naming what is left out (0175 rows 2-3). `archived` counts the topic's lines in the archive.
+ */
+export function memoryPage(text, { before, archived = 0, max = MEMORY_PAGE } = {}) {
+  const lines = memoryLines(text)
+  const end = Math.min(before === undefined ? lines.length : before - 1, lines.length)
+  if (end < 1) return `[no lines before line 1 of ${lines.length}]`
+  let start = end - 1
+  let length = lines[start].length
+  while (start > 0 && length + 1 + lines[start - 1].length <= max) length += lines[--start].length + 1
+  const notes = []
+  if (start > 0) {
+    const dates = lines.slice(0, start).map(memoryDate).filter(Boolean).sort()
+    const when = dates.length === 0 ? '' : `, ${dates[0]} to ${dates.at(-1)},`
+    notes.push(`[lines ${start + 1}-${end} of ${lines.length}; ${start} older ${start === 1 ? 'line' : 'lines'}${when} left out. Turn back with before: ${start + 1}, or find one with search]`)
+  } else if (end < lines.length) notes.push(`[lines 1-${end} of ${lines.length}]`)
+  if (end === lines.length && archived > 0) {
+    notes.push(archived === 1 ? '[1 older line of this topic is in the archive; find it with search]' : `[${archived} older lines of this topic are in the archive; find them with search]`)
+  }
+  return [...notes, start === 0 && end === lines.length && text.length <= max ? text : lines.slice(start, end).join('\n')].join('\n')
+}
+
+/**
+ * The lines of `files` ([{ name, text }]) that have every word of `query`, or else the most of them, newest first, as
+ * '<name>: <line>' after a line that counts them (0175 rows 4-6). A number is matched whole: #12 is not in #129. A line
+ * without a date counts as written on the day of the dated line above it.
+ */
+export function searchMemory(files, query, max = MEMORY_PAGE) {
+  const words = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))]
+  const tests = words.map((word) => new RegExp(`${/^\d/.test(word) ? '(?<!\\d)' : ''}${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${/\d$/.test(word) ? '(?!\\d)' : ''}`))
+  let most = 1
+  let found = []
+  for (const { name, text } of files) {
+    let date = ''
+    for (const line of memoryLines(text)) {
+      date = memoryDate(line) || date
+      const low = line.toLowerCase()
+      const has = tests.filter((test) => test.test(low)).length
+      if (has < most) continue
+      if (has > most) [most, found] = [has, []]
+      found.push({ date, at: found.length, text: `${name}: ${line}` })
+    }
+  }
+  if (found.length === 0) return `[no line has ${words.length === 1 ? 'the word' : 'any of the words'}: ${words.join(', ')}]`
+  // Of one day, the line written last comes first.
+  found.sort((a, b) => a.date === b.date ? b.at - a.at : a.date < b.date ? 1 : -1)
+  const shown = []
+  let length = 0
+  for (const { text } of found.slice(0, SEARCH_LINES)) {
+    if (shown.length > 0 && length + text.length + 1 > max) break
+    length += text.length + 1
+    shown.push(text.length > max ? `${text.slice(0, max)}…` : text)
+  }
+  const one = found.length === 1
+  const what = `${one ? 'has' : 'have'} ${most === words.length ? 'every word' : `${most} of the ${words.length} words, none has more`}`
+  const cut = shown.length < found.length ? `; the newest ${shown.length} follow, add words to narrow it` : ', newest first'
+  return [`[${found.length} ${one ? 'line' : 'lines'} ${what}${cut}]`, ...shown].join('\n')
+}
+
 /** A memory topic name: 1-40 lowercase letters, digits or hyphens, never `rules` (0111 row 4). */
 export function checkTopic(topic) {
   if (typeof topic !== 'string' || !/^[a-z0-9-]{1,40}$/.test(topic) || topic === 'rules') {

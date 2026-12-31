@@ -1,0 +1,111 @@
+# telltale: the graded decision rows of spec 0175. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 175
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    projects_memory_read takes three optional fields: topic (as before), before (a whole number from 1) and search (a string). Without search it returns one page of the file. This replaces 0111 row 3 where it says the read is uncapped.
+  paths:
+  - plugins/projects/host/memory.js
+- id: 2
+  grade: ASSUMED
+  text: |-
+    A page is the newest whole lines that fit into 12,000 characters, in file order, at least one line however long; before: N makes it end with line N-1. Lines are counted without blank ones, from 1 at the top of the file.
+  paths:
+  - plugins/projects/host/memory.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    A page that leaves older lines out begins with '[lines <a>-<b> of <n>; <a-1> older lines, <first date> to <last date>, left out. Turn back with before: <a>, or find one with search]'. A file that fits into one page has no such line. The first page of a topic with archived lines also says '[<n> older lines of this topic are in the archive; find them with search]'.
+  paths:
+  - plugins/projects/host/memory.js
+- id: 4
+  grade: ASSUMED
+  text: |-
+    search matches a line that has every word of the string, split at white space, in any order and without regard to case. When no line has every word, the lines with the most words are returned and the first line of the reply says so. No model and no index is used.
+  paths:
+  - plugins/projects/host/memory.js
+- id: 5
+  grade: ASSUMED
+  text: |-
+    search covers MEMORY.md, every topic and archive/older/<topic>.md; with topic, that topic and its archived lines only. It leaves out retired.md and the copies archive/<name>-<stamp>.md.
+  paths:
+  - plugins/projects/host/memory.js
+- id: 6
+  grade: ASSUMED
+  text: |-
+    A search reply holds at most 20 lines and 12,000 characters, newest date first, each as '<topic>: <line>', '<topic>, archived: <line>' or 'MEMORY: <line>'. Its first line gives the number of matches and, when some are left out, asks for more words.
+  paths:
+  - plugins/projects/host/memory.js
+- id: 7
+  grade: ASSUMED
+  text: |-
+    When an append leaves a topic longer than 24,000 characters, its oldest whole lines move unchanged to the end of archive/older/<topic>.md until the topic has 12,000 characters or less; at least the newest line stays. The archive file is written before the topic. MEMORY.md is never moved this way.
+  paths:
+  - plugins/projects/host/memory.js
+- id: 8
+  grade: ASSUMED
+  text: |-
+    The reply of an append that moved lines adds '; <n> older lines moved to <file>, where search still finds them'. The two sizes, 24,000 and 12,000, are constants and not settings.
+  paths:
+  - plugins/projects/host/memory.js
+- id: 9
+  grade: ASSUMED
+  text: |-
+    The description of projects_memory_append says: 'Do not log each step of a pull request or a thread; write one line when it settles.'
+  paths:
+  - plugins/projects/host/memory.js
+- id: 10
+  grade: ASSUMED
+  text: |-
+    The comparison has 30 questions from one real project, 10 answered by recent memory lines, 10 by lines that a read of today skips, and 10 only by what a session said. They are written with answers and sources by a fresh reader before any engine starts, and answers are marked by a fresh reader who does not know which memory they came from.
+- id: 11
+  grade: ASSUMED
+  text: |-
+    An outside memory engine gets a spec of its own, as an option beside our files, only when it has at least 5 more right answers of the 30 than our new memory and no more wrong ones.
+- id: 12
+  grade: ASSUMED
+  text: |-
+    EverOS and MemOS are tried in folders of their own under ~/.cache, on the loopback address, with usage reports switched off, and are not installed into the owner's dsh homes.
+- id: 13
+  grade: OPEN
+  text: |-
+    Which provider and key the two engines and the answering model use in the comparison; the text of real sessions goes to it.
+  options:
+  - |-
+    A provider the project already uses: its text has been there already, at list price
+  - "A marketplace provider: cheaper, but the text goes to a new party"
+  lean: A provider the project already uses
+- id: 14
+  grade: ASSUMED
+  text: |-
+    The oldest page of a file with more than one page begins with '[lines 1-<b> of <n>]'; before past the end gives the newest page, before 1 gives '[no lines before line 1 of <n>]'. search together with before is refused with 'give search or before, not both'; '', null and 0 count as no field.
+  from: p1#2
+- id: 15
+  grade: ASSUMED
+  text: |-
+    A search reply begins with '[<n> lines have every word, newest first]'; when some are left out, '[<n> lines have every word; the newest <m> follow, add words to narrow it]'; when no line has every word, 'have <k> of the <w> words, none has more' in place of 'have every word'; with nothing found it is '[no line has any of the words: <words>]'.
+  from: p1#3
+- id: 16
+  grade: ASSUMED
+  text: |-
+    In a memory search a word matches anywhere in a line, but a word that begins or ends with a digit is not matched inside a longer number: '#12' does not find '#129'.
+  from: p1#4
+- id: 17
+  grade: ASSUMED
+  text: |-
+    The 12,000 characters of a search reply count its lines without the first one in brackets; a single line longer than that is cut with '…'. A line without a date sorts by the dated line above it in its file.
+  from: p1#5
+- id: 18
+  grade: ASSUMED
+  text: |-
+    When moving the older lines fails, the append still succeeds and its reply ends with '; its older lines could not be moved aside: <error>'; the next append tries again.
+  from: p2#2
+- id: 19
+  grade: ASSUMED
+  text: |-
+    A move does not repeat lines at the end of the archive that a move stopped halfway had added already. Blank lines move and stay with the lines around them.
+  from: p2#4

@@ -7,7 +7,7 @@ import {
 } from './common.js'
 import { threadProtocol } from './prompts.js'
 import {
-  checkTopic, contractText, cutMemory, datedLine, memoryPath, newestMemory, normalizeRule, projectForCwd, projectHome, ruleKey, writeAtomic,
+  addOlder, checkTopic, contractText, cutMemory, datedLine, memoryLines, memoryPage, memoryPath, newestMemory, normalizeRule, projectForCwd, projectHome, ruleKey, searchMemory, splitTopic, writeAtomic,
 } from './store.js'
 
 export function memory(app) {
@@ -133,7 +133,26 @@ export function memory(app) {
     if (file === undefined) return `appended to the memory of ${project.id} at ${index}${addIndex(datedLine(text))}`
     const named = readMemory(file)?.trim() ? '' : `; topic ${topic} is new, so ${index} now names it${addIndex(datedLine(`topic ${topic}: ${text}`))}`
     addLine(file, datedLine(text))
-    return `appended to memory topic ${topic} of ${project.id} at ${file}${named}`
+    return `appended to memory topic ${topic} of ${project.id} at ${file}${named}${moveOlder(index, topic, file)}`
+  }
+
+  /**
+   * Move a long topic's oldest lines to the end of its archive file, unchanged; the archive is written first, so a crash
+   * between the two repeats lines and loses none (0175 row 7). Returns what the append's reply adds (row 8).
+   */
+  function moveOlder(index, topic, file) {
+    const split = splitTopic(readMemory(file))
+    if (split === undefined) return ''
+    const older = olderPath(index, topic)
+    // The line is stored already: a failure here must not have it appended a second time.
+    try {
+      writeAtomic(older, addOlder(readMemory(older) ?? '', split.older))
+      writeAtomic(file, split.text)
+    } catch (error) {
+      return `; its older lines could not be moved aside: ${error.message}`
+    }
+    const n = memoryLines(split.older.join('\n')).length
+    return `; ${n} older ${n === 1 ? 'line' : 'lines'} moved to ${older}, where search still finds them`
   }
 
   /**
@@ -237,7 +256,7 @@ export function memory(app) {
   function memoryTool(project) {
     return {
       name: MEMORY_TOOL,
-      description: `Append one dated line to the memory of project ${project.name}. MEMORY.md, which every new session in the project receives, keeps one short line per durable fact later threads need, not progress. Put detail under a topic: the line goes to that topic's file, which sessions read on demand with ${MEMORY_READ_TOOL}, and the first line under a new topic also adds one line naming it to MEMORY.md. Keep only what neither a spec nor the code holds: the owner's preferences, facts that span repositories, approaches tried and rejected, and lessons a passing check proved.`,
+      description: `Append one dated line to the memory of project ${project.name}. MEMORY.md, which every new session in the project receives, keeps one short line per durable fact later threads need, not progress. Put detail under a topic: the line goes to that topic's file, which sessions read on demand with ${MEMORY_READ_TOOL}, and the first line under a new topic also adds one line naming it to MEMORY.md. Keep only what neither a spec nor the code holds: the owner's preferences, facts that span repositories, approaches tried and rejected, and lessons a passing check proved. Do not log each step of a pull request or a thread; write one line when it settles.`,
       parameters: {
         type: 'object',
         properties: {
@@ -289,14 +308,18 @@ export function memory(app) {
     }
   }
 
-  /** Every session in a project's folder reads its memory whole, or one topic (0111 rows 3-4). */
+  /** Every session in a project's folder reads its memory or one topic, page by page, or searches it (0111 rows 3-4, 0175 rows 1-6). */
   function memoryReadTool(project) {
     return {
       name: MEMORY_READ_TOOL,
-      description: `Read the memory of project ${project.name}. With no topic: the whole MEMORY.md, including older lines your copy at the start of this session may have left out. With topic: that topic's file.`,
+      description: `Read the memory of project ${project.name}. With no topic: MEMORY.md, including older lines your copy at the start of this session may have left out. With topic: that topic's file. A long file is given a page at a time, the newest page first; within a page the newest line is the last. To look something up, such as a pull request or a file, use search instead of reading.`,
       parameters: {
         type: 'object',
-        properties: { topic: { type: 'string', description: 'A topic name; leave it out for MEMORY.md.' } },
+        properties: {
+          topic: { type: 'string', description: 'A topic name; leave it out for MEMORY.md, or to search everything.' },
+          search: { type: 'string', description: 'Words to look for: returns the lines that have all of them, in every topic and the archive, or in the topic given.' },
+          before: { type: 'integer', description: 'The page of lines before this line number.' },
+        },
         additionalProperties: false,
       },
       output: STRING_OUTPUT,
@@ -305,14 +328,27 @@ export function memory(app) {
         const topic = args?.topic || undefined
         const index = memoryPath(cfg.root, current)
         const file = topic === undefined ? index : topicPath(index, topic)
-        let text
-        try {
-          text = await readFile(file, 'utf8')
-        } catch (error) {
-          if (error?.code !== 'ENOENT') throw error
+        const { search, before } = args ?? {}
+        if (search !== undefined && search !== null && typeof search !== 'string') throw new Error('search must be a string')
+        // A model may fill an optional field with nothing: '', null and 0 are none.
+        if (before && !(Number.isInteger(before) && before > 0)) throw new Error('before must be a whole number from 1')
+        if (search?.trim() && before) throw new Error('give search or before, not both')
+        const text = readMemory(file)
+        const archived = topic === undefined ? undefined : readOlder(index, topic)
+        if (search?.trim() && (topic === undefined || text !== undefined || archived !== undefined)) {
+          const name = topic ?? 'MEMORY'
+          const names = topic === undefined ? memoryTopics(index) : []
+          // The archive first: of one day, what stands later in this list comes earlier in the reply.
+          return searchMemory([
+            ...(topic === undefined ? memoryTopics(olderPath(index, '')) : [topic]).map((name) => ({ name: `${name}, archived`, text: readOlder(index, name) })),
+            ...names.map((name) => ({ name, text: readMemory(topicPath(index, name)) })), { name, text },
+          ], search)
         }
-        if (text?.trim()) return text
+        if (text?.trim()) {
+          return memoryPage(text, { before: before || undefined, archived: memoryLines(archived).length })
+        }
         if (topic === undefined) return `project ${current.id} has no memory yet`
+        if (archived !== undefined) return `memory topic ${topic} is empty; its older lines are in the archive, find them with search`
         if (text !== undefined) return `memory topic ${topic} is empty`
         return `no memory topic ${topic}; topics: ${memoryTopics(index).join(', ') || 'none'}`
       },
@@ -322,6 +358,16 @@ export function memory(app) {
   const topicPath = (index, topic) => {
     if (`${checkTopic(topic)}.md` === basename(index).toLowerCase()) throw new Error(`topic ${topic} is the memory file itself; choose another name`)
     return join(dirname(index), `${topic}.md`)
+  }
+  /** Where a topic's lines go when it grows too long: a folder of its own, so no topic name meets a copy or retired.md (0175 row 5). */
+  const olderPath = (index, topic) => join(dirname(index), 'archive', 'older', `${topic}.md`)
+  /** A topic's archived lines; one archive file that cannot be read does not take the rest of the memory with it. */
+  const readOlder = (index, topic) => {
+    try {
+      return readMemory(olderPath(index, topic))
+    } catch (error) {
+      ctx.logger?.warn?.(`archived memory of topic ${topic} not read: ${error.message}`)
+    }
   }
   /** The memory file and its topics as they stand, each with its text: { path, most, files: [{ name, text }] }. */
   function memoryFiles(project) {

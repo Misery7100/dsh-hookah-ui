@@ -1,0 +1,48 @@
+# telltale: the log of phase 2 of spec 0175: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 175
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-31T03:16:31Z"
+  plan: |-
+    store.js: splitTopic, pure (row 7). memory.js: moveOlder, called by appendMemory after the line is stored (rows 7, 8), and one sentence in the append tool (row 9). Tests in store.test.js and threads.test.js, and a run over a copy of the real topic (section 6, test 7). CHANGELOG and a Memory section in plugins/projects/README.md, which has none yet. Not settled by the spec: what a failed move does to the append.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-31T03:17:38Z"
+  attempt: 1
+  claim: |-
+    the spec does not say what an append replies when its line is stored but the older lines cannot be moved
+  evidence: plugins/projects/host/memory.js:145-172
+  action: decided
+  proposal: |-
+    ASSUMED: When moving the older lines fails, the append still succeeds and its reply ends with '; its older lines could not be moved aside: <error>'; the next append tries again.
+  options:
+  - "fail the append: the coordinator would store the same line again"
+  lean: succeed and say so
+- n: 3
+  at: "2026-12-31T03:17:38Z"
+  note: |-
+    Section 6, test 7: a copy of the real topic (226 KB, 286 lines) was split into 272 archived lines and one page, every line once and in order; paging it before the split gave 20 pages with every line once.
+- n: 4
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T03:22:04Z"
+  attempt: 1
+  claim: |-
+    a crash between the two writes left the moved lines in both files, and the next move added them to the archive a second time for good
+  evidence: plugins/projects/host/store.js:488-520
+  action: departed
+  proposal: |-
+    ASSUMED: A move does not repeat lines at the end of the archive that a move stopped halfway had added already. Blank lines move and stay with the lines around them.
+  options:
+  - "leave the repeats: search would show lines twice and count too many"
+  lean: "compare the archive's end with what is moved"
+- n: 5
+  at: "2026-12-31T03:22:04Z"
+  review: |-
+    6 findings, all fixed: topic named memory in the search over all topics, repeats after a crash (logged, p2 last entry) with its test, an unreadable archive file, blank lines, two README sentences

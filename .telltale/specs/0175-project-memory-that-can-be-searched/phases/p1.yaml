@@ -1,0 +1,76 @@
+# telltale: the log of phase 1 of spec 0175: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 175
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-31T03:12:27Z"
+  plan: |-
+    store.js: two pure functions, memoryPage (rows 2, 3) and searchMemory (rows 4 to 6). memory.js: memoryReadTool gets before and search (row 1) and reads archive/older/<topic>.md, which phase 2 fills (row 5). Tests in store.test.js for the functions and threads.test.js for the tool. Not settled by the spec: the last page's first line, search together with before, before past the end, words given by a model as empty values, the exact words of the search reply's first line.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-31T03:13:24Z"
+  attempt: 1
+  claim: |-
+    the spec does not say what the oldest page shows, nor what search and before given together, an empty field or a number past the end mean
+  evidence: plugins/projects/host/memory.js:300-345
+  action: decided
+  proposal: |-
+    ASSUMED: The oldest page of a file with more than one page begins with '[lines 1-<b> of <n>]'; before past the end gives the newest page, before 1 gives '[no lines before line 1 of <n>]'. search together with before is refused with 'give search or before, not both'; '', null and 0 count as no field.
+  options:
+  - "turn pages of search results with before: a second meaning for one field"
+  lean: refuse both together
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-31T03:13:24Z"
+  attempt: 1
+  claim: |-
+    the spec shows one search reply and leaves the other first lines unwritten
+  evidence: plugins/projects/host/store.js:530-570
+  action: decided
+  proposal: |-
+    ASSUMED: A search reply begins with '[<n> lines have every word, newest first]'; when some are left out, '[<n> lines have every word; the newest <m> follow, add words to narrow it]'; when no line has every word, 'have <k> of the <w> words, none has more' in place of 'have every word'; with nothing found it is '[no line has any of the words: <words>]'.
+  options:
+  - |-
+    say nothing about missing words: a session would take a partial match for a full one
+  lean: name how many words matched
+- n: 4
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T03:16:14Z"
+  attempt: 1
+  claim: |-
+    a word matched anywhere in a line makes #12 find #120 to #129, and enough of them push the right line out
+  evidence: plugins/projects/host/store.js:518-560
+  action: departed
+  proposal: |-
+    ASSUMED: In a memory search a word matches anywhere in a line, but a word that begins or ends with a digit is not matched inside a longer number: '#12' does not find '#129'.
+  options:
+  - "whole words only: 'lock' would no longer find 'locks'"
+  lean: whole numbers, parts of other words
+- n: 5
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T03:16:14Z"
+  attempt: 1
+  claim: |-
+    the row does not say whether the counting line is inside the limit, what one very long line does, or where a line without a date sorts
+  evidence: plugins/projects/host/store.js:518-560
+  action: departed
+  proposal: |-
+    ASSUMED: The 12,000 characters of a search reply count its lines without the first one in brackets; a single line longer than that is cut with '…'. A line without a date sorts by the dated line above it in its file.
+  options:
+  - |-
+    sort undated lines last: a new line without a date would drop out of the newest 20
+  lean: the date above it
+- n: 6
+  at: "2026-12-31T03:16:14Z"
+  review: |-
+    8 findings: 7 fixed (whole numbers, limit and long lines, undated lines, archived lines of a blank or missing topic, blank lines in a page, archive note past the end, wording of the tool), 1 is a check of phase 2 (a copy of the real topic, run once already: 20 pages, every line once)

@@ -2748,3 +2748,23 @@ entries:
     0174 phase 3: one word string changed in the client; it requires nothing new.
   evidence: plugins/projects/client/words.js:158
   action: decided
+- n: 281
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T03:18:41Z"
+  attempt: 1
+  claim: |-
+    0175: memory pages, search and archived lines live in files of the memory folder; no session event type was added.
+  evidence: plugins/projects/host/memory.js:145-172
+  action: decided
+- n: 282
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T03:18:41Z"
+  attempt: 1
+  claim: |-
+    0175: reading, searching and moving memory call no model; no model or provider name is in the change.
+  evidence: plugins/projects/host/store.js:480-570
+  action: decided

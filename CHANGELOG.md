@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Projects:** every report tells the coordinator what the task has taken so far: tokens, cost, turns, reviews and the size of the change. Pull requests do not show it.
 
+- **Projects:** a project's memory can be searched, over all topics at once and older lines too. A long topic is read a page at a time, the newest first, and says what it left out. Until now dsh cut the middle out of a long topic.
+
+- **Projects:** a memory topic past 24,000 characters moves its oldest lines to an archive file by itself. Nothing is deleted, and search still finds them.
+
 ### Fixed
 
 - **Projects:** tokens and cost now include what the summaries of threads and coordinators take. Summaries made before this version stay uncounted.

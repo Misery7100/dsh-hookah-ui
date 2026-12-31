@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { cheapestStart, prBody, prReplies, prTitle, unanswered, reportBody, priceAt, periodOf, priceFactor, checkContract, checkInputs, contractText, criteriaNamed, failurePacket, parseReview, reviewBrief, reviewLines, numberLines, parseSort, sortBrief, reportStatus, withoutFigures, catalogRejects, checkTopic, newestMemory, datedLine, isPeak, usageCost, localDay, periodDays, nextThreadName, openStore, parseCommand, parsePeakHours, projectForCwd, reportText, readLater, sortedLine } from '../host/store.js'
+import { addOlder, memoryPage, searchMemory, splitTopic, cheapestStart, prBody, prReplies, prTitle, unanswered, reportBody, priceAt, periodOf, priceFactor, checkContract, checkInputs, contractText, criteriaNamed, failurePacket, parseReview, reviewBrief, reviewLines, numberLines, parseSort, sortBrief, reportStatus, withoutFigures, catalogRejects, checkTopic, newestMemory, datedLine, isPeak, usageCost, localDay, periodDays, nextThreadName, openStore, parseCommand, parsePeakHours, projectForCwd, reportText, readLater, sortedLine } from '../host/store.js'
 import { tmp, wait } from './helpers.js'
 
 test('injected memory keeps the newest whole lines; topic names are checked (0111 rows 2, 4)', () => {
@@ -11,6 +11,75 @@ test('injected memory keeps the newest whole lines; topic names are checked (011
   assert.equal(newestMemory('- old\n' + 'x'.repeat(12), 10), `[1 older lines omitted; read them with projects_memory_read]\n${'x'.repeat(10)}\n\n[memory cut at 10 characters]`)
   for (const ok of ['api', 'db-2', 'a'.repeat(40)]) assert.equal(checkTopic(ok), ok)
   for (const bad of ['rules', '', 'A', '../x', 'a b', 'a'.repeat(41), 7]) assert.throws(() => checkTopic(bad), /^Error: topic must be 1-40 lowercase letters, digits or hyphens, and not rules$/, String(bad))
+})
+
+test('a memory page: newest whole lines, the left-out ones named, and pages that meet (0175 rows 2-3)', () => {
+  const short = '- 2026-01-01: a\n\n- 2026-01-02: b\n'
+  assert.equal(memoryPage(short), short, 'a file that fits is given as it is')
+  const lines = Array.from({ length: 9 }, (_, n) => `- 2026-01-0${n + 1}: ${'x'.repeat(10)}`) // 24 characters each
+  const text = `${lines.join('\n\n')}\n`
+  assert.equal(memoryPage(text, { max: 99 }), `[lines 6-9 of 9; 5 older lines, 2026-01-01 to 2026-01-05, left out. Turn back with before: 6, or find one with search]\n${lines.slice(5).join('\n')}`)
+  assert.equal(memoryPage(text, { max: 98 }).split('\n').length, 1 + 3, 'one character less, one line less')
+  assert.equal(memoryPage(text, { max: 99, before: 2 }), `[lines 1-1 of 9]\n${lines[0]}`)
+  assert.match(memoryPage(text, { max: 99, before: 3 }), /^\[lines 1-2 of 9\]\n/)
+  assert.match(memoryPage(text, { max: 30, before: 3 }), /^\[lines 2-2 of 9; 1 older line, 2026-01-01 to 2026-01-01, left out\. Turn back with before: 2, /)
+  assert.equal(memoryPage(text, { before: 1 }), '[no lines before line 1 of 9]')
+  assert.equal(memoryPage(text, { max: 99, before: 50, archived: 1 }), memoryPage(text, { max: 99, archived: 1 }), 'past the end is the newest page')
+  assert.equal(memoryPage(`a${'\n'.repeat(20)}b`, { max: 10 }), 'a\nb', 'blank lines do not make a page longer than it may be')
+  // Turning back from the newest page to the first line gives each line once.
+  const seen = []
+  for (let before; ;) {
+    const [head, ...rest] = memoryPage(text, { max: 99, before }).split('\n')
+    seen.unshift(...rest)
+    before = Number(/before: (\d+)/.exec(head)?.[1])
+    if (!before) break
+  }
+  assert.deepEqual(seen, lines)
+  // A line longer than a page comes alone and whole; lines without a date are counted without one.
+  assert.equal(memoryPage(`old\n${'y'.repeat(50)}`, { max: 10 }), `[lines 2-2 of 2; 1 older line left out. Turn back with before: 2, or find one with search]\n${'y'.repeat(50)}`)
+  // Archived lines are named on the newest page only.
+  assert.equal(memoryPage('- a', { archived: 2 }), '[2 older lines of this topic are in the archive; find them with search]\n- a')
+  assert.match(memoryPage(text, { archived: 1, max: 99 }), /search\]\n\[1 older line of this topic is in the archive; find it with search\]\n- /)
+  assert.doesNotMatch(memoryPage(text, { archived: 1, max: 99, before: 5 }), /archive/)
+})
+
+test('a long topic is split: the newest lines that fit stay, the older ones move (0175 row 7)', () => {
+  const text = 'a1\n\na2\na3\na4\n'
+  assert.equal(splitTopic(text, 12, 5), undefined, 'at the limit nothing moves')
+  assert.deepEqual(splitTopic(text, 11, 5), { older: ['a1', '', 'a2'], text: 'a3\na4\n' })
+  assert.deepEqual(splitTopic('a1\n\nb2\n\nc3\n', 5, 7), { older: ['a1', ''], text: 'b2\n\nc3\n' }, 'blank lines stay where they are, but not at the top')
+  assert.deepEqual(splitTopic('a1\nlonger than kept\n', 5, 5), { older: ['a1'], text: 'longer than kept\n' }, 'the newest line stays')
+  assert.equal(splitTopic('one long line', 5, 5), undefined)
+  // A move that wrote the archive and then stopped is made again without repeating a line.
+  assert.equal(addOlder('', ['a', 'b']), 'a\nb\n')
+  assert.equal(addOlder('x\na\nb\n', ['a', 'b', 'c']), 'x\na\nb\nc\n')
+  assert.equal(addOlder('a\nx\n', ['a', 'b']), 'a\nx\na\nb\n')
+})
+
+test('a memory search: every word in any case and order, else the most of them, newest first, with a limit (0175 rows 4-6)', () => {
+  const files = [
+    { name: 'state, archived', text: '- 2026-01-01: PR #12 opened by the lock team\n' },
+    { name: 'state', text: '- 2026-01-03: PR #12 merged\n- 2026-01-03: Lock order: rows, then pr #12\nno date, pr #12\n' },
+    { name: 'MEMORY', text: undefined },
+  ]
+  assert.equal(searchMemory(files, ' #12  pr '), [
+    '[4 lines have every word, newest first]', 'state: no date, pr #12', 'state: - 2026-01-03: Lock order: rows, then pr #12', 'state: - 2026-01-03: PR #12 merged',
+    'state, archived: - 2026-01-01: PR #12 opened by the lock team'].join('\n'))
+  assert.equal(searchMemory(files, 'LOCK order'), '[1 line has every word, newest first]\nstate: - 2026-01-03: Lock order: rows, then pr #12')
+  assert.equal(searchMemory(files, 'lock team vanished'), '[1 line has 2 of the 3 words, none has more, newest first]\nstate, archived: - 2026-01-01: PR #12 opened by the lock team')
+  // A number is whole, other signs in a word are themselves, and a line without a date has the date above it.
+  const numbers = [{ name: 't', text: '- 2026-01-05: pr #12\nmore on #12\n- 2026-01-04: v1.2 of #129\n- 2026-01-06: 812 or v102' }]
+  assert.equal(searchMemory(numbers, '#12'), '[2 lines have every word, newest first]\nt: more on #12\nt: - 2026-01-05: pr #12')
+  assert.equal(searchMemory(numbers, '12').split('\n').length, 3)
+  assert.equal(searchMemory(numbers, 'v1.2'), '[1 line has every word, newest first]\nt: - 2026-01-04: v1.2 of #129')
+  assert.match(searchMemory([{ name: 't', text: `x${'y'.repeat(50)}` }], 'x', 10), /\nt: xyyyyyy…$/, 'one very long line is cut')
+  assert.equal(searchMemory(files, 'zebra'), '[no line has the word: zebra]')
+  assert.equal(searchMemory(files, 'zebra yak'), '[no line has any of the words: zebra, yak]')
+  const many = [{ name: 't', text: Array.from({ length: 30 }, (_, n) => `- 2026-01-01: fact ${n}`).join('\n') }]
+  const found = searchMemory(many, 'fact').split('\n')
+  assert.deepEqual([found[0], found[1], found.length], ['[30 lines have every word; the newest 20 follow, add words to narrow it]', 't: - 2026-01-01: fact 29', 21])
+  assert.equal(searchMemory(many, 'fact', 60).split('\n').length, 1 + 2, 'and a limit in characters')
+  assert.equal(searchMemory(many, 'fact', 5).split('\n').length, 1 + 1, 'at least one line')
 })
 
 test('parseCommand: double quotes keep spaces in a name, folder or value; the thread task stays as written (0101 p0#101)', () => {

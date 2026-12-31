@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { mock, test } from 'node:test'
 import { GITHUB_WRITE_TOOLS } from '../host/common.js'
 import { apply } from '../host/index.js'
@@ -36,7 +36,7 @@ test('a session created inside a project dir receives its memory once', async ()
   assert.match(injected[0].content[0].text, /<project-memory project="Dot">\nUse tabs\.\n<\/project-memory>/)
 
   // Past the budget the newest lines go in, after a count of the older ones; any session in the project reads the
-  // whole file or a topic (0111 rows 2-4).
+  // file or a topic (0111 rows 2-4).
   const memoryDir = join(root, 'projects', 'dot', 'memory')
   writeFileSync(join(memoryDir, 'MEMORY.md'), '- old one\n- old two\n- newest fact\n')
   writeFileSync(join(memoryDir, 'api.md'), '- the API is REST\n')
@@ -44,7 +44,7 @@ test('a session created inside a project dir receives its memory once', async ()
   assert.match(injected.at(-1).content[0].text, /">\n\[2 older lines omitted; read them with projects_memory_read\]\n- newest fact\n</)
   assert.deepEqual(tools.map(([id, tool]) => [id, tool.name]), [['s', 'projects_memory_read'], ['later', 'projects_memory_read']], 'not outside every project')
   const read = tools[0][1]
-  assert.equal(await read.execute({}), '- old one\n- old two\n- newest fact\n', 'the whole file, uncapped')
+  assert.equal(await read.execute({}), '- old one\n- old two\n- newest fact\n', 'a file that fits into a page, whole')
   assert.equal(await read.execute({ topic: 'api' }), '- the API is REST\n')
   assert.equal(await read.execute({ topic: 'db' }), 'no memory topic db; topics: api')
   await assert.rejects(read.execute({ topic: 'rules' }), /^Error: topic must be 1-40 lowercase letters, digits or hyphens, and not rules$/)
@@ -52,6 +52,41 @@ test('a session created inside a project dir receives its memory once', async ()
   assert.match(await read.execute({ topic: '' }), /^- old one\n/, 'an empty topic is no topic')
   writeFileSync(join(memoryDir, 'db.md'), '\n')
   assert.equal(await read.execute({ topic: 'db' }), 'memory topic db is empty')
+  // A long topic comes in pages, and search looks through the index, every topic and the archived lines, but not through
+  // retired lines or the copies made before a rewrite (0175 rows 1, 3, 5).
+  const long = Array.from({ length: 200 }, (_, n) => `- 2026-01-01: step ${n} ${'z'.repeat(90)}`)
+  writeFileSync(join(memoryDir, 'log.md'), `${long.join('\n')}\n`)
+  mkdirSync(join(memoryDir, 'archive', 'older'), { recursive: true })
+  writeFileSync(join(memoryDir, 'archive', 'older', 'log.md'), '- 2025-12-01: the API was SOAP\n')
+  writeFileSync(join(memoryDir, 'archive', 'retired.md'), '- the API is gone\n')
+  writeFileSync(join(memoryDir, 'archive', 'api-20260101T000000Z.md'), '- the API is old\n')
+  const page = await read.execute({ topic: 'log' })
+  assert.ok(page.length < 12_300 && page.endsWith(long.at(-1)), 'the newest page')
+  assert.match(page, /^\[lines \d+-200 of 200; .*\]\n\[1 older line of this topic is in the archive; find it with search\]\n/)
+  const from = Number(/before: (\d+)/.exec(page)[1])
+  assert.ok((await read.execute({ topic: 'log', before: from })).endsWith(long[from - 2]), 'the page before it')
+  assert.equal(await read.execute({ search: 'api the' }), '[2 lines have every word, newest first]\nlog, archived: - 2025-12-01: the API was SOAP\napi: - the API is REST')
+  assert.equal(await read.execute({ topic: 'api', search: 'api' }), '[1 line has every word, newest first]\napi: - the API is REST')
+  assert.equal(await read.execute({ topic: 'log', search: 'soap', before: 0 }), '[1 line has every word, newest first]\nlog, archived: - 2025-12-01: the API was SOAP')
+  assert.equal(await read.execute({ search: 'newest' }), '[1 line has every word, newest first]\nMEMORY: - newest fact')
+  assert.equal(await read.execute({ topic: 'none', search: 'api' }), 'no memory topic none; topics: api, db, log')
+  // Archived lines are found, and named, also when the topic's own file is gone or blank.
+  writeFileSync(join(memoryDir, 'archive', 'older', 'db.md'), '- 2025-11-01: tables are plural\n')
+  writeFileSync(join(memoryDir, 'archive', 'older', 'gone.md'), '- 2025-10-01: queues are plural\n')
+  assert.equal(await read.execute({ search: 'plural' }), '[2 lines have every word, newest first]\ndb, archived: - 2025-11-01: tables are plural\ngone, archived: - 2025-10-01: queues are plural')
+  assert.equal(await read.execute({ topic: 'gone', search: 'queues' }), '[1 line has every word, newest first]\ngone, archived: - 2025-10-01: queues are plural')
+  assert.equal(await read.execute({ topic: 'db' }), 'memory topic db is empty; its older lines are in the archive, find them with search')
+  // A topic may be called memory where the memory file has another name; its archive is searched as any other.
+  writeFileSync(join(memoryDir, 'archive', 'older', 'memory.md'), '- 2025-09-01: zebra\n')
+  assert.match(await read.execute({ search: 'zebra' }), /\nmemory, archived: - 2025-09-01: zebra$/)
+  // One archive file that cannot be read does not stop the rest.
+  mkdirSync(join(memoryDir, 'archive', 'older', 'api.md'))
+  assert.equal(await read.execute({ topic: 'api' }), '- the API is REST\n')
+  assert.match(await read.execute({ search: 'rest' }), /\napi: - the API is REST$/)
+  assert.match(await read.execute({ search: ' ', before: null }), /^- old one\n/, 'empty fields are no fields')
+  await assert.rejects(read.execute({ search: 'api', before: 3 }), /^Error: give search or before, not both$/)
+  await assert.rejects(read.execute({ before: 1.5 }), /^Error: before must be a whole number from 1$/)
+  await assert.rejects(read.execute({ search: 7 }), /^Error: search must be a string$/)
   // Sessions already running when Hookah loads get the tool too (once the first instance's save is on disk).
   await wait(300)
   const again = fakeCtx({ tools: {}, agents: { list: () => [agent(join(repo, 'web'), 'running')], get: () => undefined } })
@@ -300,6 +335,34 @@ test('project edit changes only named fields and refuses an unknown model; memor
     /^appended to memory topic db of dot at .*db\.md; topic db is new, so .*notes\.md now names it; the file is \d+ characters, past memoryMaxChars \(60\)/)
   const indexBefore = readFileSync(file, 'utf8')
   assert.match((await run('memory append dot topic=notes x')).text, /topic notes is the memory file itself; choose another name$/, 'the index here is notes.md')
+  // A topic past 24,000 characters keeps its newest 12,000; the rest goes to the end of its archive file (0175 rows 7-8).
+  const dir = dirname(file)
+  const older = join(dir, 'archive', 'older', 'log.md')
+  const facts = Array.from({ length: 240 }, (_, n) => `- 2026-01-01: ${String(n).padStart(3, '0')} ${'z'.repeat(81)}`) // 100 with the line break
+  writeFileSync(join(dir, 'log.md'), `${facts.slice(0, 239).join('\n')}\n`)
+  assert.match((await run('memory append dot topic=log x')).text, /log\.md$/, 'under the limit nothing moves')
+  assert.equal(existsSync(older), false)
+  writeFileSync(join(dir, 'log.md'), `${facts.join('\n')}\n`)
+  const moved = (await run('memory append dot topic=log the last')).text
+  assert.ok(moved.endsWith(`; 121 older lines moved to ${older}, where search still finds them`), moved)
+  const lines = (at) => readFileSync(at, 'utf8').trimEnd().split('\n')
+  assert.deepEqual([...lines(older), ...lines(join(dir, 'log.md'))].slice(0, 240), facts, 'every line once, in order')
+  assert.match(lines(join(dir, 'log.md')).at(-1), /: the last$/)
+  // The next move adds to the same file.
+  const more = facts.map((line) => line.replace('2026-01-01', '2026-01-02'))
+  writeFileSync(join(dir, 'log.md'), `${more.join('\n')}\n`)
+  await run('memory append dot topic=log again')
+  assert.deepEqual(lines(older), [...facts.slice(0, 121), ...more.slice(0, 121)])
+  // Stopped between the two writes: the archive has the lines and the topic still has them too. The next append mends it.
+  writeFileSync(join(dir, 'log.md'), `${more.join('\n')}\n`)
+  await run('memory append dot topic=log once more')
+  assert.deepEqual(lines(older), [...facts.slice(0, 121), ...more.slice(0, 121)], 'no line twice')
+  assert.equal(lines(join(dir, 'log.md')).length, 120)
+  // An archive that cannot be written or read: the append still counts and says so.
+  writeFileSync(join(dir, 'stuck.md'), `${facts.join('\n')}\n`)
+  mkdirSync(join(dir, 'archive', 'older', 'stuck.md'))
+  assert.match((await run('memory append dot topic=stuck x')).text, /; its older lines could not be moved aside: /)
+  assert.equal(lines(join(dir, 'stuck.md')).length, 241, 'and nothing is lost')
   const badTopic = await run('memory append dot topic=Rules x')
   assert.equal(badTopic.kind, 'error')
   assert.match(badTopic.text, /topic must be 1-40 lowercase letters, digits or hyphens, and not rules/)

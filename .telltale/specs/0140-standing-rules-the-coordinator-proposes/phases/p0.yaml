@@ -363,3 +363,14 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; "proposed rules: the coordinator proposes from two threads, only the owner adds or dismisses" passed
   action: decided
+- n: 38
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T03:18:41Z"
+  attempt: 1
+  claim: |-
+    0175: the memory tools gained search, pages and an archive for topics; a topic named rules is still refused, so none of them writes rules.md.
+  evidence: |-
+    `node --test plugins/projects/test/threads.test.js` "topic must be 1-40 lowercase letters, digits or hyphens, and not rules" still refused by read and append, 0 failed
+  action: decided
