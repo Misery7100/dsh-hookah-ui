@@ -1,0 +1,29 @@
+# telltale: the log of phase 2 of spec 0176: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 176
+phase: 2
+entries:
+- n: 1
+  at: "2026-12-31T06:25:36Z"
+  plan: |-
+    No code. The thirty questions three times with the built tool on dsh 0.4.0-rc.2, over a copy of the 435 sessions and the memory of the comparison in 0175; same model, same marking, 29 marked answers mixed in as a control. Row 10.
+- n: 2
+  decision: 10
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-31T06:25:36Z"
+  attempt: 1
+  claim: |-
+    27 of 30 right (10 recent, 10 skipped before 0175, 7 only in sessions); of 90 answers 74 right, 2 partly, 1 wrong, 13 not known; 13,473 tokens and 6.4 s a question; all 29 control marks equal
+  evidence: |-
+    `python3 -I run/tally5.py` "right 27 … control 29 29", with the tool as committed in phase 1
+  action: decided
+- n: 3
+  at: "2026-12-31T06:25:36Z"
+  note: |-
+    The build before the review's fixes had 25 of 30 and 2 wrong. The rounds differ by a question or two, so 25 and 27 are the same result; files alone had 19. Still missed: two questions of things said once in other words, and one that nothing answers.
+- n: 4
+  at: "2026-12-31T06:25:36Z"
+  note: |-
+    Limits: one project, thirty questions seen in five earlier rounds, a copy with the memory files as moved by 0175.

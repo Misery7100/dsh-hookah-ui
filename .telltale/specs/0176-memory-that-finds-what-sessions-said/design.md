@@ -1,6 +1,6 @@
 # Spec 0176 — Memory that finds what sessions said
 
-- **Status:** Accepted 2026-12-31 — the owner approved building both phases, with the repeat test on their AI Exchange account.
+- **Status:** Accepted 2026-12-31 — the owner approved building both phases, with the repeat test on their AI Exchange account. Both are done: 27 of 30 questions right with the built tool (phase 2, log).
 - **Scope:** a coordinator's search in the project's memory also returns what people and agents said in the project's past sessions, from the index that dsh 0.4 already keeps. Touches `plugins/projects/host/memory.js`, `store.js` and `agents.js`. The memory files, what is injected into a session, and the memory of threads and reviewers stay as they are.
 - **Related:** 0175 (search in memory files; its phase 3 log holds the comparison this spec follows from), 0174 (reviewers don't see each other's findings), 0111 (memory files). Outside: dsh's `dsh-session-search` and `dsh-session-search-sqlite`.
 
