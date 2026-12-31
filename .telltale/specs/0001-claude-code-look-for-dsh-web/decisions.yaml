@@ -1395,6 +1395,11 @@ decisions:
   text: |-
     dsh's own row holds the settings of a package copy: a copy asks under its own row id ('<id>-copy'); at startup index.js gives the copy's row the config of the stock row, whatever it held, and after every saved change it writes the copy's config back to the stock row, outside dsh's own write. So the values stay when the copies do not match dsh or the plugin is removed. A write that fails is logged and not repeated; after a removal the unused '<id>-copy' entry stays in the profile file, which dsh skips with a warning.
   from: p0#132
+- id: 82
+  grade: ASSUMED
+  text: |-
+    The to-do card shows a to-do as in progress only while its session runs. In a stopped session the head says '{done}/{total} completed' and an unfinished to-do has the pending dot; the list itself is not changed.
+  from: p0#311
 declined:
 - from: p2#7
   at: "2026-12-19T02:33:31Z"

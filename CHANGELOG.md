@@ -41,6 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The to-do card no longer says that something is in progress after the agent has stopped. It then shows how many of the to-dos were completed, because agents often finish without updating their list.
+
 - **Projects:** tokens and cost now include what the summaries of threads and coordinators take. Summaries made before this version stay uncounted.
 
 - **Projects:** after a session is summarized it gets the project's rules and memory again, and a thread its criteria. Until now they were gone from its context.

@@ -5988,6 +5988,76 @@ index 46b5826..0a84149 100644
 +  backdrop-filter: none;
 +  box-shadow: inset 0 0 0 1px var(--hui-line-card, var(--dsw-alias-border-l1));
 +}
+diff --git a/src/client/skeleton/TodoPanel.tsx b/src/client/skeleton/TodoPanel.tsx
+index 0991f47..7b2f012 100644
+--- a/src/client/skeleton/TodoPanel.tsx
++++ b/src/client/skeleton/TodoPanel.tsx
+@@ -16,6 +16,8 @@ import css from './TodoPanel.module.css'
+ export interface TodoPanelProps {
+   /** The session's current plan (empty renders nothing) — selected by the dock adapter. */
+   todos: readonly TodoItem[]
++  /** hookah-harness (spec 0001 row 82): whether the agent works. One that stopped leaves its last list as it is, so nothing in it is in progress. */
++  working: boolean
+   /** The dock entry's locale seat, passed down as a plain prop. */
+   t: TodoDockProps['t']
+ }
+@@ -62,7 +64,7 @@ function progressLabel(todos: readonly TodoItem[], t: TodoPanelProps['t']): stri
+   ].join('\u2002·\u2002')
+ }
+ 
+-export function TodoPanel({ todos, t }: TodoPanelProps) {
++export function TodoPanel({ todos, working, t }: TodoPanelProps) {
+   const [collapsed, setCollapsed] = useState(true)
+   if (todos.length === 0) return null
+ 
+@@ -77,21 +79,25 @@ export function TodoPanel({ todos, t }: TodoPanelProps) {
+         >
+           <span className={css.lead} aria-hidden><IconChecklistOutlineRegular /></span>
+           <span className={css.title}>{t('todo.title')}</span>
+-          <span className={css.progress}>{progressLabel(todos, t)}</span>
++          <span className={css.progress}>{working ? progressLabel(todos, t)
++            : t('todo.completed', { done: todos.filter(item => item.status === 'completed').length, total: todos.length })}</span>
+           <span className={css.chevron} aria-hidden>
+             {collapsed ? <IconChevronUpOutlineRegular /> : <IconChevronDownOutlineRegular />}
+           </span>
+         </button>
+         {!collapsed && (
+           <ul className={css.list}>
+-            {todos.map(item => (
+-              <li key={item.content} className={css.item} data-status={item.status}>
+-                <span className={css.glyph} role="img" aria-label={statusLabel(item.status, t)}>
+-                  <StateDot state={statusDotState(item.status)} />
+-                </span>
+-                <span className={css.content}>{item.content}</span>
+-              </li>
+-            ))}
++            {todos.map((item) => {
++              const status = !working && item.status === 'in_progress' ? 'pending' : item.status
++              return (
++                <li key={item.content} className={css.item} data-status={status}>
++                  <span className={css.glyph} role="img" aria-label={statusLabel(status, t)}>
++                    <StateDot state={statusDotState(status)} />
++                  </span>
++                  <span className={css.content}>{item.content}</span>
++                </li>
++              )
++            })}
+           </ul>
+         )}
+       </div>
+@@ -103,9 +109,10 @@ export function TodoPanel({ todos, t }: TodoPanelProps) {
+ export type TodoDockProps = PropsRuntime<'conversation.input.dock'> & PropsLocale<'conversation'>
+ 
+ /** Renders the current todo projection, or nothing when it is absent. */
+-export function TodoDock({ useProjection, t }: TodoDockProps) {
++export function TodoDock({ useProjection, useSession, t }: TodoDockProps) {
+   const todos = useProjection('todos')
+-  return <TodoPanel todos={todos ?? []} t={t} />
++  const working = useSession(session => session.running) ?? false
++  return <TodoPanel todos={todos ?? []} working={working} t={t} />
+ }
+ 
+ /** Registers the projected todo dock. */
 diff --git a/src/client/skeleton/huiDock.ts b/src/client/skeleton/huiDock.ts
 new file mode 100644
 index 0000000..b6b7ca3

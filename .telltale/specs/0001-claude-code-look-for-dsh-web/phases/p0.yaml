@@ -3240,3 +3240,20 @@ entries:
     release 0.10.0: only the version changed in package.json; name and the range of dsh stay as decided
   evidence: "`node build/index.mjs --check` exit 0"
   action: decided
+- n: 311
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-31T07:19:05Z"
+  attempt: 1
+  claim: |-
+    a stopped agent's last to-do list kept a dot and the words 'in progress': agents end their turn without a last todo_write, and the card knew only the list
+  evidence: plugins/ui/test/todos.test.mjs:35-43
+  action: decided
+  proposal: |-
+    ASSUMED: The to-do card shows a to-do as in progress only while its session runs. In a stopped session the head says '{done}/{total} completed' and an unfinished to-do has the pending dot; the list itself is not changed.
+  options:
+  - "hide the card once the agent stops: loses what was left open"
+  - |-
+    turn on dsh's reminder to update the list: costs tokens in every long session, and is not proven to help
+  lean: show the state by whether the session runs
