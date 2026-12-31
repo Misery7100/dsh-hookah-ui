@@ -374,6 +374,6 @@ export function reports(app) {
     .catch((error) => ctx.logger?.warn?.(`hookah-projects: report of ${sessionId} turn ${turn.turn} not delivered: ${error?.message ?? error}`))
 
   Object.assign(app, {
-    reportTurn, tellStop, lastText, inFlight, runningChildren, changedFiles, matchesAny, joinTurn, watchThreads, sendPending,
+    reportTurn, tellStop, lastText, inFlight, runningChildren, changeOf, changedFiles, matchesAny, joinTurn, watchThreads, sendPending,
   })
 }

@@ -540,6 +540,13 @@ export const REVIEWERS = Object.freeze([
   { name: 'callers', focus: 'callers and siblings. For every changed function, read every caller and every other function that does the same job elsewhere: which one now disagrees with the change?' },
 ])
 
+/** What must, minor and known mean, for the sorter and for a later reviewer (0174 row 11). */
+const MEANINGS = [
+  'must: real callers or real data reach it, and it loses or damages data, gives a wrong result, lets in what must be refused, stops the work, or goes against a criterion or a decision.',
+  'minor: it is true, and none of these.',
+  'known: a decision of the contract or a comment in the code chose it; name the decision or the line.',
+]
+
 /**
  * The review brief for a thread with a contract (0122 row 6): where the change is, the contract as the thread got it,
  * and how to answer. Nothing of the thread's reports enters it.
@@ -550,12 +557,15 @@ export const REVIEWERS = Object.freeze([
  */
 export function reviewBrief(thread, ran, last, rules = '', focus) {
   const { worktree, baseCommit, contract, task } = thread
-  // A later review reads what changed since the last one first; only a review with criteria has verdicts to carry (0137 row 6).
+  // A later review reads what changed since the last one alone; only a review with criteria has verdicts to carry (0137 row 6, 0174 row 16).
   const verdict = (id) => (last.held?.includes(id) ? 'held' : last.broken?.includes(id) ? 'broken' : 'unproven')
-  const delta = last === undefined || contract === undefined ? [] : [
-    `The last review saw ${last.head.slice(0, 7)} and found: ${contract.criteria.filter((c) => c.by === undefined || last.broken?.includes(c.id)).map((c) => `${c.id} ${verdict(c.id)}`).join(', ')}.`,
-    `Read first what changed since: git -C ${worktree} diff ${last.head}. A criterion that review held and the delta does not touch may be answered 'held: unchanged since ${last.head.slice(0, 7)}'. Check every broken or unproven criterion again.`,
+  const later = last !== undefined && contract !== undefined, since = later ? last.head : undefined
+  const delta = since === undefined ? [] : [
+    `The last review saw ${since.slice(0, 7)} and found: ${contract.criteria.filter((c) => c.by === undefined || last.broken?.includes(c.id)).map((c) => `${c.id} ${verdict(c.id)}`).join(', ')}.`,
+    `Read what changed since: git -C ${worktree} diff ${since}. A criterion that review held and the delta does not touch may be answered 'held: unchanged since ${since.slice(0, 7)}'. Check every broken or unproven criterion again.`,
   ]
+  const left = !later || !last.must?.length ? [] : ['', 'The last review left these to fix:', ...last.must.map((line, i) => `M${i + 1} ${line}`),
+    "First answer one line for each: 'M1: fixed | still there | minor | known | wrong — evidence'. wrong: the code shows that it does not happen. When nothing else breaks a criterion than one that is still there, write 'A1: broken — M1', and report no problem twice.", '']
   // One full run of the suite per reviewer at most (0136 row 6).
   const targeted = focus === undefined ? 'Run the tests nearest the change first, and the whole suite at most once.' : 'Run only the tests nearest what you check, never the whole suite.'
   const missed = rules === '' ? [] : ['Look for these in the changed code, one by one; earlier reviews in this project missed them:', rules, '']
@@ -567,8 +577,9 @@ export function reviewBrief(thread, ran, last, rules = '', focus) {
     ...against,
     `Worktree: ${worktree}`,
     `Base commit: ${baseCommit}`,
-    `Read the change with: git -C ${worktree} diff ${baseCommit}, and git -C ${worktree} status for files not committed.`,
+    `${since === undefined ? 'Read the change with' : 'The whole change, to look things up in'}: git -C ${worktree} diff ${baseCommit}, and git -C ${worktree} status for files not committed.`,
     ...delta,
+    ...left,
     // Hookah's own passing run of the check on this commit (0136 row 5); never the thread's claim (0122 row 6).
     ...(ran === undefined ? [] : [`Hookah ran the project's check on this commit (${ran.head.slice(0, 7)}) after the thread's last turn, and it passed: ${ran.command}. Do not run it again; a criterion whose check is the project check is held by that run.`]),
     ...(contract === undefined
@@ -588,6 +599,8 @@ export function reviewBrief(thread, ran, last, rules = '', focus) {
     "Also one line for each change that weakens a test or check: a test deleted, skipped or loosened, or a test script, check configuration or baseline changed: 'weakens: what, path:line'.",
     // In a replay of twelve reviews this line raised the known defects found from 9% to 29% at the same cost (0151 row 3).
     "Also one line for each defect the change has or leaves in the code it edits, whether or not a criterion names it: 'defect: what goes wrong and when, path:line'.",
+    ...(since === undefined ? [] : ['Look for all of these in what changed since the last review. Do not look for defects elsewhere; when you meet one that is must, report it.']),
+    ...(later ? ["Begin each of these lines with must, minor or known: 'must defect: what goes wrong and when, path:line', 'minor adds: what, path:line'. One without counts as must.", ...MEANINGS] : []),
     'Finding nothing is a valid answer. Skip style.',
     // Reviewers looked for a tool to record it with, which only the coordinator has (0131 row 18).
     'Your last message is the whole answer: Hookah records it from there, so look for no tool to record it with.',
@@ -659,6 +672,7 @@ export const numberLines = (replies, criteria) => replies.flatMap(({ reply }, i)
  * @param {readonly { name: string, path?: string }[]} replies each reviewer's name, and where its full reply is
  */
 export function sortBrief({ worktree, baseCommit, contract }, lines, replies) {
+  const old = lines.some((l) => l.reviewer === 0)
   return [
     'Several reviewers read one change. Make one list of what they found. You are read-only: change nothing.',
     `Worktree: ${worktree}`,
@@ -669,12 +683,11 @@ export function sortBrief({ worktree, baseCommit, contract }, lines, replies) {
     ...lines.map(({ id, line }) => `${id} ${line}`),
     '',
     `Their full replies, with the evidence: ${replies.flatMap(({ name, path }, i) => (path === undefined ? [] : [`R${i + 1} (${name}): ${path}`])).join('; ')}.`,
+    ...(old ? ['The lines R0 are what the review before these left to fix: one that is fixed since is wrong.'] : []),
     '',
     'Check each line against the code. Look for nothing new, and run no test suite.',
     "Answer one line for each problem, and put the numbers of all lines that report the same problem in it: 'must | minor | known | wrong (R1.2, R3.1): what goes wrong and when, path:line'. When it breaks an acceptance criterion, put the criterion's id before the colon: 'must (R1.2) A3: what goes wrong and when, path:line'.",
-    'must: real callers or real data reach it, and it loses or damages data, gives a wrong result, lets in what must be refused, stops the work, or goes against a criterion or a decision.',
-    'minor: it is true, and none of these.',
-    'known: a decision of the contract or a comment in the code chose it; name the decision or the line.',
+    ...MEANINGS,
     'wrong: the code shows that it does not happen; name the line that shows it.',
     'When you cannot tell, write must. Two problems with one cause but different fixes are two lines.',
     'Every number is in at least one line; a number you leave out counts as must.',
@@ -730,6 +743,112 @@ function namedFirst(text, criteria) {
   }
 }
 
+/** What a single reviewer of a first review left to fix, in the form of a list's must lines, for the next brief (0174 row 13). */
+export const mustOf = (reply, criteria) => openLines(reply, criteria).filter((l) => l.unproven === undefined)
+  .map((l) => sortedLine({ word: 'must', criteria: l.broken === undefined ? [] : [l.broken], text: withoutBullet(l.line) }))
+
+const withoutBullet = (line) => line.replace(/^[\s>|#]*(?:(?:[-*+]|\d+[.)])\s+)?/, '').trim()
+const KIND = '(?:contradicts|omits|adds|settles|weakens|defect)'
+// A line that says there is nothing. 'None is passed ...' and 'no check on ...' say something.
+const NOTHING = new RegExp(String.raw`^(?:${KIND}[*_\x60]*[ \t]*:)?[\s*_\x60]*(?:n/a|\d+[ \t]*(?:[,;.][ \t]*(?:must|minor|known)\b.*)?|(?:none|nothing|no (?:new |other |further )?(?:defects?|findings?|issues?|problems?|departures?))(?: (?:found|new|else|left|were found|in what changed|since\b.*))*)?[\s.;*_\x60|]*$`, 'i')
+// The word a line begins with, and what follows it: 'must defect: ...', '[minor] adds: ...', '| must | ...'.
+const WORDED_LINE = /^[\s>|#]*(?:(?:[-*+]|\d+[.)])\s+)?[[(*_`]*(must|minor|known)\b[\])*_`]*(.*)$/i
+// 'defect (minor): ...', 'defect [must]: ...'
+const WORD_INSIDE = /^([^:]{0,40}?)[ \t]*[[(][ \t]*(must|minor|known)[ \t]*[\])]/i
+const NAMES = String.raw`M\d+[*_\x60]*(?:(?:[ \t]*(?:,|/|&|\band\b|\bto\b|[-–]))+[ \t]*[*_\x60]*M\d+[*_\x60]*)*`
+const ANSWER_LINE = new RegExp(String.raw`^[\s>|#([*_\x60]*(?:(?:[-*+]|\d+[.)])[ \t]+)?[([*_\x60]*(${NAMES})(?![\w.])(.*)$`, 'i')
+const NEXT_ANSWER = /[,;][ \t]*(?=[*_`]*M\d+[*_`]*[ \t]*[:—–-])/i
+const UNANSWERED = ' (not answered in this review)'
+
+/** 'M1-M3 and M5' as its names. */
+const namesOf = (text) => text.toUpperCase().replace(/M(\d+)[*_`\s]*(?:-|–|TO)[*_`\s]*M(\d+)/g, (all, from, to) => (
+  to - from > 0 && to - from < 100 ? Array.from({ length: to - from + 1 }, (_, i) => `M${+from + i}`).join() : all)).match(/M\d+/g)
+/** What an answer on a must line comes to: fixed only when it says so without reserve. */
+function answerOf(said) {
+  const text = said.replace(/^[\s*_`]*\([^)]*\)/, '').replace(/^[\s*_`]*must\b[^:]*:/i, '').replace(/^[\s*_`:|=—–-]+/, '')
+  const fixed = /^(?:(?:is|are|all|both|now|has|have|been|was)\s+)*fixed\b(.*)$/i.exec(text)
+  if (fixed !== null) return /^[\s*_`]*\?|\b(?:in part|partly|partially|but|except|however|still (?:there|open|wrong|broken|fails?|crash\w*))\b/i.test(fixed[1]) ? 'still' : 'fixed'
+  if (/^not an? (?:defect|bug|problem|issue)\b/i.test(text)) return 'wrong'
+  return /^(minor|known|wrong)\b/i.exec(text)?.[1].toLowerCase() ?? (/^(?:still|not|no|partly|partially|unfixed|open)\b/i.test(text) ? 'still' : 'other')
+}
+
+/**
+ * A later reviewer's reply (0174 rows 13, 16): { review, as withFindings gives it, rest, its lines not to be sent back, and
+ * plain, the reply without the words before its lines }. A must line of the last review stays until the reply says that it
+ * is fixed, minor, known or wrong, or holds the criteria it names. A new line is must unless it says otherwise, and a broken
+ * criterion always is. Undefined when no line names a criterion.
+ * @param {readonly string[]} lastMust the must lines its brief listed, M1 first
+ */
+export function readLater(reply, criteria, lastMust = []) {
+  const verdict = verdictLine(criteria), answers = new Map(), fresh = [], rest = []
+  const ids = criteria.map((c) => c.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).sort((a, b) => b.length - a.length).join('|')
+  const idsOf = (text) => [...new Set((text.match(new RegExp(ids, 'gi')) ?? []).map((id) => (criteria.find((c) => c.id === id) ?? criteria.find((c) => c.id.toLowerCase() === id.toLowerCase())).id))]
+  const NAMED = new RegExp(String.raw`^((?:${KIND}[*_\x60]*[ \t]*:?)?)[\s([*_\x60]*((?:${ids})(?:(?:,| and)[ \t]*(?:${ids}))*)[)\]*_\x60]*[ \t]*[:|—–][ \t]*(?=\S)(.*)$`, 'i')
+  const add = (word, text) => {
+    if (NOTHING.test(text)) return
+    const [, id, said] = verdict.exec(text) ?? []
+    if (id !== undefined && said.toLowerCase() !== 'broken') return
+    // 'A1: broken — M1' tells of a line that is answered on its own.
+    if (id !== undefined && lastMust.length > 0 && /broken[\s*_`:—–-]*(?:see |by |as )?\(?M\d+(?:(?:,| and|\s)+M\d+)*[\s.)*_`]*$/i.test(text)) return
+    const [, kind, named, what] = (id === undefined ? NAMED.exec(text) : null) ?? []
+    const entry = { word: id === undefined ? word : 'must', criteria: idsOf(id ?? named ?? ''), text: named === undefined ? text : kind === '' ? what : `${kind.replace(/[\s:]+$/, '')}: ${what}` }
+    const list = entry.word === 'must' ? fresh : rest
+    if (!list.some((e) => sortedLine(e) === sortedLine(entry))) list.push(entry)
+  }
+  // A word, or a kind, with nothing after it: what follows is its text, or its bullets.
+  let head
+  const plain = String(reply).split(/\r?\n/).map((line) => {
+    if (line.trim() === '') { if (head !== undefined) head.gap = true; return '' }
+    if (MEANINGS.includes(line.trim())) return ''
+    if (lastMust.length > 0 && ANSWER_LINE.test(line) && !verdict.test(line)) {
+      let names = []
+      for (const part of line.split(NEXT_ANSWER)) {
+        const [, named = '', said = ''] = ANSWER_LINE.exec(part) ?? []
+        names.push(...namesOf(named) ?? [])
+        if (!/\w/.test(said)) continue
+        const answer = answerOf(said)
+        for (const name of names) if (!answers.has(name) || answers.get(name) === 'other' || answer === 'still') answers.set(name, answer)
+        names = []
+      }
+      head = undefined
+      return ''
+    }
+    const [, word, after] = WORDED_LINE.exec(line) ?? []
+    // After the word: a kind, a criterion, 'fix', then a colon, a dash or the next cell. Without one it is prose.
+    const [, label, said] = /^[\s,/-]*((?:(?!\s[—–-]\s)[^:|—–]){0,60}?)[ \t]*(?:[:|—–]|\s-\s)[ \t]*(.*)$/.exec(after ?? '') ?? []
+    if (word !== undefined && (said !== undefined || after.trim() === '')) {
+      const kind = new RegExp(String.raw`^(?:new |another )?[([]?(${KIND})[)\]]?((?:[ \t].*)?)$`, 'i').exec(label ?? ''), named = NAMED.exec(withoutBullet(after))
+      const text = named !== null ? withoutBullet(after) : kind !== null ? `${kind[1]}${kind[2]}: ${said}` : /^(?:fix)?$/i.test(label ?? '') ? said ?? '' : `${label}: ${said}`
+      head = /^[\s*_`]*$/.test(said ?? '') ? { word: word.toLowerCase(), kind: kind?.[1] } : undefined
+      if (head === undefined) add(word.toLowerCase(), text.trim())
+      return text.trim()
+    }
+    const inside = WORD_INSIDE.exec(line)
+    const text = withoutBullet(inside === null ? line : line.replace(WORD_INSIDE, '$1')), bullet = /^[\s>]*(?:[-*+]|\d+[.)])\s/.test(line)
+    const under = head !== undefined && (bullet || !head.gap) ? head : undefined
+    if (openLines(text, criteria).length > 0) add(inside?.[2].toLowerCase() ?? under?.word ?? 'must', text)
+    else if (under !== undefined && !verdict.test(text)) add(under.word, under.kind === undefined ? text : `${under.kind}: ${text}`)
+    // A kind has one text, a word as many bullets as come.
+    if (under === undefined || under.kind !== undefined || !bullet) head = undefined
+    return text
+  }).join('\n')
+  const review = parseReview(plain, criteria)
+  if (review === undefined) return undefined
+  const LAST = new RegExp(String.raw`^must(?: ((?:${ids})(?:, (?:${ids}))*))?: ([^]*)$`)
+  const still = lastMust.flatMap((line, i) => {
+    const answer = answers.get(`M${i + 1}`), [, named = '', text = line.replace(/^must:? /, '')] = LAST.exec(line) ?? []
+    const entry = { word: 'must', criteria: named === '' ? [] : named.split(', '), text: text.replace(UNANSWERED, '') }
+    if (['minor', 'known', 'wrong'].includes(answer)) rest.push({ ...entry, word: answer })
+    // A verdict of held on all it names answers for one that got no answer.
+    else if (answer === undefined && (entry.criteria.length === 0 || !entry.criteria.every((id) => review.held.includes(id)))) return [{ ...entry, text: `${entry.text}${UNANSWERED}` }]
+    else if (answer === 'still' || answer === 'other') return [entry]
+    return []
+  })
+  const own = fresh.filter((e) => !still.some((s) => sortedLine(s) === sortedLine(e)))
+  // Counted as this review's are its own findings, not what an earlier one counted.
+  return { review: { ...withFindings(review, { must: [...still, ...own], rest }), departures: own.filter((e) => e.criteria.length === 0).length }, rest, plain }
+}
+
 /** Several reviewers' findings on top of what reviewer 1 said of each criterion: what a must line names is broken (0174 rows 12, 13). */
 export function withFindings(review, list) {
   const broken = new Set([...review.broken, ...list.must.flatMap((e) => e.criteria)])
@@ -749,13 +868,13 @@ export const sortedLine = ({ word, criteria, text }) => {
 const atMost4000 = (text) => (text.length > 4000 ? `${text.slice(0, 4000)} […]` : text)
 
 /**
- * The Review part when several reviewed (0174 rows 9, 12, 14): the counts, who did not answer, the must lines, what
+ * The Review part when several reviewed, or one later (0174 rows 9, 12-14): the counts, who did not answer, the must lines, what
  * reviewer 1 could not prove, and where the rest is.
  * @param {{ review: ReturnType<typeof withFindings>, first: string, criteria: readonly { id: string }[], left: number, total: number,
  *   missing: readonly string[], asked: number, minorPath?: string, path: string }} of `first` is reviewer 1's reply; `left` of
  *   the `total` numbered lines the sorter did not sort
  */
-export function listLines({ review, first, criteria, left, total, missing, asked, minorPath, path }) {
+export function listLines({ review, first, criteria, left = 0, total = 0, missing = [], asked, minorPath, path }) {
   const unproven = openLines(first, criteria).filter((l) => review.unproven.includes(l.unproven)).map((l) => l.line)
   // Whole lines only: each must line is to be sent back, so one that has no room here is named as missing.
   const all = [...review.must, ...unproven]
@@ -766,9 +885,9 @@ export function listLines({ review, first, criteria, left, total, missing, asked
     ...(missing.length === 0 ? [] : [`Reviewers: ${asked - missing.length} of ${asked} answered; missing: ${missing.join(', ')}.`]),
     ...(total < 2 || left === 0 ? [] : [left === total ? 'Not sorted: these are the reviewers\' own lines, and some may be minor or tell of the same problem.' : `${left} of the reviewers' ${total} lines were not sorted and stand here in their own words.`]),
     ...shown,
-    ...(shown.length === all.length ? [] : [`${all.length - shown.length} more lines are in the full replies, the must lines at their top.`]),
+    ...(shown.length === all.length ? [] : [`${all.length - shown.length} more lines are in the full ${asked === 1 ? 'reply, the must lines at its' : 'replies, the must lines at their'} top.`]),
     ...(minorPath === undefined ? [] : [`Minor, not to be sent back: ${minorPath}`]),
-    `Full replies: ${path}`,
+    `Full ${asked === 1 ? 'reply' : 'replies'}: ${path}`,
   ].join('\n')
 }
 

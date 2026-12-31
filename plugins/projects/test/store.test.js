@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { cheapestStart, prBody, prReplies, prTitle, unanswered, reportBody, priceAt, periodOf, priceFactor, checkContract, checkInputs, contractText, criteriaNamed, failurePacket, parseReview, reviewBrief, reviewLines, numberLines, parseSort, sortBrief, reportStatus, withoutFigures, catalogRejects, checkTopic, newestMemory, datedLine, isPeak, usageCost, localDay, periodDays, nextThreadName, openStore, parseCommand, parsePeakHours, projectForCwd, reportText } from '../host/store.js'
+import { cheapestStart, prBody, prReplies, prTitle, unanswered, reportBody, priceAt, periodOf, priceFactor, checkContract, checkInputs, contractText, criteriaNamed, failurePacket, parseReview, reviewBrief, reviewLines, numberLines, parseSort, sortBrief, reportStatus, withoutFigures, catalogRejects, checkTopic, newestMemory, datedLine, isPeak, usageCost, localDay, periodDays, nextThreadName, openStore, parseCommand, parsePeakHours, projectForCwd, reportText, readLater, sortedLine } from '../host/store.js'
 import { tmp, wait } from './helpers.js'
 
 test('injected memory keeps the newest whole lines; topic names are checked (0111 rows 2, 4)', () => {
@@ -391,10 +391,19 @@ test('review: the brief from the stored contract, the reply read per criterion (
   assert.ok(reviewBrief({ worktree: '/w/t', baseCommit: 'b0', contract }, { command: 'npm test', head: 'abcdef0123456789' }, last).includes([
     'status for files not committed.',
     'The last review saw 1234567 and found: A1 held, A2 broken, A3 unproven.',
-    "Read first what changed since: git -C /w/t diff 1234567890ab. A criterion that review held and the delta does not touch may be answered 'held: unchanged since 1234567'. Check every broken or unproven criterion again.",
+    "Read what changed since: git -C /w/t diff 1234567890ab. A criterion that review held and the delta does not touch may be answered 'held: unchanged since 1234567'. Check every broken or unproven criterion again.",
     "Hookah ran the project's check on this commit (abcdef0)",
   ].join('\n')))
   assert.ok(!reviewBrief({ worktree: '/w/t', baseCommit: 'b0', contract }).includes('The last review saw'))
+  // 0174 row 16: what the last review left to fix, one answer each, and new defects in what changed since alone.
+  const again = reviewBrief({ worktree: '/w/t', baseCommit: 'b0', contract }, undefined, { ...last, must: ['must A2: two rows', 'must: null'], minor: 3 })
+  assert.ok(again.includes('\nThe whole change, to look things up in: git -C /w/t diff b0, and'), again)
+  assert.ok(again.includes("\nLook for all of these in what changed since the last review. Do not look for defects elsewhere; when you meet one that is must, report it.\nBegin each of these lines with must, minor or known: "), again)
+  assert.ok(again.includes("\n\nThe last review left these to fix:\nM1 must A2: two rows\nM2 must: null\nFirst answer one line for each: 'M1: fixed | still there | minor | known | wrong — evidence'."), again)
+  assert.ok(again.indexOf('M1 must A2') < again.indexOf('Acceptance criteria'), 'what is left comes first')
+  // Its commit is gone from the branch: the same questions, and the whole change.
+  const gone = reviewBrief({ worktree: '/w/t', baseCommit: 'b0', contract }, undefined, { ...last, head: undefined, must: ['must: null'] })
+  assert.ok(gone.includes('\nRead the change with: ') && gone.includes('\nM1 must: null\n') && !/The last review saw|Do not look for defects elsewhere/.test(gone), gone)
   // 0143 rows 2, 4, 6: no verdict asked on what CI or the owner settles; the delta line names it only once broken.
   const split = { ...contract, criteria: [contract.criteria[0], { ...contract.criteria[1], by: 'ci' }, { ...contract.criteria[2], by: 'owner' }] }
   const splitBrief = reviewBrief({ worktree: '/w/t', baseCommit: 'b0', contract: split }, undefined, { ...last, broken: [], missing: [] })
@@ -562,4 +571,43 @@ test('a reviewer may qualify a finding, or write a criterion in another case (01
   assert.deepEqual(found('defect (minor): a\n**defect** (only here): b\ncontradicts D3: c\ndefect 2: d\ndefect (x): none\nDefects:\ndefects are rare: e'), ['defect (minor): a', '**defect** (only here): b', 'contradicts D3: c', 'defect 2: d'])
   assert.deepEqual(found('a1: broken — x'), ['A1'])
   assert.equal(parseReview('A1: held\ndefect (minor): a', criteria).departures, 1)
+})
+
+test('a later reviewer\'s reply: what is still there, what is new, and nothing lost for want of a word (0174 rows 13, 16)', () => {
+  const criteria = [{ id: 'A1' }, { id: 'A2' }]
+  const read = (reply, last) => { const got = readLater(reply, criteria, last); return got && [got.review.must, got.rest.map(sortedLine), got.review.broken] }
+  const last = ['must A1: two rows', 'must: null, c.js:3', 'must: slow']
+  assert.deepEqual(read('A1: held\nA2: held\nM1: fixed — a.js:1\n- **M2**: still there — c.js:3\nM3: fixed', last), [['must: null, c.js:3'], [], []])
+  assert.deepEqual(read('A1: held\nA2: held\nM1 and M3: fixed', last), [['must: null, c.js:3 (not answered in this review)'], [], []])
+  // Not answered twice says so once. A criterion held answers for what names it, unless that is still there.
+  assert.deepEqual(read('A1: unproven\nA2: held', ['must A1: two rows (not answered in this review)', 'must A2: x']), [['must A1: two rows (not answered in this review)'], [], ['A1']])
+  assert.deepEqual(read('A1: held\nA2: held\nM1: still there', ['must A1: two rows']), [['must A1: two rows'], [], ['A1']])
+  // Its own lines: with a word before, with one in brackets, with none, and a broken criterion that is called minor.
+  assert.deepEqual(read(['A1: held', 'minor A2: broken — x', 'must defect: y', '- minor adds: z', 'defect (minor): w', 'defect: v', 'must: u', 'must: none', 'minor defect: none', 'must A1: held', 'Must be read again.'].join('\n')),
+    [['must A2: broken — x', 'must: defect: y', 'must: defect: v', 'must: u'], ['minor: adds: z', 'minor: defect: w'], ['A2']])
+  // What an answer on M1 comes to; only a plain 'fixed' closes it, also on several lines at once.
+  const answers = (...lines) => read(['A1: held', 'A2: held', ...lines].join('\n'), last)[0].map((line) => line.replace(/^must(?: A1)?: /, ''))
+  const three = ['two rows', 'null, c.js:3', 'slow']
+  for (const said of ['M1: not fixed — still fails', 'M1: partly fixed — one row', 'M1 — still there', 'M1 (A1): still there', '| M1 | still there | a.js:1 |', 'M1: fixed in part; none still fails',
+    'M1: fixed? No, it still crashes', 'M1: fixed for two rows, but still there for none', 'M1: fixed\nM1: still there', 'M1 must A1: still there', 'M1: see above']) assert.deepEqual(answers(said, 'M2, M3: fixed'), ['two rows'], said)
+  for (const said of ['M1-M3: fixed', 'M1 to M3: fixed', 'M1, M2, and M3: fixed', 'M1/M2/M3: fixed', 'M1: fixed, M2: fixed, M3: fixed', '### M1: fixed\n**M2** - fixed\nM3: now fixed — not lost any more', '| M1 | fixed |\n| M2 | fixed |\n| M3 | fixed |', 'M2 must: fixed\nM1 and M3: fixed'])
+    assert.deepEqual(answers(said), [], said)
+  assert.deepEqual(answers('M1: fixed'), three.slice(1).map((text) => `${text} (not answered in this review)`))
+  assert.deepEqual(read('A1: held\nA2: held\nM1: wrong — never happens\nM2: minor — cosmetic\nM3: not a defect', last), [[], ['wrong A1: two rows', 'minor: null, c.js:3', 'wrong: slow'], []])
+  // However a new line says must, it is not lost.
+  const fresh = (...lines) => read(['A1: held', 'A2: held', ...lines].join('\n')).slice(0, 2)
+  for (const said of ['must A2: two rows', 'must (A2): two rows', 'must defect A2: two rows', 'must: A2: two rows', '| must | A2 | two rows']) assert.match(fresh(said)[0].join('|'), /^must A2: (?:defect: )?two rows$/, said)
+  for (const said of ['must — two rows', 'must, defect: two rows', 'must (defect): two rows', '[must] defect: two rows', 'defect [must]: two rows', 'must/defect: two rows', 'must new defect: two rows', 'must fix: two rows', 'must defect:\ntwo rows', 'must:\n- two rows', '### Must\n\n- two rows', 'must:\n- defect: two rows'])
+    assert.match(fresh(said)[0].join('|'), /^must: (?:defect: )?two rows$/, said)
+  assert.deepEqual(fresh('must:', '- one', '- two', '', 'minor:', '1. three', '', 'That is all I found.'), [['must: one', 'must: two'], ['minor: three']])
+  assert.deepEqual(fresh('must: None is passed, a.js:1', 'must: no check on null', 'must: 0 rows crash'), [['must: None is passed, a.js:1', 'must: no check on null', 'must: 0 rows crash'], []])
+  for (const said of ['must: none in what changed', 'must: no defects found', 'must: n/a', 'Must: 0, minor: 2', 'must: none\nminor: none', 'minor: it is true, and none of these.', 'The change must be read: again']) assert.deepEqual(fresh(said), [[], []], said)
+  // One problem is one line, though the criterion it breaks has a verdict too.
+  assert.deepEqual(read('A1: broken — M1\nA2: held\nM1: still there', last.slice(0, 1)), [['must A1: two rows'], [], ['A1']])
+  assert.deepEqual(read('A1: held\nA2: held\nM1: still there\ndefect: slow', ['must: defect: slow'])[0], ['must: defect: slow'])
+  // Ids as contracts have them: with a colon, and like the names of the must lines.
+  const odd = [{ id: 'AC:1' }, { id: 'M1' }]
+  assert.deepEqual(readLater('AC:1: held\nM1: held', odd, ['must AC:1: two rows', 'must: x']).review.must, ['must: x (not answered in this review)'])
+  assert.deepEqual(readLater('AC:1: held\nM1: broken — z\nM1: still there\nM2: fixed', odd, ['must AC:1: two rows', 'must: x']).review.must, ['must AC:1: two rows', 'must M1: broken — z'])
+  assert.equal(read('M1: fixed', last), undefined, 'no verdict on a criterion, no review')
 })

@@ -1,0 +1,146 @@
+# telltale: the log of phase 3 of spec 0174: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 174
+phase: 3
+entries:
+- n: 1
+  at: "2026-12-31T01:37:40Z"
+  plan: |-
+    store.js: reviewBrief gets a later form (rows 11, 16), readLater reads such a reply into the list withFindings takes, listLines says it for one reviewer too. reviews.js: writeBriefs passes the last review, keepReview takes the thread's id and the minor lines and appends them to the minor file (rows 13, 14), runReview has several reviewers again after a rewrite (row 17), carriedReview. reports.js: changeOf is shared. Tests, README, CHANGELOG. Not settled by the spec: how a must line is named in the answer, a must line with no answer, a last review whose commit is gone, a review with must lines when nothing changed.
+- n: 2
+  decision: 16
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T01:37:40Z"
+  attempt: 1
+  claim: |-
+    Row 16 names neither the form of the answers, nor what a must line without an answer is, nor a last review whose commit is no longer in the branch.
+  evidence: plugins/projects/host/reviews.js:13-36
+  action: departed
+  proposal: |-
+    ASSUMED: the last must lines stand in the brief as M1, M2 and on, answered 'M1: fixed | still there — evidence'. One without an answer is must again, with ' (not answered in this review)' after it. Own lines begin with the word: 'must defect: ...', 'minor adds: ...'. When the last review's commit is not in the branch, or no review is owed, the brief asks the same of the last must lines and reads the whole change. A thread whose last review has no must lines gets the brief without that part.
+  options:
+  - "an unanswered one is dropped: a defect may be lost"
+  - "an unanswered one stays must: at worst one answer more"
+  lean: an unanswered one stays must
+- n: 3
+  decision: 13
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T01:37:40Z"
+  attempt: 1
+  claim: |-
+    Row 13 speaks of the first review; a later one, whether Hookah's or the coordinator's, finds must and minor lines too, and carriedReview lets a review with open must lines stand when no criterion is broken.
+  evidence: plugins/projects/host/reviews.js:426-445
+  action: departed
+  proposal: |-
+    ASSUMED: thread.review of a later review has must, the last ones still there and the new ones, and minor, the sum over the thread's reviews; project.stats counts a review's own. Its minor lines are added to <thread>.minor.md, and its Review part has the form of row 14 with 'Full reply:'. This holds for a review the coordinator starts as well. A review with must lines is not carried to a later report (0137 row 4): one is owed.
+  options:
+  - carried, with the lines still open
+  - reviewed again, as with a broken criterion
+  lean: reviewed again
+- n: 4
+  decision: 17
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T01:37:40Z"
+  attempt: 1
+  claim: |-
+    Row 17 does not say what the four are asked the second time, nor how lines are counted.
+  evidence: plugins/projects/host/reports.js:277-288
+  action: departed
+  proposal: |-
+    ASSUMED: they get the briefs of a first review, which read the whole change and do not name the last must lines; lines are those reports.js::changeOf counts, added and removed, uncommitted ones too. With reviewers 1, or when the last review's commit is not in the branch, one reviewer goes on as after any rework.
+  options:
+  - "the last must lines for reviewer 1 too: two kinds of answer in one list"
+  - briefs of a first review
+  lean: briefs of a first review
+- n: 5
+  decision: 16
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-31T01:40:37Z"
+  attempt: 1
+  claim: |-
+    A must line that names a criterion stayed open for good when the reviewer held the criterion and gave the line no answer of its own.
+  evidence: plugins/projects/host/store.js:735-790
+  action: departed
+  proposal: |-
+    ASSUMED: a must line without an answer of its own counts as fixed when it names criteria and the reply holds all of them; one that names none stays must, as p3#2 has it. 'still there' stands against a verdict of held.
+  options:
+  - must until answered
+  - held answers for it
+  lean: held answers for it
+- n: 6
+  decision: 16
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-31T01:50:15Z"
+  attempt: 1
+  claim: |-
+    Reviewers answer in more words than 'fixed' and 'still there', and a must line that is minor or no defect could never leave the thread; a second record of one reply matched its answers to the wrong lines.
+  evidence: plugins/projects/host/store.js:742-880
+  action: departed
+  proposal: |-
+    ASSUMED: an answer is fixed, still there, minor, known or wrong. fixed counts only without reserve ('partly', 'but', 'still fails', a question mark); any other text on the line leaves it must; still there beats another answer on the same line. minor, known and wrong move it to the minor file. New lines begin with must, minor or known. M1 is what the brief listed (thread.briefMust), whatever was recorded since, and the must lines stand before the contract in the brief. A criterion broken by nothing else than a line still there is answered 'A1: broken — M1' and adds no line.
+  options:
+  - fixed and still there alone
+  - "the sorter's words too"
+  lean: "the sorter's words too"
+- n: 7
+  decision: 13
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-31T01:50:15Z"
+  attempt: 1
+  claim: |-
+    A first review by one reviewer left no must lines, so its open findings were not asked about again once a later brief reads the delta alone; findings met twice were counted twice.
+  evidence: plugins/projects/host/reviews.js:60-160
+  action: departed
+  proposal: |-
+    ASSUMED: the review of a single first reviewer keeps its broken and departure lines as thread.review.must; its report stays as it was. A review kept without must that counted departures is followed by one of the whole change. A line stands in <thread>.minor.md once, and thread.review.minor is how many minor lines that file has. project.stats.departures and .minor count a later review's new lines alone. The record tool adds the must lines and the minor file's path to its answer. A reviewer the coordinator started is not recorded while Hookah reviews the same thread.
+  options:
+  - ask about criteria alone
+  - ask about each open line
+  lean: ask about each open line
+- n: 8
+  decision: 17
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-31T01:50:15Z"
+  attempt: 1
+  claim: |-
+    After a rewrite the new list replaced the last one, so a must line none of the four met again was gone without an answer.
+  evidence: plugins/projects/host/reviews.js:395-440
+  action: departed
+  proposal: |-
+    ASSUMED: after a rewrite the last review's must lines go to the sorter as R0.1, R0.2 and on, 'what the review before these left to fix: one that is fixed since is wrong.' It runs whenever there is one, and one it leaves out is must. When git cannot tell the size of either change, one reviewer goes on. A new file git does not track is not counted, and a moved file counts with all its lines.
+  options:
+  - "drop them: the four read all of it"
+  - the sorter settles them
+  lean: the sorter settles them
+- n: 9
+  decision: 18
+  grade: ASSUMED
+  class: drift
+  at: "2026-12-31T01:50:15Z"
+  attempt: 1
+  claim: |-
+    Row 18's hint says later reviews always have one, which row 17 made untrue.
+  evidence: plugins/projects/client/words.js:158
+  action: departed
+  proposal: |-
+    ASSUMED: a number field 'Reviewers' stands in Settings under Checks, below 'Reviewer', with the hint 'How many review a change the first time. A later review has one, unless half of the change is new.'
+  options:
+  - the old hint
+  - the new hint
+  lean: the new hint
+- n: 10
+  at: "2026-12-31T01:51:24Z"
+  review: |-
+    23 findings: 20 fixed, 3 logged as they are (p3#7 a heard review shows no line of its own; p3#8 untracked files and moved files)
+- n: 11
+  at: "2026-12-31T01:51:24Z"
+  note: |-
+    Rehearsed on a trial dsh 0.4 with a scripted model: a first review by four, one must line sent back, the second review by one reviewer that answered M1 with fixed. The parser of later replies was run over 22 real replies of the pilots: no finding lost, none invented.

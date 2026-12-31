@@ -342,3 +342,13 @@ entries:
     0174 phase 2: only pauseProject changed in projects.js; it ends the project's reviews and touches no check, check file, session or workspace.
   evidence: plugins/projects/host/projects.js:334-338
   action: decided
+- n: 37
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:41:40Z"
+  attempt: 1
+  claim: |-
+    0174 phase 3: reports.js only shares changeOf with reviews.js; no check file is read or set.
+  evidence: plugins/projects/host/reports.js:377
+  action: decided

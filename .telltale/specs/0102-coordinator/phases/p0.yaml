@@ -1494,3 +1494,22 @@ entries:
     0174 phase 2: reviewers and the sorter are subagents of the coordinator that Hookah alone hears; the list reaches the thread only through the coordinator.
   evidence: plugins/projects/host/reviews.js:300-375
   action: decided
+- n: 159
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:41:40Z"
+  attempt: 1
+  claim: |-
+    0174 phase 3: the last must lines go to a reviewer Hookah alone hears, and reach the thread only through the coordinator.
+  evidence: plugins/projects/host/reviews.js:350-420
+  action: decided
+- n: 160
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:41:40Z"
+  attempt: 1
+  claim: "0174 phase 3: reports.js only shares changeOf with reviews.js."
+  evidence: plugins/projects/host/reports.js:377
+  action: decided

@@ -677,3 +677,13 @@ entries:
     0174 phase 2: a review is still skipped by carriedReview and reviewSkip alone; the number of reviewers has no tool a model can call.
   evidence: plugins/projects/host/values.js:115-140
   action: decided
+- n: 69
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:41:40Z"
+  attempt: 1
+  claim: |-
+    0174 phase 3: a review with must lines left is no longer carried; what may be skipped is still project.reviewSkip alone.
+  evidence: plugins/projects/host/reviews.js:455-475
+  action: decided

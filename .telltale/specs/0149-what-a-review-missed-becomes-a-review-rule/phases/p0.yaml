@@ -249,3 +249,13 @@ entries:
     0174 phase 2: each brief carries the project's review rules as before; nothing here writes them.
   evidence: plugins/projects/host/reviews.js:13-36
   action: decided
+- n: 25
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:41:40Z"
+  attempt: 1
+  claim: |-
+    0174 phase 3: a later brief carries the project's review rules as before; nothing here writes them.
+  evidence: plugins/projects/host/reviews.js:13-36
+  action: decided

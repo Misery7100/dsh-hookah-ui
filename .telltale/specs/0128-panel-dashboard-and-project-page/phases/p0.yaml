@@ -2679,3 +2679,43 @@ entries:
     0174 phase 2: only the settings rows changed; no page, row or button of the panel did.
   evidence: plugins/projects/client/values.jsx:80-86
   action: decided
+- n: 254
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:51:46Z"
+  attempt: 1
+  claim: |-
+    0174 phase 3: only a hint in the settings changed its words; no page, row or button did.
+  evidence: plugins/projects/client/words.js:158
+  action: decided
+- n: 255
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:51:46Z"
+  attempt: 1
+  claim: |-
+    0174 phase 3: only a hint in the settings changed its words; no page, row or button did.
+  evidence: plugins/projects/client/words.js:158
+  action: decided
+- n: 256
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:51:46Z"
+  attempt: 1
+  claim: |-
+    0174 phase 3: only a hint in the settings changed its words; no page, row or button did.
+  evidence: plugins/projects/client/words.js:158
+  action: decided
+- n: 257
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:51:46Z"
+  attempt: 1
+  claim: |-
+    0174 phase 3: only a hint in the settings changed its words; no page, row or button did.
+  evidence: plugins/projects/client/words.js:158
+  action: decided

@@ -510,7 +510,8 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   assert.equal(await onModel(), '')
   assert.ok(!(await onLead(undefined)).includes('DSH does not let'), 'no reviewer model set: nothing to refuse')
   subagentSetting = undefined
-  assert.equal(readFileSync(briefPath(follow.sessionId), 'utf8'), text)
+  // A review stands already, so it asks what is left of that one and which lines are must (0174 row 16); the rest is as it was.
+  assert.equal(readFileSync(briefPath(follow.sessionId), 'utf8').replace(/\nThe last review left these to fix:\n[^]*?\n\n/, '').replace(/Begin each of these lines[^\n]*\nmust: [^\n]*\nminor: [^\n]*\nknown: [^\n]*\n/, ''), text)
   const reviewed = await stateOf()
   assert.deepEqual([reviewed.reviewOwed, reviewed.review.turn, reviewed.review.broken], [false, 4, ['A1']])
   // The next done report owes a review again; a report that is not done leaves it owed; a record from a later turn ends it.
@@ -535,8 +536,8 @@ test('coordinator: created per project, spawns threads by tool, woken once per t
   await wait(100)
   jobsOf = () => []
   assert.deepEqual([(await stateOf()).lastStatus, (await stateOf()).lastReportAt], ['working', asked.lastReportAt])
-  assert.equal(await record.execute({ thread: follow.sessionId, reply: 'A1: unproven — no test ran' }), 'review of hookah/shop-2 recorded: 1 unproven')
-  assert.equal(await record.execute({ thread: follow.sessionId, reply: 'A1: held — npm test passes' }), 'review of hookah/shop-2 recorded: 1 held')
+  assert.equal(await record.execute({ thread: follow.sessionId, reply: 'M1, M2: fixed\nA1: unproven — no test ran' }), 'review of hookah/shop-2 recorded: 1 unproven')
+  assert.equal(await record.execute({ thread: follow.sessionId, reply: 'M1, M2: fixed\nA1: held — npm test passes' }), 'review of hookah/shop-2 recorded: 1 held')
   assert.deepEqual([(await stateOf()).reviewOwed, (await stateOf()).review.turn], [false, 7])
   assert.match(await close.execute({ thread: follow.sessionId, action: 'resolve' }), /resolved/)
   ctx.dispose()

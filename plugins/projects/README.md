@@ -108,14 +108,15 @@ else on the one of all projects, else on DSH's default subagent model.
 
 - The first review of a change has four reviewers at once. One goes through the criteria.
   The others look for unusual data, two things at once, and callers that no longer fit.
-  Reviewers in Settings makes it fewer, for all projects or for one. Every later review
-  has one.
+  Reviewers in Settings makes it fewer, for all projects or for one.
+- A later review has one reviewer. It says of each must line of the last review whether it
+  is fixed, and looks for new defects only in what changed since. When a rework rewrote
+  half of the change or more, the reviewers of a first review read it all again.
 - One more subagent joins what the four found into one list and marks each problem must or
   minor. A finding it leaves out, or cannot judge, counts as must.
 - The coordinator gets one report with the verdict in it: the counts, every must line,
   every criterion no one could prove, and the paths of the full replies and of the minor
-  findings. Must lines go back to the thread in one message; minor ones never do. After a
-  later review it gets the reviewer's own lines.
+  findings. Must lines go back to the thread in one message; minor ones never do.
 - Hookah's reviewers leave two of DSH's places for subagents to the coordinator; the rest
   wait their turn. One that ends with an error is started again after a minute, and once
   more after five.
@@ -129,8 +130,8 @@ else on the one of all projects, else on DSH's default subagent model.
 - When a bot, CI or you find a defect a review missed, the coordinator proposes a review
   rule: a question every later review of the project asks. It counts once you add it in the
   view Project of the coordinator's session; the project's Settings hold the list.
-- A report owes no new review when the last one held every criterion and nothing changed
-  since, or only files you list as needing no second review.
+- A report owes no new review when the last one held every criterion and left nothing to
+  fix, and nothing changed since, or only files you list as needing no second review.
 
 ## In the sidebar
 

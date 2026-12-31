@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Projects:** what the reviewers found reaches the coordinator as one list. Each problem is marked must or minor, and only the must ones go back to the thread, in one message. The minor ones are kept in a file.
 
+- **Projects:** a later review checks what the last one left to fix and what changed since, no longer the whole change. When a rework rewrote at least half of the change, the reviewers of a first review read it all again.
+
 - **Projects:** a reviewer stopped by an error, such as a provider's limit, is started again up to twice before the review counts as not run.
 
 - **Projects:** a thread is summarized as soon as its context passes the limit, also in the middle of its work, and goes on by itself. The limit is 120,000 tokens unless you have saved your own.

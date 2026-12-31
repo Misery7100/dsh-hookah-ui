@@ -1,8 +1,8 @@
 /** The fresh review of a finished thread: the brief, the reviewer, and the record. */
-import { mkdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { REVIEW_BRIEF_TOOL, REVIEW_RECORD_TOOL, STRING_OUTPUT, checkOf } from './common.js'
-import { REVIEWERS, listLines, numberLines, parseReview, parseSort, reviewBrief, reviewLines, sortBrief, sortedLine, withFindings, writeAtomic } from './store.js'
+import { REVIEWERS, listLines, mustOf, numberLines, parseReview, parseSort, readLater, reviewBrief, reviewLines, sortBrief, sortedLine, withFindings, writeAtomic } from './store.js'
 
 export function reviews(app) {
   const { ctx, store } = app
@@ -24,14 +24,45 @@ export function reviews(app) {
     // The commit this review sees, when nothing uncommitted rides along (0137 row 1).
     if (head === undefined) delete thread.briefHead
     else thread.briefHead = head
+    // A later review reads what changed since the last one, and answers on what that one left to fix (0137 row 6, 0174 row 16);
+    // a first review reads it all (0137 row 8), and so do several after a rewrite (0174 row 17).
+    const seen = reviewOwed(thread) && await lastSeen(thread)
+    const { review } = thread, last = review === undefined || thread.contract === undefined || reviewers.length > 1 ? undefined
+      // One kept before must lines were: what it found is not known here, so the whole change is read again.
+      : { ...review, head: review.must === undefined && review.departures > 0 ? undefined : seen || undefined }
+    // What M1 is, however many reviews are recorded before the answer comes.
+    if (last === undefined) delete thread.briefMust
+    else thread.briefMust = last.must ?? []
     store.save()
-    // A later review reads what changed since the last one first (0137 rows 6, 8); a first review reads it all.
-    const last = reviewOwed(thread) && thread.review?.head !== undefined && await app.isAncestor(thread.worktree, thread.review.head) ? thread.review : undefined
     return reviewers.map(({ focus }, i) => {
       const at = i === 0 ? path : reviewFile(project, sessionId, `.r${i + 1}.md`)
       writeAtomic(at, `${reviewBrief(thread, ran, last, app.projectOf(project.id).reviewRules, focus)}\n`)
       return at
     })
+  }
+
+  /** The commit of a thread's last review, when its branch still has it. */
+  const lastSeen = async ({ worktree, review }) => (review?.head !== undefined && await app.isAncestor(worktree, review.head) ? review.head : undefined)
+
+  /**
+   * Whether at least half of a thread's change is newer than its last review (0174 row 17).
+   * ponytail: a merge of the base branch counts as change too; leave its files out if large merges bring four reviewers for nothing.
+   */
+  async function rewritten(sessionId, thread) {
+    const seen = await lastSeen(thread)
+    if (seen === undefined) return false
+    const [since, whole] = await Promise.all([seen, thread.baseCommit].map((from) => app.changeOf(sessionId, thread, from)))
+    if (since === undefined || whole === undefined) return false
+    const lines = ({ added, removed }) => added + removed
+    return lines(since) > 0 && lines(since) * 2 >= lines(whole)
+  }
+
+  /** A single reviewer's reply, read as its brief asked: { review, rest, plain }, as readLater has them; undefined when it has no verdict (0174 row 16). */
+  const readReply = (thread, reply) => {
+    const criteria = thread.contract?.criteria ?? []
+    if (thread.briefMust !== undefined) return readLater(reply, criteria, thread.briefMust)
+    const review = parseReview(reply, criteria)
+    return review && { review: thread.contract === undefined ? review : { ...review, must: mustOf(reply, criteria) }, rest: [], plain: reply }
   }
 
   /** The brief a fresh reviewer gets, printed from the stored contract, never the thread's account (0122 row 6). */
@@ -104,9 +135,14 @@ export function reviews(app) {
     return text ?? ''
   }
 
-  /** A reviewer's verdict kept on its thread and counted; it ends the review owed (0122 rows 7-8). */
-  function keepReview(project, thread, review) {
-    const reviewedBefore = thread.review !== undefined, minor = review.minor ?? thread.review?.minor
+  /** A verdict kept on its thread and counted; it ends the review owed (0122 rows 7-8). `rest`: what is not to be sent back, added to the thread's file of it (0174 row 13). */
+  function keepReview(project, sessionId, thread, review, rest) {
+    const path = reviewFile(project, sessionId, '.minor.md'), before = existsSync(path) ? readFileSync(path, 'utf8').split('\n').filter(Boolean) : []
+    // One found again, or recorded twice, stands there once.
+    const all = [...new Set([...before, ...rest.map(sortedLine)])]
+    if (all.length > before.length) writeAtomic(path, `${all.join('\n')}\n`)
+    const reviewedBefore = thread.review !== undefined
+    const minor = review.minor === undefined && all.length === 0 ? undefined : all.filter((line) => line.startsWith('minor')).length
     thread.review = { at: Date.now(), turn: thread.lastReportedTurn ?? 0, ...review, ...(minor === undefined ? {} : { minor }), ...(thread.briefHead === undefined ? {} : { head: thread.briefHead }) }
     // One brief's commit for one record: a second record with no new brief keeps no commit (p1#7).
     delete thread.briefHead
@@ -122,14 +158,15 @@ export function reviews(app) {
   }
 
   /** What a record comes to, as its tool says it. */
-  const recordLine = (thread, review) => {
+  const recordLine = (project, sessionId, thread, review) => {
+    const later = review.minor !== undefined, minorPath = reviewFile(project, sessionId, '.minor.md')
     const parts = [
       review.held.length && `${review.held.length} held`,
       review.broken.length && `${review.broken.length} broken (${review.broken.join(', ')})`,
       review.unproven.length && `${review.unproven.length} unproven`,
-      review.departures && `${review.departures} departures`,
+      ...(review.minor === undefined ? [review.departures && `${review.departures} departures`] : [review.must.length && `${review.must.length} must fix`, review.minor && `${review.minor} minor`]),
     ].filter(Boolean)
-    return `review of ${thread.branch} recorded: ${parts.join(', ') || 'no departures'}${review.missing.length ? `; not named: ${review.missing.join(', ')}` : ''}`
+    return `review of ${thread.branch} recorded: ${parts.join(', ') || 'no departures'}${review.missing.length ? `; not named: ${review.missing.join(', ')}` : ''}${later ? [...review.must, ...(existsSync(minorPath) ? [`Minor, not to be sent back: ${minorPath}`] : [])].map((line) => `\n${line}`).join('') : ''}`
   }
 
   /** Subagents of a coordinator that were given a brief to read: { id: the thread, text: what they last said in this turn }. */
@@ -162,11 +199,13 @@ export function reviews(app) {
       } else if (event.data?.reason?.kind === 'completed') {
         reviewers.delete(session.id)
         const { id, project, text } = reviewer, thread = store.data.threads[id]
+        // Overtaken by a review of Hookah's own, whose brief and commit the thread has now.
+        if (reviewing.has(id)) return
         if (text === undefined || thread === undefined || thread.removedAt !== undefined || store.data.projects[project.id] === undefined) return
-        const review = parseReview(text, thread.contract?.criteria ?? [])
-        if (review === undefined) return
-        keepReview(project, thread, review)
-        heard.set(id, { text, at: thread.review.at, line: recordLine(thread, review) })
+        const read = readReply(thread, text)
+        if (read === undefined) return
+        keepReview(project, id, thread, read.review, read.rest)
+        heard.set(id, { text, at: thread.review.at, line: recordLine(project, id, thread, read.review) })
       }
     })
   }
@@ -303,7 +342,7 @@ export function reviews(app) {
 
   /**
    * Review a thread's done turn, with subagents of its coordinator that only Hookah hears from (0147 rows 1-3): several for
-   * a first review, whose findings become one list, and one for each later review (0174 row 1).
+   * a first review or after a rewrite, whose findings become one list, and one for any other (0174 rows 1, 17).
    * Returns the report's Review part, or undefined when no report may go out. Never throws.
    */
   async function runReview(sessionId, thread, project, turn) {
@@ -326,7 +365,8 @@ export function reviews(app) {
       // The minor findings of an earlier review stay: the owner hears of them when the work is finished (0174 row 15).
       for (const ending of ['.reply.md', '.sort.md', ...REVIEWERS.flatMap((_, i) => [`.r${i + 1}.md`, `.r${i + 1}.reply.md`])]) rmSync(file(ending), { force: true })
       if (typeof ctx.get('subagents')?.startActivation !== 'function') return notRun('DSH offers no subagents')
-      const reviewers = REVIEWERS.slice(0, thread.review === undefined ? app.valueOf(app.projectOf(project.id), 'reviewers') : 1)
+      const most = app.valueOf(app.projectOf(project.id), 'reviewers')
+      const reviewers = REVIEWERS.slice(0, most > 1 && (thread.review === undefined || await rewritten(sessionId, thread)) ? most : 1)
       const paths = await writeBriefs(project, sessionId, thread, reviewers)
       const answers = await Promise.all(reviewers.map(({ name }, i) => ask(run, project, `Review of ${thread.branch}${i === 0 ? '' : `: ${name}`}`, paths[i])))
       await settled(answers)
@@ -338,28 +378,32 @@ export function reviews(app) {
       if (kept !== '') writeAtomic(saved, replies)
       // A reviewer that broke off is not heard: its last words may be half a thought.
       const heardOf = answers.map((a, i) => (a.why === undefined ? said[i] : ''))
-      const review = answers[0].why === undefined ? parseReview(said[0], criteria) : undefined
-      const lines = several ? numberLines(heardOf.map((reply) => ({ reply })), criteria) : []
+      const first = thread.briefMust === undefined
+      const read = answers[0].why !== undefined ? undefined : several ? { review: parseReview(said[0], criteria) } : readReply(thread, said[0])
+      const review = read?.review
+      // After a rewrite, what the last review left to fix is sorted with the rest, so none of it goes without a word (0174 row 17).
+      const old = several ? (thread.review?.must ?? []).map((line, i) => ({ id: `R0.${i + 1}`, reviewer: 0, line: line.replace(/^must:? /, '') })) : []
+      const lines = several ? [...old, ...numberLines(heardOf.map((reply) => ({ reply })), criteria)] : []
       if (review === undefined) {
         const others = lines.filter((l) => l.reviewer > 1).map((l) => l.line).join('\n')
         return `${notRun(answers[0].why ?? 'its reply names no criterion as held, broken or unproven')}${others === '' ? '' : `\nThe other reviewers found, not sorted:\n${others.slice(0, 4000)}`}${kept}`
       }
+      const keep = (found, rest) => {
+        if ((several || !first) && found.must.length > 0) writeAtomic(saved, `# One list\n\n${found.must.join('\n')}\n\n${replies}`)
+        keepReview(project, sessionId, thread, found, rest)
+        return { review: found, first: read.plain ?? said[0], criteria, asked: reviewers.length, path: saved, minorPath: existsSync(minorPath) ? minorPath : undefined }
+      }
       if (!several) {
-        keepReview(project, thread, review)
-        return reviewLines(said[0], review, criteria, saved)
+        const kept = keep(review, read.rest)
+        return first ? reviewLines(said[0], review, criteria, saved) : listLines(kept)
       }
       const sort = async () => ask(run, project, `Review of ${thread.branch}: one list`, writeSorting(thread, lines, reviewers, heardOf, file))
-      const sorter = lines.length > 1 ? await sort().catch((error) => ({ why: error?.message ?? String(error) })) : {}
+      const sorter = lines.length > 1 || old.length > 0 ? await sort().catch((error) => ({ why: error?.message ?? String(error) })) : {}
       await settled([sorter])
       if (stopped !== undefined) return stopped.part
       const list = parseSort(sorter.why === undefined ? sorter.reply : '', lines, criteria), found = withFindings(review, list)
-      if (list.rest.length > 0) writeAtomic(minorPath, `${list.rest.map(sortedLine).join('\n')}\n`)
-      if (found.must.length > 0) writeAtomic(saved, `# One list\n\n${found.must.join('\n')}\n\n${replies}`)
-      keepReview(project, thread, found)
-      return listLines({
-        review: found, first: said[0], criteria, left: list.left, total: lines.length, asked: reviewers.length, path: saved,
-        missing: reviewers.filter((_, i) => heardOf[i] === '').map(({ name }) => name), minorPath: list.rest.length > 0 ? minorPath : undefined,
-      })
+      const missing = reviewers.filter((_, i) => heardOf[i] === '').map(({ name }) => name)
+      return listLines({ ...keep(found, list.rest), left: list.left, total: lines.length, missing })
     } catch (error) {
       await settled([{ failed: true }])
       return stopped === undefined ? notRun(error?.message ?? String(error)) : stopped.part
@@ -408,13 +452,13 @@ export function reviews(app) {
         // A reply read from the log is never handed back to copy: the review starts again (0131 p1#2).
         const fromLog = args.subagent !== undefined
         if (thread.contract === undefined && (typeof reply !== 'string' || reply.trim() === '')) throw new Error(fromLog ? `subagent ${args.subagent}'s last turn gave no reply; start the review again` : "the reply is empty; pass the reviewer's reply as it is")
-        const review = parseReview(typeof reply === 'string' ? reply : '', thread.contract?.criteria ?? [])
-        if (review === undefined) throw new Error(fromLog ? `subagent ${args.subagent}'s reply names no criterion as held, broken or unproven; start the review again` : "no line names a criterion as held, broken or unproven; pass the reviewer's reply as it is")
+        const read = readReply(thread, typeof reply === 'string' ? reply : '')
+        if (read === undefined) throw new Error(fromLog ? `subagent ${args.subagent}'s reply names no criterion as held, broken or unproven; start the review again` : "no line names a criterion as held, broken or unproven; pass the reviewer's reply as it is")
         // Recorded already when the reviewer finished: a second record would lose the commit it saw (0137 row 10).
         const kept = heard.get(args.thread)
         if (kept !== undefined && kept.at === thread.review?.at && !reviewOwed(thread) && kept.text.trim() === reply.trim()) return kept.line
-        keepReview(project, thread, review)
-        return recordLine(thread, review)
+        keepReview(project, args.thread, thread, read.review, read.rest)
+        return recordLine(project, args.thread, thread, read.review)
       },
     }
   }
@@ -426,8 +470,8 @@ export function reviews(app) {
   async function carriedReview(thread) {
     const review = thread.review
     const seen = review?.head
-    // Only a review that held every criterion stands for a later report; broken or unproven ones are reviewed again (p1#6).
-    if (seen === undefined || review.broken?.length || review.unproven?.length || review.missing?.length) return undefined
+    // Only a review that held every criterion and left nothing to fix stands for a later report (p1#6, 0174 row 13).
+    if (seen === undefined || review.must?.length || review.broken?.length || review.unproven?.length || review.missing?.length) return undefined
     if (!await app.isAncestor(thread.worktree, seen)) return undefined
     let files
     try {

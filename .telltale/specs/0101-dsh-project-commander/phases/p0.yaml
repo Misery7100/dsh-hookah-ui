@@ -2718,3 +2718,33 @@ entries:
     0174 phase 2: all of them run on the model app.reviewerModel gives; no model name is in the code.
   evidence: plugins/projects/host/reviews.js:241-250
   action: decided
+- n: 278
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:41:40Z"
+  attempt: 1
+  claim: |-
+    0174 phase 3: a later review writes files and thread.review alone; no new event type.
+  evidence: plugins/projects/host/reviews.js:125-155
+  action: decided
+- n: 279
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:41:40Z"
+  attempt: 1
+  claim: |-
+    0174 phase 3: a later reviewer runs on the model app.reviewerModel gives; no model name is in the code.
+  evidence: plugins/projects/host/reviews.js:280-300
+  action: decided
+- n: 280
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T01:51:46Z"
+  attempt: 1
+  claim: |-
+    0174 phase 3: one word string changed in the client; it requires nothing new.
+  evidence: plugins/projects/client/words.js:158
+  action: decided

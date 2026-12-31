@@ -149,9 +149,22 @@ decisions:
 - id: 13
   grade: ASSUMED
   text: |-
-    thread.review keeps must, the list's must lines, and minor, their number; project.stats counts minor beside departures, and departures counts the must lines that name no criterion. A first review counts as one review, however many reviewers it had.
+    thread.review keeps must, the list's must lines, and minor, their number; project.stats counts minor beside departures, and departures counts the must lines that name no criterion. A first review counts as one review, however many reviewers it had. thread.review of a later review has must, the last ones still there and the new ones. Its minor lines are added to <thread>.minor.md, and its Review part has the form of row 14 with 'Full reply:'. This holds for a review the coordinator starts as well. A review with must lines is not carried to a later report (0137 row 4): one is owed. The review of a single first reviewer keeps its broken and departure lines as thread.review.must; its report stays as it was. A review kept without must that counted departures is followed by one of the whole change. A line stands in <thread>.minor.md once, and thread.review.minor is how many minor lines that file has. project.stats.departures and .minor count a later review's new lines alone. The record tool adds the must lines and the minor file's path to its answer. A reviewer the coordinator started is not recorded while Hookah reviews the same thread.
   paths:
   - plugins/projects/host/reviews.js
+  history:
+  - at: "2026-12-31T01:51:24Z"
+    field: text
+    was: |-
+      thread.review keeps must, the list's must lines, and minor, their number; project.stats counts minor beside departures, and departures counts the must lines that name no criterion. A first review counts as one review, however many reviewers it had.
+    why: as phase 3 built it
+    from: p3#3
+  - at: "2026-12-31T01:51:24Z"
+    field: text
+    was: |-
+      thread.review keeps must, the list's must lines, and minor, their number; project.stats counts minor beside departures, and departures counts the must lines that name no criterion. A first review counts as one review, however many reviewers it had. thread.review of a later review has must, the last ones still there and the new ones. Its minor lines are added to <thread>.minor.md, and its Review part has the form of row 14 with 'Full reply:'. This holds for a review the coordinator starts as well. A review with must lines is not carried to a later report (0137 row 4): one is owed.
+    why: as phase 3 built it
+    from: p3#7
 - id: 14
   grade: ASSUMED
   text: |-
@@ -182,13 +195,32 @@ decisions:
 - id: 16
   grade: ASSUMED
   text: |-
-    Supersedes 0137 row 6 where it asks a later review for the whole change. A later brief lists the last review's must lines and asks for 'fixed' or 'still there' with evidence on each, then for defects in what changed since that review only. It says: 'Do not look for defects elsewhere; when you meet one that is must, report it.' It gives the meanings of row 11, and the reviewer writes must or minor on its own lines; no sorter runs. A line with neither word is must.
+    Supersedes 0137 row 6 where it asks a later review for the whole change. A later brief lists the last review's must lines and asks for an answer with evidence on each, then for defects in what changed since that review only. It says: 'Do not look for defects elsewhere; when you meet one that is must, report it.' It gives the meanings of row 11, and the reviewer writes must, minor or known on its own lines; no sorter runs. A line without such a word is must. The last must lines stand in the brief as M1, M2 and on, answered 'M1: fixed | still there | minor | known | wrong — evidence'. One without an answer is must again, with ' (not answered in this review)' after it. Own lines begin with the word: 'must defect: ...', 'minor adds: ...'. When the last review's commit is not in the branch, or no review is owed, the brief asks the same of the last must lines and reads the whole change. A thread whose last review has no must lines gets the brief without that part. A must line without an answer of its own counts as fixed when it names criteria and the reply holds all of them; one that names none stays must, as p3#2 has it. 'still there' stands against a verdict of held. An answer is fixed, still there, minor, known or wrong. fixed counts only without reserve ('partly', 'but', 'still fails', a question mark); any other text on the line leaves it must; still there beats another answer on the same line. minor, known and wrong move it to the minor file. New lines begin with must, minor or known. M1 is what the brief listed (thread.briefMust), whatever was recorded since, and the must lines stand before the contract in the brief. A criterion broken by nothing else than a line still there is answered 'A1: broken — M1' and adds no line.
   paths:
   - plugins/projects/host/store.js
+  history:
+  - at: "2026-12-31T01:51:24Z"
+    field: text
+    was: |-
+      Supersedes 0137 row 6 where it asks a later review for the whole change. A later brief lists the last review's must lines and asks for 'fixed' or 'still there' with evidence on each, then for defects in what changed since that review only. It says: 'Do not look for defects elsewhere; when you meet one that is must, report it.' It gives the meanings of row 11, and the reviewer writes must or minor on its own lines; no sorter runs. A line with neither word is must.
+    why: as phase 3 built it
+    from: p3#2
+  - at: "2026-12-31T01:51:24Z"
+    field: text
+    was: |-
+      Supersedes 0137 row 6 where it asks a later review for the whole change. A later brief lists the last review's must lines and asks for an answer with evidence on each, then for defects in what changed since that review only. It says: 'Do not look for defects elsewhere; when you meet one that is must, report it.' It gives the meanings of row 11, and the reviewer writes must, minor or known on its own lines; no sorter runs. A line without such a word is must. The last must lines stand in the brief as M1, M2 and on, answered 'M1: fixed | still there | minor | known | wrong — evidence'. One without an answer is must again, with ' (not answered in this review)' after it. Own lines begin with the word: 'must defect: ...', 'minor adds: ...'. When the last review's commit is not in the branch, or no review is owed, the brief asks the same of the last must lines and reads the whole change. A thread whose last review has no must lines gets the brief without that part.
+    why: as phase 3 built it
+    from: p3#5
+  - at: "2026-12-31T01:51:24Z"
+    field: text
+    was: |-
+      Supersedes 0137 row 6 where it asks a later review for the whole change. A later brief lists the last review's must lines and asks for an answer with evidence on each, then for defects in what changed since that review only. It says: 'Do not look for defects elsewhere; when you meet one that is must, report it.' It gives the meanings of row 11, and the reviewer writes must, minor or known on its own lines; no sorter runs. A line without such a word is must. The last must lines stand in the brief as M1, M2 and on, answered 'M1: fixed | still there | minor | known | wrong — evidence'. One without an answer is must again, with ' (not answered in this review)' after it. Own lines begin with the word: 'must defect: ...', 'minor adds: ...'. When the last review's commit is not in the branch, or no review is owed, the brief asks the same of the last must lines and reads the whole change. A thread whose last review has no must lines gets the brief without that part. A must line without an answer of its own counts as fixed when it names criteria and the reply holds all of them; one that names none stays must, as p3#2 has it. 'still there' stands against a verdict of held.
+    why: as phase 3 built it
+    from: p3#6
 - id: 17
   grade: ASSUMED
   text: |-
-    A later review gets the reviewers of a first one again when git diff --shortstat since the last review counts at least half the lines of the whole change since the base commit.
+    A later review gets the reviewers of a first one again when git diff --shortstat since the last review counts at least half the lines of the whole change since the base commit. They get the briefs of a first review, which read the whole change and do not name the last must lines; lines are those reports.js::changeOf counts, added and removed, uncommitted ones too. With reviewers 1, or when the last review's commit is not in the branch, one reviewer goes on as after any rework. After a rewrite the last review's must lines go to the sorter as R0.1, R0.2 and on, 'what the review before these left to fix: one that is fixed since is wrong.' It runs whenever there is one, and one it leaves out is must. When git cannot tell the size of either change, one reviewer goes on. A new file git does not track is not counted, and a moved file counts with all its lines.
   paths:
   - plugins/projects/host/reviews.js
   history:
@@ -216,12 +248,31 @@ decisions:
     was: |-
       Whether a later review gets the reviewers of a first one again when the rework rewrote the change.
     why: The owner approved the lean on 2026-12-31.
+  - at: "2026-12-31T01:51:24Z"
+    field: text
+    was: |-
+      A later review gets the reviewers of a first one again when git diff --shortstat since the last review counts at least half the lines of the whole change since the base commit.
+    why: as phase 3 built it
+    from: p3#4
+  - at: "2026-12-31T01:51:24Z"
+    field: text
+    was: |-
+      A later review gets the reviewers of a first one again when git diff --shortstat since the last review counts at least half the lines of the whole change since the base commit. They get the briefs of a first review, which read the whole change and do not name the last must lines; lines are those reports.js::changeOf counts, added and removed, uncommitted ones too. With reviewers 1, or when the last review's commit is not in the branch, one reviewer goes on as after any rework.
+    why: as phase 3 built it
+    from: p3#8
 - id: 18
   grade: ASSUMED
   text: |-
-    Settings and a project's settings have a number field 'Reviewers' under Checks, below 'Reviewer', with the hint 'How many review a change the first time. Later reviews always have one.'
+    A number field 'Reviewers' stands in Settings under Checks, below 'Reviewer', with the hint 'How many review a change the first time. A later review has one, unless half of the change is new.'
   paths:
   - "plugins/projects/client/**"
+  history:
+  - at: "2026-12-31T01:51:24Z"
+    field: text
+    was: |-
+      Settings and a project's settings have a number field 'Reviewers' under Checks, below 'Reviewer', with the hint 'How many review a change the first time. Later reviews always have one.'
+    why: as phase 3 built it
+    from: p3#9
 - id: 19
   grade: ASSUMED
   text: |-
