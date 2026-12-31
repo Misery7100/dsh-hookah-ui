@@ -165,7 +165,8 @@ export function agents(app) {
     const project = app.coordinatedProject(agent.id) ?? (thread?.removedAt === undefined ? store.data.projects[thread?.projectId] : undefined)
       ?? projectForCwd(store.data.projects, app.cwdOf(agent.session), app.homeOf)
     if (project === undefined) return
-    readDisposers.set(agent.id, agent.ctx.effect(() => agent.ctx.tools.register(app.memoryReadTool(project)), 'hookah-projects: memory read'))
+    if (app.coordinatedProject(agent.id) !== undefined) app.wakeIndex()
+    readDisposers.set(agent.id, agent.ctx.effect(() => agent.ctx.tools.register(app.memoryReadTool(project, agent)), 'hookah-projects: memory read'))
   }
 
   function equipAll() {

@@ -308,11 +308,14 @@ export function memory(app) {
     }
   }
 
-  /** Every session in a project's folder reads its memory or one topic, page by page, or searches it (0111 rows 3-4, 0175 rows 1-6). */
-  function memoryReadTool(project) {
+  /**
+   * Every session in a project's folder reads its memory or one topic, page by page, or searches it (0111 rows 3-4, 0175
+   * rows 1-6). For a coordinator and the owner's own session a search looks through past sessions too (0176 row 2).
+   */
+  function memoryReadTool(project, agent) {
     return {
       name: MEMORY_READ_TOOL,
-      description: `Read the memory of project ${project.name}. With no topic: MEMORY.md, including older lines your copy at the start of this session may have left out. With topic: that topic's file. A long file is given a page at a time, the newest page first; within a page the newest line is the last. To look something up, such as a pull request or a file, use search instead of reading.`,
+      description: `Read the memory of project ${project.name}. With no topic: MEMORY.md, including older lines your copy at the start of this session may have left out. With topic: that topic's file. A long file is given a page at a time, the newest page first; within a page the newest line is the last. To look something up, such as a pull request or a file, use search instead of reading.${app.hearsSessions(agent, project) ? ' A search without a topic also returns excerpts of what the owner and agents said about it in past sessions; an old statement may have been decided anew since.' : ''}`,
       parameters: {
         type: 'object',
         properties: {
@@ -323,7 +326,7 @@ export function memory(app) {
         additionalProperties: false,
       },
       output: STRING_OUTPUT,
-      async execute(args) {
+      async execute(args, exec) {
         const current = app.projectOf(project.id)
         const topic = args?.topic || undefined
         const index = memoryPath(cfg.root, current)
@@ -339,10 +342,12 @@ export function memory(app) {
           const name = topic ?? 'MEMORY'
           const names = topic === undefined ? memoryTopics(index) : []
           // The archive first: of one day, what stands later in this list comes earlier in the reply.
-          return searchMemory([
+          const lines = searchMemory([
             ...(topic === undefined ? memoryTopics(olderPath(index, '')) : [topic]).map((name) => ({ name: `${name}, archived`, text: readOlder(index, name) })),
             ...names.map((name) => ({ name, text: readMemory(topicPath(index, name)) })), { name, text },
           ], search)
+          const sessions = topic === undefined && app.hearsSessions(agent, project) ? await app.searchSaid(current, agent.id, search, exec?.signal) : ''
+          return sessions === '' ? lines : `${lines}\n\n${sessions}`
         }
         if (text?.trim()) {
           return memoryPage(text, { before: before || undefined, archived: memoryLines(archived).length })

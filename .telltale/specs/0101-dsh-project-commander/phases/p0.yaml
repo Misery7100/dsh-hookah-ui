@@ -2768,3 +2768,23 @@ entries:
     0175: reading, searching and moving memory call no model; no model or provider name is in the change.
   evidence: plugins/projects/host/store.js:480-570
   action: decided
+- n: 283
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T06:25:02Z"
+  attempt: 1
+  claim: |-
+    0176: a search reads dsh's index and session logs and writes nothing to a session; no event type was added.
+  evidence: plugins/projects/host/said.js:68-86
+  action: decided
+- n: 284
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T06:25:02Z"
+  attempt: 1
+  claim: |-
+    0176: searching past sessions calls no model; no model or provider name is in the change.
+  evidence: plugins/projects/host/said.js:1-20
+  action: decided

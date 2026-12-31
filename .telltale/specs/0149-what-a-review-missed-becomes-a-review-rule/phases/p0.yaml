@@ -270,3 +270,14 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/threads.test.js` "topic must be 1-40 lowercase letters, digits or hyphens, and not rules" still refused by read and append, 0 failed
   action: decided
+- n: 27
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2026-12-31T06:25:02Z"
+  attempt: 1
+  claim: |-
+    0176: the change only reads sessions; the review rules keep their owner-only routes.
+  evidence: |-
+    `node --test plugins/projects/test/` with "proposed rules: the coordinator proposes from two threads, only the owner adds or dismisses" 0 failed
+  action: decided

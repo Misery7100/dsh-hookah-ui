@@ -530,14 +530,17 @@ export function memoryPage(text, { before, archived = 0, max = MEMORY_PAGE } = {
   return [...notes, start === 0 && end === lines.length && text.length <= max ? text : lines.slice(start, end).join('\n')].join('\n')
 }
 
+/** Finds a word in lowercase text; a number is matched whole: #12 is not in #129. */
+export const wordTest = (word) => new RegExp(`${/^\d/.test(word) ? '(?<!\\d)' : ''}${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${/\d$/.test(word) ? '(?!\\d)' : ''}`)
+
 /**
  * The lines of `files` ([{ name, text }]) that have every word of `query`, or else the most of them, newest first, as
- * '<name>: <line>' after a line that counts them (0175 rows 4-6). A number is matched whole: #12 is not in #129. A line
- * without a date counts as written on the day of the dated line above it.
+ * '<name>: <line>' after a line that counts them (0175 rows 4-6). A line without a date counts as written on the day of the
+ * dated line above it.
  */
 export function searchMemory(files, query, max = MEMORY_PAGE) {
   const words = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))]
-  const tests = words.map((word) => new RegExp(`${/^\d/.test(word) ? '(?<!\\d)' : ''}${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${/\d$/.test(word) ? '(?!\\d)' : ''}`))
+  const tests = words.map(wordTest)
   let most = 1
   let found = []
   for (const { name, text } of files) {

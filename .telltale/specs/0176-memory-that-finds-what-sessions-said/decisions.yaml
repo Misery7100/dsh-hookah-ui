@@ -1,0 +1,118 @@
+# telltale: the graded decision rows of spec 0176. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 176
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    A search with projects_memory_read and no topic returns the matching memory lines as in spec 0175 and, below an empty line, up to 5 excerpts from past sessions of the project. With a topic there is no second part. No tool and no field is added.
+  paths:
+  - plugins/projects/host/memory.js
+  - plugins/projects/host/store.js
+- id: 2
+  grade: ASSUMED
+  text: |-
+    Only coordinators and sessions the owner opens in the project's home folder get the second part; threads and subagents, reviewers among them, get memory lines alone.
+  paths:
+  - plugins/projects/host/memory.js
+  - plugins/projects/host/store.js
+  - plugins/projects/host/agents.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    Sessions are found through dsh's ctx.sessionSearch, fields prompt and response only; Hookah keeps no index of its own.
+  paths:
+  - plugins/projects/host/memory.js
+  - plugins/projects/host/store.js
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The second part first asks for messages with every word. When there are none, single words of the first 8 are asked for, then ever longer groups whose parts were all found; the longest groups found count. After 5 seconds what was found by then is shown, without 'none has more', and after 10 seconds the search in sessions counts as failed. The newest 5 sessions are shown; when one query has more than 100, the newest 5 of dsh's 100 best matches, and the first line doesn't call them the newest.
+  paths:
+  - plugins/projects/host/memory.js
+  - plugins/projects/host/store.js
+  history:
+  - at: "2026-12-31T06:24:47Z"
+    field: text
+    was: |-
+      The second part first asks for messages with every word. When fewer than 5 sessions have one and there are 2 or more words, each of the first 8 words is asked for alone, and the messages with the most of the words fill up the rest; the newer one first among equals.
+    why: |-
+      the trial showed the most words alone, and all groups at once could take 255 queries
+    from: p1#7
+- id: 5
+  grade: ASSUMED
+  text: |-
+    An excerpt has at most 1200 characters around the place where most of the words stand together, line breaks as spaces, with … where text is left out; it is cut from the whole message, read with sessionController.events, and begins with the UTC date and 'owner' or 'agent'.
+  paths:
+  - plugins/projects/host/memory.js
+  - plugins/projects/host/store.js
+- id: 6
+  grade: ASSUMED
+  text: |-
+    'owner' marks a message whose source has the kind 'user' and an rpcId, which only what a person sent through a client has; everything else, also a message that can't be read any more, is 'agent'.
+  paths:
+  - plugins/projects/host/memory.js
+  - plugins/projects/host/store.js
+  history:
+  - at: "2026-12-31T06:24:47Z"
+    field: text
+    was: |-
+      'owner' marks what a person sent in a coordinator or in a session of the owner; everything else, also what a thread or subagent was sent, is 'agent'.
+    why: "Hookah's own briefs are stored as the user's messages"
+    from: p1#4
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The project's sessions are those whose folder is its home folder or <dsh home>/<any folder>/projects/<project id>, where that exists; the running session is left out, and so is, in a fork's results, a message written before the fork was made.
+  paths:
+  - plugins/projects/host/memory.js
+  - plugins/projects/host/store.js
+  history:
+  - at: "2026-12-31T06:24:47Z"
+    field: text
+    was: |-
+      The project's sessions are those whose folder is its home folder or <dsh home>/sensencajo/projects/<id>; the running session is left out.
+    why: |-
+      the former name may not stand in the code, and a fork repeats its parent's messages
+    from: p1#3
+- id: 8
+  grade: ASSUMED
+  text: |-
+    The first line of the second part says that some sessions may be missing, with the counts while dsh gives them, until dsh has once answered that its index is complete; after that only with counts. A coordinator's start sets off one search in the background, so that dsh builds the index.
+  paths:
+  - plugins/projects/host/memory.js
+  - plugins/projects/host/store.js
+  - plugins/projects/host/agents.js
+  history:
+  - at: "2026-12-31T06:24:47Z"
+    field: text
+    was: |-
+      While dsh's index is incomplete the first line of the second part says so with the counts dsh gives; a coordinator's start sets off one search in the background, so that dsh builds the index.
+    why: |-
+      dsh says incomplete also when only its look through the sessions takes long
+    from: p1#5
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Without ctx.sessionSearch (dsh 0.3), or when it reports that it is not enabled, the tool answers and describes itself as in spec 0175. When a search in the sessions fails, the memory lines are returned with one line saying that the sessions could not be searched.
+  paths:
+  - plugins/projects/host/memory.js
+  - plugins/projects/host/store.js
+- id: 10
+  grade: ASSUMED
+  text: |-
+    Phase 2 asks the thirty questions of spec 0175 with the built tool on a copy of the real sessions; the search stays when at least 24 are right and at most 4 of 90 answers are wrong, else the owner decides.
+- id: 11
+  grade: ASSUMED
+  text: |-
+    A message that has a number of the search only inside a longer number is left out; up to 30 messages are read for one search.
+  from: p1#8
+declined:
+- from: p1#2
+  at: "2026-12-31T06:24:47Z"
+  why: the later entry p1#7 says it in full
+- from: p1#9
+  at: "2026-12-31T06:24:47Z"
+  why: part of row 7 as amended from p1#3

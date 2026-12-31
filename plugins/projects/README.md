@@ -253,6 +253,10 @@ yourself with `/projects memory append`.
   about 12,000 characters and says which lines it left out.
 - A search looks for words in `MEMORY.md`, all topics and the archived lines. It uses
   no model and no index.
+- On dsh 0.4 a search also returns up to five excerpts from past sessions of the project,
+  each with its date and whether you or an agent wrote it. It uses the index dsh keeps of
+  your sessions. This is for the coordinator and for sessions you open in the project's
+  own folder; threads and reviewers get the memory files only.
 - A topic past 24,000 characters moves its oldest lines to
   `archive/older/<topic>.md`, until one page is left. Nothing in `archive/` is ever
   deleted; it also holds a copy of each file made before a rewrite.

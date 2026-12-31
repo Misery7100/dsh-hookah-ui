@@ -7,6 +7,7 @@ import { openStore } from './store.js'
 import { values } from './values.js'
 import { projects } from './projects.js'
 import { memory } from './memory.js'
+import { said } from './said.js'
 import { models } from './models.js'
 import { threads } from './threads.js'
 import { checkout } from './checkout.js'
@@ -77,7 +78,7 @@ function start(ctx, cfg, lock) {
 
   // A part adds what others call to app, and calls theirs through it.
   const app = { ctx, cfg, store }
-  for (const part of [values, projects, memory, models, threads, checkout, clones, coordinator, recovery, reports, checks, reviews, spend, pulls, requests, agents, routes]) part(app)
+  for (const part of [values, projects, memory, said, models, threads, checkout, clones, coordinator, recovery, reports, checks, reviews, spend, pulls, requests, agents, routes]) part(app)
 
   // In this order: dsh calls the listeners of an event as they were added.
   app.giveMemory()

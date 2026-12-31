@@ -1,0 +1,146 @@
+# telltale: the log of phase 1 of spec 0176: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 176
+phase: 1
+entries:
+- n: 1
+  at: "2026-12-31T06:02:46Z"
+  plan: |-
+    store.js: pure functions that count words in a text, cut an excerpt and write the second part. memory.js: a search over ctx.sessionSearch (all words, then word by word), the whole message through sessionController.events, joined to the memory lines; description only with the service. agents.js: who gets it, one background search at a coordinator's start. Tests, README, CHANGELOG, then a real dsh 0.4 in a trial home. Rows 1 to 9. Not settled: how a hit of a subagent is addressed, and what is shown when the message can no longer be read.
+- n: 2
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-31T06:03:45Z"
+  attempt: 1
+  claim: |-
+    the measured trial showed only the messages with the most of the words and never filled up with weaker ones; dsh gives one hit a session for one query, so counting words by single-word queries would pick different messages of a session
+  evidence: |-
+    `python3 -I run/result.py` 26 of 30 with the most words alone, no filling
+  action: departed
+  proposal: |-
+    ASSUMED: The second part first asks for messages with every word. When there are none, words that no message has are dropped and ever smaller groups of the first 8 words are asked for, until one group is found; all groups of that size count, and the newest 5 sessions are shown.
+  options:
+  - "fill up to 5 from smaller groups: more text, not measured"
+  lean: the most words alone, as measured
+- n: 3
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T06:08:22Z"
+  attempt: 1
+  claim: |-
+    spec 0051 row 5 keeps the former name out of the code, so the old home folder can't be named there
+  evidence: |-
+    `node --test test/plugins.test.mjs` "the former name is nowhere in what is published" failed with the name in said.js
+  action: departed
+  proposal: |-
+    ASSUMED: The project's sessions are those whose folder is its home folder or <dsh home>/<any folder>/projects/<project id>, where that exists; the running session is left out.
+  options:
+  - "a setting with older folders: a field for one person"
+  lean: look in every folder of the dsh home
+- n: 4
+  decision: 6
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-31T06:11:40Z"
+  attempt: 1
+  claim: |-
+    a brief that Hookah sends to a new coordinator is stored as a message of the user, 33 of them among 92 in one project's coordinators; only what a client sent has source.rpcId
+  evidence: |-
+    `python3 -I run0176/src.py` 56 root messages {"kind": "user", "rpcId": …} and 33 "You take over as coordinator" {"kind": "user"}
+  action: departed
+  proposal: |-
+    ASSUMED: 'owner' marks a message whose source has the kind 'user' and an rpcId, which only what a person sent through a client has; everything else, also a message that can't be read any more, is 'agent'.
+  options:
+  - |-
+    tell them apart by the session's kind: handover briefs would count as the owner's words
+  lean: the rpcId
+- n: 5
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-31T06:16:33Z"
+  attempt: 1
+  claim: |-
+    dsh answers complete: false without counts whenever looking through the stored sessions takes longer than 250 ms, also when its index misses nothing, so the line would stand in every answer of a large store
+  evidence: |-
+    `python3 -I run0176/prog.py` complete false for 95 s while the index file was last written at the start
+  action: departed
+  proposal: |-
+    ASSUMED: The first line of the second part says that some sessions may be missing, with the counts when dsh gives them, until dsh has once answered that its index is complete; after that only when dsh gives counts. A coordinator's start sets off one search in the background, so that dsh builds the index.
+  options:
+  - "say it each time: a warning that is mostly wrong"
+  - "never say it: a first search finds little and doesn't tell why"
+  lean: until dsh was complete once
+- n: 6
+  at: "2026-12-31T06:16:33Z"
+  note: |-
+    Tried on a real dsh 0.4.0-rc.2 with 435 real sessions: 0.1 to 1 s a search, a first index of all in about 20 s, a reviewer's search without sessions.
+- n: 7
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2026-12-31T06:22:39Z"
+  attempt: 1
+  claim: |-
+    trying every group of 8 words can take 255 queries, and dsh gives at most its 100 best matches of a query, not the newest
+  evidence: plugins/projects/host/said.js:88-122
+  action: departed
+  proposal: |-
+    ASSUMED: The second part first asks for messages with every word. When there are none, single words of the first 8 are asked for, then ever longer groups whose parts were all found; the longest groups found count. After 5 seconds what was found by then is shown, without 'none has more', and after 10 seconds the search in sessions counts as failed. The newest 5 sessions are shown; when one query has more than 100, the newest 5 of dsh's 100 best matches, and the first line doesn't call them the newest.
+  options:
+  - "all groups, longest first: nothing to show when the time is over"
+  lean: from single words up
+- n: 8
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2026-12-31T06:22:39Z"
+  attempt: 1
+  claim: |-
+    dsh matches a number inside a longer one, so #12 finds #129, which the memory lines above exclude
+  evidence: |-
+    `node --test plugins/projects/test/said.test.js` "a number counts only when it stands whole" ok
+  action: decided
+  proposal: |-
+    ASSUMED: A message that has a number of the search only inside a longer number is left out; up to 30 messages are read for one search.
+  options:
+  - "show them: false finds for a pull request's number"
+  lean: leave them out
+- n: 9
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2026-12-31T06:22:39Z"
+  attempt: 1
+  claim: |-
+    a fork's history starts with its parent's messages, so a fork of the running session returned that session's own words
+  evidence: |-
+    `node --test plugins/projects/test/said.test.js` the session "fork" is not among the results
+  action: departed
+  proposal: |-
+    ASSUMED: A message written before its session was created belongs to the session it was forked from and is left out of the fork's results.
+  options:
+  - show it twice
+  lean: leave it out
+- n: 10
+  at: "2026-12-31T06:22:39Z"
+  note: |-
+    Settled on the way: a hit is read by the subagent's address first, then by the session's; a message that can't be read shows dsh's own excerpt; a search without a hit says so in one line; a side conversation of a thread counts as the thread. Not done: the tool's description is written when a session starts, so it leaves out sessions if dsh's index is not up by then.
+- n: 11
+  decision: 1
+  grade: ASSUMED
+  kind: resolved
+  at: "2026-12-31T06:24:04Z"
+  attempt: 1
+  claim: |-
+    a real dsh 0.4.0-rc.2 returned a session's sentence for words that no memory file has
+  evidence: |-
+    `q(args={"search":"gc.get_referents tp_traverse weakrefs"})` "[no line has any of the words" and "[1 past session has every word, newest first] 2026-12-30, agent:"
+  action: decided
+- n: 12
+  at: "2026-12-31T06:24:04Z"
+  review: |-
+    9 bugs and 14 departures: 7 bugs fixed, 1 logged (p1#10), 1 (letters that are only alike) fixed by dsh's excerpt; tests and docs completed; the rest logged (p1#7 to p1#11)
