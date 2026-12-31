@@ -119,3 +119,7 @@ entries:
     The cheapest offer of the moment: lower than what is paid, and another price every hour
   - "What the answer itself says a call cost: exact, but dsh does not keep it"
   lean: What was paid lately, once a day
+- n: 17
+  at: "2026-12-31T02:19:06Z"
+  note: |-
+    Row 25: the owner asked why one market has a 7-day average paid and the other a 24-hour price. AI Exchange publishes no average of what was paid. Of its two prices, 100 real calls billed 0.0181 dollars: lowest_price gives 0.0207, reference_price 0.1208. lowest_price stays; the page now calls it the usual lowest price in 24 hours.
