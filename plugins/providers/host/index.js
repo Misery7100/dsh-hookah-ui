@@ -12,7 +12,7 @@ import { readList, readScores } from './list.js'
 import { callOf, eventsAfter, subagentAddress } from '../../projects/host/common.js'
 import { foldUsage, usageCost } from '../../projects/host/store.js'
 import { LANES, USUAL, registerLanes, startOf } from './lanes.js'
-import { MARKETS, marketsOf, profileOf } from './markets.js'
+import { MARKETS, marketsOf, profileOf, offAt } from './markets.js'
 import { findEfforts, hasModel } from './efforts.js'
 import { KINDS, LIMITS, effortEntry, foundOf, indexOf, keyOf, learn, modelsOf, paidOf } from './models.js'
 import { checkOwn, isPlan, listed, priceOf } from './prices.js'
@@ -187,7 +187,7 @@ export function apply(ctx, config = {}) {
     // A market that is new here: its prices are read now, not when the list is due.
     if (Object.hasOwn(MARKETS, host ?? '') && known.markets[provider] === undefined && store.read().update) known.markets[provider] = { name: MARKETS[host].name, models: known[host] ?? await LISTS[host][1](fetch).catch(() => undefined) }
     await survey()
-    return { models: foundOf({ provider, given, lists: known, kept: store.read(), all: models, learned: learn(work.steps()) }) }
+    return { models: foundOf({ provider, off: offAt(baseURL), given, lists: known, kept: store.read(), all: models, learned: learn(work.steps()) }) }
   }
   /**
    * What the owner's providers have beside the models dsh lists: each provider is asked when the page wants to know, at most
@@ -210,7 +210,7 @@ export function apply(ctx, config = {}) {
     }))
     stock.write(Object.fromEntries(mine.map(({ provider }, i) => { const { ok, ...one } = said[i]; return [provider, one] })))
     return {
-      models: indexOf({ stock: mine.map((one, i) => ({ ...one, given: said[i].given })), lists: lists(), kept: store.read(), all: models, learned: learn(work.steps()) }),
+      models: indexOf({ stock: mine.map((one, i) => ({ ...one, off: offAt(one.baseURL), given: said[i].given })), lists: lists(), kept: store.read(), all: models, learned: learn(work.steps()) }),
       silent: mine.filter((_, i) => !said[i].ok).map(({ name }) => name),
     }
   }
@@ -222,7 +222,7 @@ export function apply(ctx, config = {}) {
     const key = (apiKeyEnv && (await credentials()?.resolve(apiKeyEnv))?.value?.trim()) || undefined
     if (key !== undefined && !sound(key)) throw new Error('The key has characters that cannot be sent')
     const { efforts: levels, why } = await findEfforts({ baseURL, api, key, model }, fetch)
-    return levels ? { efforts: levels, entry: effortEntry(levels) } : { why }
+    return levels ? { efforts: levels, entry: effortEntry(levels, 'none') } : { why }
   }
   /** Whether a provider has a model it may not list, and what that model is, costs and needs (0178 row 6). Its key goes to its address in dsh's settings, or the one dsh has for it, alone. */
   async function check({ provider, model: typed }) {

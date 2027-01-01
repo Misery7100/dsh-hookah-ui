@@ -200,7 +200,7 @@ test('levels are asked for one by one, and a server that takes any says so', asy
   await assert.rejects(findEfforts(target, server(() => 401)), /key was refused/)
   await assert.rejects(findEfforts(target, server((level) => level ? 429 : 200)), /answered 429/)
   await assert.rejects(findEfforts({ ...target, baseURL: 'file:///etc' }, deaf), /https/)
-  assert.deepEqual([effortEntry(['off', 'max']), effortEntry(['off'])], [{ off: null, max: 'max' }, false])
+  assert.deepEqual([effortEntry(['off', 'max']), effortEntry(['off', 'max'], 'none'), effortEntry(['off'], 'none')], [{ off: null, max: 'max' }, { off: 'none', max: 'max' }, false])
 })
 
 test('AI Exchange names its sellers, their prices with its fee, and whom the key leaves out', async () => {

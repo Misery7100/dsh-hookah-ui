@@ -293,3 +293,8 @@ decisions:
   text: |-
     The calls of the last seven days from before they were written down are read once from dsh's stored sessions, five seconds after the start: times and token counts only. Who sold them inside a market is not known, so they count for the mix and not for a seller there.
   from: p0#1
+- id: 52
+  grade: ASSUMED
+  text: |-
+    A failure with the code PI_AI_ERROR whose message says malformed is the seller's: the lane goes on with the next one. Other failures with that code are not.
+  from: p0#3

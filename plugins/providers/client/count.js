@@ -119,15 +119,16 @@ export function factsOf(model) {
   ].filter(Boolean)
 }
 const SCORES = [['general', 'General'], ['coding', 'Coding agents'], ['engineering', 'Engineering'], ['finance', 'Finance'], ['legal', 'Legal']]
-/** A model's scores as [{ id, label, score, best }], `best` among the models that are shown, and whose those are; undefined without any. */
+/** All scores as [{ id, label, score?, best? }], `best` among the models that are shown, and whose those are; a model nobody scored has only the note. */
 export function scoresOf(model, models) {
+  if (model.scores === undefined) return { rows: [], note: 'Artificial Analysis has no scores for this model in its present tests.' }
   const rivals = [model, ...models.filter(one => one.scores && !one.hidden)], whose = new Set()
-  const rows = SCORES.filter(([id]) => model.scores?.[id] !== undefined).map(([id, label]) => {
+  const rows = SCORES.map(([id, label]) => {
+    if (model.scores[id] === undefined) return { id, label }
     const first = rivals.reduce((best, one) => (one.scores[id] ?? -1) > best.scores[id] ? one : best, model)
     whose.add(first.name)
-    return { id, label, score: model.scores[id], best: first.scores[id] }
+    return { id, label, score: Math.round(model.scores[id]), best: Math.round(first.scores[id]) }
   })
-  if (rows.length === 0) return undefined
   const [name] = whose
   return { rows, note: whose.size > 1 ? 'The marks are the best of your models.' : name === model.name ? 'None of your models scores higher.' : `The mark is your best model, ${name}.` }
 }

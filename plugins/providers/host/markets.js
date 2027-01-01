@@ -15,11 +15,11 @@ async function json(fetch, who, url, init) {
   try { return JSON.parse(data) } catch { throw new Error(`${who} answered with something that is no JSON`) }
 }
 
-/** Rows [model, { miss, hit, output, of }] as a list; `of` is what the numbers stand for. */
+/** Rows [model, { miss, hit, output, of, hours?, peakFactor? }] as a list; `of` is what the numbers stand for. */
 function listOf(who, rows) {
   const good = rows.filter(([model, { miss, hit, output }]) => typeof model === 'string' && [miss, hit, output].every(amount))
   if (good.length < 10) throw new Error(`${who} answered with something that is no price list`)
-  return Object.fromEntries(good.map(([model, { miss, hit, output, of }]) => [model, { miss: digits(miss), hit: digits(hit), output: digits(output), of }]))
+  return Object.fromEntries(good.map(([model, { miss, hit, output, ...more }]) => [model, { miss: digits(miss), hit: digits(hit), output: digits(output), ...more }]))
 }
 const rowsOf = (who, rows) => { if (!Array.isArray(rows)) throw new Error(`${who} answered with something that is no price list`); return rows }
 
@@ -38,6 +38,23 @@ async function exchangePrices(fetch) {
   return listOf('AI Exchange', rowsOf('AI Exchange', answer).map(({ model, lowest_price: p }) => [model, { miss: p?.input_usd_per_mtok, hit: p?.cache_read_usd_per_mtok ?? p?.input_usd_per_mtok, output: p?.output_usd_per_mtok, of: 'lowest' }]))
 }
 
+const clock = (hour) => `${String(hour % 24).padStart(2, '0')}:00`
+/**
+ * Wokey's own list. Some models cost more in some hours of each day: their price is the one outside those.
+ * ponytail: one model there costs more past 100K tokens of input; the lower price is taken, as in the other lists.
+ */
+async function wokeyPrices(fetch) {
+  const answer = await json(fetch, 'Wokey', 'https://api.wokey.ai/v1/models/pricing')
+  return listOf('Wokey', rowsOf('Wokey', answer?.data).map(({ id, pricing_skus: skus, time_of_day: day }) => {
+    const by = Object.fromEntries((Array.isArray(skus) ? skus : []).filter(({ unit, quantity }) => unit === 'token' && quantity === 1e6).map(({ meter, price_usd: usd }) => [meter, Number.parseFloat(usd)]))
+    const now = { miss: by.input_tokens, hit: by.cache_read_tokens ?? by.input_tokens, output: by.output_tokens, of: 'list' }
+    const [low, high] = [day?.tiers?.off_peak, day?.tiers?.peak].map((tier) => ['input', 'cache_read', 'output'].map((what) => Number.parseFloat(tier?.[`${what}_price_usd`])))
+    const spans = (Array.isArray(day?.peak_windows_utc) ? day.peak_windows_utc : []).filter((one) => [one?.start_hour, one?.end_hour].every((hour) => Number.isInteger(hour) && hour >= 0 && hour <= 24))
+    if (spans.length === 0 || ![...low, ...high].every(amount) || !(high[0] > low[0] && low[0] > 0)) return [id, now]
+    return [id, { miss: low[0], hit: low[1], output: low[2], of: 'list', hours: spans.map(({ start_hour: from, end_hour: to }) => `${clock(from)}-${clock(to)}`).join(', '), peakFactor: digits(high[0] / low[0]) }]
+  }))
+}
+
 /** Dollars in one field; an unknown form is an error that names the fields there are and no value. */
 function wallet(who, answer, field) {
   if (typeof answer?.[field] !== 'number' || !Number.isFinite(answer[field])) throw new Error(`${who} said what is left in a form this version does not know (${Object.keys(answer ?? {}).slice(0, 12).join(', ') || 'nothing'})`)
@@ -47,6 +64,11 @@ function wallet(who, answer, field) {
 async function martLeft(key, fetch) {
   const answer = await json(fetch, 'MartLLM', 'https://api.martllm.com/v1/balance', { headers: { authorization: `Bearer ${key}` } })
   return answer === undefined ? { state: 'signed-out' } : wallet('MartLLM', answer, 'available_usd')
+}
+
+async function wokeyLeft(key, fetch) {
+  const answer = await json(fetch, 'Wokey', 'https://api.wokey.ai/v1/dashboard/balance', { headers: { authorization: `Bearer ${key}` } })
+  return answer === undefined ? { state: 'signed-out' } : wallet('Wokey', answer, 'availableUsd')
 }
 
 const EXCHANGE = 'https://router.inference.ai.exchange'
@@ -111,9 +133,13 @@ async function exchangeSellers(key, fetch, models, before = {}) {
 
 /** By the host of a provider's address. */
 export const MARKETS = {
-  'api.martllm.com': { name: 'MartLLM', prices: martPrices, left: martLeft },
+  'api.martllm.com': { name: 'MartLLM', prices: martPrices, left: martLeft, off: 'none' },
+  'api.wokey.ai': { name: 'Wokey', prices: wokeyPrices, left: wokeyLeft },
   'router.inference.ai.exchange': { name: 'AI Exchange', prices: exchangePrices, left: exchangeLeft, sellers: exchangeSellers },
 }
+
+/** The word that switches thinking off at an address; undefined where none is known. A model there thinks when it is told nothing. */
+export const offAt = (baseURL) => { const host = URL.parse(baseURL ?? '')?.hostname ?? ''; return Object.hasOwn(MARKETS, host) ? MARKETS[host].off : undefined }
 
 /** What dsh's settings say of a provider, without secrets; undefined for one they do not have. */
 export function profileOf(ctx, provider) {

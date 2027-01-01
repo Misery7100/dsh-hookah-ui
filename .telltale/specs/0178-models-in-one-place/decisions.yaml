@@ -136,3 +136,18 @@ decisions:
   text: |-
     Remove this model takes out all names a provider has it under, in one write. Where these are all its models it stays there, and the dialog says so beforehand. The menu of one seller takes out that one name.
   from: p2#6
+- id: 25
+  grade: ASSUMED
+  text: |-
+    A measuring call that breaks off after about 50 tokens counts as one that reached its limit; its tokens are taken as characters / 4.5. A session's own call that breaks off is still a failure.
+  from: p0#1
+- id: 26
+  grade: ASSUMED
+  text: |-
+    The level Off gets the word none when Find out has heard the provider take it and for models added at MartLLM; elsewhere it stays without a word. Entries that exist already are not changed.
+  from: p0#2
+- id: 27
+  grade: ASSUMED
+  text: |-
+    The card Scores is on every model's page. Each of the five scores has its number and, where one of the owner's models is better, how far it is from it, as the owner asked; a test without a result has a dash. What the marks are stands at the foot of the card. A model without scores says that Artificial Analysis has none in its present tests.
+  from: p0#3

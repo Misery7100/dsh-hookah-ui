@@ -104,15 +104,15 @@ function RemoveDialog({ name, at: given, all, dsh, source, onClose }) {
 /** What a model is, and how it scores: two quiet cards beside each other (0178 row 8). */
 function Cards({ model, models }) {
   const facts = factsOf(model), scores = scoresOf(model, models)
-  if (facts.length === 0 && scores === undefined) return null
   return <div className="hui-pv-cards">
     {facts.length > 0 && <section className="hui-pv-facts"><h3>About</h3><dl>{facts.map(([what, how]) => <div key={what}><dt>{what}</dt><dd>{how}</dd></div>)}</dl></section>}
-    {scores && <section className="hui-pv-facts">
-      <h3>Scores<About of="Scores">Out of 100, by Artificial Analysis, read from OpenRouter once a day.</About></h3>
+    <section className="hui-pv-facts">
+      <h3>Scores<About of="Scores">Out of 100, by Artificial Analysis, read from OpenRouter once a day. The last number is how far this model is from the best of yours. A dash: not scored in that test.</About></h3>
       {scores.rows.map(({ id, label, score, best }) => <div key={id} className="hui-pv-score"><span>{label}</span>
-        <span role="img" aria-label={`${score} of 100, the best of your models has ${best}`}><span style={{ width: `${score}%` }} /><i style={{ insetInlineStart: `${best}%` }} /></span><span>{Math.round(score)}</span></div>)}
+        {score === undefined ? <span /> : <span role="img" aria-label={`${score} of 100, the best of your models has ${best}`}><span style={{ width: `${score}%` }} /><i style={{ insetInlineStart: `${best}%` }} /></span>}
+        <span>{score ?? '–'}</span><span>{best > score && `−${best - score}`}</span></div>)}
       <p>{scores.note}</p>
-    </section>}
+    </section>
   </div>
 }
 

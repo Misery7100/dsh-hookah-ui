@@ -145,7 +145,7 @@ export function registerLanes(ctx, { models, pick, next: another = () => undefin
   ctx.on('llm/stream', (options, next) => {
     if (Object.hasOwn(LANES, options.provider)) return viaLane(options)
     // A session that left its lane for the seller itself keeps its thinking too.
-    return options.messages.some(({ source }) => noteOf(source) !== undefined) ? ctx.llm.stream(direct(options, options)) : timed(next(), (step) => record(step, options, calling.getStore()))
+    return options.messages.some(({ source }) => noteOf(source) !== undefined) ? ctx.llm.stream(direct(options, options)) : timed(next(), (step) => record(step, options, calling.getStore()), calling.getStore()?.trial ? 50 : undefined)
   }, { global: true })
 
   // dsh tries a seller again by itself first; what it then says, or that it will not, is known before this looks (row 9).

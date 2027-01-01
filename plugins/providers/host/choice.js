@@ -3,13 +3,13 @@ import { ONE, USUAL, WAYS } from './lanes.js'
 import { ranked } from './models.js'
 
 const REST_MS = 10 * 60_000, TRY_MS = 3600_000
-/** Failures another seller may mend; of the second kind for every seller of that account. Of refused requests only one for want of an offer. */
+/** Failures another seller may mend; of the second kind for every seller of that account. Of refused requests only one for want of an offer, and of what dsh has no name for only an answer nobody can read. */
 const SELLER = new Set(['EMPTY_RESPONSE', 'INVALID_RESPONSE', 'INVALID_TOOL_ARGUMENTS', 'MALFORMED_RESPONSE', 'MODEL_UNSUPPORTED', 'RATE_LIMIT', 'SERVER', 'STREAM_CLOSED', 'TIMEOUT', 'TRANSPORT', 'UNKNOWN_MODEL'])
 const ACCOUNT = new Set(['ACCOUNT_QUOTA', 'ACCOUNT_SIGN_IN_REQUIRED', 'ACCOUNT_TOKEN_INVALID', 'AUTH', 'INVALID_CREDENTIAL', 'MISSING_CREDENTIAL', 'NO_ADAPTER', 'QUOTA'])
 /** dsh names some failures only by the number of the answer, in the code or beside it. */
 const numberOf = ({ code, status }) => Number(status ?? /^HTTP_(\d{3})$/.exec(code)?.[1])
 const ofAccount = (failure) => ACCOUNT.has(failure.code) || [401, 402, 403].includes(numberOf(failure))
-const mends = (failure) => SELLER.has(failure.code) || ofAccount(failure) || [404, 408, 429].includes(numberOf(failure)) || numberOf(failure) >= 500 || (failure.code === 'INVALID_REQUEST' && /\bno offer\b/i.test(failure.message))
+const mends = (failure) => SELLER.has(failure.code) || ofAccount(failure) || [404, 408, 429].includes(numberOf(failure)) || numberOf(failure) >= 500 || (failure.code === 'INVALID_REQUEST' && /\bno offer\b/i.test(failure.message)) || (failure.code === 'PI_AI_ERROR' && /\bmalformed\b/i.test(failure.message))
 
 /** Whether an hour of the day is in a night that may go past midnight; from an hour to the same one is the whole day. */
 export const inNight = ({ on, from, to }, hour) => on && (from < to ? hour >= from && hour < to : hour >= from || hour < to)

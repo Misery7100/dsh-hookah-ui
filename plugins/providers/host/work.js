@@ -43,13 +43,25 @@ export function openWork(root) {
   }
 }
 
-/** The chunks of a call as they come, and once it is over well, `done({ at, wait, write, fresh, cached, out })`. */
-export async function* timed(chunks, done) {
+/** Characters of one token, about: what English text has with every usual model. */
+const CHARS = 4.5
+/**
+ * The chunks of a call as they come, and once it is over well, `done({ at, wait, write, fresh, cached, out })`.
+ * @param enough from how many tokens on a call that breaks off counts too, as one that reached its limit: it was made for its speed,
+ * and MartLLM ends every answer that reaches its limit with a line nobody can read.
+ */
+export async function* timed(chunks, done, enough = Infinity) {
   const at = Date.now()
-  let first, usage, ended = false
+  let first, usage, ended = false, chars = 0
   for await (const chunk of chunks) {
     if (first === undefined && chunk.type.endsWith('-delta')) first = Date.now()
+    if (chunk.type === 'text-delta' || chunk.type === 'reasoning-delta') chars += chunk.text.length
     if (chunk.type === 'usage') usage = chunk.usage
+    if (chunk.type === 'finish' && chunk.reason.kind === 'error' && chars / CHARS >= enough) {
+      done({ at, wait: first - at, write: Date.now() - first, fresh: 0, cached: 0, out: Math.round(chars / CHARS) })
+      yield { type: 'finish', reason: { kind: 'max-tokens' } }
+      return
+    }
     if (chunk.type === 'finish') ended = chunk.reason.kind !== 'error' && chunk.reason.kind !== 'aborted'
     if (ended && first !== undefined && usage !== undefined) {
       done({ at, wait: first - at, write: Date.now() - first, fresh: (usage.inputTokens ?? 0) + (usage.cacheWriteTokens ?? 0), cached: usage.cacheReadTokens ?? 0, out: usage.outputTokens ?? 0 })

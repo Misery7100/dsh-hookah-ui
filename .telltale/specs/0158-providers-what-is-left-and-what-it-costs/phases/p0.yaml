@@ -123,3 +123,18 @@ entries:
   at: "2026-12-31T02:19:06Z"
   note: |-
     Row 25: the owner asked why one market has a 7-day average paid and the other a 24-hour price. AI Exchange publishes no average of what was paid. Of its two prices, 100 real calls billed 0.0181 dollars: lowest_price gives 0.0207, reference_price 0.1208. lowest_price stays; the page now calls it the usual lowest price in 24 hours.
+- n: 18
+  decision: 25
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T16:59:43Z"
+  attempt: 1
+  claim: |-
+    Wokey is a third provider whose address tells its prices and what is left; it has a fixed list, and for some models dear hours
+  evidence: plugins/providers/host/markets.js:46
+  action: departed
+  proposal: |-
+    ASSUMED: Wokey (api.wokey.ai) is known like the markets: prices from /v1/models/pricing without a key, called its price list, what is left from availableUsd of /v1/dashboard/balance. A model with dear hours has the price outside them, its hours each day in UTC and the multiplier; typed hours win. The higher price of one model for input past 100K tokens is left out.
+  options:
+  - "let the owner type the prices: 61 models"
+  lean: read them

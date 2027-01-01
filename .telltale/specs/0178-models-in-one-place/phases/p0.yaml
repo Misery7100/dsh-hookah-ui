@@ -1,0 +1,54 @@
+# telltale: the log of spec 0178 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 178
+phase: 0
+entries:
+- n: 1
+  decision: 4
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T16:59:43Z"
+  attempt: 1
+  claim: |-
+    MartLLM ends every answer that reaches its token limit with two events that no empty line parts, so dsh's library fails the call, and a measuring call always reaches its limit
+  evidence: plugins/providers/host/work.js:53
+  action: departed
+  proposal: |-
+    ASSUMED: A measuring call that breaks off after about 50 tokens counts as one that reached its limit; its tokens are taken as characters / 4.5. A session's own call that breaks off is still a failure.
+  options:
+  - |-
+    ask for a text that ends by itself: a model that thinks anyway still reaches the limit
+  lean: count what came
+- n: 2
+  decision: 11
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T16:59:43Z"
+  attempt: 1
+  claim: |-
+    A model at MartLLM thinks when it is told nothing, and the level Off was written without a word, which sends nothing
+  evidence: plugins/providers/host/models.js:274
+  action: departed
+  proposal: |-
+    ASSUMED: The level Off gets the word none when Find out has heard the provider take it and for models added at MartLLM; elsewhere it stays without a word. Entries that exist already are not changed.
+  options:
+  - "always send none: a server that does not know it refuses the call"
+  lean: only where it is known to work
+- n: 3
+  decision: 8
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T16:59:43Z"
+  attempt: 1
+  claim: |-
+    Scores were shown only where there are some, without the distance to the best, and models without any had no card; Artificial Analysis runs its present tests on newer models only
+  evidence: plugins/providers/client/count.js:123
+  action: departed
+  proposal: |-
+    ASSUMED: The card Scores is on every model's page. Each of the five scores has its number and, where one of the owner's models is better, how far it is from it, as the owner asked; a test without a result has a dash. What the marks are stands at the foot of the card. A model without scores says that Artificial Analysis has none in its present tests.
+  options:
+  - |-
+    fill the gaps from older tests: numbers of two test versions cannot be compared
+  lean: say what is missing

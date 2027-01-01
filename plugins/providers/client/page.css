@@ -63,13 +63,16 @@ nav button:has([data-hui-models]) + button:has([data-hui-models]) { display: non
 .hui-pv-said { color: var(--dsw-alias-label-secondary); text-align: end }
 .hui-pv-head > .hui-pv-text { max-width: 560px; margin: 4px 0 0; font-size: 13px; line-height: 19px; color: var(--dsw-alias-label-secondary) }
 .hui-pv-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: -6px }
-.hui-pv-facts { padding: 12px 16px 14px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 12px; font-size: 13px; line-height: 24px }
+.hui-pv-facts { display: flex; flex-direction: column; padding: 12px 16px 14px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 12px; font-size: 13px; line-height: 24px }
 .hui-pv-facts.hui-pv-facts :is(dl, dd, h3, p) { margin: 0; font: inherit }
+/* What the marks are stands at the foot of the card, whatever the height of the one beside it. */
+.hui-pv-facts.hui-pv-facts > .hui-pv-score ~ p { margin-top: auto }
 .hui-pv-facts dl > div { display: grid; grid-template-columns: 84px minmax(0, 1fr) }
 .hui-pv-facts :is(dt, p, .hui-pv-score > :first-child) { color: var(--dsw-alias-label-tertiary) }
 .hui-pv-facts.hui-pv-facts h3 { display: flex; align-items: center; justify-content: space-between; height: 24px; margin-bottom: 2px; font-size: 13px; line-height: 24px; font-weight: 500; color: inherit }
-.hui-pv-score { display: grid; grid-template-columns: 104px minmax(0, 1fr) 24px; gap: 12px; align-items: center; font-variant-numeric: tabular-nums }
-.hui-pv-score > :last-child { text-align: end }
+.hui-pv-score { display: grid; grid-template-columns: 104px minmax(0, 1fr) 20px 24px; gap: 10px; align-items: center; font-variant-numeric: tabular-nums }
+.hui-pv-score > :nth-child(n + 3) { text-align: end }
+.hui-pv-score > :last-child { color: var(--dsw-alias-label-tertiary) }
 .hui-pv-score > [role=img] { position: relative; height: 3px; border-radius: 2px; background: var(--hui-kit-track) }
 .hui-pv-score > [role=img] > span { display: block; height: 100%; border-radius: 2px; background: var(--dsw-alias-label-tertiary) }
 .hui-pv-score i { position: absolute; top: -3px; width: 2px; height: 9px; margin-inline-start: -1px; background: var(--dsw-alias-label-secondary) }

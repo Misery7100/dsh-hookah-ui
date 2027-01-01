@@ -21,19 +21,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Providers:** a model that a provider sells but does not list can be added by its name. Hookah asks the providers you choose for one word with it, and adds it where the answer is yes.
 
-- **Providers:** the page of a model says what it is: context, inputs, release date and, for models Artificial Analysis has scored, how it compares with your best one.
+- **Providers:** the page of a model says what it is: context, inputs, release date and, for models Artificial Analysis has scored, how far it is from your best one.
 
 - **Providers:** on the page of a model each seller shows its prices of this hour, and until when they are half or full. The menu at its end measures its speed, changes its price, hides it, or removes the model from it.
 
 - **Providers:** sessions now choose their seller by a lane: Fast takes the quickest one under your price limit, Cheap the cheapest that is not too slow. Settings, Models, Lanes says which work takes which. In the menu of a session's model you can take the other lane, or one seller only.
 
-- **Providers:** when a seller stops answering, the session goes on with the next one of its lane, and a line in the chat says so. Before, the turn failed.
+- **Providers:** when a seller stops answering or its answer cannot be read, the session goes on with the next one of its lane, and a line in the chat says so. Before, the turn failed.
 
 - **Providers:** Measure speed asks a seller for three made-up steps and shows how fast it was. The menu says beforehand what that costs.
 
 - **Providers:** Cost and speed count your calls of the last seven days from the first start on. They are read once from the sessions dsh keeps, only times and token counts.
 
-- **Providers:** balance and prices of MartLLM and AI Exchange, when you add one of them to dsh as a provider of your own. Prices are what calls there cost lately, because sellers bid and there is no fixed list. The balance needs no extra sign-in.
+- **Providers:** balance and prices of MartLLM, AI Exchange and Wokey, when you add one of them to dsh as a provider of your own. At the first two prices are what calls there cost lately, because sellers bid. The balance needs no extra sign-in.
 
 ### Changed
 

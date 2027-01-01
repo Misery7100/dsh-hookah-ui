@@ -24,3 +24,19 @@ entries:
   at: "2027-01-01T16:05:21Z"
   note: |-
     Fix: when AI Exchange did not answer how fast its sellers are, all their speeds were lost until the next answer; the last ones count now (plugins/providers/host/markets.js:91).
+- n: 3
+  decision: 9
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T16:59:43Z"
+  attempt: 1
+  claim: |-
+    An answer nobody can read has dsh's code PI_AI_ERROR, which was no failure of the seller, so a lane stayed with it and the turn failed
+  evidence: plugins/providers/host/choice.js:12
+  action: departed
+  proposal: |-
+    ASSUMED: A failure with the code PI_AI_ERROR whose message says malformed is the seller's: the lane goes on with the next one. Other failures with that code are not.
+  options:
+  - |-
+    every PI_AI_ERROR: a fault of the request itself would be sent to each seller in turn
+  lean: only malformed answers

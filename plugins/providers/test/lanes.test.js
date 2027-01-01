@@ -30,8 +30,10 @@ const messages = (turn) => {
     ['message_delta', { type: 'message_delta', delta: { stop_reason: turn === 1 ? 'tool_use' : 'end_turn' }, usage: { output_tokens: 5 } }], ['message_stop', { type: 'message_stop' }]])
 }
 
+/** As MartLLM ends an answer that reached its limit: no empty line between the last word and the end. */
+const glued = (words) => { const part = (delta, end = null) => `data: ${JSON.stringify({ id: 'c', object: 'chat.completion.chunk', created: 1, model: 'm', choices: [{ index: 0, delta, finish_reason: end }] })}\n`; return `${part({ content: 'word '.repeat(words) })}\n${part({ content: 'last' })}${part({}, 'length')}\ndata: [DONE]\n\n` }
 const seen = []
-let hanging
+let hanging, broken
 const server = createServer(async (req, res) => {
   let body = ''
   for await (const chunk of req) body += chunk
@@ -39,6 +41,7 @@ const server = createServer(async (req, res) => {
   if (body.includes('"hang"')) { hanging = new Promise((closed) => res.on('close', closed)); return res.writeHead(200, { 'content-type': 'text/event-stream' }).flushHeaders() }
   const turn = JSON.parse(body).messages.filter(({ role }) => role === 'assistant').length + 1
   res.writeHead(200, { 'content-type': 'text/event-stream' })
+  if (broken) return res.end(glued(broken))
   res.end(req.url.includes('/messages') ? messages(turn) : completions(turn))
 })
 const steps = []
@@ -215,6 +218,18 @@ test('one seller inside a market is a model of its own, and a trial goes to it a
   assert.deepEqual(seen.slice(from).map(({ headers }) => JSON.parse(headers['x-architect-rules']).candidates.providers.allow), [['marin'], ['marin']])
   assert.deepEqual(steps.map(({ trial, seller }) => [trial, seller]), [[true, 'marin']])
   await assert.rejects(lanes.ask({ provider: 'gone', model: 'm' }, { messages: [user('Try')] }))
+
+  // One that breaks off once enough came says how fast it was; a short one does not, and neither does a session's own call.
+  steps.length = 0
+  broken = 90
+  await lanes.ask({ provider: 'chat2', model: 'm', trial: true }, { messages: [user('Try')] })
+  assert.deepEqual(steps.map(({ trial, out }) => [trial, out]), [[true, 100]])
+  broken = 10
+  await assert.rejects(lanes.ask({ provider: 'chat2', model: 'm', trial: true }, { messages: [user('Try')] }), /malformed/)
+  broken = 90
+  const own = await call({ provider: 'chat2', model: 'm', messages: [user('Hi')] })
+  assert.deepEqual([steps.length, own.finish?.kind ?? 'error'], [1, 'error'])
+  broken = undefined
 })
 
 /** A model as modelsOf gives it: `[name, cost, seconds of a step, more]` each. */
@@ -236,6 +251,11 @@ test('a session keeps its seller while the lane is the same; small jobs and the 
   kinds.t = 'threads'; set.night.on = true
   const night = (hour, sessionId) => { at.now = new Date(2027, 0, 1, hour).getTime(); return pick(model, { sessionId }) }
   assert.deepEqual([night(22, 't'), night(23, 't'), night(7, 't'), night(8, 't'), night(2, 's')], ['quick fast', 'low cheap', 'low cheap', 'quick fast', 'quick fast'], 'chats do not wait for the morning')
+})
+
+test('an answer nobody can read sends the session on; another failure dsh has no name for does not', () => {
+  const model = sold(['a', 1, 1], ['b', 2, 1]), go = (message) => { const choice = choosing(); choice.pick(model); return choice.fail(model, 'PI_AI_ERROR', { failure: { code: 'PI_AI_ERROR', message } })?.to }
+  assert.deepEqual([go('Error reading response: malformed server-sent event JSON.'), go('something else')], ['b', undefined])
 })
 
 test('a far cheaper seller nobody has timed is tried by one session an hour, which stays if the lane would have it (0178 rows 1, 2)', () => {

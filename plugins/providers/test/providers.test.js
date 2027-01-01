@@ -406,6 +406,37 @@ const MART = { data: [
 const EXCHANGE = [{ model: 'flash', lowest_price: { input_usd_per_mtok: 0.02, cache_read_usd_per_mtok: 0, output_usd_per_mtok: 0.05 }, reference_price: { input_usd_per_mtok: 9 } }, { model: 'video' },
   ...FILL.map((model) => ({ model, lowest_price: { input_usd_per_mtok: 1, output_usd_per_mtok: 1 } }))]
 
+const sku = (meter, price_usd) => ({ meter, unit: 'token', quantity: 1000000, price_usd })
+const tier = (input, cached, output) => ({ input_price_usd: input, cache_read_price_usd: cached, output_price_usd: output })
+/** What Wokey answered on 2027-01-01, cut the same way. */
+const WOKEY = { data: [{ id: 'astra', pricing_skus: [sku('input_tokens', '0.220000'), sku('output_tokens', '1.100000'), sku('cache_read_tokens', '0.011000')] },
+  { id: 'flash', pricing_skus: [sku('input_tokens', '0.150000'), sku('output_tokens', '0.600000'), sku('cache_read_tokens', '0.003000')],
+    time_of_day: { current_tier: 'peak', peak_windows_utc: [{ start_hour: 1, end_hour: 4 }, { start_hour: 6, end_hour: 10 }], tiers: { peak: tier('0.150000', '0.003000', '0.600000'), off_peak: tier('0.075000', '0.001500', '0.300000') } } },
+  { id: 'picture', pricing_skus: [{ meter: 'image', unit: 'image', quantity: 1, price_usd: '0.05' }] }, ...FILL.map((id) => ({ id, pricing_skus: [sku('input_tokens', '1'), sku('output_tokens', '1')] }))] }
+
+test('Wokey: its list without a key, dear hours with the price outside them, and the balance (0158 row 25)', async () => {
+  const sent = [], b = bench({
+    web: { 'wokey.ai/v1/models/pricing': async (url, init) => { sent.push(init.headers?.authorization); return Response.json(WOKEY) },
+      'wokey.ai/v1/dashboard/balance': async (url, init) => { sent.push(init.headers.authorization); return Response.json({ userId: '1', availableUsd: 12.345678, reservedUsd: 0.1 }) } },
+    llm: { listConfigurableProviders: () => [{ provider: 'w', settingsNs: 'llm-pi-ai', settingsPath: ['providers', 'w'] }] },
+    settings: { describe: () => [{ ns: 'llm-pi-ai', value: { providers: { w: { baseURL: 'https://api.wokey.ai/v1', apiKeyEnv: 'WOK' } } } }] },
+    modelController: { catalog: async () => ({ groups: [{ id: 'w', name: 'W', models: ['astra', 'flash', 'picture'].map((id) => ({ id, name: id })) }], failures: [] }) },
+  })
+  b.secrets.WOK = 'k-wok'
+  await b.call('state')
+  await wait(20)
+  const mine = line(await b.call('state'), 'w'), price = (id) => { const { miss, hit, output, hours, peakFactor, source } = mine.models.find((one) => one.id === id).price ?? {}; return [miss, hit, output, hours, peakFactor, source?.of] }
+  assert.deepEqual(price('astra'), [0.22, 0.011, 1.1, '', 1, 'list'])
+  assert.deepEqual(price('flash'), [0.075, 0.0015, 0.3, '01:00-04:00, 06:00-10:00', 2, 'list'])
+  assert.equal(price('picture')[0], undefined)
+  assert.deepEqual(mine.left.wallets, [{ currency: 'USD', paid: 12.345678, bonus: 0 }])
+  assert.deepEqual(sent.sort(), ['Bearer k-wok', undefined])
+  await b.call('price', { provider: 'w', model: 'flash', hours: 'Sat 01:00-02:00', peakFactor: 3 })
+  const own = (await b.service.prices()).find((one) => one.provider === 'w' && one.model === 'flash')
+  assert.deepEqual([own.miss, own.hours, own.peakFactor], [0.075, 'Sat 01:00-02:00', 3], 'typed hours win')
+  b.stop()
+})
+
 test('a marketplace is known by its address: its own prices, and what is left with the key dsh has (0158 row 25)', async () => {
   const profiles = { cheap: { baseURL: 'https://api.martllm.com/v1', apiKeyEnv: 'CHEAP' }, swap: { baseURL: 'https://router.inference.ai.exchange/v1', apiKeyEnv: 'SWAP' },
     plain: { baseURL: 'http://api.martllm.com/v1', apiKeyEnv: 'CHEAP' }, near: { baseURL: 'https://api.martllm.com.example.org/v1', apiKeyEnv: 'CHEAP' }, bare: {} }

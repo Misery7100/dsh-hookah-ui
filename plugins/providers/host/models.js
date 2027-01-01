@@ -230,8 +230,9 @@ const LEVELS = ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']
  * for dsh's settings, as full as the provider and the list make it.
  * @param given `[{ id, name?, contextWindow?, maxTokens?, inputModalities? }]`, as dsh's own discovery gives them.
  * @param all the models there are now, from modelsOf.
+ * @param off the word for no thinking at its address, where one is known.
  */
-export function foundOf({ provider, given, lists, kept: { own = [], same = {} } = {}, all, learned = learn([]), now = Date.now() }) {
+export function foundOf({ provider, given, lists, kept: { own = [], same = {} } = {}, all, learned = learn([]), now = Date.now(), off }) {
   return given.map((model) => {
     const of = canonical(lists.prices ?? {}, same, provider, model.id, model.name), price = priceOf(lists, own, provider, model.id)
     const others = all.find(({ id }) => id === of.id)?.sellers.filter((one) => one.provider !== provider) ?? []
@@ -245,7 +246,7 @@ export function foundOf({ provider, given, lists, kept: { own = [], same = {} } 
       ...others.length > 0 && { others: others.length, from: by((kind) => { const costs = others.flatMap(({ kinds }) => kinds[kind].cost ?? []); return costs.length > 0 ? Math.min(...costs) : undefined }), ...others.some(({ plan }) => plan) && { inPlan: true } },
       entry: {
         id: model.id, name: of.unclear ? model.name || model.id : of.name, ...contextWindow && { contextWindow }, ...maxTokens && { maxTokens }, ...input && { input },
-        ...levels?.length > 0 && { reasoningEfforts: effortEntry(levels) },
+        ...levels?.length > 0 && { reasoningEfforts: effortEntry(levels, off) },
       },
     }
   })
@@ -253,10 +254,10 @@ export function foundOf({ provider, given, lists, kept: { own = [], same = {} } 
 
 /**
  * Every model the owner's providers have and dsh does not list yet, once, with the providers that have it: the newest first.
- * @param stock `[{ provider, name, given, have, baseURL }]`: what a provider says it has, as foundOf takes it, the ids dsh lists already, and its address.
+ * @param stock `[{ provider, name, given, have, baseURL, off }]`: what a provider says it has, as foundOf takes it, the ids dsh lists already, and its address.
  */
 export function indexOf({ stock, lists, kept = {}, all, learned = learn([]), now = Date.now() }) {
-  const rows = stock.flatMap(({ provider, name, given, have, baseURL }) => foundOf({ provider, given: given.filter(({ id }) => !have.includes(id)), lists, kept, all, learned, now }).map((one) => ({ ...one, provider, seller: name, at: baseURL })))
+  const rows = stock.flatMap(({ provider, name, given, have, baseURL, off }) => foundOf({ provider, off, given: given.filter(({ id }) => !have.includes(id)), lists, kept, all, learned, now }).map((one) => ({ ...one, provider, seller: name, at: baseURL })))
   return [...Map.groupBy(rows, ({ of }) => of)].map(([id, sellers]) => {
     const [{ name, unclear }] = sellers, { context, takes, released } = bookOf(lists.prices ?? {}).facts.get(id) ?? {}, maker = makerPrice(lists, id, now)
     const by = unclear ? undefined : lists.prices?.[id.slice(0, id.indexOf('/'))]?.name
@@ -269,8 +270,8 @@ export function indexOf({ stock, lists, kept = {}, all, learned = learn([]), now
   }).sort((a, b) => (b.released ?? '').localeCompare(a.released ?? '') || a.name.localeCompare(b.name))
 }
 
-/** Levels of thinking as dsh's settings have them: each with the word that is sent, and none for Off. A model that cannot think has no levels there at all. */
-export const effortEntry = (levels) => levels.every((level) => level === 'off') ? false : Object.fromEntries(levels.map((level) => [level, level === 'off' ? null : level]))
+/** Levels of thinking as dsh's settings have them: each with the word that is sent; for Off none, or the one that is known to work there. A model that cannot think has no levels there at all. */
+export const effortEntry = (levels, off = null) => levels.every((level) => level === 'off') ? false : Object.fromEntries(levels.map((level) => [level, level === 'off' ? off : level]))
 
 /** What the maker of a model asks for it now, when the list has the maker as a seller: a changed copy has none. */
 function makerPrice(lists, id, now) {

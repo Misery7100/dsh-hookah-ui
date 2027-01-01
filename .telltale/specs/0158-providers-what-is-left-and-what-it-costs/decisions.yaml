@@ -347,3 +347,8 @@ decisions:
   paths:
   - plugins/providers/host/markets.js
   from: p0#16
+- id: 26
+  grade: ASSUMED
+  text: |-
+    Wokey (api.wokey.ai) is known like the markets: prices from /v1/models/pricing without a key, called its price list, what is left from availableUsd of /v1/dashboard/balance. A model with dear hours has the price outside them, its hours each day in UTC and the multiplier; typed hours win. The higher price of one model for input past 100K tokens is left out.
+  from: p0#18

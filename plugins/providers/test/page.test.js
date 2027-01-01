@@ -43,10 +43,10 @@ test('the card of a model: facts, and scores beside the best of the shown models
   assert.deepEqual(factsOf(model), [['Context', '1M tokens'], ['Output', 'up to 393K tokens'], ['Input', 'Text, images, PDFs'], ['Thinking', 'Off, Max'], ['Released', '14 Dec 2026'], ['Knowledge', 'until May 2025'], ['Weights', 'Open']])
   assert.deepEqual(factsOf({ name: 'odd', sellers: [] }), [], 'nothing known, no card')
   const opus = { name: 'Opus', scores: { general: 65 } }, hidden = { name: 'Secret', hidden: true, scores: { general: 99 } }
-  assert.deepEqual(scoresOf(model, [model, opus, hidden]), { rows: [{ id: 'general', label: 'General', score: 40, best: 65 }, { id: 'coding', label: 'Coding agents', score: 49, best: 49 }], note: 'The marks are the best of your models.' })
+  assert.deepEqual(scoresOf(model, [model, opus, hidden]), { rows: [{ id: 'general', label: 'General', score: 40, best: 65 }, { id: 'coding', label: 'Coding agents', score: 49, best: 49 }, ...[['engineering', 'Engineering'], ['finance', 'Finance'], ['legal', 'Legal']].map(([id, label]) => ({ id, label }))], note: 'The marks are the best of your models.' })
   assert.equal(scoresOf(opus, [model, opus]).note, 'None of your models scores higher.')
   assert.equal(scoresOf({ ...model, scores: { general: 40 } }, [opus]).note, 'The mark is your best model, Opus.')
-  assert.equal(scoresOf({ name: 'x' }, [opus]), undefined)
+  assert.deepEqual(scoresOf({ name: 'x' }, [opus]), { rows: [], note: 'Artificial Analysis has no scores for this model in its present tests.' })
 })
 
 test('a model to add: its line, its price, and where it is added at first', () => {
