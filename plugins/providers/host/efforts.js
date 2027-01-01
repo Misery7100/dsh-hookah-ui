@@ -1,4 +1,4 @@
-/** Which levels of thinking a model takes, asked with one tiny call for each, and only when the owner says so (0177 row 12). */
+/** What a provider is asked with a tiny call, and only when the owner says so: which levels of thinking a model takes (0177 row 12), and whether it has a model it does not list (0178 row 6). */
 
 const LEVELS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']
 /** A level no model has. A server that takes it does not look at the level at all, so its yes to the others says nothing. */
@@ -43,4 +43,53 @@ export async function findEfforts({ baseURL, api = 'openai-completions', key, mo
   // One after another: some servers take one call at a time.
   for (const level of LEVELS) if (await takes(level)) found.push(level === 'none' ? 'off' : level)
   return found.length > 0 ? { efforts: found } : { why: 'It takes no level' }
+}
+
+const bearer = (key) => key && { authorization: `Bearer ${key}` }
+/** By the style of an API: where a call for one word goes, how the key is sent, what it holds, and whether the first thing that comes back is an answer. Streams, as dsh's own calls are: some models answer in no other way. */
+const ASKS = {
+  'openai-completions': ['/chat/completions', bearer, (model) => ({ model, stream: true, messages: [{ role: 'user', content: ASK }] }), ({ choices }) => Array.isArray(choices)],
+  'openai-responses': ['/responses', bearer, (model) => ({ model, stream: true, input: ASK, store: false }), ({ type, output }) => String(type).startsWith('response.') || Array.isArray(output)],
+  'anthropic-messages': ['/v1/messages', (key) => ({ 'anthropic-version': '2023-06-01', ...key && { 'x-api-key': key } }), (model) => ({ model, stream: true, max_tokens: 16, messages: [{ role: 'user', content: ASK }] }), ({ type, content }) => type === 'message_start' || Array.isArray(content)],
+}
+const NOT = 'It has no model with this name'
+/** The style of a provider whose settings name none: dsh knows it by itself and does not tell. */
+const styleAt = (host) => /(^|\.)anthropic\.com$/.test(host) ? 'anthropic-messages' : /(^|\.)googleapis\.com$/.test(host) ? 'google-generative-ai' : 'openai-completions'
+
+/** What an answer that is no yes means; `answer` is its body where that could be read. */
+function whyNot(status, answer, key) {
+  if (status === 401) return key === undefined ? 'It wants a key, and dsh has none for it that can be used here' : 'The key was refused'
+  if (status === 402) return 'Nothing is left there to pay with'
+  if (status === 408 || status === 429 || status >= 500) return 'It is busy now. Try again later'
+  const { error, message, msg } = answer ?? {}, said = [error?.message, error, message, msg].find((one) => typeof one === 'string' && one.trim() !== '')
+  if (status === 404 || said === undefined) return status === 403 ? 'Your key may not use it' : NOT
+  const plain = (key === undefined ? said : said.replaceAll(key, '…')).replace(/\s+/g, ' ').trim()
+  return `It said: ${plain.length > 140 ? `${plain.slice(0, 140)}…` : plain}`
+}
+
+/**
+ * Whether a provider answers for a model.
+ * @param target `{ baseURL, api, key, model, headers }`; without `api` the style of its host is tried, then Anthropic's, which some gateways have.
+ * @returns `{ has: true }` or `{ why }`, the reason of the first style.
+ */
+export async function hasModel({ baseURL, api, key, model, headers }, fetch) {
+  const url = URL.parse(baseURL ?? '')
+  if (!['http:', 'https:'].includes(url?.protocol)) return { why: 'It has no address that can be asked' }
+  const own = api ?? styleAt(url.hostname)
+  if (!Object.hasOwn(ASKS, own)) return { why: 'Its API cannot be asked from here' }
+  let why
+  for (const style of new Set([own, ...api === undefined ? ['anthropic-messages'] : []])) {
+    const [path, auth, body, isAnswer] = ASKS[style]
+    let status, answer
+    try {
+      const response = await fetch(`${baseURL.replace(/\/+$/, '')}${path}`, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(60_000), headers: { ...headers, 'content-type': 'application/json', ...auth(key) }, body: JSON.stringify(body(model)) })
+      status = response.status
+      const text = await response.text()
+      try { answer = JSON.parse(/^data:\s*(\{.*)$/m.exec(text)?.[1] ?? text) } catch {}
+    } catch { why ??= 'It did not answer'; continue }
+    // Some say what is wrong in an answer that went well.
+    if (status === 200 && answer !== null && typeof answer === 'object' && !answer.error && isAnswer(answer)) return { has: true }
+    why ??= whyNot(status, answer, key)
+  }
+  return { why }
 }

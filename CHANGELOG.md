@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Providers:** Settings, Models has a new page. It shows every model once under its usual name, with everyone who sells it, what 100M tokens cost there in your own mix of work, and how fast it is. For AI Exchange it lists the sellers inside, and marks the ones your key does not allow.
 
+- **Providers:** lanes find out how fast a cheap seller is. When nobody has timed one and it costs at most half of the others, one session an hour gets it, and stays there if it is quick enough.
+
 - **Providers:** add a provider in one dialog: pick one dsh knows or type an address. Hookah finds its models with their prices. Where no list says how hard a model can think, Find out asks the model itself.
 
 - **Providers:** Add a model finds any model your providers have, by its name, and adds it at all of them that are not dearer than its maker. Each provider is asked for its list at most once a day.

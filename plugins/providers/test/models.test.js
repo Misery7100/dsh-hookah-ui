@@ -7,8 +7,8 @@ import { test } from 'node:test'
 import { zstdCompressSync } from 'node:zlib'
 import { cut } from '../host/list.js'
 import { MARKETS, rulesFor } from '../host/markets.js'
-import { findEfforts } from '../host/efforts.js'
-import { canonical, costOf, effortEntry, foundOf, learn, modelsOf, paidOf, ranked } from '../host/models.js'
+import { findEfforts, hasModel } from '../host/efforts.js'
+import { canonical, costOf, effortEntry, foundOf, learn, modelsOf, paidOf, ranked, turnOf } from '../host/models.js'
 
 const choose = (...given) => { const { fast: [fast], cheap: [cheap] } = ranked(...given); return { fast: fast?.key, cheap: cheap?.key } }
 import { openWork, timed } from '../host/work.js'
@@ -68,6 +68,47 @@ test('a trial says how fast a seller is until enough own steps do, and nothing o
   assert.deepEqual([many.of(who, 'threads').rate, many.of(who, 'threads').wait, many.mixes.threads.calls], [200, 1000, 20])
 })
 
+test('how fast a seller is: just measured, then twenty own steps, its market, measured earlier, a few own ones (0178 row 3)', () => {
+  const who = { provider: 'gateway', model: 'm' }, market = { wait: 9, rate: 900 }, tried = (at) => steps(3, { kind: 'trial', at, wait: 500, write: 1000, out: 300 })
+  const of = (rows, said) => { const { rate, guess, measured } = learn(rows, NOW).of(who, 'threads', said); return [Math.round(rate), guess, measured] }
+  assert.deepEqual(of([...steps(20), ...tried(NOW - 60_000)], market), [300, true, NOW - 60_000])
+  assert.deepEqual(of([...steps(20), ...tried(NOW - 2 * HOUR)], market), [200, undefined, undefined])
+  assert.deepEqual(of([...steps(19), ...tried(NOW - 2 * HOUR)], market), [900, true, undefined])
+  assert.deepEqual(of([...steps(19), ...tried(NOW - 2 * HOUR)]), [300, true, NOW - 2 * HOUR])
+  assert.deepEqual(of(steps(3)), [200, true, undefined])
+  const whole = learn(steps(3, { wait: 2000, write: 0, out: 200 }), NOW).of(who, 'threads')
+  assert.deepEqual([whole.wait, whole.rate], [0, 100], 'an answer in one piece: all its time is writing')
+})
+
+test('a price with hours says what part is paid now, until when, and what then (0178 row 5)', () => {
+  const at = (text) => Date.parse(`${text}Z`), peak = { hours: 'Mon-Fri 01:00-04:00, 06:00-10:00', peakFactor: 2 }, say = (price, now) => { const { part, at, then } = turnOf(price, now) ?? {}; return [part, at && new Date(at).toISOString().slice(0, 16), then] }
+  assert.deepEqual(say(peak, at('2027-01-08T16:00')), [0.5, '2027-01-11T01:00', 1], 'Friday evening: half until Monday')
+  assert.deepEqual(say(peak, at('2027-01-11T02:10')), [1, '2027-01-11T04:00', 0.5])
+  assert.deepEqual(say({ ...peak, except: ['2027-01-11', '2027-01-12'] }, at('2027-01-08T16:00')), [0.5, '2027-01-13T01:00', 1], 'holidays')
+  assert.deepEqual(say({ hours: '14:00-00:00', peakFactor: 0.4 }, at('2027-01-08T16:00')), [0.4, '2027-01-09T00:00', 1], 'a cheap night')
+  assert.deepEqual([turnOf({ hours: '', peakFactor: 1 }, NOW), turnOf({ hours: '14:00-00:00', peakFactor: 1 }, NOW), turnOf(undefined, NOW)], [undefined, undefined, undefined])
+  assert.deepEqual(say({ hours: '00:00-24:00', peakFactor: 2 }, NOW), [1, undefined, undefined], 'always')
+})
+
+test('a provider is asked for a model it does not list, in the style it has, and says why not (0178 row 6)', async () => {
+  const seen = [], server = (answers) => async (url, { headers, body }) => { seen.push([url, headers, JSON.parse(body).model]); const [status, text = status === 200 ? url.endsWith('/messages') ? 'event: message_start\ndata: {"type":"message_start"}\n\n' : 'data: {"choices":[{}]}\n\ndata: [DONE]' : '{}'] = answers.shift(); return new Response(text, { status }) }
+  const ask = async (answers, more) => { seen.length = 0; return hasModel({ baseURL: 'https://api.example.ai/v1/', key: 'made-up', model: 'new-1', ...more }, server(answers)) }
+  assert.deepEqual(await ask([[200]]), { has: true })
+  assert.deepEqual([seen[0][0], seen[0][1].authorization, seen[0][2]], ['https://api.example.ai/v1/chat/completions', 'Bearer made-up', 'new-1'])
+  assert.deepEqual(await ask([[404], [200]]), { has: true })
+  assert.deepEqual([seen[1][0], seen[1][1]['x-api-key'], seen[1][1].authorization], ['https://api.example.ai/v1/v1/messages', 'made-up', undefined])
+  const api = 'openai-completions', why = async (...given) => (await ask(...given)).why
+  assert.deepEqual([await why([[404], [401]]), await why([[400]], { api }), await why([[200, '{}']], { api }), await why([[200, '<html>']], { api }), await why([[200, '{"choices":null}']], { api })], Array(5).fill('It has no model with this name'), 'the first style says it, and only an answer is a yes')
+  assert.deepEqual([await why([[401], [404]]), await why([[401]], { api, key: undefined }), await why([[429]], { api: 'openai-responses' }), await why([[403]], { api: 'anthropic-messages' })], ['The key was refused', 'It wants a key, and dsh has none for it that can be used here', 'It is busy now. Try again later', 'Your key may not use it'])
+  assert.deepEqual([await why([[400, '{"error":{"message":"made-up may not\\nstream"}}']], { api }), await why([[200, '{"code":404,"msg":"no such thing"}']], { api })], ['It said: … may not stream', 'It said: no such thing'])
+  assert.deepEqual(await ask([[200]], { baseURL: 'https://api.anthropic.com', headers: { 'x-team': 'a' } }), { has: true })
+  assert.deepEqual([seen[0][0], seen[0][1]['x-team']], ['https://api.anthropic.com/v1/messages', 'a'])
+  assert.match(await why([], { baseURL: 'https://generativelanguage.googleapis.com/v1beta' }), /cannot be asked/)
+  assert.match((await ask([], { api: 'google-generative-ai' })).why, /cannot be asked/)
+  assert.match((await ask([], { baseURL: undefined })).why, /no address/)
+  assert.equal(seen.length, 0)
+})
+
 test('what was paid counts a call whose seller is not known at the market\'s own price, and a plan nothing', () => {
   const step = (provider, seller) => ({ at: NOW - HOUR, provider, model: 'm', ...seller && { seller }, fresh: 1e6, cached: 0, out: 0 }), price = { miss: 1, hit: 0, output: 1, hours: '', peakFactor: 1 }
   const models = [{ sellers: [{ key: JSON.stringify(['swap', 'm', 'marin']), price: { ...price, miss: 3 } }] }], plain = [{ provider: 'swap', model: 'm', ...price }, { provider: 'qwen-token-plan-individual', model: 'm', ...price }, { provider: 'mute', model: 'm' }]
@@ -77,14 +118,15 @@ const steps = (n, step) => Array.from({ length: n }, (_, i) => ({ at: NOW - HOUR
 
 test('cost and speed are learned from the owner\'s calls, for each kind of work, and only from enough of them', () => {
   const few = learn(steps(19), NOW)
-  assert.deepEqual(few.of({ provider: 'gateway', model: 'm' }, 'threads'), { steps: 19 })
+  assert.deepEqual(few.of({ provider: 'gateway', model: 'm' }, 'threads'), { steps: 19, wait: 1000, rate: 200, guess: true }, 'a few steps say about how fast it is (0178 row 3)')
+  assert.deepEqual(learn(steps(2), NOW).of({ provider: 'gateway', model: 'm' }, 'threads'), { steps: 2 })
   assert.equal(few.mixes.threads.own, undefined)
   const { mixes, of } = learn([...steps(200), ...steps(20, { provider: 'other', wait: 5000, fresh: 198, cached: 792 }), ...steps(50, { at: NOW - 30 * HOUR, wait: 9000 }), ...steps(500, { at: NOW - 200 * HOUR, wait: 1, kind: 'chats' })], NOW)
   assert.equal(mixes.threads.own, true)
   assert.equal(Math.round(mixes.threads.out), 29)
   assert.equal(mixes.chats.own, undefined, 'older than a week')
   assert.deepEqual(of({ provider: 'gateway', model: 'm' }, 'threads'), { steps: 250, wait: 1000, rate: 200, reuse: 980 / 990 }, 'the last day alone when it has enough')
-  assert.deepEqual(of({ provider: 'gateway', model: 'm' }, 'reviews'), { steps: 0, wait: 1000, rate: 200 }, 'its speed in other work, but not what it reuses')
+  assert.deepEqual(of({ provider: 'gateway', model: 'm' }, 'reviews'), { steps: 0, wait: 1000, rate: 200, guess: true }, 'its speed in other work, but not what it reuses')
   assert.equal(of({ provider: 'other', model: 'm' }, 'threads').reuse, 0.8)
   assert.deepEqual(of({ provider: 'gateway', model: 'm', seller: 'marin' }, 'threads'), { steps: 0 })
   const short = learn([...steps(20, { out: 5 }), ...steps(30, { at: NOW - 48 * HOUR })], NOW).of({ provider: 'gateway', model: 'm' }, 'threads')

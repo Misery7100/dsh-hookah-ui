@@ -1,0 +1,113 @@
+# telltale: the graded decision rows of spec 0178. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 178
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    A seller in use whose step is not known gets a session of its own accord when it costs at most half of what the lane would take; a plan costs 0. At most one session an hour tries the same seller; small jobs always may.
+  paths:
+  - plugins/providers/host/choice.js
+- id: 2
+  grade: ASSUMED
+  text: |-
+    A session that tries a seller stays there once three steps have shown its speed and the lane would still have it among its own; otherwise its next call chooses anew, without a line in the session.
+  paths:
+  - plugins/providers/host/choice.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    The speed of a seller is, in this order: at least 3 measured steps of the last hour, at least 20 of the owner's own, what its market says, at least 3 measured ones of the last seven days, at least 3 of the owner's own. All but the owner's 20 are shown with '≈'.
+  paths:
+  - plugins/providers/host/models.js
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The route trial makes one call; the page asks it 3 times and says how far it is.
+  paths:
+  - plugins/providers/host/index.js
+- id: 5
+  grade: ASSUMED
+  text: |-
+    A seller whose price has hours carries turn { part, at, then }: part of the full price now, when it changes, and the part after. The full price is the dearer of the two.
+  paths:
+  - plugins/providers/host/models.js
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The route check asks a provider for one word with a typed model name, at the address in dsh's settings or dsh's default one for it, in the style of the settings or else OpenAI's, then Anthropic's. Only a provider that answers can be given the model.
+  paths:
+  - "plugins/providers/host/**"
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The tab Providers has no models and no prices: a row Models with their number and Show, which opens the tab Models with that provider as its filter.
+  paths:
+  - "plugins/providers/client/**"
+- id: 8
+  grade: ASSUMED
+  text: |-
+    The page of a model is board 1A: title, description and a menu, the cards About and Scores side by side, then who sells it. A seller's row ends with its switch and a menu.
+  paths:
+  - "plugins/providers/client/**"
+- id: 9
+  grade: ASSUMED
+  text: |-
+    The row of a seller shows the prices of this hour and under them until when, in the browser's time zone: 'Half price until Mon 03:00', 'Full price until 06:00, then half' (board 2A).
+  paths:
+  - "plugins/providers/client/**"
+- id: 10
+  grade: ASSUMED
+  text: Hiding a seller switches it off too. Showing it again leaves it off.
+  paths:
+  - plugins/providers/host/index.js
+- id: 11
+  grade: ASSUMED
+  text: |-
+    A provider without a list of its own gets one with all its models of now when a model is added by name or removed; its modelOverrides move into the entries. The dialog says that later models of dsh are then not in it.
+  paths:
+  - plugins/providers/client/dsh.js
+- id: 12
+  grade: ASSUMED
+  text: |-
+    Removing a model takes it out of the lists in dsh's settings and asks first. The last model of a provider is not removed; the page points to removing the provider.
+  paths:
+  - "plugins/providers/client/**"
+- id: 13
+  grade: ASSUMED
+  text: |-
+    Add a seller on a model's page shows who of the owner's providers lists it, and lets the others be asked by name (board 4).
+  paths:
+  - "plugins/providers/client/**"
+- id: 14
+  grade: ASSUMED
+  text: |-
+    A call of a seller without a known speed has the models looked at anew when the last look is more than 20 seconds old.
+  from: p1#2
+- id: 15
+  grade: ASSUMED
+  text: |-
+    Twenty of the owner's own steps count without '≈' only when they are of this kind of work; those of other work come right after them and carry it.
+  from: p1#3
+- id: 16
+  grade: ASSUMED
+  text: |-
+    A session keeps the seller it tried when the lane has it among its own and its step takes at most as many times the quickest of them as Cheap allows. That a seller is only tried is kept with the answer, so it holds after a new start of dsh and in a fork. Who leaves one is not given another to try in the same step.
+  from: p1#4
+- id: 17
+  grade: ASSUMED
+  text: |-
+    The one session an hour is counted from when it was given the seller, whether or not its speed is known by then, and by each running dsh for itself: after a new start another session may try it. Small jobs take no session its turn.
+  from: p1#5
+- id: 18
+  grade: ASSUMED
+  text: |-
+    Steps with fewer than 20 tokens of answer say nothing about speed. Where the answers come in one piece, the whole time of the step counts as writing.
+  from: p1#6
+- id: 19
+  grade: ASSUMED
+  text: |-
+    A yes is the beginning of an answer in the provider's own style; anything else is a no, also with status 200. The reasons are: no model with this name, the key was refused, no key that can be used here, the key may not use it, nothing left to pay with, busy, no answer, no address, an API that cannot be asked from here, and otherwise the provider's own words, at most 140 characters and without the key. A provider whose settings name no style is asked in that of its host, and then in Anthropic's; the first reason is the one shown.
+  from: p1#7

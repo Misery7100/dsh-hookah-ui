@@ -238,6 +238,34 @@ test('a session keeps its seller while the lane is the same; small jobs and the 
   assert.deepEqual([night(22, 't'), night(23, 't'), night(7, 't'), night(8, 't'), night(2, 's')], ['quick fast', 'low cheap', 'low cheap', 'quick fast', 'quick fast'], 'chats do not wait for the morning')
 })
 
+test('a far cheaper seller nobody has timed is tried by one session an hour, which stays if the lane would have it (0178 rows 1, 2)', () => {
+  const dark = { plan: false }, model = (step) => sold(['quick', 4, 1], ['new', 2, step, dark], ['half', 2.1, undefined]), { pick, at, choice } = choosing()
+  assert.deepEqual([pick(model()), pick(model(), { sessionId: 't' })], ['new fast', 'quick fast'], 'at most half the price, and one session at a time')
+  const last = { key: 'new', lane: 'hookah-usual', way: 'fast', trying: true }
+  assert.equal(pick(model()), 'new fast', 'dsh asks again for a first call that failed')
+  assert.equal(pick(model(), { last }), 'new fast', 'its next steps are there too')
+  assert.equal(pick(model(3), { last }), 'new fast', 'quick enough')
+  const anew = choosing()
+  assert.deepEqual([anew.pick(model(9), { last }), anew.pick(model(9), { last: { ...last, trying: undefined } })], ['quick fast', 'new fast'], 'left also after a new start of dsh, but not by a session it was given for good')
+  at.now += 61 * 60_000
+  assert.equal(pick(model(), { sessionId: 'u' }), 'new fast', 'an hour later another one may')
+  // Too slow for Cheap: the session goes to another seller, and nobody tries a seller whose speed is known.
+  const slow = choosing({ work: { chats: 'cheap', small: 'cheap' } }), tried = { ...last, way: 'cheap' }
+  assert.equal(slow.pick(model()), 'new cheap')
+  assert.deepEqual([slow.pick(model(9), { last: tried }), slow.pick(model(9), { last: { ...tried, key: 'quick' } })], ['quick cheap', 'quick cheap'])
+  // A plan costs nothing more; small jobs have no session to hold; a call without a session tries nobody.
+  const plan = sold(['quick', 4, 1], ['plan', 9, undefined, { plan: true }]), other = choosing()
+  assert.deepEqual([other.pick(plan, { sessionId: undefined }), other.pick(plan), other.pick(plan, { purpose: 'title' }), other.pick(plan, { purpose: 'title' })], ['quick fast', 'plan fast', 'plan cheap', 'plan cheap'])
+  assert.equal(other.fail(plan).to, 'quick')
+  const titled = choosing()
+  assert.deepEqual([titled.pick(plan, { purpose: 'title' }), titled.pick(plan)], ['plan cheap', 'plan fast'], 'a title takes no session its turn')
+  // Who left a slow one is not given the next to try.
+  const two = sold(['quick', 4, 1], ['new', 1, 9], ['other', 1, undefined])
+  assert.equal(choosing().pick(two, { last }), 'quick fast')
+  assert.equal(other.pick(plan, { sessionId: 'v' }), 'quick fast', 'one that just failed is not tried')
+  assert.equal(choice.first(model(), 'chats').fast, 'quick', 'the page names whom the lane has of its own')
+})
+
 test('a plan takes only so many sessions, and none while nothing is left of it', () => {
   const model = sold(['plan', 5, 1.5, { plan: true }], ['low', 1, 2]), { pick, gone, at, choice } = choosing({ work: { chats: 'cheap', small: 'cheap' } }), of = (...ids) => ids.map((sessionId) => pick(model, { sessionId }))
   assert.deepEqual(of('a', 'b', 'c', 'a'), ['plan cheap', 'plan cheap', 'low cheap', 'plan cheap'])

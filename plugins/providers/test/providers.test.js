@@ -511,9 +511,9 @@ test('the limits of the lanes: what is set counts at once, for the page and for 
   assert.deepEqual((await b.call('lane?session=s1'))[1], { kind: 'chats', usual: 'fast', sold: { 'one/m': 'maker/m', 'two/m': 'maker/m' }, names: {} })
   assert.equal((await b.call('lane'))[0], 400)
 
-  // Three calls to that one seller, for text as long as a step; they are kept as a trial.
+  // One call to that one seller, for text as long as a step; it is kept as a trial.
   assert.equal((await b.call('trial', { key: JSON.stringify(['two', 'm', null]), kind: 'threads' }))[0], 200)
-  assert.deepEqual(served.map(({ provider, maxTokens }) => [provider, maxTokens <= 500]), Array(3).fill(['two', true]))
+  assert.deepEqual(served.map(({ provider, maxTokens }) => [provider, maxTokens <= 500]), [['two', true]])
   for (const wrong of [{ key: 'x', kind: 'threads' }, { key: JSON.stringify(['two', 'm', null]), kind: 'trial' }]) assert.equal((await b.call('trial', wrong))[0], 400)
   await b.call('limits', { keeps: true })
   assert.equal((await read())[2], undefined, 'neither of them promises it')
@@ -569,6 +569,9 @@ test('sellers inside a market: on the route of the page, with their own price fo
   await b.call('unseen', { keys: [shut, kelp], unseen: true })
   assert.deepEqual(await seen(), [true, undefined, true])
   await b.call('seller', { key: kelp, used: true })
+  await b.call('unseen', { keys: [kelp], unseen: true })
+  assert.deepEqual((await b.call('models'))[1].models[0].sellers.map(({ used }) => used), [false, true, false], 'whom the page leaves out no lane takes (0178 row 10)')
+  await b.call('seller', { key: kelp, used: true })
   assert.deepEqual(await seen(), [true, undefined, undefined])
   await b.call('unseen', { keys: [shut, kelp], unseen: false })
   assert.equal((await b.call('unseen', { keys: ['nobody'], unseen: true }))[0], 400)
@@ -584,6 +587,11 @@ test('sellers inside a market: on the route of the page, with their own price fo
   // The key dsh keeps goes to its own address, whatever address the question names.
   const probe = await b.call('efforts', { provider: 'swap', baseURL: 'https://evil.example', model: 'flash' })
   assert.equal(b.asked.at(-1), 'https://router.inference.ai.exchange/v1/chat/completions', JSON.stringify(probe))
+  assert.ok(!b.asked.some((url) => url.includes('evil')))
+  // A name somebody typed: asked at that address too, and what the model is comes with a yes.
+  const typed = await b.call('check', { provider: 'swap', baseURL: 'https://evil.example', model: ' flash-2 ' })
+  assert.deepEqual(b.asked.slice(-2), ['https://router.inference.ai.exchange/v1/chat/completions', 'https://router.inference.ai.exchange/v1/v1/messages'], JSON.stringify(typed))
+  for (const wrong of [{ provider: 'swap', model: 'a b' }, { provider: 'swap', model: '' }, { provider: 'nobody', model: 'x' }]) assert.equal((await b.call('check', wrong))[0], 400, JSON.stringify(wrong))
   assert.ok(!b.asked.some((url) => url.includes('evil')))
   assert.match((await b.call('efforts', { provider: 'nobody', baseURL: 'https://evil.example', model: 'flash' }))[1].error, /no address of its own/)
 

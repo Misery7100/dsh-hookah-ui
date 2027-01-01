@@ -11,7 +11,7 @@ export const WAYS = { 'hookah-fast': 'fast', 'hookah-cheap': 'cheap' }
 export const LANES = { [USUAL]: 'Usual lane', 'hookah-fast': 'Fast', 'hookah-cheap': 'Cheap', [ONE]: 'One seller' }
 const KIND = 'hookah-lane'
 
-/** What a lane stored with an answer (0177 row 3): `{ kind, provider, model, seller?, lane, way?, replay? }`, `lane` what was asked and `way` the lane the seller came from. */
+/** What a lane stored with an answer (0177 row 3): `{ kind, provider, model, seller?, lane, way?, trying?, replay? }`, `lane` what was asked, `way` the lane the seller came from, `trying` whether only to find out its speed. */
 const noteOf = (source) => source?.replayState?.response?.kind === KIND ? source.replayState.response : undefined
 
 /** Who gave the answer with this source: `{ provider, model, seller? }`, behind a lane too. */
@@ -29,8 +29,8 @@ function unwrap(message) {
 }
 
 /** The replay data of an answer with who sold it. `blocks` stays as it is: dsh takes out an entry together with its block. */
-const wrap = ({ provider, model, seller, way }, lane, state) => ({
-  response: { kind: KIND, provider, model, ...seller !== undefined && { seller }, lane, ...way !== undefined && { way }, ...state !== undefined && { replay: state.response } },
+const wrap = ({ provider, model, seller, way, trying }, lane, state) => ({
+  response: { kind: KIND, provider, model, ...seller !== undefined && { seller }, lane, ...way !== undefined && { way }, ...trying && { trying }, ...state !== undefined && { replay: state.response } },
   ...state?.blocks !== undefined && { blocks: state.blocks },
 })
 
@@ -116,7 +116,7 @@ export function registerLanes(ctx, { models, pick, next: another = () => undefin
   async function* viaLane(options) {
     const { signal, provider: lane, purpose = 'assistant' } = options, tried = new Set()
     // An answer the owner stopped names nobody, so the newest one that does counts.
-    const source = options.messages.findLast(({ source }) => noteOf(source) !== undefined)?.source, last = source && { ...servedBy(source), key: keyOf(servedBy(source)), lane: noteOf(source).lane, way: noteOf(source).way }
+    const source = options.messages.findLast(({ source }) => noteOf(source) !== undefined)?.source, last = source && { ...servedBy(source), key: keyOf(servedBy(source)), lane: noteOf(source).lane, way: noteOf(source).way, ...noteOf(source).trying && { trying: true } }
     let seller, chunks, head, failure
     do {
       try {

@@ -63,7 +63,7 @@ function Why({ label, title, text, made, children }) {
 /** Three calls to a seller whose speed is not known from the owner's own steps (row 6). */
 function Try({ source, seller, kind, step }) {
   const [{ busy, error }, run] = useRun()
-  return <div className="hui-pv-try"><Button aria-disabled={busy || undefined} onClick={busy ? undefined : () => run('try', async () => { await question('trial', { key: seller.key, kind }); await source.facts.load() })}>{busy ? 'Trying…' : 'Try it now'}</Button>
+  return <div className="hui-pv-try"><Button aria-disabled={busy || undefined} onClick={busy ? undefined : () => run('try', async () => { for (let i = 0; i < TRIES; i++) await question('trial', { key: seller.key, kind }); await source.facts.load() })}>{busy ? 'Trying…' : 'Try it now'}</Button>
     <span className="hui-kit-hint">{error ? <Failed>{error}</Failed> : `${TRIES} made-up steps of up to ${tryTokens(step)} tokens, ${tryText(seller, step)}`}</span></div>
 }
 

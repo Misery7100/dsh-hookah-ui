@@ -1,0 +1,103 @@
+# telltale: the log of phase 1 of spec 0178: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 178
+phase: 1
+entries:
+- n: 1
+  at: "2027-01-01T16:14:22Z"
+  plan: |-
+    P1, server half only. host/choice.js: a seller without a step is tried (rows 1, 2), kept in a map by key with its time. host/models.js: the order of what a speed is made of (row 3) inside learn().of, which now takes the market's guess; turn of a price (row 5), from priceFactor at the edges of its hours over 15 days, which covers a Chinese holiday week. host/index.js: trial makes one call (row 4), check (row 6), unseen switches off too (row 10), a survey soon after a call of a seller without a speed. host/efforts.js: hasModel beside findEfforts, with its own two or three styles. Tests in lanes, models, providers. client/Models.jsx only as far as trial now wants three calls. Not settled by the spec: how soon three steps are noticed (a survey at most every 20 s after such a call).
+- n: 2
+  decision: 2
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T16:16:08Z"
+  attempt: 1
+  claim: |-
+    Models are looked at anew only every ten minutes, so three steps of a tried seller would be noticed late
+  evidence: plugins/providers/host/index.js:33
+  action: departed
+  proposal: |-
+    ASSUMED: A call of a seller without a known speed has the models looked at anew when the last look is more than 20 seconds old.
+  options:
+  - "at every such call: reads the week's calls each time"
+  lean: "20 seconds"
+- n: 3
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T16:16:08Z"
+  attempt: 1
+  claim: |-
+    Twenty own steps in another kind of work were shown with the sign for about, which the order of this row did not mention
+  evidence: plugins/providers/host/models.js:117
+  action: departed
+  proposal: |-
+    ASSUMED: Twenty of the owner's own steps count without '≈' only when they are of this kind of work; those of other work come right after them and carry it.
+- n: 4
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T16:22:17Z"
+  attempt: 1
+  claim: |-
+    Fast has every seller under its price limit among its own, however slow, so a tried seller sixty times slower than the others would have been kept for good
+  evidence: plugins/providers/host/choice.js:76
+  action: departed
+  proposal: |-
+    ASSUMED: A session keeps the seller it tried when the lane has it among its own and its step takes at most as many times the quickest of them as Cheap allows. That a seller is only tried is kept with the answer, so it holds after a new start of dsh and in a fork. Who leaves one is not given another to try in the same step.
+  options:
+  - "keep it whenever the lane may have it: a very slow one stays in Fast"
+  - |-
+    ask the lane's first choice only: a seller nearly as good is left for nothing
+  lean: the limit Cheap has
+- n: 5
+  decision: 1
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T16:22:17Z"
+  attempt: 1
+  claim: |-
+    The design says one session at a time and at most one an hour; only the hour is counted, in memory, and the row says only that
+  evidence: plugins/providers/host/choice.js:5
+  action: departed
+  proposal: |-
+    ASSUMED: The one session an hour is counted from when it was given the seller, whether or not its speed is known by then, and by each running dsh for itself: after a new start another session may try it. Small jobs take no session its turn.
+  options:
+  - |-
+    keep the count in a file: one more thing to write for a saving of three steps
+  lean: count in memory
+- n: 6
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T16:22:17Z"
+  attempt: 1
+  claim: |-
+    A seller that sends its answer in one piece has no time between the first and the last token, so it never got a speed
+  evidence: plugins/providers/host/models.js:108
+  action: departed
+  proposal: |-
+    ASSUMED: Steps with fewer than 20 tokens of answer say nothing about speed. Where the answers come in one piece, the whole time of the step counts as writing.
+  options:
+  - "leave it without a speed: it would be tried for ever"
+  lean: count the whole time
+- n: 7
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T16:22:17Z"
+  attempt: 1
+  claim: |-
+    The row does not say which answer is a yes, nor what the page says for the other ones
+  evidence: plugins/providers/host/efforts.js:60
+  action: departed
+  proposal: |-
+    ASSUMED: A yes is the beginning of an answer in the provider's own style; anything else is a no, also with status 200. The reasons are: no model with this name, the key was refused, no key that can be used here, the key may not use it, nothing left to pay with, busy, no answer, no address, an API that cannot be asked from here, and otherwise the provider's own words, at most 140 characters and without the key. A provider whose settings name no style is asked in that of its host, and then in Anthropic's; the first reason is the one shown.
+  options:
+  - "three reasons only: a good key would be called a bad one"
+  lean: say what it was
+- n: 8
+  at: "2027-01-01T16:22:17Z"
+  review: "16 findings: 12 fixed, 4 logged (p1#4-7)"

@@ -76,7 +76,7 @@ function scoresOf(list, id) {
 
 // ---- cost and speed (0177 rows 5, 6) ----
 
-const DAY = 86400_000
+const HOUR = 3600_000, DAY = 24 * HOUR
 const median = (numbers) => {
   const sorted = numbers.toSorted((a, b) => a - b), half = sorted.length >> 1
   return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2
@@ -85,7 +85,7 @@ const sum = (rows, key) => rows.reduce((all, row) => all + row[key], 0)
 /** The least steps a number is made of, and the least calls of a mix. */
 export const STEPS = 20
 const CALLS = 200
-/** The calls of one trial of a seller (row 6); they say how fast it is and nothing of the work. */
+/** The calls of one measurement of a seller, and the least own ones that say anything; the first say how fast it is and nothing of the work. */
 export const TRIES = 3
 
 /** Who sold a step, and who is a seller of a model: `seller` only inside a market. */
@@ -102,19 +102,26 @@ export function learn(steps, now = Date.now()) {
     return [kind, rows.length < CALLS || all === 0 ? { ...usual, calls: rows.length } : { ...Object.fromEntries(['fresh', 'cached', 'out'].map((key) => [key, 100 * sum(rows, key) / all])), step: median(rows.map(({ out }) => out)), calls: rows.length, own: true }]
   }))
   const enough = (rows) => { const today = rows.filter(({ at }) => at > now - DAY); return today.length >= STEPS ? today : rows }
+  /** How long these steps waited and how fast they wrote, when enough of them say both; an answer too short to time says nothing about the writing. */
+  const pace = (steps, least, more) => {
+    const said = steps.filter(({ out }) => out >= 20), rows = enough(steps), long = enough(said.filter(({ write }) => write >= 50)), whole = enough(said)
+    // Who sends an answer in one piece has no first token to wait for: all its time is writing.
+    if (long.length < least) return whole.length < least ? undefined : { wait: 0, rate: 1000 * median(whole.map(({ out, wait, write }) => out / Math.max(1, wait + write))), ...more }
+    return { wait: median(rows.map(({ wait }) => wait)), rate: 1000 * median(long.map(({ out, write }) => out / write)), ...more }
+  }
   return {
     mixes,
-    /** `{ wait, rate, reuse }` of a seller in one kind of work, each only when enough steps say it. */
-    of(seller, kind) {
+    /** `{ steps, reuse?, wait?, rate?, guess?, measured? }` of a seller in one kind of work: how fast it is by the best there is (0178 row 3), `market` being what its market says. */
+    of(seller, kind, market) {
       const calls = bySeller.get(keyOf(seller)) ?? [], tried = calls.filter((step) => step.kind === 'trial'), all = calls.filter((step) => step.kind !== 'trial'), same = all.filter((step) => step.kind === kind)
+      const input = sum(same, 'fresh') + sum(same, 'cached'), just = tried.filter(({ at }) => at > now - HOUR), measured = (rows) => ({ measured: Math.max(...rows.map(({ at }) => at)) })
       // In another kind of work it waits and writes much the same; what it reuses is a matter of the work.
-      const near = same.length >= STEPS ? same : all.length < STEPS && tried.length >= TRIES ? [...all, ...tried] : all, least = near === all || near === same ? STEPS : TRIES
-      const rows = enough(near), long = enough(near.filter(({ out, write }) => out >= 20 && write >= 50))
-      const input = sum(same, 'fresh') + sum(same, 'cached')
+      const ways = [() => pace(just, TRIES, { guess: true, ...measured(just) }), () => pace(same, STEPS) ?? pace(all, STEPS, { guess: true }), () => market?.rate > 0 && market.wait !== undefined ? { ...market, guess: true } : undefined,
+        () => pace(tried, TRIES, { guess: true, ...measured(tried) }), () => pace(all, TRIES, { guess: true })]
+      let speed
+      for (const way of ways) if ((speed = way()) !== undefined) break
       return {
-        steps: same.length,
-        ...rows.length >= least && { wait: median(rows.map(({ wait }) => wait)) },
-        ...long.length >= least && { rate: 1000 * median(long.map(({ out, write }) => out / write)) },
+        steps: same.length, ...speed,
         // ponytail: many short sessions look like a seller that reuses little; compare by length of session if that misleads.
         ...same.length >= STEPS && input > 0 && { reuse: sum(same, 'cached') / input },
       }
@@ -126,6 +133,19 @@ export function learn(steps, now = Date.now()) {
 export function costOf(price, { fresh, cached, out }, reuse) {
   const input = fresh + cached, again = reuse === undefined ? cached : input * reuse
   return (input - again) * price.miss + again * price.hit + out * price.output
+}
+
+/**
+ * What part of its full price a seller asks now, when that changes, and the part after it: `{ part, at?, then? }`, or undefined when
+ * every hour costs the same (0178 row 5). The full price is the dearer of the two.
+ */
+export function turnOf(price, now) {
+  if (!price?.hours || price.peakFactor === 1) return undefined
+  const full = Math.max(1, price.peakFactor), partAt = (time) => priceFactor(price, time) / full, part = partAt(now), midnight = Math.floor(now / DAY) * DAY
+  // It changes only at a UTC midnight or where its hours start or end. China's longest holidays are over in two weeks.
+  const edges = [0, ...[...price.hours.matchAll(/(\d\d):(\d\d)/g)].map(([, hours, minutes]) => (hours * 60 + Number(minutes)) * 60_000)]
+  const at = Array.from({ length: 16 }, (_, day) => edges.map((edge) => midnight + day * DAY + edge)).flat().filter((time) => time > now).sort((a, b) => a - b).find((time) => partAt(time) !== part)
+  return { part, ...at !== undefined && { at, then: partAt(at) } }
 }
 
 /** The time of one step in milliseconds. */
@@ -152,17 +172,14 @@ export function modelsOf({ groups, lists, offers = {}, kept: { own = [], same = 
     const sellers = same.map(({ seller: { guess, ...seller } }) => {
       const factor = seller.price === undefined ? 1 : priceFactor(seller.price, now)
       const kinds = Object.fromEntries(Object.entries(learned.mixes).map(([kind, mix]) => {
-        const { steps, wait = guess?.wait, rate = guess?.rate, reuse } = learned.of(seller, kind), seen = learned.of(seller, kind)
-        return [kind, {
-          steps, ...seller.price && { cost: factor * costOf(seller.price, mix, reuse) }, ...reuse !== undefined && { reuse },
-          ...wait !== undefined && rate > 0 && { rate, wait, step: stepOf(wait, rate, mix.step), ...(steps < STEPS || seen.wait === undefined || seen.rate === undefined) && { guess: true } },
-        }]
+        const { reuse, rate, ...seen } = learned.of(seller, kind, guess)
+        return [kind, { ...seen, ...seller.price && { cost: factor * costOf(seller.price, mix, reuse) }, ...reuse !== undefined && { reuse }, ...rate > 0 && { rate, step: stepOf(seen.wait, rate, mix.step) } }]
       }))
       // A market whose sellers are not known now would pass the call on to one of them that is switched off.
       const hides = offers[seller.provider] !== undefined && seller.seller === undefined && off.some((key) => { const [provider, model, inside] = JSON.parse(key); return provider === seller.provider && model === seller.model && inside !== null })
-      const key = keyOf(seller), used = !hides && !off.includes(key)
+      const key = keyOf(seller), used = !hides && !off.includes(key), turn = turnOf(seller.price, now)
       // One that is in use again is shown again.
-      return { ...seller, key, used, ...unseen.includes(key) && (!used || seller.forbidden) && { unseen: true }, kinds }
+      return { ...seller, key, used, ...unseen.includes(key) && (!used || seller.forbidden) && { unseen: true }, ...turn && { turn }, kinds }
     })
     return { ...of, ...scores && { scores }, sellers, ...maker && { maker: Object.fromEntries(Object.entries(learned.mixes).map(([kind, mix]) => [kind, costOf(maker, mix)])) } }
   }).sort((a, b) => a.name.localeCompare(b.name))

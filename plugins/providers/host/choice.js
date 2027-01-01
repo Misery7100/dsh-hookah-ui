@@ -2,7 +2,7 @@
 import { ONE, USUAL, WAYS } from './lanes.js'
 import { ranked } from './models.js'
 
-const REST_MS = 10 * 60_000
+const REST_MS = 10 * 60_000, TRY_MS = 3600_000
 /** Failures another seller may mend; of the second kind for every seller of that account. Of refused requests only one for want of an offer. */
 const SELLER = new Set(['EMPTY_RESPONSE', 'INVALID_RESPONSE', 'INVALID_TOOL_ARGUMENTS', 'MALFORMED_RESPONSE', 'MODEL_UNSUPPORTED', 'RATE_LIMIT', 'SERVER', 'STREAM_CLOSED', 'TIMEOUT', 'TRANSPORT', 'UNKNOWN_MODEL'])
 const ACCOUNT = new Set(['ACCOUNT_QUOTA', 'ACCOUNT_SIGN_IN_REQUIRED', 'ACCOUNT_TOKEN_INVALID', 'AUTH', 'INVALID_CREDENTIAL', 'MISSING_CREDENTIAL', 'NO_ADAPTER', 'QUOTA'])
@@ -22,6 +22,8 @@ export const inNight = ({ on, from, to }, hour) => on && (from < to ? hour >= fr
 export function openChoice({ limits, empty = () => false, kindOf, now = Date.now }) {
   /** By session the seller it has: { lane, model, key, provider, name, step, way, left }, `left` the sellers that failed it since its last answer. */
   const sessions = new Map()
+  /** When a session was last given a seller nobody has timed, by its key (0178 row 1). */
+  const tries = new Map()
   /** When a session last called a plan, and when a seller, or a whole account, last failed somebody. */
   const uses = new Map(), stopped = new Map(), anew = new Set()
   const fresh = (at) => at !== undefined && now() - at < REST_MS
@@ -70,6 +72,21 @@ export function openChoice({ limits, empty = () => false, kindOf, now = Date.now
     return []
   }
 
+  /** Whether a lane would have a seller among its own, and it is not far slower than the quickest of them, which Fast alone would not mind. */
+  function suits(model, kind, way, key, effort) {
+    const own = ranked(model, kind, limits(), ({ efforts }) => effort === undefined || efforts?.includes(effort) === true)[way]
+    return own.find((one) => one.key === key)?.step <= limits().cheap * Math.min(...own.map(({ step }) => step))
+  }
+
+  /** A seller whose speed is not known, for at most half of what the lane's own would cost: somebody has to find out how fast it is (0178 row 1). */
+  function unknown(model, kind, { way, key: own }, { effort, sessionId }) {
+    const costOf = ({ plan, kinds }) => plan ? 0 : kinds[kind].cost, top = model.sellers.find(({ key }) => key === own)
+    if (top.kinds[kind].step === undefined || (kind !== 'small' && sessionId === undefined)) return undefined
+    const [first] = model.sellers.filter((one) => one.used && !one.forbidden && one.kinds[kind].step === undefined && costOf(one) < costOf(top) && costOf(one) <= costOf(top) / 2 && (effort === undefined || one.efforts?.includes(effort))
+      && !full(one, sessionId) && !rests(one) && (kind === 'small' || !(now() - tries.get(one.key) < TRY_MS))).sort((a, b) => costOf(a) - costOf(b))
+    return first && { key: first.key, way, trying: true }
+  }
+
   return {
     wayOf,
     /** What a session has now: `{ lane, model, way, key }`, or undefined before its first call since dsh started. */
@@ -78,20 +95,26 @@ export function openChoice({ limits, empty = () => false, kindOf, now = Date.now
     first: (model, kind) => Object.fromEntries(['fast', 'cheap'].map((way) => [way, order(model, kind, way)[0]?.key])),
     /** The owner takes the lane anew that a session is in: its next call chooses as its first did. */
     again(sessionId) { sessions.delete(sessionId); anew.add(sessionId) },
-    /** The seller of a call, with `way`, the lane it comes from. `last` is who gave the newest answer, `{ key, lane, way }`; `tried` who failed this very call. */
+    /** The seller of a call, with `way`, the lane it comes from, and `trying` when its speed is to be found out. `last` is who gave the newest answer, `{ key, lane, way, trying? }`; `tried` who failed this very call. */
     pick({ lane, model, effort, sessionId, purpose, last, tried }) {
       const kind = kindOf({ sessionId, purpose }), may = model.sellers.filter(({ efforts }) => effort === undefined || efforts?.includes(effort))
       if (may.length === 0) throw new Error(`No seller of ${model.name} in use has the level ${effort}. Choose another level, or switch a seller on in Settings, Models`)
       if (lane === ONE) { use(may[0], sessionId); return may[0] }
       const session = kind === 'small' ? undefined : sessions.get(sessionId), left = new Set([...session?.left ?? [], ...tried ?? []])
-      const same = kind !== 'small' && !anew.has(sessionId) && last?.lane === lane && !left.has(last.key) ? may.find(({ key }) => key === last.key) : undefined
-      const [first] = same ? [{ key: same.key, way: last.way, step: same.kinds[kind].step }] : order(model, kind, left.size > 0 && session?.lane === lane && session.model === model.id ? session.way : wayOf(lane, kind), { effort, sessionId, left })
+      // dsh may ask again for the first call of a session, which has no answer yet to say whom it was given to try.
+      const was = last ?? (session?.trying && session.lane === lane && session.model === model.id ? session : undefined)
+      const had = kind !== 'small' && !anew.has(sessionId) && was?.lane === lane && !left.has(was.key) ? may.find(({ key }) => key === was.key) : undefined
+      // A seller it was given to try is its own once its speed is known and good enough for the lane (0178 row 2).
+      const timed = had !== undefined && was.trying === true && had.kinds[kind].step !== undefined, same = timed && !suits(model, kind, was.way, had.key, effort) ? undefined : had
+      let [first] = same ? [{ key: same.key, way: was.way, step: same.kinds[kind].step, ...was.trying && !timed && { trying: true } }] : order(model, kind, left.size > 0 && session?.lane === lane && session.model === model.id ? session.way : wayOf(lane, kind), { effort, sessionId, left })
       if (first === undefined) throw new Error(`Nobody in use sells ${model.name} now. Switch a seller on in Settings, Models`)
+      if (!same && !timed && left.size === 0) first = unknown(model, kind, first, { effort, sessionId }) ?? first
       const seller = may.find(({ key }) => key === first.key)
+      if (first.trying && !same && kind !== 'small') tries.set(seller.key, now())
       use(seller, sessionId)
       // A summary that somebody else had to write does not move the session: its next call does, with a line.
-      if (kind !== 'small' && sessionId !== undefined && !tried?.size) { anew.delete(sessionId); sessions.set(sessionId, { lane, model: model.id, key: seller.key, provider: seller.provider, name: seller.name, step: first.step, way: first.way, left }) }
-      return { ...seller, way: first.way }
+      if (kind !== 'small' && sessionId !== undefined && !tried?.size) { anew.delete(sessionId); sessions.set(sessionId, { lane, model: model.id, key: seller.key, provider: seller.provider, name: seller.name, step: first.step, way: first.way, left, ...first.trying && { trying: true } }) }
+      return { ...seller, way: first.way, ...first.trying && { trying: true } }
     },
     /** A call went well: what failed before it is over, and a plan that is called without a lane is in use too. */
     served({ sessionId, purpose }, seller) {
@@ -111,7 +134,8 @@ export function openChoice({ limits, empty = () => false, kindOf, now = Date.now
       const kind = kindOf({ sessionId }), [to] = order(model, kind, session.lane === lane ? session.way : wayOf(lane, kind), { effort, sessionId, left: session.left })
       // The owner may try again, and then with all of them.
       if (to === undefined) { session.left.clear(); return undefined }
-      const slower = to.step / session.step
+      // Of one that failed while it was tried no speed is known.
+      const slower = session.step === undefined ? 1 : to.step / session.step
       return { from: session.name, to: model.sellers.find(({ key }) => key === to.key).name, lane: to.way, ...to.way !== session.way && { other: true, ...slower >= 1.2 && { slower: Number(slower.toFixed(1)) } } }
     },
   }

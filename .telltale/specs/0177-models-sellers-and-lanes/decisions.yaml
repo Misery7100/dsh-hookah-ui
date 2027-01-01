@@ -288,3 +288,8 @@ decisions:
   text: |-
     The menu ticks the lane and names the seller a session really has. Choosing the lane it is in by name makes its next call choose anew. A seller that fails is followed by the next of the lane the session has, whatever the table and the clock say by then.
   from: p4#21
+- id: 51
+  grade: ASSUMED
+  text: |-
+    The calls of the last seven days from before they were written down are read once from dsh's stored sessions, five seconds after the start: times and token counts only. Who sold them inside a market is not known, so they count for the mix and not for a seller there.
+  from: p0#1

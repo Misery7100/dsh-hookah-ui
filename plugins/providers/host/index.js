@@ -13,8 +13,8 @@ import { callOf, eventsAfter, subagentAddress } from '../../projects/host/common
 import { foldUsage, usageCost } from '../../projects/host/store.js'
 import { LANES, USUAL, registerLanes, startOf } from './lanes.js'
 import { MARKETS, marketsOf, profileOf } from './markets.js'
-import { findEfforts } from './efforts.js'
-import { KINDS, LIMITS, TRIES, effortEntry, foundOf, indexOf, learn, modelsOf, paidOf } from './models.js'
+import { findEfforts, hasModel } from './efforts.js'
+import { KINDS, LIMITS, effortEntry, foundOf, indexOf, keyOf, learn, modelsOf, paidOf } from './models.js'
 import { checkOwn, isPlan, listed, priceOf } from './prices.js'
 import { quotaLeft, signInOf as qwenSignIn } from './qwen.js'
 import { openWork } from './work.js'
@@ -29,6 +29,8 @@ const LISTS = { prices: ['models.dev', readList], deepseek: ['LiteLLM', readDeep
 const HOUR = 3600_000, DAY = 24 * HOUR
 /** A reading older than this is taken again when a page asks (0158 row 9). */
 const FRESH_MS = 10 * 60_000
+/** How soon a call of a seller without a known speed is looked at after the last look. */
+const SOON_MS = 20_000
 /** Counts up when more is kept of a list: one kept in an earlier form is read again at once. */
 const FORM = 4
 /** What the line about another seller is in a session (0177 row 9): a dsh without this plugin passes over it. */
@@ -222,6 +224,18 @@ export function apply(ctx, config = {}) {
     const { efforts: levels, why } = await findEfforts({ baseURL, api, key, model }, fetch)
     return levels ? { efforts: levels, entry: effortEntry(levels) } : { why }
   }
+  /** Whether a provider has a model it may not list, and what that model is, costs and needs (0178 row 6). Its key goes to its address in dsh's settings, or the one dsh has for it, alone. */
+  async function check({ provider, model: typed }) {
+    const model = typeof typed === 'string' ? typed.trim() : ''
+    if (!/^[\x21-\x7e]{1,200}$/.test(model)) throw new Error('Type the name as the provider writes it, without spaces')
+    const entry = ctx.get('llm')?.listConfigurableProviders?.().find((one) => one.provider === provider)
+    if (entry?.settingsNs !== CHOSEN) throw new Error('dsh itself says which models this provider has')
+    const { baseURL = entry.defaultBaseURL, api, apiKeyEnv, headers } = profileOf(ctx, provider) ?? {}
+    const key = (apiKeyEnv && (await credentials()?.resolve(apiKeyEnv))?.value?.trim()) || undefined
+    if (key !== undefined && !sound(key)) throw new Error('The key has characters that cannot be sent')
+    const { has, why } = await hasModel({ baseURL, api, key, model, headers }, fetch)
+    return has ? { has, offer: (await found({ provider, baseURL, models: [{ id: model }] })).models[0] } : { why }
+  }
   /** A summary takes the whole session once more, so it is that session's kind of work; titles and the like are small jobs. */
   const kindOf = ({ sessionId, purpose = 'assistant' }) => !['assistant', 'compaction'].includes(purpose) ? 'small' : sessionId !== undefined && ctx.get('hookahProjects')?.kindOf(sessionId) || 'chats'
   /** Whether nothing is left of a plan until one of its windows begins anew. */
@@ -233,16 +247,14 @@ export function apply(ctx, config = {}) {
     if (Date.now() - surveyed > FRESH_MS) survey().then(readOffers).catch((error) => warn('models not read', error))
     return choice.pick(call)
   }
-  /** Ask a seller a few times for a made-up text as long as a step of this work, to see how fast it is (0177 row 6). */
+  /** Ask a seller once for a made-up text as long as a step of this work, to see how fast it is (0177 row 6); TRIES of them say it (0178 row 4). */
   async function trial({ key, kind }) {
     const seller = models.flatMap(({ sellers }) => sellers).find((one) => one.key === key)
     if (seller === undefined || seller.forbidden || !Object.hasOwn(KINDS, kind) || lanes === undefined) throw new Error('This seller cannot be tried now')
     const maxTokens = Math.min(500, Math.max(50, Math.round(learn(work.steps()).mixes[kind].step))), signal = AbortSignal.timeout(90_000)
-    for (let i = 1; i <= TRIES; i++) {
-      // Another text each time: one that was asked before could come out of a cache.
-      const message = { id: randomUUID(), role: 'user', content: [{ type: 'text', text: `Write a long plain story about the number ${Math.floor(Math.random() * 1e6)}, without a title.` }], source: { kind: 'user' } }
-      try { await lanes.ask({ ...seller, trial: true }, { messages: [message], maxTokens, signal, ...seller.efforts?.includes('off') && { reasoningEffort: 'off' } }) } catch (error) { throw new Error(signal.aborted ? 'It took more than 90 seconds' : error.message) }
-    }
+    // Another text each time: one that was asked before could come out of a cache.
+    const message = { id: randomUUID(), role: 'user', content: [{ type: 'text', text: `Write a long plain story about the number ${Math.floor(Math.random() * 1e6)}, without a title.` }], source: { kind: 'user' } }
+    try { await lanes.ask({ ...seller, trial: true }, { messages: [message], maxTokens, signal, ...seller.efforts?.includes('off') && { reasoningEffort: 'off' } }) } catch (error) { throw new Error(signal.aborted ? 'It took more than 90 seconds' : error.message) }
     await survey()
   }
   let lanes
@@ -267,6 +279,8 @@ export function apply(ctx, config = {}) {
         const { provider, model } = options, who = seller?.provider === provider ? seller.seller : undefined, name = `${provider}/${model}@${who}`
         if (!seller?.trial) choice.served(options, seller ?? { provider, plan: isPlan(provider) })
         try { work.add({ ...step, kind: seller?.trial ? 'trial' : kindOf(options), provider, model, ...who !== undefined && { seller: who } }) } catch (error) { warn('a call not written down', error) }
+        // Of a seller nobody has timed a few calls say how fast it is, and its session waits for that (0178 row 2).
+        if (!seller?.trial && step.out >= 20 && Date.now() - surveyed > SOON_MS && models.some(({ sellers }) => sellers.some((one) => one.key === keyOf({ provider, model, seller: who }) && one.kinds[kindOf(options)].step === undefined))) survey().catch((error) => warn('models not read', error))
         if (who === undefined || heard.has(name)) return
         heard.add(name)
         tell().catch((error) => warn('prices not told', error))
@@ -496,12 +510,14 @@ export function apply(ctx, config = {}) {
       await survey()
       await tell()
     },
-    /** Sellers nobody uses, which the page leaves out or shows again. */
+    /** Sellers the page leaves out or shows again; no lane takes one that is left out, and one that is shown again stays off (0178 row 10). */
     async unseen({ keys, unseen }) {
       const known = new Set(models.flatMap(({ sellers }) => sellers.map(({ key }) => key)))
       if (typeof unseen !== 'boolean' || !Array.isArray(keys) || keys.length === 0 || !keys.every((key) => known.has(key))) throw new Error('This seller is not known now')
-      change({ unseen: [...store.read().unseen.filter((key) => !keys.includes(key)), ...unseen ? keys : []] })
+      const { unseen: before, off } = store.read()
+      change({ unseen: [...before.filter((key) => !keys.includes(key)), ...unseen ? keys : []], ...unseen && { off: [...new Set([...off, ...keys])] } })
       await survey()
+      await tell()
     },
     async refresh({ provider }) {
       if (readerOf(provider) === undefined) throw new Error('What is left there is not known')
@@ -578,6 +594,7 @@ export function apply(ctx, config = {}) {
     answer('found', found)
     answer('index', index)
     answer('efforts', efforts)
+    answer('check', check)
     for (const [path, act] of Object.entries(ACTIONS)) serve(path, 'POST', act)
   })
 
