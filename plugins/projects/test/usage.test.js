@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import { apply } from '../host/index.js'
 import { localDay, openStore } from '../host/store.js'
 import { CRITERIA, tmp, wait, fakeCtx, pricesStub } from './helpers.js'
+import { callOf } from '../host/common.js'
 
 test('budgets: spend per local day, the coordinator refused at a budget, the owner warned past it (0119 P1)', async () => {
   const root = tmp()
@@ -318,6 +319,8 @@ test('usage ledger: each call counted once per model and period, subagents into 
       },
     },
   })
+  let projects
+  ctx.provide = (name, value) => { if (name === 'hookahProjects') projects = value }
   apply(ctx, { root })
   await wait(20)
   const stored = () => JSON.parse(readFileSync(join(root, 'store.json'), 'utf8'))
@@ -348,6 +351,9 @@ test('usage ledger: each call counted once per model and period, subagents into 
   await ctx.listeners['session/event']({ id: 'th' }, { type: 'turn/end', data: { turn: 1 } })
   await wait(20)
   assert.deepEqual(addresses.find((a) => a.kind === 'subagent'), { kind: 'subagent', parentSessionId: 'th', childSessionId: 'kid', mode: 'unknown' })
+  // What kind of work each session is, for Providers (0177 row 5).
+  await ctx.listeners['subagent/start']({ id: 'look', parentSessionId: 'hub' })
+  assert.deepEqual(['th', 'kid', 'hub', 'old', 'look', 'gone', 'nope'].map((id) => projects.kindOf(id)), ['threads', 'threads', 'coordinator', 'coordinator', 'reviews', undefined, undefined])
   const body = await (await route.resource(new Request('http://x/hookah/projects/state'))).json()
   const [project] = body.projects
   // th: 100 + 900 + 10 + 50 + 5 + kid 20 + 180 + 2 = 1267 tokens, 1080 of 1250 input cached.
@@ -630,4 +636,16 @@ test('price history: an entry no ledger was counted under goes once a turn can n
   await wait(20)
   ctx.dispose()
   assert.deepEqual(openStore(root).data.prices.map((p) => p.miss), [2, 3, 4, 5], 'the first is not needed; the second is counted; a turn may still be under the third and fourth')
+})
+
+test('behind a lane a call counts for who sold it; a summary and a stopped answer for the seller before (0177 rows 3, 18)', () => {
+  const said = (provider, sold) => ({ type: 'assistant/message', time: 1, data: { usage: {}, message: { source: { provider, model: 'm', ...sold && { replayState: { response: { kind: 'hookah-lane', ...sold } } } } } } })
+  const session = {}, of = (event) => callOf([], event, session).model
+  assert.equal(of(said('hookah-fast')), 'hookah-fast/m', 'nobody is known yet')
+  assert.equal(of(said('hookah-fast', { provider: 'swap', model: 'flash', seller: 'marin' })), 'swap/flash@marin')
+  assert.equal(of(said('hookah-fast')), 'swap/flash@marin')
+  assert.equal(of({ type: 'compaction/summary', time: 1, data: { provider: 'hookah-fast', model: 'm', usage: {} } }), 'swap/flash@marin')
+  assert.equal(of(said('direct')), 'direct/m')
+  assert.equal(of(said('hookah-cheap', { provider: 'plan', model: 'flash' })), 'plan/flash')
+  assert.equal(of(said('hookah-cheap')), 'plan/flash')
 })

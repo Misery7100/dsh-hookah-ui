@@ -88,6 +88,14 @@ export function spend(app) {
     return cursors[sessionId]
   }
 
+  /** Which kind of work a session is, for what its calls cost and how fast they are (0177 row 5); undefined for one that is no project's. */
+  function kindOf(sessionId) {
+    const cursor = cursorOf(sessionId), owner = cursor && rootOwner(cursor.root)
+    if (owner === undefined) return undefined
+    // ponytail: whatever a coordinator starts counts as a review; it has hardly any other subagents.
+    return owner[1] === 'usage' ? 'threads' : cursor.root === sessionId ? 'coordinator' : 'reviews'
+  }
+
   /** Per session, the catch-up running now: calls for one session run one after another (0106 row 4). */
   const catching = new Map()
   function catchUp(sessionId) {
@@ -122,7 +130,7 @@ export function spend(app) {
     // Its coordinators' part by day, for today's split (0128 p1#6).
     const coordinatorSpend = owner[1] === 'coordinatorUsage' ? (owner[0].coordinatorSpend ??= {}) : undefined
     for (const event of fresh) {
-      const call = callOf(store.data.prices, event)
+      const call = callOf(store.data.prices, event, cursor)
       if (call === undefined) continue
       const { model, period } = call
       foldUsage(ledger, model, period, event.data.usage)
@@ -207,7 +215,10 @@ export function spend(app) {
       delete project.spend
       delete project.coordinatorSpend
     }
-    for (const cursor of Object.values(store.data.usageCursors)) cursor.seq = -1
+    for (const cursor of Object.values(store.data.usageCursors)) {
+      cursor.seq = -1
+      delete cursor.sold
+    }
     store.save()
     app.recounting = Object.keys(store.data.usageCursors).reduce((chain, id) => chain.then(() => catchUp(id)), Promise.resolve()).then(() => {
       if (app.generation === mine) before.clear()
@@ -227,13 +238,13 @@ export function spend(app) {
     const counts = Object.entries(store.data.usageCursors).filter(([, cursor]) => rootOwner(cursor.root)?.[1] === 'coordinatorUsage')
       .map(([id, cursor]) => ({ id, cursor, upTo: cursor.seq }))
       .map(async ({ id, cursor, upTo }) => {
-        const events = (await newer(id, cursor, -1)).filter((event) => event.seq <= upTo && localDay(event.time) >= oldest)
+        const events = (await newer(id, cursor, -1)).filter((event) => event.seq <= upTo), seen = {}
         const owner = rootOwner(cursor.root)
         // A recount since rebuilds coordinatorSpend itself.
         if (app.generation !== started || owner?.[1] !== 'coordinatorUsage') return
         for (const event of events) {
-          const call = callOf(store.data.prices, event)
-          if (call !== undefined) foldUsage((owner[0].coordinatorSpend ??= {})[localDay(event.time)] ??= {}, call.model, call.period, call.usage)
+          const call = callOf(store.data.prices, event, seen)
+          if (call !== undefined && localDay(event.time) >= oldest) foldUsage((owner[0].coordinatorSpend ??= {})[localDay(event.time)] ??= {}, call.model, call.period, call.usage)
         }
       }).map((count) => count.catch((error) => ctx.logger?.warn?.(`hookah-projects: a coordinator's past spend not counted: ${error?.message ?? error}`)))
     return Promise.all(counts).then(() => {
@@ -258,7 +269,8 @@ export function spend(app) {
   function countCalls() {
     ctx.on('session/event', (session, event) => {
       if (cursorOf(session.id) === undefined) return
-      const call = callOf(store.data.prices, event)
+      // Only its tokens count here, whoever sold them.
+      const call = callOf(store.data.prices, event, {})
       if (call !== undefined) {
         const one = {}
         foldUsage(one, call.model, call.period, call.usage)
@@ -381,6 +393,6 @@ export function spend(app) {
 
   Object.assign(app, {
     watchPrices, rootOwner, catching, catchUp, tokensOf, alertRunaway, recountUsage, lastDays, projectSpend, usd,
-    checkBudgets, checkThreadCap, budgetWarning, countCalls, countEarlier,
+    checkBudgets, checkThreadCap, budgetWarning, countCalls, countEarlier, kindOf,
   })
 }

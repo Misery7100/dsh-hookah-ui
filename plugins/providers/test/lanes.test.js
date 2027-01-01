@@ -40,6 +40,7 @@ const server = createServer(async (req, res) => {
   res.writeHead(200, { 'content-type': 'text/event-stream' })
   res.end(req.url.includes('/messages') ? messages(turn) : completions(turn))
 })
+const steps = []
 let ctx, sellers, asked
 before(async () => {
   await new Promise((done) => server.listen(0, '127.0.0.1', done))
@@ -55,7 +56,7 @@ before(async () => {
   } })
   const own = deepseek.resolveAdapterOptions(deepseek.plainOptions(new deepseek.Config({ baseURL: at })), { get: () => undefined })
   deepseek.registerDeepSeekProvider(ctx, 'deep', { providerName: 'Deep', options: () => own, connect: async () => own, resolveAuth: async () => ({ headers: { 'x-api-key': 'made-up' } }), missingCredential: () => new Error('no key') })
-  registerLanes(ctx, { models: () => [{ id: 'canonical-m', name: 'Canonical M', sellers }], pick: (call) => { asked.push(call); return sellers[0] } })
+  registerLanes(ctx, { models: () => [{ id: 'canonical-m', name: 'Canonical M', sellers }], pick: (call) => { asked.push(call); return sellers[0] }, record: (step, { provider, model }, seller) => { steps.push({ ...step, provider, model, seller: seller?.seller }) } }).show(true)
 })
 after(async () => { server.close(); await ctx.registry?.delete?.(llm.default) })
 
@@ -115,7 +116,7 @@ for (const { effort, ...seller } of [CHAT, { ...CHAT, provider: 'claude' }, { pr
 
 test('a seller inside a market is asked for by a header of that call alone', async () => {
   const [market, other] = ['marin', 'alpha'].map((seller) => ({ provider: 'chat', model: 'm', seller }))
-  sellers = [market], asked = []
+  sellers = [market], asked = [], steps.length = 0
   // All at the same time, so that a header of one could reach the other.
   const ask = (provider, model, said) => call({ provider, model, messages: [user(said)] }), from = seen.length
   const first = ask(LANE.provider, LANE.model, 'for marin')
@@ -125,9 +126,12 @@ test('a seller inside a market is asked for by a header of that call alone', asy
   await Promise.all([straight, ask(LANE.provider, LANE.model, 'for alpha'), ask('chat', 'm', 'for anybody')])
   for (const { body, headers } of seen.slice(from)) {
     const who = /for (marin|alpha)/.exec(body)?.[1]
-    assert.equal(headers['x-architect-rules'], who && `{"candidates":{"providers":{"allow":["${who}"]}}}`)
+    assert.equal(headers['x-architect-rules'], who && `{"candidates":{"providers":{"allow":["${who}"]},"service_tier":"standard"}}`)
   }
   assert.deepEqual(servedBy(JSON.parse(JSON.stringify({ provider: LANE.provider, model: LANE.model, replayState: done.replayState }))), market)
+  // Each call is written down once, under who sold it.
+  assert.deepEqual(steps.map(({ provider, seller, fresh, cached, out }) => [provider, seller ?? '', fresh, cached, out]).sort(), [['chat', '', 6, 4, 5], ['chat', '', 6, 4, 5], ['chat', 'alpha', 6, 4, 5], ['chat', 'marin', 6, 4, 5]])
+  assert.ok(steps.every(({ wait, write }) => wait >= 0 && write >= 0))
 })
 
 test('another seller goes on with what was said and done, and the one before gets its thinking back', async () => {

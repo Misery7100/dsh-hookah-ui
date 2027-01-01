@@ -80,6 +80,8 @@ function start(ctx, cfg, lock) {
   const app = { ctx, cfg, store }
   for (const part of [values, projects, memory, said, models, threads, checkout, clones, coordinator, recovery, reports, checks, reviews, spend, pulls, requests, agents, routes]) part(app)
 
+  ctx.provide?.('hookahProjects', { kindOf: app.kindOf })
+
   // In this order: dsh calls the listeners of an event as they were added.
   app.giveMemory()
   app.keepEffort()

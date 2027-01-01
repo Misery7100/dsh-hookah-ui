@@ -1,0 +1,147 @@
+# telltale: the log of phase 2 of spec 0177: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 177
+phase: 2
+entries:
+- n: 1
+  at: "2027-01-01T13:05:36Z"
+  plan: |-
+    host/list.js: each row of models.dev also keeps the model's name and its effort levels. host/models.js (new, no input or output of its own): one canonical model per name (row 11), its sellers, cost and speed by kind of work (rows 5, 6), the built-in mixes. host/work.js (new): one line per model call of this dsh (time, kind, seller, wait, writing time, tokens) in a file per day under the providers folder, seven days kept; written from the llm/stream hook, for lanes and direct calls alike. host/markets.js: AI Exchange's offers with their sellers over its feed, and its public speed numbers. host/index.js: registers the lanes with these models, a route 'models' for the page of phase 3, and prices of sellers inside a market for Projects. plugins/projects/host: says which kind of work a session is, and reads who served a call. Until phase 4 a lane takes the first seller that is in use, has a price and has the level, and the lanes stay out of dsh's list of providers unless a switch in store.json is on. Not settled by the spec: what a stopped answer and a summary through a lane cost in Projects, where no seller is stored (row 18 wants the newest answer before it).
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2027-01-01T13:13:44Z"
+  attempt: 1
+  claim: |-
+    AI Exchange sells one model of one seller in two classes of service, standard and flex, at different prices, and its rules header can name the class; its offers are read whole with its tool get_book, and a free dry run names the sellers the limits of the key leave out
+  evidence: plugins/providers/host/markets.js:68
+  action: decided
+  proposal: |-
+    ASSUMED: A seller inside AI Exchange is its name there, with the class of service after a space when it is not the standard one ('asari-ai flex'). Offers are read at most every ten minutes and not while the owner has switched off looking up prices; a seller the key does not allow is shown and never picked. Without offers the whole market is one seller.
+  options:
+  - "take all classes as one seller: the price shown is then not the one paid"
+  - "read the live feed of offers: a connection kept open all day"
+  lean: one seller per class, read every ten minutes
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2027-01-01T13:13:44Z"
+  attempt: 1
+  claim: |-
+    Projects keeps every price it is told for as long as something may need it, and offers change all day: some 60 sellers told every hour would grow its store without an end in sight
+  evidence: plugins/providers/host/index.js:118
+  action: decided
+  proposal: |-
+    ASSUMED: Projects is told the price of a seller inside a market, as '<model>@<seller>', only once that seller has sold something in the last seven days; the first price counts for its earlier calls too.
+  options:
+  - "tell every seller's price: the store grows by thousands of rows a week"
+  - "write the price into each call: the session's log is dsh's own"
+  lean: only who sold something
+- n: 4
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-01T13:13:44Z"
+  attempt: 1
+  claim: |-
+    the spec says speed and reuse are learned from the owner's calls but not where that is kept; sessions' logs have no time of the first token
+  evidence: plugins/providers/host/work.js:10
+  action: decided
+  proposal: |-
+    ASSUMED: Every model call of this dsh that ends well is one line in calls/YYYY-MM-DD.jsonl beside the providers' store: time, kind of work, provider, model, seller, wait, writing time and token counts, never a text. Files older than seven days go.
+  options:
+  - |-
+    read it from the sessions' logs: they do not say when the first token came
+  lean: a line per call
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-01T13:13:44Z"
+  attempt: 1
+  claim: row 11 says what another model is but not how a name is found
+  evidence: plugins/providers/host/models.js:45
+  action: decided
+  proposal: |-
+    ASSUMED: A model's name is the owner's own answer, else what models.dev says of it at this provider, else the one most sellers there mean by the same bare name, also without an ending that only says how it is served (fast, free, flex, fp8). One whose name says that somebody changed it (abliterated, uncensored and the like) is a model of its own beside the original, even where the list calls it the original. A version without a date is its own model beside the dated one until the owner says otherwise.
+  options:
+  - |-
+    join undated and dated versions: a later version would silently replace the earlier
+  lean: apart until the owner says
+- n: 6
+  at: "2027-01-01T13:13:44Z"
+  note: |-
+    Left for phase 4: a model whose maker sells it nowhere in the list (changed copies, undated names, some of Qwen's) has no price of its maker, which Fast's limit of 50% needs. An answer stopped before any seller of its session is known counts under the lane's own name, without a price.
+- n: 7
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T13:20:50Z"
+  attempt: 1
+  claim: |-
+    design 5.3 multiplies the cached part by the seller's share of reuse; a seller that reuses everything it can still has a share below 100 of 100, so the sum would charge everybody twice for what is new in any case
+  evidence: plugins/providers/host/models.js:106
+  action: departed
+  proposal: |-
+    ASSUMED: The cost of a seller is for 100M tokens in the mix of one kind of work (chats, coordinator, threads, reviews, small jobs), learned from the last seven days from 200 calls on. A seller whose own share of cached input in that work is known from 20 steps is charged by that share of the whole input; the rest counts as new. A summary counts as its session's kind of work, titles and the like as small jobs.
+  options:
+  - "as the design says: everybody is charged twice for new input"
+  lean: "the seller's own share of all input"
+- n: 8
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T13:20:50Z"
+  attempt: 1
+  claim: |-
+    below 20 steps of a kind, steps of the same seller in other work say more of its speed than the market's numbers, which mix all buyers
+  evidence: plugins/providers/host/models.js:92
+  action: departed
+  proposal: |-
+    ASSUMED: The speed of a seller is the time of a typical step of that kind of work: the wait for the first token plus the writing. From the last day with 20 steps, else 7 days; below 20 steps of that kind from its steps in other work, else from the numbers of its market, both marked with ≈. No call is made only to measure, except on Try it now.
+  options:
+  - "the market's numbers right away: known steps would be thrown away"
+  lean: its own other work first, marked
+- n: 9
+  decision: 3
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T13:20:51Z"
+  attempt: 1
+  claim: |-
+    a session's log is counted piece by piece as it grows, so the seller before a stopped answer may lie in a piece read earlier
+  evidence: plugins/projects/host/common.js:98
+  action: departed
+  proposal: |-
+    ASSUMED: An answer through a lane stores { response: { kind: 'hookah-lane', provider, model, seller?, replay }, blocks }, with blocks untouched. Who served a call, and which seller a session has, are read from there; only Projects keeps, beside how far it has counted a session, who sold the last counted answer.
+  options:
+  - |-
+    read each log from its start at every count: long sessions are read again and again
+  lean: one name beside the count
+- n: 10
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-01T13:20:51Z"
+  attempt: 1
+  claim: |-
+    the spec is silent on what a price inside AI Exchange is made of, and on a price the owner typed for a market's model
+  evidence: plugins/providers/host/markets.js:66
+  action: decided
+  proposal: |-
+    ASSUMED: The price of a seller inside AI Exchange is its offer plus the exchange's 5%; without a price for cached input that input costs the full one. Offers with a fixed fee per call, and ones the exchange marks as synthetic or unverified, are left out. A price typed by the owner for a model of the market counts for calls that name no seller.
+  options:
+  - |-
+    the typed price for every seller inside: it would hide what each one asks
+  lean: offers for sellers, the typed price for the rest
+- n: 11
+  at: "2027-01-01T13:20:51Z"
+  note: |-
+    Left for phase 4: cost counts the peak price of the moment the models were last worked out (hourly, and when the page is open); the choice of a seller has to look at the hour itself. Direct calls to AI Exchange name no seller, so they teach the mix but no seller's speed.
+- n: 12
+  at: "2027-01-01T13:20:51Z"
+  review: |-
+    24 findings: 14 fixed (off switch behind a market, two races, dry run that fails, summaries as small jobs, typed price, new models at once, listing, levels, names, recount, day of speed, wait at start, prices told), 6 logged (p2#7-10 and the note), 4 already logged

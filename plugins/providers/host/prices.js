@@ -6,7 +6,8 @@ const LISTED = {
   'qwen-token-plan': 'alibaba-token-plan', 'qwen-token-plan-cn': 'alibaba-token-plan-cn',
   'qwen-token-plan-individual': 'alibaba-token-plan', 'qwen-token-plan-individual-cn': 'alibaba-token-plan-cn',
 }
-const listed = (provider) => LISTED[provider] ?? provider
+/** A provider's id at models.dev. */
+export const listed = (provider) => LISTED[provider] ?? provider
 /** A plan is paid by the month: its tokens have no price of their own. */
 export const isPlan = (provider) => /token-plan|coding/.test(listed(provider))
 

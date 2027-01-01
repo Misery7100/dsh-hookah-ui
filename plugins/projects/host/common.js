@@ -1,5 +1,6 @@
 /** Names of the tools, what each kind of session is denied, and small helpers several parts use. */
 import { randomUUID } from 'node:crypto'
+import { LANES, servedBy } from '../../providers/host/lanes.js'
 import { periodOf, priceAt } from './store.js'
 
 
@@ -83,11 +84,18 @@ export async function eventsAfter(controller, address, after = -1) {
 /** DSH reads a subagent's log through its direct parent. */
 export const subagentAddress = (sessionId, parent) => ({ kind: 'subagent', parentSessionId: parent, childSessionId: sessionId, mode: 'unknown' })
 
-/** A model call's { model, period, usage } under the price in force at its time, or undefined for any other log entry. */
-export function callOf(prices, event) {
+/**
+ * A model call's { model, period, usage } under the price in force at its time, or undefined for any other log entry.
+ * `session` keeps, from one call of a session to the next, who sold the last one through a lane: what the owner stopped
+ * and a summary name only the lane, and count for that seller (0177 row 18).
+ */
+export function callOf(prices, event, session) {
   // A summary is a model call too, and names its model beside its usage.
   const source = event.type === 'assistant/message' ? event.data?.message?.source ?? {} : event.type === 'compaction/summary' ? event.data : undefined
   if (source === undefined || event.data?.usage === undefined) return undefined
-  const model = `${source.provider}/${source.model}`
+  // Behind a lane it is who sold the answer, by the name Providers gives the price of a seller inside a market (0177 row 3).
+  const viaLane = Object.hasOwn(LANES, source.provider ?? ''), said = servedBy(source), named = !Object.hasOwn(LANES, said.provider ?? '')
+  if (viaLane && named) session.sold = said
+  const { provider, model: id, seller } = named ? said : session.sold ?? said, model = `${provider}/${id}${seller === undefined ? '' : `@${seller}`}`
   return { model, period: periodOf(priceAt(prices, model, event.time), event.time), usage: event.data.usage }
 }

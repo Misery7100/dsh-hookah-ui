@@ -19,7 +19,14 @@ decisions:
 - id: 3
   grade: ASSUMED
   text: |-
-    An answer through a lane stores { response: { kind: 'hookah-lane', provider, model, seller?, replay }, blocks }, with blocks untouched. Who served a call, and which seller a session has, are read from there and kept nowhere else.
+    An answer through a lane stores { response: { kind: 'hookah-lane', provider, model, seller?, replay }, blocks }, with blocks untouched. Who served a call, and which seller a session has, are read from there; only Projects keeps, beside how far it has counted a session, who sold the last counted answer.
+  history:
+  - at: "2027-01-01T13:21:04Z"
+    field: text
+    was: |-
+      An answer through a lane stores { response: { kind: 'hookah-lane', provider, model, seller?, replay }, blocks }, with blocks untouched. Who served a call, and which seller a session has, are read from there and kept nowhere else.
+    why: "a session's log is counted piece by piece"
+    from: p2#9
 - id: 4
   grade: ASSUMED
   text: |-
@@ -27,11 +34,25 @@ decisions:
 - id: 5
   grade: ASSUMED
   text: |-
-    The cost of a seller is for 100M tokens in the mix of one kind of work (chats, coordinator, threads, reviews, small jobs), from the last 7 days, or the built-in mix below 200 calls. Cached input the seller does not reuse counts at its full input price.
+    The cost of a seller is for 100M tokens in the mix of one kind of work (chats, coordinator, threads, reviews, small jobs), learned from the last seven days from 200 calls on; before that the built-in mix counts. A seller whose own share of cached input in that work is known from 20 steps is charged by that share of the whole input; the rest counts as new. A summary counts as its session's kind of work, titles and the like as small jobs.
+  history:
+  - at: "2027-01-01T13:21:04Z"
+    field: text
+    was: |-
+      The cost of a seller is for 100M tokens in the mix of one kind of work (chats, coordinator, threads, reviews, small jobs), from the last 7 days, or the built-in mix below 200 calls. Cached input the seller does not reuse counts at its full input price.
+    why: "the share of reuse is of all input, and a summary is its session's work"
+    from: p2#7
 - id: 6
   grade: ASSUMED
   text: |-
-    The speed of a seller is the time of a typical step of that kind of work: the wait for the first token plus the writing. From the last day with 20 steps, else 7 days, else the numbers of its market marked with ≈. No call is made only to measure, except on Try it now.
+    The speed of a seller is the time of a typical step of that kind of work: the wait for the first token plus the writing. From the last day with 20 steps, else 7 days; below 20 steps of that kind from its steps in other work, else from the numbers of its market, both marked with ≈. No call is made only to measure, except on Try it now.
+  history:
+  - at: "2027-01-01T13:21:04Z"
+    field: text
+    was: |-
+      The speed of a seller is the time of a typical step of that kind of work: the wait for the first token plus the writing. From the last day with 20 steps, else 7 days, else the numbers of its market marked with ≈. No call is made only to measure, except on Try it now.
+    why: its own steps in other work say more than what all buyers see
+    from: p2#8
 - id: 7
   grade: ASSUMED
   text: |-
@@ -112,3 +133,28 @@ decisions:
   text: |-
     Lanes retry by dsh's usual policy, whatever the seller's own provider says, since another seller follows.
   from: p1#10
+- id: 20
+  grade: ASSUMED
+  text: |-
+    A seller inside AI Exchange is its name there, with the class of service after a space when it is not the standard one ('asari-ai flex'). Offers are read at most every ten minutes and not while the owner has switched off looking up prices; a seller the key does not allow is shown and never picked. Without offers the whole market is one seller.
+  from: p2#2
+- id: 21
+  grade: ASSUMED
+  text: |-
+    Projects is told the price of a seller inside a market, as '<model>@<seller>', only once that seller has sold something in the last seven days; the first price counts for its earlier calls too.
+  from: p2#3
+- id: 22
+  grade: ASSUMED
+  text: |-
+    Every model call of this dsh that ends well is one line in calls/YYYY-MM-DD.jsonl beside the providers' store: time, kind of work, provider, model, seller, wait, writing time and token counts, never a text. Files older than seven days go.
+  from: p2#4
+- id: 23
+  grade: ASSUMED
+  text: |-
+    The price of a seller inside AI Exchange is its offer plus the exchange's 5%; without a price for cached input that input costs the full one. Offers with a fixed fee per call, and ones the exchange marks as synthetic or unverified, are left out. A price typed by the owner for a model of the market counts for calls that name no seller.
+  from: p2#10
+- id: 24
+  grade: ASSUMED
+  text: |-
+    A model's name is the owner's own answer, else what models.dev says of it at this provider, else the one most sellers there mean by the same bare name, also without an ending that only says how it is served (free, flex, fp8), else the one with the same display name. An ending like fast or thinking stays, because some makers' models are called so. A name that says somebody changed the model (abliterated, uncensored and the like) is a model of its own beside the original, unless its maker calls it so itself. A version without a date is its own model beside the dated one until the owner says otherwise.
+  from: p2#5

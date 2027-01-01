@@ -1,5 +1,7 @@
 /** Lanes: providers of our own in dsh, which pass each call on to whoever sells the model (0177). */
 import { AsyncLocalStorage } from 'node:async_hooks'
+import { rulesFor } from './markets.js'
+import { timed } from './work.js'
 
 /** The lanes by their id as a provider of dsh (0177 row 1). */
 export const LANES = { 'hookah-fast': 'Fast', 'hookah-cheap': 'Cheap' }
@@ -28,6 +30,13 @@ const wrap = ({ provider, model, seller }, state) => ({
   ...state?.blocks !== undefined && { blocks: state.blocks },
 })
 
+/** What dsh says of a model, with only the levels of thinking this seller of it takes. */
+function takes(info, efforts) {
+  if (efforts === undefined || info.reasoning === undefined) return info
+  const left = info.reasoning.efforts.filter(({ id }) => efforts.includes(id)), { defaultEffort, ...reasoning } = info.reasoning
+  return { ...info, reasoning: { ...reasoning, efforts: left, ...efforts.includes(defaultEffort) && { defaultEffort } } }
+}
+
 /** What holds for every seller of a model (0177 row 13): what the session may hold and send, whoever is picked. */
 export function together(infos) {
   const windows = infos.map(({ context }) => context?.contextWindow), kinds = infos.map(({ inputModalities }) => inputModalities)
@@ -45,15 +54,20 @@ export function together(infos) {
 
 /**
  * Register the lanes with dsh.
- * `models()` gives `[{ id, name, sellers: [{ provider, model, seller? }] }]`; `pick({ lane, model, effort, sessionId,
- * purpose, last })` the seller of one call, at once, `last` being who gave the newest answer of this session.
+ * `models()` gives `[{ id, name, sellers: [{ provider, model, seller?, efforts? }] }]`, only sellers a lane may take; `pick({ lane, model, effort, sessionId,
+ * purpose, last })` the seller of one call, at once, `last` being who gave the newest answer of this session. `ready` is
+ * over when both can be asked. `record(step, options, seller)` hears of every call of this dsh that went well, through a lane or not.
+ * Returns `{ show(on), changed() }`: whether dsh lists the lanes, and that their models are other ones now.
  */
-export function registerLanes(ctx, { models, pick }) {
+export function registerLanes(ctx, { models, pick, ready = Promise.resolve(), record = () => {} }) {
   /** The seller whose call is being made, for the headers of that call alone. */
   const calling = new AsyncLocalStorage()
+  let starting = true
+  const started = () => { starting = false }
+  ready.then(started, started)
   ctx.on('llm-pi-ai/request-headers', (request, headers, next) => {
     const { provider, seller } = calling.getStore() ?? {}
-    if (seller !== undefined && provider === request.provider) headers.set('x-architect-rules', JSON.stringify({ candidates: { providers: { allow: [seller] } } }))
+    if (seller !== undefined && provider === request.provider) headers.set('x-architect-rules', JSON.stringify(rulesFor(seller)))
     return next()
   })
 
@@ -66,6 +80,10 @@ export function registerLanes(ctx, { models, pick }) {
   async function* viaLane(options) {
     let seller
     try {
+      const { signal } = options
+      // Right after the start of dsh it is not known yet who sells what.
+      if (starting) await new Promise((go) => { ready.then(go, go); signal?.addEventListener('abort', go, { once: true }) })
+      if (signal?.aborted) { yield { type: 'finish', reason: { kind: 'aborted', failure: { message: 'stopped', code: 'ABORTED' } } }; return }
       // An answer the owner stopped names nobody, so the newest one that does counts.
       const last = options.messages.findLast(({ source }) => noteOf(source) !== undefined)?.source
       seller = pick({ lane: options.provider, model: modelOf(options.model), effort: options.reasoningEffort, sessionId: options.sessionId, purpose: options.purpose, ...last && { last: servedBy(last) } })
@@ -92,18 +110,18 @@ export function registerLanes(ctx, { models, pick }) {
   ctx.on('llm/stream', (options, next) => {
     if (Object.hasOwn(LANES, options.provider)) return viaLane(options)
     // A session that left its lane for the seller itself keeps its thinking too.
-    return options.messages.some(({ source }) => noteOf(source) !== undefined) ? ctx.llm.stream(direct(options, options)) : next()
+    return options.messages.some(({ source }) => noteOf(source) !== undefined) ? ctx.llm.stream(direct(options, options)) : timed(next(), (step) => record(step, options, calling.getStore()))
   }, { global: true })
 
   const resolveModel = async (provider, id, signal) => {
     const { name, sellers } = modelOf(id)
     // One that dsh cannot describe says nothing here: dsh's menu would lose the whole lane by an error. Its call says what is wrong.
-    const infos = (await Promise.all(sellers.map((seller) => ctx.llm.resolveModelInfo(seller.provider, seller.model, signal).catch(() => [])))).flat()
+    const infos = (await Promise.all(sellers.map((seller) => ctx.llm.resolveModelInfo(seller.provider, seller.model, signal).then((info) => takes(info, seller.efforts), () => [])))).flat()
     return { ...together(infos), provider, id, name }
   }
   const stream = () => { throw new Error('a lane passes its calls on before they come here') }
 
-  ctx.llm.registerAdapter(Object.keys(LANES), {
+  const adapter = {
     providerInfo: (id) => ({ id, name: LANES[id] }),
     // dsh's usual one.
     providerRetryPolicy: () => undefined,
@@ -113,5 +131,13 @@ export function registerLanes(ctx, { models, pick }) {
     imageRequestPricing: (provider, id) => { const seller = models().find((one) => one.id === id)?.sellers[0]; return seller && ctx.llm.imageRequestPricing(seller.provider, seller.model) },
     imageRequestTarget: (provider, id, image) => { const [seller] = modelOf(id).sellers; return ctx.llm.imageRequestTarget(seller.provider, seller.model, image) },
     stream,
-  })
+  }
+  let shown
+  return {
+    show(on) {
+      if (on && shown === undefined) shown = ctx.llm.registerAdapter(Object.keys(LANES), adapter)
+      else if (!on) { shown?.(); shown = undefined }
+    },
+    changed: () => shown?.replace(Object.keys(LANES)),
+  }
 }

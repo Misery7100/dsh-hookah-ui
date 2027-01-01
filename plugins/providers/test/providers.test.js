@@ -297,7 +297,7 @@ test('Qwen Cloud: connected by a pasted request, kept in dsh\'s key store only, 
   const refused = await b.call('connect', { provider: 'qwen-token-plan-individual', request: CURL })
   assert.equal(refused[0], 400)
   const broken = await b.call('connect', `{"provider": "qwen-token-plan-individual", "request": "${SECRET}`)
-  for (const text of [JSON.stringify([connected, refused, broken]), ...b.warnings, ...readdirSync(b.root).map((name) => readFileSync(join(b.root, name), 'utf8'))]) assert.ok(!text.includes('tick%2B'), 'never repeated')
+  for (const text of [JSON.stringify([connected, refused, broken]), ...b.warnings, ...readdirSync(b.root, { recursive: true, withFileTypes: true }).filter((one) => one.isFile()).map((one) => readFileSync(join(one.parentPath, one.name), 'utf8'))]) assert.ok(!text.includes('tick%2B'), 'never repeated')
   await b.call('disconnect', { provider: 'qwen-token-plan-individual' })
   assert.deepEqual(b.secrets, {})
   b.stop()
@@ -359,7 +359,7 @@ test('each console has its own sign-in: one that is refused or taken away leaves
   out = true
   const refused = await b.call('connect', { provider: 'anthropic', request: BILLING })
   assert.deepEqual([refused[0], /copy the line credits anew/.test(refused[1].error)], [400, true])
-  for (const text of [JSON.stringify([connected, refused]), ...b.warnings, ...readdirSync(b.root).map((name) => readFileSync(join(b.root, name), 'utf8'))]) assert.ok(!text.includes('S3cret') && !text.includes(ORG), 'never repeated')
+  for (const text of [JSON.stringify([connected, refused]), ...b.warnings, ...readdirSync(b.root, { recursive: true, withFileTypes: true }).filter((one) => one.isFile()).map((one) => readFileSync(join(one.parentPath, one.name), 'utf8'))]) assert.ok(!text.includes('S3cret') && !text.includes(ORG), 'never repeated')
   const gone = await b.call('disconnect', { provider: 'anthropic' })
   assert.deepEqual([Object.keys(b.secrets), of(gone, 'qwen-token-plan-individual').state], [['HOOKAH_QWEN_CLOUD_SIGN_IN'], 'ready'])
   for (const provider of ['my-gateway', 'constructor', undefined]) assert.match((await b.call('connect', { provider, request: BILLING }))[1].error, /nothing to connect/)
@@ -431,7 +431,7 @@ test('a marketplace is known by its address: its own prices, and what is left wi
   assert.deepEqual(price('near', 'deepseek/flash'), [undefined, undefined, undefined, undefined])
   assert.deepEqual(['cheap', 'swap'].map((id) => line(state, id).left.wallets), [[{ currency: 'USD', paid: 12, bonus: 0 }], [{ currency: 'USD', paid: 4.2, bonus: 0 }]])
   assert.deepEqual(['plain', 'near', 'bare'].map((id) => line(state, id).left.state), ['unknown', 'unknown', 'unknown'])
-  assert.deepEqual(sent.sort(), [['https://api.martllm.com/v1/balance', 'Bearer k-mart', 'error'], ['https://router.inference.ai.exchange/mcp', 'Bearer k-swap', 'get_balance']], 'each key to its own market only')
+  assert.deepEqual(sent.sort(), [['https://api.martllm.com/v1/balance', 'Bearer k-mart', 'error'], ['https://router.inference.ai.exchange/mcp', 'Bearer k-swap', 'get_balance'], ['https://router.inference.ai.exchange/mcp', 'Bearer k-swap', 'get_book']], 'each key to its own market only')
   // An own price wins, own hours stand on the market's.
   await b.call('price', { provider: 'cheap', model: 'deepseek/pro', hours: 'Sat 01:00-02:00', peakFactor: 3 })
   await b.call('price', { provider: 'swap', model: 'flash', miss: 1, hit: 1, output: 1 })
@@ -450,4 +450,109 @@ test('a marketplace is known by its address: its own prices, and what is left wi
   await wait(20)
   assert.ok(!none.asked.some((url) => /martllm|ai\.exchange/.test(url)))
   none.stop()
+})
+
+test('sellers inside a market: on the route of the page, with their own price for Projects once one of them sold something (0177)', async () => {
+  const offer = (slug, miss) => ({ served_model: 'flash', provider_slug: slug, service_tier: 'standard', billing_schema: { rate_uncached_input: miss, rate_cache_read: 0, rate_generation: 2, fixed_fee: 0 } })
+  const own = (id) => ({ id, name: id, models: [{ id: 'flash', name: 'Flash' }] }), registered = [], changed = []
+  const b = bench({
+    web: {
+      'v1/exchange/models': async () => Response.json(EXCHANGE), '/throughput': async () => Response.json([]), '/dry-run': async () => Response.json({ excluded: [{ provider: 'shut', reason: 'provider_not_allowed' }] }),
+      '/mcp': async (url, init) => new Response(`data: ${JSON.stringify({ result: { structuredContent: JSON.parse(init.body).params.name === 'get_book' ? { items: [offer('marin', 1), offer('shut', 0.5), offer('kelp', 3)] } : { available: 4, held: 0 } } })}\n\n`),
+    },
+    llm: {
+      listConfigurableProviders: () => [{ provider: 'swap', settingsNs: 'llm-pi-ai', settingsPath: ['providers', 'swap'] }],
+      resolveModelInfo: async () => ({ reasoning: { efforts: [{ id: 'off' }, { id: 'high' }] } }),
+      registerAdapter: (ids) => { registered.push(ids); return Object.assign(() => { registered.push('gone') }, { replace: (ids) => changed.push(ids) }) },
+    },
+    settings: { describe: () => [{ ns: 'llm-pi-ai', value: { providers: { swap: { baseURL: 'https://router.inference.ai.exchange/v1', apiKeyEnv: 'SWAP' } } } }] },
+    modelController: { catalog: async () => ({ groups: [own('swap'), own('hookah-fast')], failures: [] }) },
+    hookahProjects: { kindOf: (id) => id === 'thread' ? 'threads' : undefined },
+  })
+  b.secrets.SWAP = 'k-swap'
+  let told = 0
+  b.service.watch(() => { told += 1 })
+  await b.call('models')
+  await wait(30)
+  const [, { models, mixes }] = await b.call('models')
+  assert.deepEqual(models.map(({ name, unclear, sellers }) => [name, unclear, sellers.map(({ seller, market, used, forbidden, efforts, price }) => [seller, market, used, forbidden, efforts, price.miss])]),
+    [['Flash', true, [['shut', 'swap', true, true, ['off', 'high'], 0.525], ['marin', 'swap', true, undefined, ['off', 'high'], 1.05], ['kelp', 'swap', true, undefined, ['off', 'high'], 3.15]]]], 'a lane is no provider of its own models')
+  assert.equal(mixes.threads.calls, 0)
+  assert.deepEqual(registered, [], 'dsh lists no lanes yet')
+
+  // Named by the owner, one seller switched off, and back.
+  await b.call('same', { provider: 'swap', model: 'flash', id: 'deepseek/flash' })
+  await b.call('seller', { key: models[0].sellers[2].key, used: false })
+  assert.equal((await b.call('seller', { key: 'nobody', used: false }))[0], 400)
+  const [, { models: [named] }] = await b.call('models')
+  assert.deepEqual([named.id, named.unclear, named.sellers.map(({ used }) => used)], ['deepseek/flash', undefined, [true, true, false]])
+  await b.call('same', { provider: 'swap', model: 'flash', id: '' })
+  assert.equal((await b.call('models'))[1].models[0].unclear, true)
+
+  // A direct call is written down; no seller is known, so no price of one is told.
+  async function* answer() { yield { type: 'text-delta', text: 'x' }; yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 2 } }; yield { type: 'finish', reason: { kind: 'stop' } } }
+  for await (const _ of b.events['llm/stream']({ provider: 'swap', model: 'flash', sessionId: 'thread', messages: [] }, answer));
+  assert.equal((await b.call('models'))[1].models[0].sellers[0].kinds.threads.steps, 0)
+  assert.deepEqual((await b.service.prices()).map(({ model }) => model), ['flash'])
+  const line = readFileSync(join(b.root, 'calls', readdirSync(join(b.root, 'calls'))[0]), 'utf8')
+  assert.deepEqual(Object.keys(JSON.parse(line)), ['at', 'wait', 'write', 'fresh', 'cached', 'out', 'kind', 'provider', 'model'])
+  assert.equal(JSON.parse(line).kind, 'threads')
+  // A summary is the session's own work, a title is a small job.
+  for (const purpose of ['compaction', 'session-title']) for await (const _ of b.events['llm/stream']({ provider: 'swap', model: 'flash', sessionId: 'thread', purpose, messages: [] }, answer));
+  assert.deepEqual(readFileSync(join(b.root, 'calls', readdirSync(join(b.root, 'calls'))[0]), 'utf8').trim().split('\n').map((one) => JSON.parse(one).kind), ['threads', 'threads', 'small'])
+  b.stop()
+
+  // Another dsh over the same folder knows who sold something, and tells that price alone.
+  writeFileSync(join(b.root, 'calls', `${new Date().toISOString().slice(0, 10)}.jsonl`), `${JSON.stringify({ ...JSON.parse(line), seller: 'marin' })}\n`)
+  const again = bench({ root: b.root, modelController: { catalog: async () => ({ groups: [own('swap')], failures: [] }) }, llm: { registerAdapter: () => () => {} } })
+  await again.call('models')
+  assert.deepEqual((await again.service.prices()).map(({ model, miss, hit, output }) => [model, miss, hit, output]), [['flash', undefined, undefined, undefined], ['flash@marin', 1.05, 0, 2.1]])
+  again.stop()
+})
+
+test('a lane takes only a seller in use, with a known price and the chosen level, and keeps the one of its session (0177 rows 8, 18)', async () => {
+  const efforts = { one: ['off'], two: ['off', 'high'], three: ['high'] }, served = [], root = mkdtempSync(join(tmpdir(), 'hui-'))
+  writeFileSync(join(root, 'store.json'), JSON.stringify({ lanes: true, own: [{ provider: 'one', model: 'm', miss: 1, hit: 0, output: 1 }, { provider: 'two', model: 'm', miss: 1, hit: 0, output: 1 }], same: { 'one/m': 'maker/m', 'two/m': 'maker/m', 'three/m': 'maker/m' } }))
+  let adapter, changed = 0, slow
+  const b = bench({
+    root, modelController: { catalog: async () => { await slow; return { groups: Object.keys(efforts).map((id) => ({ id, name: id, models: [{ id: 'm', name: 'M' }] })), failures: [] } } },
+    llm: {
+      registerAdapter: (_, given) => { adapter = given; return Object.assign(() => {}, { replace: () => { changed += 1 } }) },
+      resolveModelInfo: async (provider) => ({ reasoning: { efforts: efforts[provider].map((id) => ({ id })) } }),
+      async *stream({ provider }) { served.push(provider); yield { type: 'finish', reason: { kind: 'stop' } } },
+    },
+  })
+  await wait(10)
+  const ask = async (effort, last) => {
+    served.length = 0
+    let end
+    const messages = last ? [{ role: 'assistant', content: [], source: { provider: 'hookah-fast', model: 'maker/m', replayState: { response: { kind: 'hookah-lane', provider: last, model: 'm' } } } }] : []
+    for await (const chunk of b.events['llm/stream']({ provider: 'hookah-fast', model: 'maker/m', reasoningEffort: effort, messages })) end = chunk
+    return served[0] ?? end.reason.failure.message
+  }
+  const key = (provider) => JSON.stringify([provider, 'm', null]), levels = async () => (await adapter.resolveModel('hookah-fast', 'maker/m')).reasoning.efforts.map(({ id }) => id)
+  assert.deepEqual([await ask('off'), await ask('high'), await ask('off', 'two')], ['one', 'two', 'two'])
+  assert.match(await ask('max'), /No seller of .* has the level max/)
+  await b.call('seller', { key: key('two'), used: false })
+  assert.equal(changed, 2, 'dsh hears that the lanes have models, and that one seller went')
+  assert.match(await ask('high'), /has the level high/, 'switched off, and the third has no price')
+  assert.equal(await ask('off', 'two'), 'one', 'its seller is switched off')
+  assert.deepEqual(await levels(), ['off'], 'only what somebody in use takes')
+  await b.call('price', { provider: 'three', model: 'm', miss: 1, hit: 0, output: 1 })
+  assert.equal(await ask('high'), 'three', 'once the owner types its price')
+
+  // A slow look at dsh that began before does not bring back what was switched off meanwhile.
+  let go
+  slow = new Promise((done) => { go = done })
+  const earlier = b.call('models')
+  await wait(5)
+  slow = undefined
+  await b.call('seller', { key: key('one'), used: false })
+  go()
+  await earlier
+  assert.match(await ask('off'), /has the level off/)
+  await b.call('seller', { key: key('three'), used: false })
+  assert.deepEqual(await adapter.listModels('hookah-fast'), [], 'a model nobody in use sells is not listed')
+  assert.match(await ask('off'), /Nobody in use sells maker\/m/)
+  b.stop()
 })
