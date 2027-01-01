@@ -1,0 +1,139 @@
+# telltale: the log of phase 1 of spec 0177: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 177
+phase: 1
+entries:
+- n: 1
+  at: "2027-01-01T12:53:24Z"
+  plan: |-
+    New plugins/providers/host/lanes.js: one adapter for hookah-fast and hookah-cheap that wraps and unwraps who sold an answer (rows 1, 2, 3), asks a given function for the seller (phase 4 fills it; here the tests do), and steers AI Exchange by header through an async context around the inner call (5.2). Not yet wired into index.js, so nothing changes for the owner. New plugins/providers/test/lanes.test.js with dsh's real LlmRuntime, dsh-llm-pi-ai (both API styles) and dsh-llm-deepseek against a local server that keeps the bodies (row 2). Row 13: what a lane says of a model comes from the seller given, the choice among several waits for phase 4. Not settled by the spec: how an inner call is kept from being counted as the session's own by dsh's timeline and title; planned: a signal of its own, and the loop's mark is not copied.
+- n: 2
+  decision: 13
+  grade: OPEN
+  class: discovery
+  at: "2027-01-01T12:56:24Z"
+  attempt: 1
+  claim: |-
+    A lane gives the smallest context and output of its sellers, the input kinds all of them take, and a way of changing tools or system prompts only when all sellers share it; effort levels are the union, since a lane leaves out a seller without the level.
+  evidence: plugins/providers/host/lanes.js:32
+  action: decided
+  options:
+  - |-
+    the values of the seller picked now: dsh asks for them before it is known which session calls
+  lean: the smallest context and the plainest way
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2027-01-01T12:56:24Z"
+  attempt: 1
+  claim: |-
+    dsh's timeline takes a model call for the session's own when it carries the session's signal, and the inner call of a lane would replace the outer one there.
+  evidence: plugins/providers/host/lanes.js:77
+  action: decided
+  proposal: |-
+    ASSUMED: The inner call of a lane carries a signal of its own that follows the session's, and not the mark of dsh's loop, so that dsh's timeline and titles count one call.
+  options:
+  - "the same signal: the timeline would keep the copy with rewritten history"
+  lean: a signal of its own
+- n: 4
+  decision: 9
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T12:56:24Z"
+  attempt: 1
+  claim: |-
+    On AI Exchange a seller that has stopped selling a model answers 400 INVALID_REQUEST ("has no offer for"), which dsh never retries; a busy one answers 503. Both met live on 2027-01-01 among three sellers asked.
+  evidence: |-
+    `node live.mjs` boundless: ERROR INVALID_REQUEST 400 "boundless has no offer for deepseek-v4.1-flash-1214"; marscompute: ERROR SERVER 503 provider_busy
+  action: departed
+  proposal: |-
+    ASSUMED: The next seller also takes over at once, without retries, when a seller answers that it has no offer for the model. Its other refusals of a request (400) stop the turn as today.
+  options:
+  - |-
+    only after retries: such a session would stop although others sell the model
+  lean: at once
+- n: 5
+  decision: 2
+  grade: ASSUMED
+  kind: resolved
+  at: "2027-01-01T12:56:24Z"
+  attempt: 1
+  claim: |-
+    Bodies and headers are the same with and without the lane over three calls with thinking and a tool call, for dsh's OpenAI style, Anthropic style and DeepSeek's own provider; the test fails without the unwrapping.
+  evidence: "`node --test plugins/providers/test/lanes.test.js` tests 7, fail 0"
+  action: decided
+- n: 6
+  at: "2027-01-01T12:56:24Z"
+  note: |-
+    Live, made-up text, four calls each: lane to MartLLM cached 4800/4864/4928 of about 4950 tokens from the second call on, direct 4800/4864/4864; lane to alpha-sh by header 4736/4864/4992, and the receipts of AI Exchange name alpha-sh. Not covered: the responses style of OpenAI, which goes through the same code of dsh and of the lane.
+- n: 7
+  decision: 2
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T13:04:01Z"
+  attempt: 1
+  claim: |-
+    Before an adapter is called dsh cuts tools and history to what the lane says it takes and removes the replay data of answers by other providers; the seller's adapter then cut a second time, so an added tool was never activated and a session that began at the seller directly lost its thinking.
+  evidence: plugins/providers/host/lanes.js:92
+  action: departed
+  proposal: |-
+    ASSUMED: The lanes are providers of our own, but their calls are passed on in dsh's hook llm/stream, before dsh prepares them, so that the seller's provider prepares them once. A session that goes from a seller to a lane of that seller, or back, keeps its thinking and cache.
+  options:
+  - "passing on inside the adapter, as the design's 5.1 reads: loses both"
+  lean: the hook
+- n: 8
+  decision: 13
+  grade: OPEN
+  class: discovery
+  at: "2027-01-01T13:04:01Z"
+  attempt: 1
+  claim: |-
+    An output limit or a usual effort that a lane names is sent to the seller as if it had been chosen, which shortened answers and made calls fail at sellers without that level.
+  evidence: plugins/providers/host/lanes.js:32
+  action: decided
+  proposal: |-
+    ASSUMED: A lane names no output limit of a model, and a usual effort only where all its sellers have the same one. What nobody chose is left to the seller.
+  options:
+  - the smallest limit, the first usual effort
+  lean: left to the seller
+- n: 9
+  decision: 9
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T13:04:01Z"
+  attempt: 1
+  claim: |-
+    After dsh summarizes a session no answer is left that names its seller, and an answer the owner stopped names none.
+  evidence: plugins/providers/host/lanes.js:70
+  action: departed
+  proposal: |-
+    ASSUMED: A session keeps its seller until it is summarized, which ends its cache anyway; then it picks anew. What a stopped answer or a summary through a lane used counts for the seller of the newest answer before it.
+  options:
+  - |-
+    remember sellers in a store of our own: a second truth beside the answers
+  lean: pick anew
+- n: 10
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-01T13:04:01Z"
+  attempt: 1
+  claim: |-
+    dsh takes one retry policy per provider when it is registered, and the sellers of a lane can have different ones.
+  evidence: plugins/providers/host/lanes.js:109
+  action: decided
+  proposal: |-
+    ASSUMED: Lanes retry by dsh's usual policy, whatever the seller's own provider says, since another seller follows.
+  options:
+  - |-
+    the longest policy of the sellers: a dead seller holds a session up longer
+  lean: "dsh's usual one"
+- n: 11
+  at: "2027-01-01T13:04:01Z"
+  note: |-
+    Left for phase 4: image limits and prices come from the first seller of a model, not the one picked; a lane asks dsh about every seller before each call, which waits for the slowest answer. dsh itself leaves thinking out in Anthropic's style once tools change, with or without a lane.
+- n: 12
+  at: "2027-01-01T13:04:01Z"
+  review: "15 findings: 9 fixed, 4 logged (p1#7-10), 2 noted for phase 4"

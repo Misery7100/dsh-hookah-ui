@@ -1,0 +1,114 @@
+# telltale: the graded decision rows of spec 0177. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 177
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    A lane is a provider route of its own in dsh, hookah-fast and hookah-cheap, whose model ids are canonical names. Whatever takes a provider and a model can take a lane.
+  paths:
+  - plugins/providers/host/lanes.js
+- id: 2
+  grade: ASSUMED
+  text: |-
+    A call through a lane reaches the seller with the same body as a direct call: history that came from that seller gets back the provider, model and replay data its own adapter stored. A test holds this for two turns with thinking and a tool call.
+  paths:
+  - plugins/providers/host/lanes.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    An answer through a lane stores { response: { kind: 'hookah-lane', provider, model, seller?, replay }, blocks }, with blocks untouched. Who served a call, and which seller a session has, are read from there and kept nowhere else.
+- id: 4
+  grade: ASSUMED
+  text: |-
+    Providers, keys and models stay in the settings of dsh. Without the plugin everything still works, except that a session on a lane needs its model chosen again.
+- id: 5
+  grade: ASSUMED
+  text: |-
+    The cost of a seller is for 100M tokens in the mix of one kind of work (chats, coordinator, threads, reviews, small jobs), from the last 7 days, or the built-in mix below 200 calls. Cached input the seller does not reuse counts at its full input price.
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The speed of a seller is the time of a typical step of that kind of work: the wait for the first token plus the writing. From the last day with 20 steps, else 7 days, else the numbers of its market marked with ≈. No call is made only to measure, except on Try it now.
+- id: 7
+  grade: ASSUMED
+  text: |-
+    Fast is the quickest seller at no more than 50% of the price of the maker; Cheap is the cheapest at no more than 3 times the step time of the quickest, plans first while fewer than 3 sessions use the plan. The three numbers can be changed.
+- id: 8
+  grade: ASSUMED
+  text: |-
+    A lane never takes a seller whose price is not known, that is switched off, or that lacks the chosen effort. A seller is never asked for another effort than the chosen one.
+- id: 9
+  grade: ASSUMED
+  text: |-
+    A session picks its seller at its first call and keeps it. Only when the retries of dsh are used up does the next seller of the lane take over, then one of the other lane, never above the limit of Fast, and one line in the session says so. It does not go back by itself.
+- id: 10
+  grade: ASSUMED
+  text: |-
+    The page takes the place of the section models of dsh and of our page Providers. With the plugin off the page of dsh is back.
+- id: 11
+  grade: ASSUMED
+  text: |-
+    Another version of a model, a changed copy or a smaller one is another model. A name that stays unclear is a model of its own until the owner says which one it is.
+- id: 12
+  grade: ASSUMED
+  text: |-
+    The owner is asked at most once when adding a provider, for unclear names and effort levels together. Effort levels are only tried with calls when the owner presses Find out.
+- id: 13
+  grade: ASSUMED
+  text: |-
+    A lane says of a model the smallest context of its sellers, the input kinds all of them take, the way of changing system prompts all of them share, and every effort level at least one of them has.
+  history:
+  - at: "2027-01-01T13:04:09Z"
+    field: grade
+    was: OPEN
+    why: settled in phase 1, see the row from p1#8
+  - at: "2027-01-01T13:04:09Z"
+    field: options
+    was:
+    - |-
+      The smallest context and the plainest way among the sellers in use: some lose a little cache on a change of tools
+    - |-
+      The values of the seller picked now: the next one may refuse a long session
+    why: settled in phase 1, see the row from p1#8
+  - at: "2027-01-01T13:04:09Z"
+    field: lean
+    was: The smallest context and the plainest way among the sellers in use
+    why: settled in phase 1, see the row from p1#8
+  - at: "2027-01-01T13:04:18Z"
+    field: text
+    was: |-
+      What a lane says about a model whose sellers differ in context size and in how dsh may send changed tools and system prompts.
+    why: decided while building phase 1 (p1#2, p1#8)
+- id: 14
+  grade: ASSUMED
+  text: |-
+    The inner call of a lane carries a signal of its own that follows the session's, and not the mark of dsh's loop, so that dsh's timeline and titles count one call.
+  from: p1#3
+- id: 15
+  grade: ASSUMED
+  text: |-
+    The next seller also takes over at once, without retries, when a seller answers that it has no offer for the model. Its other refusals of a request (400) stop the turn as today.
+  from: p1#4
+- id: 16
+  grade: ASSUMED
+  text: |-
+    The lanes are providers of our own, but their calls are passed on in dsh's hook llm/stream, before dsh prepares them, so that the seller's provider prepares them once. A session that goes from a seller to a lane of that seller, or back, keeps its thinking and cache.
+  from: p1#7
+- id: 17
+  grade: ASSUMED
+  text: |-
+    A lane names no output limit of a model, and a usual effort only where all its sellers have the same one. What nobody chose is left to the seller.
+  from: p1#8
+- id: 18
+  grade: ASSUMED
+  text: |-
+    A session keeps its seller until it is summarized, which ends its cache anyway; then it picks anew. What a stopped answer or a summary through a lane used counts for the seller of the newest answer before it.
+  from: p1#9
+- id: 19
+  grade: ASSUMED
+  text: |-
+    Lanes retry by dsh's usual policy, whatever the seller's own provider says, since another seller follows.
+  from: p1#10
