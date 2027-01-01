@@ -25,10 +25,13 @@ export const Group = ({ title, end, hint, children }) => <section className="hui
   {children}
 </section>
 
-/** One setting: title and hint left, its control right; `tall` puts the control below them. `about` is a longer text behind an info icon, shown on hover, focus or a tap. */
+/** A longer text behind an info icon, shown on hover, focus or a tap; `of` is what it is about. */
+export const About = ({ of, children }) => <Tooltip label={children} side="top" maxWidth={320} portal openOnClick>
+  <button type="button" className="hui-kit-about" aria-label={`About: ${of}`}><IconInfoOutlineRegular aria-hidden="true" /></button></Tooltip>
+
+/** One setting: title and hint left, its control right; `tall` puts the control below them. `about` is a longer text behind an info icon. */
 export const Row = ({ title, hint, about, tall = false, children }) => <div className="hui-kit-row" data-tall={tall ? '' : undefined}>
-  {title && <div className="hui-kit-text"><div className="hui-kit-title">{title}{about && <Tooltip label={about} side="top" maxWidth={320} portal openOnClick>
-    <button type="button" className="hui-kit-about" aria-label={`About: ${title}`}><IconInfoOutlineRegular aria-hidden="true" /></button></Tooltip>}</div>{hint && <p className="hui-kit-hint">{hint}</p>}</div>}
+  {title && <div className="hui-kit-text"><div className="hui-kit-title">{title}{about && <About of={title}>{about}</About>}</div>{hint && <p className="hui-kit-hint">{hint}</p>}</div>}
   {children}
 </div>
 

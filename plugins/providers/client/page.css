@@ -1,12 +1,11 @@
 /* The page of Providers, in dsh's own colours, so it stands in either look. */
 .hui-pv { display: flex; flex-direction: column; gap: 26px; min-width: 0; font-size: 14px; line-height: 20px; color: var(--dsw-alias-label-primary) }
 .hui-pv-list, .hui-pv-steps { margin: 0; padding: 0; list-style: none }
-.hui-pv-line { display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 170px) 14px; gap: 0 14px; align-items: center; box-sizing: border-box; width: calc(100% + 20px); margin: 0 -10px; padding: 12px 10px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer }
+.hui-pv-line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 170px) 14px; gap: 0 14px; align-items: center; box-sizing: border-box; width: calc(100% + 20px); margin: 0 -10px; padding: 12px 10px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer }
 .hui-pv-line:hover { background: var(--dsw-alias-interactive-bg-hover) }
 .hui-pv-line:focus-visible, .hui-pv-edit:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 1px }
 .hui-pv-line > svg { width: 14px; height: 14px; color: var(--dsw-alias-label-tertiary) }
 .hui-pv-line[aria-expanded=true] > svg { transform: rotate(90deg) }
-.hui-pv-letter { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-secondary); font-weight: 600 }
 .hui-pv-name { overflow-wrap: anywhere }
 .hui-pv-name > .hui-kit-hint, .hui-pv-radio .hui-kit-hint { display: block }
 .hui-pv-name > [data-bad] { color: var(--hui-amber, var(--dsw-alias-state-warn-primary)) }
@@ -16,7 +15,7 @@
 .hui-pv-left[data-low=amber] { color: var(--hui-amber, var(--dsw-alias-state-warn-primary)) }
 .hui-pv-left[data-low=red] { color: var(--hui-red, var(--dsw-alias-state-error-primary)) }
 .hui-pv-left[data-low] > .hui-pv-meter > span { background: currentColor }
-.hui-pv-open { padding: 4px 0 16px 48px }
+.hui-pv-open { padding: 4px 0 16px }
 .hui-pv-open > * + * { margin-top: 10px }
 .hui-pv-prices { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums }
 .hui-pv-prices :is(th, td) { padding: 7px 0 7px 10px; font-weight: 400; vertical-align: top; text-align: end; white-space: nowrap }
@@ -42,7 +41,7 @@
 .hui-pv-warn { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--dsw-alias-interactive-bg-hover); font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-secondary) }
 /* Models and its dialogs (spec 0177). dsh's list of sections shows its own page behind ours too: one row is enough. */
 nav button:has([data-hui-models]) + button:has([data-hui-models]) { display: none }
-.hui-pv-top { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.hui-pv-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px }
 .hui-pv-top > .hui-kit-button { flex: none }
 .hui-pv-title.hui-pv-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; overflow-wrap: anywhere }
 .hui-pv-tabs { display: flex; gap: 4px; margin: -12px 0 -12px -12px }
@@ -68,6 +67,17 @@ nav button:has([data-hui-models]) + button:has([data-hui-models]) { display: non
 :is(.hui-pv-model, .hui-pv-choice) > svg { width: 14px; height: 14px; color: var(--dsw-alias-label-tertiary) }
 .hui-pv-cell > .hui-kit-hint { display: block; white-space: nowrap }
 .hui-pv-said { color: var(--dsw-alias-label-secondary); text-align: end }
+.hui-pv-facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 32px; margin-top: -10px; padding: 12px 16px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 12px; font-size: 13px; line-height: 24px }
+.hui-pv-facts:has(> dl + dl) { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) }
+.hui-pv-facts.hui-pv-facts :is(dl, dd, h3, p) { margin: 0; font: inherit }
+.hui-pv-facts dl > div { display: grid; grid-template-columns: 84px minmax(0, 1fr) }
+.hui-pv-facts :is(dt, p, .hui-pv-score > :first-child) { color: var(--dsw-alias-label-tertiary) }
+.hui-pv-facts.hui-pv-facts h3.hui-pv-scores { height: 24px; font-size: 13px; line-height: 24px; color: inherit; display: flex; align-items: center; justify-content: space-between }
+.hui-pv-score { display: grid; grid-template-columns: 104px minmax(0, 1fr) 24px; gap: 12px; align-items: center; font-variant-numeric: tabular-nums }
+.hui-pv-score > :last-child { text-align: end }
+.hui-pv-score > [role=img] { position: relative; height: 3px; border-radius: 2px; background: var(--hui-kit-track) }
+.hui-pv-score > [role=img] > span { display: block; height: 100%; border-radius: 2px; background: var(--dsw-alias-label-tertiary) }
+.hui-pv-score i { position: absolute; top: -3px; width: 2px; height: 9px; margin-inline-start: -1px; background: var(--dsw-alias-label-secondary) }
 .hui-pv-sellers { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
 .hui-pv-sellers :is(th, td) { padding: 8px 0 8px 14px; font-weight: 400; text-align: end; white-space: nowrap }
 .hui-pv-sellers th:first-child { width: 100%; padding-inline-start: 0; text-align: start; white-space: normal; overflow-wrap: anywhere }
@@ -75,6 +85,12 @@ nav button:has([data-hui-models]) + button:has([data-hui-models]) { display: non
 .hui-pv-sellers tbody :is(th, td) { border-top: 1px solid var(--dsw-alias-border-l1) }
 .hui-pv-sellers .hui-kit-hint { display: block }
 .hui-pv-sellers [data-bad] { color: var(--hui-amber, var(--dsw-alias-state-warn-primary)) }
+.hui-pv-sellers tr[data-off] > :not(:last-child) { color: var(--dsw-alias-label-tertiary) }
+/* Hide stands at a seller that is off once the row is pointed at or has the keyboard; without a mouse always. */
+.hui-pv-unsee.hui-pv-unsee { margin-inline-end: 12px; font-size: 13px; line-height: 18px }
+/* A phone has no room for it; the line under the table hides them all. */
+@media (max-width: 767px) { .hui-pv-unsee.hui-pv-unsee { display: none } }
+@media (hover: hover) { .hui-pv-sellers tr:not(:hover, :focus-within) .hui-pv-unsee { opacity: 0 } }
 .hui-pv-lane { display: inline-block; margin-inline-start: 8px; padding: 0 7px; border-radius: 6px; background: var(--dsw-alias-interactive-bg-hover); font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary) }
 .hui-pv-why { margin: -6px 0; padding: 6px 0; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; cursor: pointer }
 .hui-pv-why:hover { text-decoration: underline dotted; text-underline-offset: 4px }
@@ -88,8 +104,13 @@ nav button:has([data-hui-models]) + button:has([data-hui-models]) { display: non
 .hui-pv-made.hui-pv-made > p { margin: 8px 0 0; color: var(--dsw-alias-label-secondary) }
 .hui-pv-choices { margin-top: 10px }
 .hui-kit-hint + .hui-kit-input.hui-kit-input { margin-top: 10px }
-.hui-pv-choice { display: grid; grid-template-columns: 34px minmax(0, 1fr) 14px; gap: 12px; align-items: center; box-sizing: border-box; width: calc(100% + 20px); min-height: 50px; margin: 0 -10px; padding: 7px 10px; border-radius: 9px }
-.hui-pv-choice .hui-pv-letter > svg { width: 16px; height: 16px }
+.hui-pv-choice { display: grid; grid-template-columns: minmax(0, 1fr) 14px; gap: 12px; align-items: center; box-sizing: border-box; width: calc(100% + 20px); min-height: 50px; margin: 0 -10px; padding: 7px 10px; border-radius: 9px }
+.hui-pv-offer { border-top: 1px solid var(--dsw-alias-border-l1) }
+.hui-pv-offer > .hui-pv-choice { grid-template-columns: minmax(0, 1fr) auto 14px; font-variant-numeric: tabular-nums }
+.hui-pv-offer > .hui-pv-choice[aria-expanded=true] > svg { transform: rotate(90deg) }
+.hui-pv-offer-at { margin: 0 0 10px 2px; padding-inline-start: 14px; border-inline-start: 2px solid var(--hui-kit-track) }
+.hui-pv-offer-at > .hui-pv-found { min-height: 40px; border: 0 }
+.hui-pv-rest.hui-pv-rest { margin-top: 12px }
 .hui-pv-other { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--dsw-alias-border-l1) }
 .hui-pv-form { display: grid; gap: 14px; margin-bottom: 14px }
 .hui-pv-field > span:first-child { display: block; margin-bottom: 5px; font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-secondary) }
@@ -106,8 +127,9 @@ nav button:has([data-hui-models]) + button:has([data-hui-models]) { display: non
   .hui-pv-sellers :is(th, td):nth-child(2) { display: none }
   .hui-pv-sellers :is(th, td) { padding-inline-start: 8px }
   :is(.hui-pv-tabs > button, .hui-pv-up) { height: 40px }
-  .hui-pv-line { grid-template-columns: 34px minmax(0, 1fr) minmax(0, 104px) 14px; gap: 0 10px }
-  .hui-pv-open { padding-inline-start: 0 }
+  .hui-pv-line { grid-template-columns: minmax(0, 1fr) minmax(0, 104px) 14px; gap: 0 10px }
+  .hui-pv-facts { grid-template-columns: minmax(0, 1fr) }
+  .hui-pv-facts > :not(dl):nth-child(2) { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--dsw-alias-border-l1) }
   .hui-pv-edit { min-height: 44px; margin: -13px 0; padding: 13px 0 }
 }
 
@@ -155,3 +177,23 @@ div[data-hui-left] { position: relative; display: grid; grid-template: auto auto
   .hui-pv-foot-open::after { inset: -9px }
   :is(.hui-pv-card-top, .hui-pv-card-end) > button::after { inset: -14px }
 }
+/* The tab Lanes, and the lane in the menu of a session's model, whose rows are as tall as dsh's (0177 P4). */
+.hui-pv-number { display: inline-flex; align-items: center; gap: 8px; color: var(--dsw-alias-label-secondary) }
+.hui-pv-number .hui-kit-input.hui-kit-input { width: 64px; text-align: end }
+.hui-pv-unit { width: 36px }
+.hui-pv-try { display: flex; align-items: center; gap: 10px; margin-top: 10px }
+.hui-pv-try > .hui-kit-hint { min-width: 0 }
+.hui-pv-try > button { flex: none; white-space: nowrap }
+.hui-pv-lane-row, .hui-pv-lane-choice { box-sizing: border-box; display: flex; align-items: center; gap: 6px; width: 100%; min-height: 34px; padding: 0 8px; border: 0; border-radius: var(--dsw-radius-md); outline: none; background: none; color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 18px; text-align: start; cursor: pointer }
+.hui-pv-lane-choice { padding-block: 6px }
+@media (min-width: 768px) { [data-model-menu]:has(.hui-pv-lane-choice) { width: 300px } }
+:is(.hui-pv-lane-row, .hui-pv-lane-choice):is(:hover, :focus-visible):not(:disabled) { background: var(--dsw-alias-interactive-bg-hover) }
+:is(.hui-pv-lane-row, .hui-pv-lane-choice):disabled { color: var(--dsw-alias-label-dimmed); cursor: default }
+:is(.hui-pv-lane-row > :nth-child(2), .hui-pv-lane-choice > span) { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.hui-pv-lane-row > :nth-child(2) { overflow: hidden; color: var(--dsw-alias-label-tertiary); text-align: end; text-overflow: ellipsis; white-space: nowrap }
+.hui-pv-lane-row > svg { width: 12px; height: 12px; color: var(--dsw-alias-label-tertiary) }
+.hui-pv-lane-choice > svg { flex: none; width: 14px; height: 14px }
+.hui-pv-lane-choice small { display: block; font-size: 12px; line-height: 16px; color: var(--dsw-alias-label-tertiary) }
+[data-model-menu] hr { margin: 4px 8px; border: 0; border-top: 1px solid var(--dsw-alias-border-l1) }
+.hui-pv-lane-note { margin: 8px; font-size: 13px; color: var(--dsw-alias-label-tertiary) }
+.hui-pv-lane-line { margin: 4px 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-tertiary) }

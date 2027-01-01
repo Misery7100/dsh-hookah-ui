@@ -148,7 +148,6 @@ function Provider({ provider, source, dsh, row, facts, can, advanced, onAdd }) {
   const line2 = [about(provider), provider.models.length > 0 && count(provider.models.length, 'model')].filter(Boolean).join(' · ')
   return <li>
     <button ref={line} type="button" className="hui-pv-line" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
-      <span className="hui-pv-letter" aria-hidden="true">{provider.name.slice(0, 1).toUpperCase()}</span>
       <span className="hui-pv-name">{provider.name}<span className="hui-kit-hint" data-bad={blank || left.error || left.state === 'signed-out' ? '' : undefined}>{blank ? 'Its prices are not known, so lanes leave it out' : line2}</span></span>
       <span className="hui-pv-left" data-low={low(said?.percent)}>{said?.text}{said?.percent !== undefined && <span className="hui-pv-meter">{said.percent > 0 && <span style={{ width: `${said.percent}%` }} />}</span>}</span>
       <IconChevronRightOutlineRegular aria-hidden="true" />
@@ -191,7 +190,7 @@ export function Providers({ source, dsh, rows, state, facts, can, advanced, onAd
     {all.length === 0 ? <p className="hui-kit-hint">You have no provider yet. Add one.</p>
       : <ul className="hui-pv-list">{all.map(provider => <Provider key={provider.id} provider={provider} source={source} dsh={dsh} facts={facts} can={can} advanced={advanced} onAdd={onAdd} row={rows?.rows.find(({ entry }) => entry.provider === provider.id)} />)}</ul>}
     <Group title="Where it comes from">
-      <Row title="Update prices once a day" about="Prices come from models.dev. Hours that cost more or less come from LiteLLM for DeepSeek, from Qwen Cloud's docs for its plan, and Chinese public holidays from holiday-cn. MartLLM and AI Exchange name their own once you add them. Nothing about you is sent."
+      <Row title="Update prices once a day" about="Prices and what a model is come from models.dev, its scores by Artificial Analysis from OpenRouter. Hours that cost more or less come from LiteLLM for DeepSeek, from Qwen Cloud's docs for its plan, and Chinese public holidays from holiday-cn. MartLLM and AI Exchange name their own once you add them. Nothing about you is sent."
         hint={[listAt && ago(listAt), unread.length > 0 && `Not read: ${unread.map(({ list, why, at }) => `${list} (${why}; ${at ? `what it said ${ago(at)} counts` : 'nothing known yet'})`).join(', ')}`].filter(Boolean).join(' · ')}>
         <Switch label="Update prices once a day" checked={update} onChange={update => { send('settings', { update }) }} /></Row>
       <Row title="Show what is left in the model menu"><Switch label="Show what is left in the model menu" checked={menu} onChange={menu => { send('settings', { menu }) }} /></Row>

@@ -1,35 +1,38 @@
 // The dialogs that add a provider or some of its models, and what stays unclear after it (0177 row 12; the owner's pick 2A).
 import { useEffect, useRef, useState } from 'react'
-import { IconChevronRightOutlineRegular, IconPlusOutlineRegular, IconSearchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconChevronRightOutlineRegular, IconSearchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Button, Dialog, Failed, Field, Row, Select } from '../../../kit/kit.jsx'
 import { KINDS, count, money } from './count.js'
-import { addAddress, addKnown, addModels, addressOf, asksLevels, askAddress, askProvider, idFor, isNew, keyIsAll, ownModels, setLevels, takesModels } from './dsh.js'
+import { addAddress, addKnown, addModels, addressOf, asksLevels, askAddress, askProvider, idFor, isNew, keyIsAll, ownModels, setLevels } from './dsh.js'
 import { useRun } from './run.js'
 import { question } from './source.js'
 
-const has = (text, query) => text.toLowerCase().includes(query.trim().toLowerCase())
+export const has = (text, query) => text.toLowerCase().includes(query.trim().toLowerCase())
 /** As many lines as a dialog shows at once; the rest is found by its name. */
-const SHOWN = 60
+export const SHOWN = 60
 
-const Choice = ({ letter, name, about, onClick }) => <li><button type="button" className="hui-pv-choice" onClick={onClick}>
-  <span className="hui-pv-letter" aria-hidden="true">{letter}</span><span className="hui-pv-name">{name}{about && <span className="hui-kit-hint">{about}</span>}</span><IconChevronRightOutlineRegular aria-hidden="true" />
+const Choice = ({ name, about, onClick }) => <li><button type="button" className="hui-pv-choice" onClick={onClick}>
+  <span className="hui-pv-name">{name}{about && <span className="hui-kit-hint">{about}</span>}</span><IconChevronRightOutlineRegular aria-hidden="true" />
 </button></li>
-const Search = ({ label, value, onChange }) => <Field label={label} placeholder={label} value={value} onChange={onChange} icon={<IconSearchOutlineRegular />} data-modal-autofocus="" />
+export const Search = ({ label, value, onChange }) => <Field label={label} placeholder={label} value={value} onChange={onChange} icon={<IconSearchOutlineRegular />} data-modal-autofocus="" />
 const Labelled = ({ label, hint, ...rest }) => <div className="hui-pv-field"><span aria-hidden="true">{label}</span><Field label={label} {...rest} />{hint && <p className="hui-kit-hint">{hint}</p>}</div>
 
 /** What a found model says under its name. */
 const beside = ({ others, from, inPlan, unclear }, kind) => inPlan ? 'You have it in your plan' : others ? `You have it from ${count(others, 'other')}${from[kind] === undefined ? '' : `, from ${money(from[kind])}`}` : unclear ? 'New, and no list knows its name' : 'New'
 
-/** `start`: {} adds a provider, { models: true } models of one there is, { row } models of this one. */
+/** What no list says of models just added, `[{ provider, seller, id, of, name, efforts, unclear }]`; only that is asked, once, and all of it can wait (0177 row 12). */
+export const openOf = (dsh, added) => added.map(one => { const row = dsh.controller.store.getSnapshot().rows.find(({ entry }) => entry.provider === one.provider); return { ...one, ask: !one.efforts && row !== undefined && asksLevels(dsh, row) } }).filter(one => one.unclear || one.ask)
+export const Left = ({ source, dsh, facts, left, onClose }) => <Settle source={source} dsh={dsh} models={source.facts.get()?.models ?? facts.models} names={left.filter(one => one.unclear).map(one => ({ id: one.of, name: one.name, sellers: [{ provider: one.provider, model: one.id, name: one.seller }] }))} levels={left.filter(one => one.ask)} onClose={onClose} />
+
+/** `start`: {} adds a provider, { row } models of this one. */
 export function Add({ source, dsh, rows, facts, kind, onKind, start, advanced, onClose }) {
-  const mine = rows.rows.filter(row => takesModels(dsh, row)), only = start.row ?? (start.models && mine.length === 1 ? mine[0] : undefined)
+  const only = start.row, more = only !== undefined
   const [step, setStep] = useState(only ? 'look' : 'pick'), [row, setRow] = useState(only), [query, setQuery] = useState('')
   const [form, setForm] = useState({ address: '', key: '', name: '' }), [got, setGot] = useState(undefined), [on, setOn] = useState(new Set()), [left, setLeft] = useState(undefined)
   const [{ busy, error }, run] = useRun(), written = useRef(false), id = useRef(undefined)
   const called = ({ entry }) => facts.names?.[entry.provider] ?? entry.displayName
-  const more = start.models === true || start.row !== undefined
   const key = form.key.trim(), name = row ? called(row) : form.name.trim(), set = (field, value) => setForm({ ...form, [field]: value })
-  const pick = one => { setRow(one); setQuery(''); setStep(start.models ? 'look' : 'key') }
+  const pick = one => { setRow(one); setQuery(''); setStep('key') }
 
   /** What there is to choose from: each with what it is, costs and needs. */
   async function look(given, provider, baseURL, said, have = []) {
@@ -64,14 +67,12 @@ export function Add({ source, dsh, rows, facts, kind, onKind, start, advanced, o
     else { written.current = true; await addAddress(dsh, { id: provider, name, api: got.api, baseURL: got.baseURL, key, models: entries }) }
     await source.load()
     await source.facts.load()
-    // Only what no list answers is asked, once, and all of it can wait (0177 row 12).
-    const now = dsh.controller.store.getSnapshot().rows.find(({ entry }) => entry.provider === provider), asks = now !== undefined && asksLevels(dsh, now)
-    const open = row && !more ? [] : wanted.map(one => ({ ...one, ask: !one.efforts && asks })).filter(one => one.unclear || one.ask)
+    const open = row && !more ? [] : openOf(dsh, wanted.map(one => ({ ...one, provider, seller: name })))
     if (open.length === 0) return onClose()
-    setLeft(open.map(one => ({ ...one, provider })))
+    setLeft(open)
   })
 
-  if (left) return <Settle source={source} dsh={dsh} models={source.facts.get()?.models ?? facts.models} names={left.filter(one => one.unclear).map(one => ({ id: one.of, name: one.name, sellers: [{ provider: one.provider, model: one.id, name }] }))} levels={left.filter(one => one.ask)} onClose={onClose} />
+  if (left) return <Left source={source} dsh={dsh} facts={facts} left={left} onClose={onClose} />
 
   const back = !only && <Button aria-disabled={busy || undefined} onClick={busy ? undefined : () => setStep(step === 'models' && !more ? 'key' : 'pick')}>Back</Button>
   const foot = main => <>{error && <Failed>{error}</Failed>}{step === 'pick' ? <Button onClick={onClose}>Cancel</Button> : back || <Button onClick={onClose}>Cancel</Button>}{main}</>
@@ -79,14 +80,13 @@ export function Add({ source, dsh, rows, facts, kind, onKind, start, advanced, o
   const close = () => { if (busy !== 'add') onClose() }
 
   if (step === 'pick') {
-    const given = start.models ? mine : rows.rows.filter(one => isNew(one) && rows.namespaces.has(one.entry.settingsNs))
+    const given = rows.rows.filter(one => isNew(one) && rows.namespaces.has(one.entry.settingsNs))
     const found = given.filter(one => has(`${called(one)}\n${one.entry.provider}`, query)).sort((a, b) => called(a).localeCompare(called(b)))
-    return <Dialog title={start.models ? 'Add models of' : 'Add a provider'} close="Close" onClose={close} footer={foot()}>
+    return <Dialog title="Add a provider" close="Close" onClose={close} footer={foot()}>
       {given.length > 8 && <Search label={`Search ${given.length} providers`} value={query} onChange={setQuery} />}
-      <ul className="hui-pv-list hui-pv-choices">{found.map(one => <Choice key={one.entry.provider} letter={called(one).slice(0, 1).toUpperCase()} name={called(one)} about={start.models ? undefined : keyIsAll(one) ? URL.parse(one.entry.defaultBaseURL ?? '')?.hostname : "Needs more than a key: opens dsh's own page"}
-        onClick={() => { if (!start.models && !keyIsAll(one)) { onClose(); return advanced() } pick(one); if (start.models) lookAt(one) }} />)}</ul>
-      {start.models ? given.length === 0 && <p className="hui-kit-hint">The providers you have bring all their models. Add a provider, or open dsh's own page for the rest. <button type="button" className="hui-pv-edit" onClick={() => { onClose(); advanced() }}>Open it</button></p>
-        : <ul className="hui-pv-list hui-pv-other"><Choice letter={<IconPlusOutlineRegular aria-hidden="true" />} name="Another address" about="Any service with an OpenAI, Anthropic or Gemini style API" onClick={() => { setRow(undefined); setStep('key') }} /></ul>}
+      <ul className="hui-pv-list hui-pv-choices">{found.map(one => <Choice key={one.entry.provider} name={called(one)} about={keyIsAll(one) ? URL.parse(one.entry.defaultBaseURL ?? '')?.hostname : "Needs more than a key: opens dsh's own page"}
+        onClick={() => { if (!keyIsAll(one)) { onClose(); return advanced() } pick(one) }} />)}</ul>
+      <ul className="hui-pv-list hui-pv-other"><Choice name="Another address" about="Any service with an OpenAI, Anthropic or Gemini style API" onClick={() => { setRow(undefined); setStep('key') }} /></ul>
     </Dialog>
   }
   const waiting = busy === 'look'

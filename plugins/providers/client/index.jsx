@@ -4,13 +4,15 @@ import { wear } from '../../../kit/kit.jsx'
 import { sectionOpener } from '../../../kit/page.js'
 import css from './page.css'
 import { Left } from './Left.jsx'
+import { LaneLine, LanePane, LaneRow, PANE, laneLine } from './LaneMenu.jsx'
+import { openLanes } from './lanes.js'
 import { BEFORE, dshModels } from './dsh.js'
 import { Back, Icon, Moved, Page } from './Page.jsx'
 import { menuCss } from './say.js'
 import { Spent } from './Spent.jsx'
 import { openSource, spentOf } from './source.js'
 
-const NS = 'hookah-providers', MODULE = 'hookah.settings.module', SECTION = 'settings.section', FOOTER = 'settings.models.footer', ICON = 'settings.section.icon', FOOT = 'sidebar.footer.action', SPENT = 'hookah.panel.spent'
+const NS = 'hookah-providers', MODULE = 'hookah.settings.module', SECTION = 'settings.section', FOOTER = 'settings.models.footer', ICON = 'settings.section.icon', FOOT = 'sidebar.footer.action', MENU = 'conversation.input.model', NODE = 'conversation.chat.node', SPENT = 'hookah.panel.spent'
 
 export const inject = ['slots', 'sessions']
 
@@ -39,6 +41,19 @@ export function apply(ctx) {
       return parent && spentOf(id, parent)
     }
     const spent = ctx.slots.inject(SPENT, () => ctx.slots.register({ name: SPENT, id: NS, inject: () => ({ read }) }, Spent))
-    return () => { clearTimeout(leaving); hide(); footer?.(); icon?.(); moved?.(); foot?.(); spent?.(); stop(); take?.(); source.stop() }
+    // dsh's model menu, in our copy of it, has each model once and the lane beside the effort; dsh's own one lists the lanes as providers.
+    let menu
+    const lanes = openLanes(source, desk => menu?.lanes?.set(desk)), more = []
+    ctx.inject(['modelDirectories'], ctx => {
+      menu = ctx.modelDirectories
+      const given = { source, lanes, directoryFor: id => menu.directoryFor(id) }
+      lanes.publish()
+      more.push(ctx.slots.inject(`${MENU}.options`, () => ctx.slots.register({ name: `${MENU}.options`, id: PANE, order: -10, inject: () => given }, LaneRow)),
+        ctx.slots.inject(`${MENU}.pane`, () => ctx.slots.register({ name: `${MENU}.pane`, key: PANE, inject: () => given }, LanePane)))
+    })
+    ctx.inject(['uiConversation'], ctx => {
+      more.push(ctx.uiConversation.events.register(laneLine), ctx.slots.inject(NODE, () => ctx.slots.register({ name: NODE, key: PANE, inject: () => ({ lanes }) }, LaneLine)))
+    })
+    return () => { menu?.lanes?.set(undefined); for (const end of more) end?.(); clearTimeout(leaving); hide(); footer?.(); icon?.(); moved?.(); foot?.(); spent?.(); stop(); take?.(); source.stop() }
   }, 'hookah-providers: page')
 }

@@ -697,3 +697,13 @@ entries:
     0177 phase 3: three texts name the new place of prices; reviewSkip and its owner-only route were not touched.
   evidence: plugins/projects/client/words.js:125
   action: decided
+- n: 71
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T15:02:04Z"
+  attempt: 1
+  claim: |-
+    The model dropdown of Projects takes a provider's name from dsh where Providers does not give one; the setting for skipped files is as before
+  evidence: plugins/projects/client/fields.jsx:36
+  action: decided

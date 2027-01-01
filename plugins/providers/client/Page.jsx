@@ -1,12 +1,15 @@
-// Settings › Models, in the place of dsh's own page: every model once with who sells it, and the providers (0177 rows 4, 10; the owner's picks 1A, 2A, 3A).
+// Settings › Models, in the place of dsh's own page: every model once with who sells it, the lanes, and the providers (0177 rows 4, 10; the owner's picks 1A, 2A, 3A, 4A).
 import { useEffect, useRef, useState } from 'react'
 import { IconDataOutlineMedium, IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Button, Failed, Row } from '../../../kit/kit.jsx'
 import { Add } from './Add.jsx'
+import { AddModel } from './AddModel.jsx'
+import { takesModels } from './dsh.js'
+import { Lanes } from './Lanes.jsx'
 import { Model, Models } from './Models.jsx'
 import { Providers } from './Providers.jsx'
 
-const TABS = [['models', 'Models', 'Every model once, whoever sells it.'], ['providers', 'Providers', 'Who you have a key or a plan with.']]
+const TABS = [['models', 'Models', 'Every model once, whoever sells it.'], ['lanes', 'Lanes', 'How a new session chooses its seller. It then stays there, so cached input stays cheap.'], ['providers', 'Providers', 'Who you have a key or a plan with.']]
 
 function Tabs({ at, onChange }) {
   const list = useRef(null)
@@ -18,7 +21,7 @@ function Tabs({ at, onChange }) {
     onChange(TABS[next][0])
     list.current?.children[next].focus()
   }
-  return <div ref={list} role="tablist" aria-label="Models and providers" className="hui-pv-tabs" style={{ padding: 0, background: 'none' }} onKeyDown={move}>
+  return <div ref={list} role="tablist" aria-label="Models, lanes and providers" className="hui-pv-tabs" style={{ padding: 0, background: 'none' }} onKeyDown={move}>
     {TABS.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={id === at} tabIndex={id === at ? 0 : -1} onClick={() => onChange(id)}>{label}</button>)}
   </div>
 }
@@ -52,16 +55,19 @@ export function Page({ source, dsh, advanced, asked }) {
   if (state === undefined || facts === undefined) return <p className="hui-kit-hint" role="status">Reading…</p>
   const shared = { source, dsh, rows, state, facts, kind, onKind: setKind, onAdd: setAdding }
   const model = facts.models.find(({ id }) => id === open), can = dsh !== undefined && rows?.writable === true
+  // Without a provider whose models are chosen one by one there is nothing to choose from.
+  const byModel = tab === 'models' && can && rows.rows.some(row => takesModels(dsh, row))
   return <div className="hui-pv hui-kit">
     {model ? <Model {...shared} model={model} onBack={() => setOpen(undefined)} /> : <>
       <div className="hui-pv-top"><p className="hui-kit-hint">{TABS.find(([id]) => id === tab)[2]}</p>
-        {can && <Button kind="main" icon={<IconPlusOutlineRegular />} aria-haspopup="dialog" onClick={() => setAdding({})}>Add a provider</Button>}</div>
+        {can && tab !== 'lanes' && <Button kind="main" icon={<IconPlusOutlineRegular />} aria-haspopup="dialog" onClick={() => setAdding(byModel ? { model: true } : {})}>{byModel ? 'Add a model' : 'Add a provider'}</Button>}</div>
       <Tabs at={tab} onChange={setTab} />
       <div role="tabpanel" aria-label={TABS.find(([id]) => id === tab)[1]} className="hui-pv-panel">
-        {tab === 'models' ? <Models {...shared} can={can} onOpen={setOpen} /> : <Providers {...shared} can={can} advanced={advanced} />}
+        {tab === 'models' ? <Models {...shared} can={can} onOpen={setOpen} /> : tab === 'lanes' ? <Lanes {...shared} /> : <Providers {...shared} can={can} advanced={advanced} />}
       </div>
     </>}
-    {adding && <Add {...shared} start={adding} advanced={advanced} onClose={() => setAdding(undefined)} />}
+    {adding?.model && <AddModel {...shared} onClose={() => setAdding(undefined)} />}
+    {adding && !adding.model && <Add {...shared} start={adding} advanced={advanced} onClose={() => setAdding(undefined)} />}
   </div>
 }
 

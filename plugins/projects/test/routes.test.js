@@ -127,8 +127,8 @@ test('settings routes: catalog and presets for the dropdowns; an owner-only JSON
   apply(ctx, { root })
   const read = async (path) => { const r = await routes[path.split('?')[0]].resource(new Request(`http://x${path}`)); return [r.status, await r.json()] }
   assert.deepEqual(await read('/hookah/projects/models'), [200, [
-    { provider: 'p', model: 'm1', name: 'm1', efforts: [], effortNames: {}, usual: { effort: '' } },
-    { provider: 'p', model: 'flash', name: 'Flash', efforts: ['high'], effortNames: { high: 'High' }, defaultEffort: 'high' },
+    { provider: 'p', providerName: 'p', model: 'm1', name: 'm1', efforts: [], effortNames: {}, usual: { effort: '' } },
+    { provider: 'p', providerName: 'p', model: 'flash', name: 'Flash', efforts: ['high'], effortNames: { high: 'High' }, defaultEffort: 'high' },
   ]], 'each model with its name and efforts, and which is dsh\'s default (0120 row 5, 0165 row 13)')
   // What a coordinator can do without: the list Hookah starts with, and what dsh has beside it (0165 row 12).
   services.agents.list = () => [coordinator]

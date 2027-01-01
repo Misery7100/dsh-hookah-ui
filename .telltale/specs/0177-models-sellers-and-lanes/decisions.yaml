@@ -198,3 +198,93 @@ decisions:
   text: |-
     A key shows as Kept by dsh or None yet, with how many of a market's sellers it allows. Hookah never reads it into the page.
   from: p3#9
+- id: 33
+  grade: ASSUMED
+  text: |-
+    A third lane, hookah-usual (Usual lane), takes the lane of the kind of work the session is, by the table on the tab Lanes, so a change there counts everywhere for the next choice. Fast and Cheap stay as lanes of their own for a session or a project that wants another one. Titles and other small jobs follow the table in every lane.
+  from: p4#2
+- id: 34
+  grade: ASSUMED
+  text: |-
+    One seller inside a market is a model of a provider of ours, hookah-seller (One seller), with the id provider/model@seller, for the sellers a lane may take. Any other single seller is dsh's own provider and model. Such a session passes its calls to nobody else.
+  from: p4#3
+- id: 35
+  grade: ASSUMED
+  text: |-
+    The line about another seller is a record plugin:hookah-harness/lane in the session, with from, to, lane, other and slower. dsh without the plugin skips it.
+  from: p4#4
+- id: 36
+  grade: ASSUMED
+  text: |-
+    A session uses a plan while its last call there is less than ten minutes old. A plan whose window says nothing is left is no seller for a new choice until it begins anew; a session that has the plan keeps it until the plan refuses.
+  from: p4#5
+- id: 37
+  grade: ASSUMED
+  text: |-
+    The next seller takes over after a busy, failing, slow or unreachable seller, a refused key and an empty account; the last two leave out every seller of that account. It does not after a refused request (but for no offer), a context that is too long, a stopped answer or thinking that cannot be given back. The next sellers get one try each in that step, because dsh counts its retries per lane.
+  from: p4#6
+- id: 38
+  grade: ASSUMED
+  text: |-
+    The switch Only sellers that promise to keep no prompts leaves out everybody who does not say so, the owner's own providers too, and the page names how many of how many that is.
+  from: p4#7
+- id: 39
+  grade: ASSUMED
+  text: |-
+    Try it now asks the seller three times, one after the other, for a made-up text of as many tokens as a step of that kind of work writes (at most 500), without a session. Its steps are kept as the kind trial: they count for the speed of a seller without 20 steps of its own, still marked ≈, and in no mix of work and no reuse.
+  from: p4#8
+- id: 40
+  grade: ASSUMED
+  text: |-
+    Add a model is one dialog over an index of every model the owner's providers have and dsh does not list. Each provider is asked through dsh when the dialog opens, at most once a day; one that is silent counts with its last answer. A model that is opened is chosen at every provider not dearer than its maker, one account per address, and at least at the cheapest.
+  from: p4#11
+- id: 41
+  grade: ASSUMED
+  text: |-
+    The page of a model has an outlined card with facts from models.dev and up to five scores by Artificial Analysis, read from OpenRouter once a day, each with a mark for the best of the owner's shown models. A changed copy of a model gets no scores, date or description of the original. The licence is left out.
+  from: p4#12
+- id: 42
+  grade: ASSUMED
+  text: |-
+    A seller that is off can be hidden from the page of its model, one or all at once, and shown again. One that is used again is shown by itself. Under a name stand prices only; what else is worth knowing stands behind an info icon.
+  from: p4#13
+- id: 43
+  grade: ASSUMED
+  text: |-
+    A lane or one seller chosen in a session holds for that session. What dsh keeps for new sessions is the same model on the usual lane. Who starts new sessions with a provider of their own and not with a lane keeps doing so until they choose a lane.
+  from: p4#14
+- id: 44
+  grade: ASSUMED
+  text: |-
+    After its start dsh's providers are asked again after 0.5, 1, 2, 4 and 8 seconds while one of them names no model. A call for a model no lane knows yet waits for that, at most 20 seconds, and then says that nobody in use sells it.
+  from: p4#15
+- id: 45
+  grade: ASSUMED
+  text: |-
+    A seller that failed one session is left out of new choices for ten minutes. A full plan is left out of Fast and Cheap alike. A seller whose speed nobody knows stands in only when no other is left, and nobody stands in above the limit of Fast, or above Fast's first choice where nobody is within it.
+  from: p4#16
+- id: 46
+  grade: ASSUMED
+  text: |-
+    The model menu of a session and /model list each model once, under Model, and then what no lane has under its provider. A session on a provider of its own has its model ticked and its seller's name beside the effort; choosing another model there takes the usual lane. A session in Fast or Cheap stays in that lane with another model. Settings of dsh that choose a model show the lanes as providers.
+  from: p4#17
+- id: 47
+  grade: ASSUMED
+  text: |-
+    The line about another seller stands on dsh's level turn: it stays in sight while the steps of its turn fold.
+  from: p4#18
+- id: 48
+  grade: ASSUMED
+  text: |-
+    A title, another small job or a summary whose seller fails before it wrote anything goes to the next seller at once, without a line. A summary written by a stand-in does not move the session.
+  from: p4#19
+- id: 49
+  grade: ASSUMED
+  text: |-
+    One seller offers every provider of the owner's own that is in use, also without a price or a promise about prompts. Inside a market it offers those a lane may take. A seller that is switched off is offered nowhere until it is used again.
+  from: p4#20
+- id: 50
+  grade: ASSUMED
+  text: |-
+    The menu ticks the lane and names the seller a session really has. Choosing the lane it is in by name makes its next call choose anew. A seller that fails is followed by the next of the lane the session has, whatever the table and the clock say by then.
+  from: p4#21

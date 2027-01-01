@@ -7,7 +7,9 @@ import { test } from 'node:test'
 import { cut } from '../host/list.js'
 import { MARKETS, rulesFor } from '../host/markets.js'
 import { findEfforts } from '../host/efforts.js'
-import { canonical, choose, costOf, effortEntry, foundOf, learn, modelsOf, paidOf } from '../host/models.js'
+import { canonical, costOf, effortEntry, foundOf, learn, modelsOf, paidOf, ranked } from '../host/models.js'
+
+const choose = (...given) => { const { fast: [fast], cheap: [cheap] } = ranked(...given); return { fast: fast?.key, cheap: cheap?.key } }
 import { openWork, timed } from '../host/work.js'
 
 const row = (input, cached, output, maker, name, options) => ({ cost: { input, output, cache_read: cached }, canonical_model_id: maker, name, ...options && { reasoning_options: options } })
@@ -38,11 +40,31 @@ test('a name is found by its seller\'s own list, then by everybody\'s, and a cha
   assert.deepEqual(canonical({}, {}, 'gateway', 'm', 'M'), { id: 'gateway/m', name: 'M', unclear: true }, 'without a list')
 })
 
+test('the facts of a model: the maker\'s own words first, and a changed copy has no words, date or scores of its maker\'s model', () => {
+  const about = { description: 'By a seller', release_date: '2026-12-14', knowledge: '2025-05', open_weights: true, modalities: { input: ['image', 'text', 'smell'] } }
+  const rows = (n) => ({ name: 'P', models: { 'm-1': { ...row(1, 1, 1, 'maker/m-1', 'M 1'), ...about } } }), book = cut({ ...Object.fromEntries(Array.from({ length: 10 }, (_, n) => [`p${n}`, rows(n)])), maker: { name: 'Maker', models: { 'm-1': { ...row(1, 1, 1, 'maker/m-1', 'M 1'), ...about, description: 'By its maker', release_date: 'soon' } } } })
+  assert.deepEqual(canonical(book, {}, 'gateway', 'm-1'), { id: 'maker/m-1', name: 'M 1', takes: ['text', 'image'], text: 'By its maker', released: '2026-12-14', knows: '2025-05', open: true })
+  const scores = { 'the-maker/m.1': { general: 40 } }, groups = [{ id: 'gateway', name: 'Gateway', models: [{ id: 'm-1' }, { id: 'm-1-abliterated' }] }]
+  const [plain, copy] = modelsOf({ groups, lists: { prices: book, scores }, now: NOW })
+  assert.deepEqual([plain.scores, copy.scores, copy.name, copy.text, copy.released, copy.open], [{ general: 40 }, undefined, 'M 1 abliterated', undefined, undefined, true])
+  const twice = { ...scores, 'other/m-1': { general: 1 } }
+  assert.equal(modelsOf({ groups, lists: { prices: book, scores: twice }, now: NOW })[0].scores, undefined, 'two models of this name')
+})
+
 const NOW = Date.parse('2027-01-01T12:00:00Z'), HOUR = 3600_000
 
 test('levels come from the list only where it names one: a switch alone does not, and a model that cannot think has none', () => {
   const ten = (model) => cut(Object.fromEntries(Array.from({ length: 10 }, (_, n) => [`p${n}`, { name: 'P', models: { m: { ...row(1, 1, 1, 'maker/m', 'M'), ...model } } }]))).p0.models.m[4].efforts
   assert.deepEqual([ten({ reasoning: true, reasoning_options: [{ type: 'toggle' }] }), ten({ reasoning: true, reasoning_options: LEVELS }), ten({ reasoning: false }), ten({})], [undefined, ['off', 'low', 'high', 'max'], ['off'], undefined])
+})
+
+test('a trial says how fast a seller is until enough own steps do, and nothing of the work', () => {
+  const tried = steps(3, { kind: 'trial', wait: 500, write: 1000, out: 300 }), who = { provider: 'gateway', model: 'm' }
+  const few = learn([...tried, ...steps(2)], NOW).of(who, 'threads')
+  assert.deepEqual([few.steps, few.wait, few.rate, few.reuse], [2, 500, 300, undefined])
+  assert.deepEqual(learn(tried.slice(1), NOW).of(who, 'threads'), { steps: 0 })
+  const many = learn([...tried, ...steps(20)], NOW)
+  assert.deepEqual([many.of(who, 'threads').rate, many.of(who, 'threads').wait, many.mixes.threads.calls], [200, 1000, 20])
 })
 
 test('what was paid counts a call whose seller is not known at the market\'s own price, and a plan nothing', () => {
@@ -78,11 +100,11 @@ test('a model has all its sellers, those in a market by name, with the levels ea
     { id: 'market', name: 'AI Exchange', models: [{ id: 'deepseek-v4.1-flash-1214', name: 'x', efforts: ['off', 'low', 'high'] }] },
     { id: 'mine', name: 'Mine', models: [{ id: 'ds-turbo', name: 'Turbo' }] },
   ]
-  const offers = { market: { 'deepseek-v4.1-flash-1214': [{ seller: 'marin', price: { miss: 0.06, hit: 0, output: 0.22 }, keeps: false, guess: { wait: 500, rate: 100 } }, { seller: 'bare', price: { miss: 1, hit: 1, output: 1 }, keeps: true, efforts: ['none'] }] } }
+  const offers = { market: { 'deepseek-v4.1-flash-1214': [{ seller: 'marin', name: 'Marin', price: { miss: 0.06, hit: 0, output: 0.22 }, keeps: false, guess: { wait: 500, rate: 100 } }, { seller: 'bare', price: { miss: 1, hit: 1, output: 1 }, keeps: true, efforts: ['none'] }] } }
   const off = JSON.stringify(['market', 'deepseek-v4.1-flash-1214', 'bare'])
   const models = modelsOf({ groups, lists: { prices: list }, offers, kept: { own: [], same: {}, off: [off] }, now: NOW })
   assert.deepEqual(models.map(({ id, unclear, sellers }) => [id, unclear, sellers.map(({ name, used, plan, efforts }) => [name, used, plan, efforts?.join()])]), [
-    [FLASH, undefined, [['DeepSeek', true, undefined, 'off,low,high,max'], ['Plan', true, true, 'off,high'], ['marin', true, undefined, 'off,low,high'], ['bare', false, undefined, 'off']]],
+    [FLASH, undefined, [['DeepSeek', true, undefined, 'off,low,high,max'], ['Plan', true, true, 'off,high'], ['Marin', true, undefined, 'off,low,high'], ['bare', false, undefined, 'off']]],
     ['mine/ds-turbo', true, [['Mine', true, undefined, undefined]]],
   ])
   const [{ sellers, maker }, { sellers: [unknown] }] = models, marin = sellers[2].kinds
@@ -140,7 +162,7 @@ test('levels are asked for one by one, and a server that takes any says so', asy
 
 test('AI Exchange names its sellers, their prices with its fee, and whom the key leaves out', async () => {
   const offer = (slug, miss, more) => ({ served_model: 'flash', provider_slug: slug, service_tier: 'standard', billing_schema: { rate_uncached_input: miss, rate_cache_read: null, rate_generation: 1, fixed_fee: 0 }, attribution: [{ claim: 'zero_retention' }], ...more })
-  const asked = [], items = [offer('marin', 2), offer('marin', 1), offer('asari-ai', 3, { service_tier: 'flex', attribution: [], reasoning_efforts: ['none'] }), offer('odd', 1, { synthetic: true }), offer('fee', 1, { billing_schema: { rate_uncached_input: 1, rate_generation: 1, fixed_fee: 2 } }), offer('marin', 1, { served_model: 'other' }), offer('bad name"', 1)]
+  const asked = [], items = [offer('marin', 2), offer('marin', 1), offer('asari-ai', 3, { display_name: 'Asari AI', service_tier: 'flex', attribution: [], reasoning_efforts: ['none'] }), offer('odd', 1, { synthetic: true }), offer('fee', 1, { billing_schema: { rate_uncached_input: 1, rate_generation: 1, fixed_fee: 2 } }), offer('marin', 1, { served_model: 'other' }), offer('bad name"', 1)]
   const fetch = async (url, init) => {
     asked.push([new URL(url).pathname, init.headers?.authorization])
     if (url.endsWith('/throughput')) return Response.json([{ slug: 'marin', served_model: 'flash', samples: 90, median_tokens_per_sec: 115, median_first_event_ms: 515 }, { slug: 'asari-ai', served_model: 'flash', samples: 90, median_tokens_per_sec: 1, median_first_event_ms: 1 }])
@@ -150,7 +172,7 @@ test('AI Exchange names its sellers, their prices with its fee, and whom the key
   const { sellers } = MARKETS['router.inference.ai.exchange']
   assert.deepEqual(await sellers('made-up', fetch, ['flash', 'gone']), { flash: [
     { seller: 'marin', price: { miss: 1.05, hit: 1.05, output: 1.05 }, keeps: false, guess: { wait: 515, rate: 115 } },
-    { seller: 'asari-ai flex', price: { miss: 3.15, hit: 3.15, output: 1.05 }, keeps: true, efforts: ['none'], forbidden: true }] })
+    { seller: 'asari-ai flex', name: 'Asari AI flex', price: { miss: 3.15, hit: 3.15, output: 1.05 }, keeps: true, efforts: ['none'], forbidden: true }] })
   assert.deepEqual(asked.map(([path, key]) => [path, key]), [['/mcp', 'Bearer made-up'], ['/v1/exchange/throughput', undefined], ['/v1/exchange/dry-run', 'Bearer made-up']])
   // When no dry run answers, whom the key leaves out is still known from before.
   const mute = async (url, init) => url.endsWith('/dry-run') ? new Response('', { status: 500 }) : fetch(url, init), shut = async (before) => (await sellers('made-up', mute, ['flash'], before)).flash.map(({ forbidden }) => forbidden)

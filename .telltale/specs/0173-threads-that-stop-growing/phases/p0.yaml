@@ -16,3 +16,13 @@ entries:
   evidence: |-
     `python3 -I score.py` 24 + 8 reviews ended completed; clean known-defect finds old 0/6, new 0/6; far-fetched criterion failures old 4/6, new 0/6
   action: decided
+- n: 2
+  decision: 19
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T15:02:04Z"
+  attempt: 1
+  claim: |-
+    The list of models for the dropdowns got one more field, the provider's name; the route that lets a stopped thread go on is as before
+  evidence: "`node --test plugins/projects/test/` 199 pass, 0 fail"
+  action: decided

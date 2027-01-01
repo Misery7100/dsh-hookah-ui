@@ -1,0 +1,304 @@
+# telltale: the log of phase 4 of spec 0177: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 177
+phase: 4
+entries:
+- n: 1
+  at: "2027-01-01T14:02:58Z"
+  plan: |-
+    Host, plugins/providers: lanes.js gets a third lane, hookah-usual, whose lane is that of the kind of work, and hookah-seller for one seller inside a market; the next seller in dsh's hook agent/request-finish with a line in the session (event hookah/lane, ignorable). models.js: choose becomes a ranking with the owner's limits, plans that are full, and the prompts switch; index.js: pick, what sessions use a plan, night, the routes lanes, lane and try; lanes on. Client: tab Lanes, the lane in the model menu (options and pane seats of dsh), the line in the chat, Try it now. plugins/ui copy dsh-client-ui-model-selection: each model once and the lane beside the effort, told by the Providers plugin through modelDirectories.lanes. plugins/projects: the names of the lanes in its model menu. Governed by rows 1, 2, 3, 7, 8, 9, 15, 17, 18, 19, 21, 27, 28. Not settled by the spec: (a) how Which work takes which lane reaches a session: a lane of its own, so a change counts for the next session everywhere; (b) how one seller inside a market is kept for a session: as a model of a provider hookah-seller, in dsh's own selection; (c) where the line in the session is kept; (d) what counts as using a plan: a call in the last ten minutes; (e) which failures pass a call on; (f) the prompts switch leaves out every seller that does not promise, your own providers too; (g) what Try it now sends.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-01T14:03:23Z"
+  attempt: 1
+  claim: |-
+    Nothing says how the table Which work takes which lane reaches a session: a provider and a model are all dsh keeps of a choice
+  evidence: plugins/providers/host/lanes.js:7-9
+  action: decided
+  proposal: |-
+    ASSUMED: A third lane, hookah-usual (Usual lane), takes the lane of the kind of work the session is, by the table on the tab Lanes, so a change there counts everywhere for the next choice. Fast and Cheap stay as lanes of their own for a session or a project that wants another one. Titles and other small jobs follow the table in every lane.
+  options:
+  - |-
+    write the table's lane into each session and project when it is chosen: a later change reaches nobody
+  - "a third lane: one more heading in dsh's own lists of models"
+  lean: a third lane
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-01T14:03:23Z"
+  attempt: 1
+  claim: |-
+    One seller only inside AI Exchange has no name in dsh that a session could keep: dsh knows the market as one provider
+  evidence: plugins/providers/host/index.js:183-192
+  action: decided
+  proposal: |-
+    ASSUMED: One seller inside a market is a model of a provider of ours, hookah-seller (One seller), with the id provider/model@seller, for the sellers a lane may take. Any other single seller is dsh's own provider and model. Such a session passes its calls to nobody else.
+  options:
+  - |-
+    a note beside the session: lost when a project or a preset copies the choice
+  - "a model id per seller: a longer list, as long as the key allows sellers"
+  lean: a model id per seller
+- n: 4
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T14:03:23Z"
+  attempt: 1
+  claim: |-
+    The line in the session needs a place in the session's log that a dsh without the plugin can still open
+  evidence: |-
+    `grep -n PluginRecordType dsh-session/src/types.ts` 527: export type PluginRecordType = plugin:${string}, skipped by whoever does not know it
+  action: departed
+  proposal: |-
+    ASSUMED: The line about another seller is a record plugin:hookah-harness/lane in the session, with from, to, lane, other and slower. dsh without the plugin skips it.
+  options:
+  - "an event type of our own: dsh without the plugin refuses the session"
+  lean: a plugin record
+- n: 5
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T14:03:23Z"
+  attempt: 1
+  claim: Row 7 counts the sessions that use a plan and does not say when one does
+  evidence: plugins/providers/host/models.js:166-190
+  action: departed
+  proposal: |-
+    ASSUMED: A session uses a plan while its last call there is less than ten minutes old. A plan whose window says nothing is left is no seller for a new choice until it begins anew; a session that has the plan keeps it until the plan refuses.
+  options:
+  - "count open sessions: those left alone for days would block the plan"
+  lean: ten minutes
+- n: 6
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T14:03:23Z"
+  attempt: 1
+  claim: Row 9 does not say which failures another seller can mend
+  evidence: plugins/providers/host/lanes.js:86-100
+  action: departed
+  proposal: |-
+    ASSUMED: The next seller takes over after a busy, failing, slow or unreachable seller, a refused key and an empty account; the last two leave out every seller of that account. It does not after a refused request (but for no offer), a context that is too long, a stopped answer or thinking that cannot be given back. The next sellers get one try each in that step, because dsh counts its retries per lane.
+  options:
+  - |-
+    after every failure: a wrong request would go through all sellers and cost time
+  lean: only failures another seller can mend
+- n: 7
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T14:03:24Z"
+  attempt: 1
+  claim: |-
+    Only sellers inside AI Exchange say whether they promise to keep no prompts; of the owner's own providers nothing says it
+  evidence: plugins/providers/host/markets.js:60-70
+  action: departed
+  proposal: |-
+    ASSUMED: The switch Only sellers that promise to keep no prompts leaves out everybody who does not say so, the owner's own providers too, and the page names how many of how many that is.
+  options:
+  - |-
+    count one's own providers as fine: the switch would say more than is known
+  lean: leave out whoever does not promise
+- n: 8
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T14:03:24Z"
+  attempt: 1
+  claim: Try it now has no size but the three steps of the canvas
+  evidence: plugins/providers/host/models.js:88-130
+  action: departed
+  proposal: |-
+    ASSUMED: Try it now asks the seller three times, one after the other, for a made-up text of as many tokens as a step of that kind of work writes (at most 500), without a session. Its steps are kept as the kind trial: they count for the speed of a seller without 20 steps of its own, still marked ≈, and in no mix of work and no reuse.
+  options:
+  - |-
+    send a large made-up context too: closer to a real step and some cents dearer
+  lean: a short question
+- n: 9
+  at: "2027-01-01T14:04:56Z"
+  note: |-
+    The owner's feedback on the page of phase 3 comes first: no letter tiles; only prices under a seller's name, the rest behind an info icon; sellers' real names; sellers that are off can be hidden; missing levels at the seller. Adding a model from one index and a card of a model go on a canvas before they are built.
+- n: 10
+  at: "2027-01-01T14:17:11Z"
+  note: |-
+    Owner picked 1A (outlined card of facts and scores) and 2A (Add a model dialog over one index of the providers' own model lists) on canvas 823f7a0e; both are built in this phase before the lanes.
+- n: 11
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-01T14:26:25Z"
+  attempt: 1
+  claim: |-
+    the spec has no way to add a model by its name; the owner asked for one over an index of what all their providers have
+  evidence: plugins/providers/host/index.js:1-40
+  action: decided
+  proposal: |-
+    ASSUMED: Add a model is one dialog over an index of every model the owner's providers have and dsh does not list. Each provider is asked through dsh when the dialog opens, at most once a day; one that is silent counts with its last answer. A model that is opened is chosen at every provider not dearer than its maker, one account per address, and at least at the cheapest.
+  options:
+  - "ask every provider in the background each day: calls nobody needs"
+  - "a catalogue page instead of a dialog: the owner passed it over"
+  lean: ask when the dialog opens
+- n: 12
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-01T14:26:25Z"
+  attempt: 1
+  claim: |-
+    the spec has no card of a model; the owner picked an outlined one with facts and scores
+  evidence: plugins/providers/host/list.js:1-30
+  action: decided
+  proposal: |-
+    ASSUMED: The page of a model has an outlined card with facts from models.dev and up to five scores by Artificial Analysis, read from OpenRouter once a day, each with a mark for the best of the owner's shown models. A changed copy of a model gets no scores, date or description of the original. The licence is left out.
+  options:
+  - |-
+    the licence from Hugging Face: one request per maker each day for one word
+  lean: leave the licence out
+- n: 13
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-01T14:26:25Z"
+  attempt: 1
+  claim: |-
+    sellers that are off crowd the list of a model; the owner wants to hide them
+  evidence: plugins/providers/client/Models.jsx:1-20
+  action: decided
+  proposal: |-
+    ASSUMED: A seller that is off can be hidden from the page of its model, one or all at once, and shown again. One that is used again is shown by itself. Under a name stand prices only; what else is worth knowing stands behind an info icon.
+  options:
+  - |-
+    hide sellers in use too: lanes would take somebody the page does not show
+  lean: only those that are off
+- n: 14
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T14:50:49Z"
+  attempt: 1
+  claim: |-
+    dsh makes every choice of a model in one session the one new sessions start with, so one click on Cheap would take the place of the tab Lanes for all later sessions
+  evidence: plugins/providers/host/lanes.js:71
+  action: departed
+  proposal: |-
+    ASSUMED: A lane or one seller chosen in a session holds for that session. What dsh keeps for new sessions is the same model on the usual lane. Who starts new sessions with a provider of their own and not with a lane keeps doing so until they choose a lane.
+  options:
+  - |-
+    leave it to dsh: the table on the tab Lanes stops counting after one choice
+  - "ask each time: one more question for a small choice"
+  lean: new sessions keep the usual lane
+- n: 15
+  decision: 9
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T14:50:49Z"
+  attempt: 1
+  claim: |-
+    at the start of dsh a provider names no models until its key was read, and no event says when that is, so the lanes stayed empty
+  evidence: plugins/providers/host/index.js:255
+  action: departed
+  proposal: |-
+    ASSUMED: After its start dsh's providers are asked again after 0.5, 1, 2, 4 and 8 seconds while one of them names no model. A call for a model no lane knows yet waits for that, at most 20 seconds, and then says that nobody in use sells it.
+  options:
+  - "fail at once: the first message after a start of dsh would be lost"
+  lean: ask again
+- n: 16
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T14:50:49Z"
+  attempt: 1
+  claim: |-
+    Row 9 does not say how long a seller that failed is avoided, nor whether a full plan or a seller without a known speed may stand in
+  evidence: plugins/providers/host/choice.js:19
+  action: departed
+  proposal: |-
+    ASSUMED: A seller that failed one session is left out of new choices for ten minutes. A full plan is left out of Fast and Cheap alike. A seller whose speed nobody knows stands in only when no other is left, and nobody stands in above the limit of Fast, or above Fast's first choice where nobody is within it.
+  options:
+  - |-
+    avoid it in the one session only: the next session runs into the same failure
+  lean: ten minutes for everybody
+- n: 17
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-01T14:50:49Z"
+  attempt: 1
+  claim: |-
+    Three lanes of ours and the providers themselves would show each model many times in dsh's model menu
+  evidence: plugins/providers/client/lanes.js:12
+  action: decided
+  proposal: |-
+    ASSUMED: The model menu of a session and /model list each model once, under Model, and then what no lane has under its provider. A session on a provider of its own has its model ticked and its seller's name beside the effort; choosing another model there takes the usual lane. A session in Fast or Cheap stays in that lane with another model. Settings of dsh that choose a model show the lanes as providers.
+  options:
+  - |-
+    list the lanes as providers in the session menu too: each model at least four times
+  lean: each model once
+- n: 18
+  decision: 9
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T14:50:49Z"
+  attempt: 1
+  claim: |-
+    the line in the chat on dsh's level input keeps the whole turn from folding
+  evidence: plugins/providers/client/LaneMenu.jsx:61
+  action: departed
+  proposal: |-
+    ASSUMED: The line about another seller stands on dsh's level turn: it stays in sight while the steps of its turn fold.
+  options:
+  - "inside the folded steps: nobody would see it"
+  lean: in sight
+- n: 19
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T15:00:17Z"
+  attempt: 1
+  claim: |-
+    Row 9 speaks of sessions; titles, other small jobs and summaries never pass dsh's hook for a failed request, so a broken seller failed each of them again
+  evidence: plugins/providers/host/lanes.js:116
+  action: departed
+  proposal: |-
+    ASSUMED: A title, another small job or a summary whose seller fails before it wrote anything goes to the next seller at once, without a line. A summary written by a stand-in does not move the session.
+  options:
+  - |-
+    leave them to fail: every title of every session asks the broken seller again
+  lean: the next seller at once
+- n: 20
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T15:00:17Z"
+  attempt: 1
+  claim: |-
+    The menu listed each model once and so hid the providers whose seller is switched off or has no price
+  evidence: plugins/providers/client/count.js:19
+  action: departed
+  proposal: |-
+    ASSUMED: One seller offers every provider of the owner's own that is in use, also without a price or a promise about prompts. Inside a market it offers those a lane may take. A seller that is switched off is offered nowhere until it is used again.
+  options:
+  - "offer those that are off too: off would mean two things"
+  lean: in use means offered
+- n: 21
+  decision: 9
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T15:00:17Z"
+  attempt: 1
+  claim: |-
+    After another lane stood in, or the table changed, the lane named in the menu was not the one the session had, and choosing it again did nothing
+  evidence: plugins/providers/host/choice.js:80
+  action: departed
+  proposal: |-
+    ASSUMED: The menu ticks the lane and names the seller a session really has. Choosing the lane it is in by name makes its next call choose anew. A seller that fails is followed by the next of the lane the session has, whatever the table and the clock say by then.
+  options:
+  - "tick the lane by name: the owner sees Fast while Cheap stands in"
+  lean: what it really has
+- n: 22
+  at: "2027-01-01T15:01:39Z"
+  review: "19 findings: 16 fixed, 3 fixed and logged (p4#19-21)"

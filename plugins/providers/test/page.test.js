@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { hookRuntime, loadClient, nodes, settle, textOf } from '../../projects/test/helpers.js'
-import { contextText, costLines, costText, levelsOf, money, picked, sellerLine, speedLines, speedText } from '../client/count.js'
+import { captionOf, lineText, modelOf, only, openLanes, through } from '../client/lanes.js'
+import { costLines, costText, factsOf, levelsOf, money, offerLine, offerText, picked, scoresOf, sellerFacts, sellerLine, sellersText, soloSellers, speedLines, speedText, usualSellers } from '../client/count.js'
 import { addAddress, addKnown, addModels, asksLevels, askAddress, dshModels, idFor, isNew, keyIsAll, keyRefOf, removeProvider, replaceKey, setLevels, takesModels } from '../client/dsh.js'
 
 const MIX = { fresh: 2, cached: 97, out: 1, step: 400, calls: 300, own: true }
@@ -27,11 +28,39 @@ test('cost and speed in words, and how each was made (0177 rows 5, 6)', () => {
   assert.deepEqual(speedLines(quick, 'threads', MIX).lines, [['Until the first token', '', '0.8 s'], ['Writing', '400 tokens at 200 a second', '2.0 s'], ['Together', '', '2.8 s']])
   assert.match(speedLines(slow, 'threads', MIX).notes[0], /too few steps/)
 
-  assert.deepEqual(sellerLine({ ...slow, price: { miss: 0.06, hit: 0, output: 0.22 } }), { text: 'AI Exchange · $0.06 · free · $0.22' })
-  assert.deepEqual([sellerLine({ forbidden: true }).bad, sellerLine({}).bad, sellerLine({ plan: true }).text], [true, true, 'A plan'])
-  assert.deepEqual(levelsOf({ efforts: ['off', 'high', 'max'], sellers: [{ name: 'a', used: true, efforts: ['off', 'high'] }, { name: 'b', used: true }] }), { text: 'Off, High, Max', lack: 'a has no Max.' })
+  assert.deepEqual(sellerLine({ ...slow, price: { miss: 0.06, hit: 0, output: 0.22 } }), { text: '$0.06 · free · $0.22' })
+  assert.deepEqual([sellerLine({}), sellerLine({ plan: true }).text, sellerLine({ price: { miss: 1, hit: 1, output: 1, source: { kind: 'median' } } }).text], [{ text: 'Prices not known', bad: true }, '', '≈ $1.00 · $1.00 · $1.00'])
+  const three = { efforts: ['off', 'high', 'max'], sellers: [] }
+  assert.equal(sellerFacts(three, { name: 'Marin', market: 'Exchange', forbidden: true, price: {}, efforts: ['off'] }), 'Your key does not allow it. Through Exchange. The prices include its fee. It has no High, Max.')
+  assert.equal(sellerFacts(three, { name: 'a', price: {}, efforts: ['off', 'high', 'max'] }), '', 'nothing to say, no icon')
+  assert.deepEqual([sellersText(FLASH), sellersText({ sellers: [quick, { ...slow, forbidden: true }, { ...slow, used: false }] })], ['2 sellers', '1 of 3 sellers'])
+  assert.deepEqual(levelsOf({ efforts: ['off', 'high', 'max'], sellers: [{ name: 'a', used: true, efforts: ['off', 'high'] }, { name: 'b', used: true }] }), { ids: ['off', 'high', 'max'], text: 'Off, High, Max' })
   assert.equal(levelsOf({ sellers: [{ name: 'a', used: true }] }), undefined)
-  assert.deepEqual([contextText(1e6), contextText(131072), contextText()], ['1M tokens of context', '131K tokens of context', undefined])
+})
+
+test('the card of a model: facts, and scores beside the best of the shown models', () => {
+  const model = { name: 'Flash', context: 1048576, output: 393216, takes: ['text', 'image', 'pdf'], released: '2026-12-14', knows: '2025-05', open: true, efforts: ['off', 'max'], sellers: [], scores: { general: 40, coding: 49 } }
+  assert.deepEqual(factsOf(model), [['Context', '1M tokens'], ['Output', 'up to 393K tokens'], ['Input', 'Text, images, PDFs'], ['Thinking', 'Off, Max'], ['Released', '14 Dec 2026'], ['Knowledge', 'until May 2025'], ['Weights', 'Open']])
+  assert.deepEqual(factsOf({ name: 'odd', sellers: [] }), [], 'nothing known, no card')
+  const opus = { name: 'Opus', scores: { general: 65 } }, hidden = { name: 'Secret', hidden: true, scores: { general: 99 } }
+  assert.deepEqual(scoresOf(model, [model, opus, hidden]), { rows: [{ id: 'general', label: 'General', score: 40, best: 65 }, { id: 'coding', label: 'Coding agents', score: 49, best: 49 }], note: 'The marks are the best of your models.' })
+  assert.equal(scoresOf(opus, [model, opus]).note, 'None of your models scores higher.')
+  assert.equal(scoresOf({ ...model, scores: { general: 40 } }, [opus]).note, 'The mark is your best model, Opus.')
+  assert.equal(scoresOf({ name: 'x' }, [opus]), undefined)
+})
+
+test('a model to add: its line, its price, and where it is added at first', () => {
+  const now = Date.parse('2027-01-01'), at = (name, cost, more) => ({ provider: name, name, model: 'm', ...cost !== undefined && { cost: { threads: cost } }, ...more })
+  const offer = { id: 'z/glm', name: 'GLM', by: 'Z.ai', context: 200000, takes: ['text', 'image'], released: '2026-12-20', have: 2, maker: { threads: 5 }, sellers: [at('dear', 9), at('even', 5), at('low', 2), at('mute')] }
+  assert.equal(offerLine(offer, now), 'Z.ai · 200K context · images · new, 20 Dec · you have it from 2 providers')
+  assert.equal(offerLine({ have: 0, takes: ['text'], released: '2026-01' }, now), '')
+  const text = (sellers, maker) => [offerText({ sellers }, 'threads'), usualSellers({ sellers, maker: maker && { threads: maker } }, 'threads').map(({ name }) => name).join()]
+  assert.deepEqual(text(offer.sellers, 5), ['from $2.00', 'low,even'], 'nobody dearer than the maker, nobody without a price')
+  assert.deepEqual(text([...offer.sellers, at('plan', 99, { plan: true })], 5), ['In plan', 'plan,low,even'])
+  assert.deepEqual(text([at('dear', 9), at('dearer', 10)], 5), ['from $9.00', 'dear'], 'the cheapest when all are')
+  assert.deepEqual(text([at('mute')]), ['–', 'mute'])
+  assert.deepEqual(text([at('guess', 3, { guess: true })]), ['≈ $3.00', 'guess'])
+  assert.deepEqual(text([at('mine', 3, { at: 'x' }), at('ours', 3, { at: 'x' })]), ['$3.00', 'mine'], 'two accounts at one address')
 })
 
 /** dsh's store and writers over a plain object of settings. */
@@ -129,7 +158,7 @@ function open(dsh, { facts, questions = {}, lines = [] }) {
   const before = globalThis.fetch, asked = []
   globalThis.fetch = async (url, { body }) => { const path = url.replace('/hookah/providers/', ''); asked.push([path, JSON.parse(body)]); return Response.json(questions[path](JSON.parse(body))) }
   const sent = [], parts = {}, runtime = hookRuntime(), { api } = loadClient(runtime.React, [], new URL('../lib/client.js', import.meta.url))
-  api.apply({ effect: (fn) => fn(), slots: { inject: (_name, fn) => fn(), register: (given, Component) => { parts[given.name] = { given, Component }; return () => {} } } })
+  api.apply({ inject: () => {}, effect: (fn) => fn(), slots: { inject: (_name, fn) => fn(), register: (given, Component) => { parts[given.name] = { given, Component }; return () => {} } } })
   const state = { providers: lines, update: true, menu: true, unread: [] }
   const source = { get: () => state, watch: () => () => {}, load: async () => {}, send: async (...what) => { sent.push(what) }, facts: { get: () => facts, watch: () => () => {}, load: async () => {} } }
   const page = { sent, asked, parts, advanced: 0, tree: undefined }
@@ -149,7 +178,7 @@ test('Advanced shows dsh\'s own page, and ours comes back: by its button, after 
   const on = new Map(), dsh = { options: { id: 'models' }, inject: () => dshStub({ providers: {} }) }
   let sections = [dsh], off
   const { api } = loadClient(hookRuntime().React, [], new URL('../lib/client.js', import.meta.url))
-  api.apply({ effect: (fn) => { const stop = fn(); off ??= []; off.push(stop) }, slots: { entries: () => sections, inject: (_name, fn) => fn(), register: (given) => { on.set(given.name, given); return () => on.delete(given.name) } } })
+  api.apply({ inject: () => {}, effect: (fn) => { const stop = fn(); off ??= []; off.push(stop) }, slots: { entries: () => sections, inject: (_name, fn) => fn(), register: (given) => { on.set(given.name, given); return () => on.delete(given.name) } } })
   const ours = () => on.has('settings.section'), press = () => on.get('settings.section').inject().advanced(), { back } = on.get('settings.models.footer').inject()
   press(); assert.equal(ours(), false)
   back.stay(); t.mock.timers.tick(60_000); assert.equal(ours(), false, 'as long as dsh\'s page is open')
@@ -173,7 +202,7 @@ test('the page takes the place of dsh\'s section, shows a model with its sellers
   assert.deepEqual(page.sent.pop(), ['same', { provider: 'gw', model: 'odd', id: 'deepseek/flash' }])
 
   await page.press('2 sellers')
-  assert.ok(page.text().includes('1M tokens of context') && page.text().includes('Off, High') && page.text().includes('Lost') === false)
+  assert.ok(page.text().includes('1M tokens') && page.text().includes('Off, High') && page.text().includes('Lost') === false)
   nodes(page.tree).find((n) => n.props.role === 'switch' && n.props['aria-label'] === 'Use slow').props.onClick()
   await settle(); page.render()
   assert.deepEqual(page.sent.pop(), ['seller', { key: 'slow', used: false }])
@@ -181,6 +210,48 @@ test('the page takes the place of dsh\'s section, shows a model with its sellers
   assert.deepEqual(page.sent.pop(), ['same', { provider: 'gw', model: 'flash', id: '' }])
   await page.press('Hide this model')
   assert.deepEqual(page.sent.pop(), ['hide', { id: 'deepseek/flash', hidden: true }])
+  page.stop()
+})
+
+test('sellers that are off can be left out of a model, one or all, and looked at again', async () => {
+  const off = { ...slow, key: 'off', name: 'Off', used: false }, shut = { ...slow, key: 'shut', name: 'Shut', forbidden: true }, gone = { ...slow, key: 'gone', name: 'Gone', used: false, unseen: true }
+  const page = open(dshStub({ providers: {} }), { facts: { models: [{ ...FLASH, sellers: [quick, off, shut, gone] }], mixes: kinds(MIX), more: 0 } })
+  await page.press('1 of 4 sellers')
+  assert.ok(page.text().includes('Shut') && !page.text().includes('Gone'))
+  assert.ok(nodes(page.tree).some((n) => n.props.of === 'Shut' && textOf(n).includes('Your key does not allow it.')) || page.text().includes('Your key does not allow it.') || JSON.stringify(nodes(page.tree).map(({ props }) => props.label)).includes('Your key does not allow it.'))
+  await page.press('Hide Off')
+  assert.deepEqual(page.sent.pop(), ['unseen', { keys: ['off'], unseen: true }])
+  await page.press('Hide the 2 that are off')
+  assert.deepEqual(page.sent.pop(), ['unseen', { keys: ['off', 'shut'], unseen: true }])
+  assert.equal(page.all('Hide quick').length, 0, 'one in use stays')
+  await page.press('Show 1 hidden')
+  await page.press('Show Gone')
+  assert.deepEqual(page.sent.pop(), ['unseen', { keys: ['gone'], unseen: false }])
+  page.stop()
+})
+
+test('a model is added by its name at the providers that are chosen, and what no list knows is asked after (the owner\'s pick 2A)', async () => {
+  const own = (id) => ({ displayName: id, apiKeyEnv: `${id}_KEY`, api: 'openai-completions', baseURL: `https://${id}.example`, models: [{ id: 'a' }] })
+  const dsh = dshStub({ providers: { one: own('one'), two: own('two') } })
+  const at = (provider, model, cost, entry) => ({ provider, name: provider, model, cost: { threads: cost }, entry: { id: model, ...entry }, ...model !== 'odd' && { efforts: ['off'] } })
+  const index = () => ({ silent: ['two'], models: [{ id: 'z/glm', name: 'GLM', have: 0, maker: { threads: 5 }, sellers: [at('one', 'glm', 2), at('two', 'z/glm', 9)] }, { id: 'one/odd', name: 'odd', unclear: true, have: 0, sellers: [at('one', 'odd', 1)] }] })
+  const page = open(dsh, { facts: { models: [FLASH], mixes: kinds(MIX) }, questions: { index, efforts: () => ({ why: 'It takes any level' }) } })
+  await page.press('Add a model')
+  for (let i = 0; i < 4; i++) await settle()
+  page.render()
+  assert.ok(page.text().includes('from $2.00') && page.text().includes('two did not answer'), page.text())
+  const boxes = () => nodes(page.tree).filter((n) => n.props.type === 'checkbox')
+  await page.press('GLM')
+  assert.deepEqual(boxes().map((n) => n.props.checked), [true, false], 'not where it costs more than at its maker')
+  boxes()[1].props.onChange(); page.render()
+  assert.ok(page.text().includes('1 model at 2 providers'))
+  await page.press('odd')
+  assert.ok(page.text().includes('2 models at 2 providers') && page.text().includes('Chosen at 2 of 2 providers'))
+  nodes(page.tree).filter((n) => n.type === 'button' && textOf(n).trim() === 'Add')[0].props.onClick()
+  for (let i = 0; i < 8; i++) await settle()
+  page.render()
+  assert.deepEqual(['one', 'two'].map((id) => dsh.settings.providers[id].models.map((one) => one.id)), [['a', 'glm', 'odd'], ['a', 'z/glm']])
+  assert.ok(page.text().includes('2 things to settle') && page.text().includes('Sold by one'), page.text())
   page.stop()
 })
 
@@ -226,4 +297,86 @@ test('another address: asked for its models, the ones in use are on, and only wh
   await page.press('Later')
   assert.ok(!page.text().includes('to settle'))
   page.stop()
+})
+
+test('a session in words: its lane, the one seller it has, and the line when another goes on (0177 row 9)', async () => {
+  const sold = { 'deep/flash': 'maker/flash', 'swap/flash': 'maker/flash' }, usual = { provider: 'hookah-usual', model: 'maker/flash' }, solo = only({ provider: 'swap', model: 'flash', seller: 'marin flex' })
+  assert.deepEqual([solo, only({ provider: 'deep', model: 'flash' })], [{ provider: 'hookah-seller', model: 'swap/flash@marin flex' }, { provider: 'deep', model: 'flash' }])
+  assert.deepEqual([through('fast', 'fast', 'm').provider, through('cheap', 'fast', 'm').provider], ['hookah-usual', 'hookah-cheap'])
+  assert.deepEqual([usual, solo, { provider: 'deep', model: 'flash' }, { provider: 'deep', model: 'odd' }, null].map(one => modelOf(one, sold)), ['maker/flash', 'maker/flash', 'maker/flash', undefined, undefined])
+  const says = (current, more) => captionOf(current, { sold, usual: 'fast', ...more }, id => id.toUpperCase())
+  assert.deepEqual([says(usual), says({ ...usual, provider: 'hookah-cheap' }), says(solo), says({ provider: 'deep', model: 'flash' }), says({ provider: 'deep', model: 'odd' })], ['Fast', 'Cheap', 'marin flex', 'DEEP', undefined])
+  assert.equal(captionOf(solo, { names: { [solo.model]: 'Marin Flex' } }), 'Marin Flex')
+  const over = { lane: 'hookah-usual', model: 'maker/flash', way: 'cheap' }
+  assert.deepEqual([says(usual, over), says({ ...usual, provider: 'hookah-fast' }, over), says({ ...usual, model: 'other' }, over)], ['Cheap', 'Fast', 'Fast'], 'what it did with another choice says nothing')
+  assert.equal(lineText({ from: 'marin', to: 'asari-ai', lane: 'fast' }), 'marin stopped answering. This session goes on with asari-ai, also Fast.')
+  assert.equal(lineText({ from: 'marin', to: 'Qwen', lane: 'cheap', other: true, slower: 1.5 }), 'No seller of Fast answers. This session goes on with Qwen from Cheap, about 1.5 times slower.')
+
+  const told = [], lanes = openLanes({ get: () => undefined }, (desk) => told.push(desk), async (path) => { if (path.endsWith('bad')) throw new Error('no'); return { kind: 'threads', usual: 'cheap', sold } })
+  await told[0].ask('s1'); await told[0].ask('bad')
+  assert.equal(told.length, 2)
+  assert.deepEqual([told[1].caption('s1', usual), told[1].caption('s2', usual), told[1].sold], ['Cheap', undefined, sold])
+})
+
+test('the lane in the menu of a model: whom each takes, one seller only, and the effort stays (the owner\'s pick 5A)', async () => {
+  const marin = { ...quick, key: 'marin', name: 'Marin', provider: 'swap', model: 'flash', seller: 'marin', used: true, efforts: ['off'], price: { miss: 1, hit: 1, output: 1 } }, deep = { ...slow, key: 'deep', name: 'Deep', provider: 'deep', model: 'flash', used: true, efforts: ['off', 'high'], price: { miss: 1, hit: 1, output: 1 } }
+  const model = { id: 'maker/flash', name: 'Flash', sellers: [marin, deep, { ...deep, key: 'off', name: 'Nobody', used: false }], lanes: kinds({ fast: 'marin', cheap: 'deep' }) }
+  const page = open(dshStub({ providers: {} }), { facts: { models: [model], mixes: kinds(MIX) } }), runtime = hookRuntime(), { api } = loadClient(runtime.React, [], new URL('../lib/client.js', import.meta.url)), seats = {}
+  const chosen = [], failed = [], state = { current: { provider: 'hookah-usual', model: 'maker/flash', reasoningEffort: 'high' } }
+  let answer = { ok: true }, desk, line, closed = 0
+  const slots = { inject: (_, fn) => fn(), register: (given, Component) => { seats[given.name] = { given, Component }; return () => {} } }
+  const store = { subscribe: () => () => {}, getSnapshot: () => state }, services = { slots, modelDirectories: { lanes: { set: (next) => { desk = next } }, directoryFor: () => ({ store, select: async (one) => { chosen.push(one); return answer } }) }, uiConversation: { events: { register: (given) => { line = given; return () => {} } } } }
+  globalThis.fetch = async () => Response.json({ kind: 'threads', usual: 'fast', sold: { 'deep/flash': 'maker/flash' } })
+  api.apply({ effect: (fn) => fn(), slots, inject: (_, fn) => fn(services) })
+  await desk.ask('s')
+  // dsh stops drawing the turn where a part changes the key it was given.
+  const event = { type: 'plugin:hookah-harness/lane', seq: 7, data: { from: 'Marin', to: 'Deep', lane: 'fast' } }, matched = line.match(event)
+  assert.deepEqual([matched, line.match({ type: 'user/message', seq: 8 })], [{ id: '7', role: 'start' }, null])
+  const node = line.buildViewNode({ key: 'as dsh made it', id: '7', state: line.start({}, { event }), start: { event, location: { kind: 'turn' } } })
+  assert.deepEqual([node.key, node.id, node.kind, node.location, node.anchorSeq, node.data], ['as dsh made it', '7', line.kind, { kind: 'turn' }, 7, event.data])
+  assert.equal(textOf(runtime.render(seats['conversation.chat.node'].Component, { ...seats['conversation.chat.node'].given.inject(), node, sessionId: 's' })), 'Marin stopped answering. This session goes on with Deep, also Fast.')
+  const { given, Component } = seats['conversation.input.model.pane'], source = { facts: { get: () => ({ models: [model] }), watch: () => () => {}, load: async () => {} } }
+  const draw = () => runtime.render(Component, { ...given.inject(), source, sessionId: 's', locked: false, dismiss: () => { closed++ }, reportFailure: (text) => failed.push(text) })
+  const press = async (name) => { const found = nodes(draw()).find((n) => n.type === 'button' && textOf(n).startsWith(name)); assert.ok(found, name); await found.props.onClick(); await settle(); return found }
+  const text = textOf(draw()).replace(/\s+/g, ' ')
+  assert.ok(text.includes('Marin · 200 tok/s · 2.8 s · $15.70') && text.includes('Deep · ≈ 50 tok/s'), text)
+  await press('Fast')
+  assert.deepEqual([chosen, closed], [[], 1], 'it is in Fast already')
+  await press('Cheap')
+  // Another one stood in, so the seller is that one's and the lane it was in can be taken anew.
+  state.current = { provider: 'hookah-usual', model: 'maker/flash' }
+  const asked = []
+  globalThis.fetch = async (url, init) => { asked.push([url.split('/').at(-1), init?.body && JSON.parse(init.body)]); return Response.json({ kind: 'threads', usual: 'fast', sold: { 'deep/flash': 'maker/flash' }, lane: 'hookah-usual', model: 'maker/flash', way: 'cheap', key: 'deep' }) }
+  await desk.ask('s')
+  assert.equal(desk.caption('s', state.current), 'Cheap')
+  const count = chosen.length
+  await press('Fast')
+  assert.deepEqual([chosen.length, asked.find(([path]) => path === 'again')], [count, ['again', { session: 's' }]])
+  state.current = { provider: 'hookah-usual', model: 'maker/flash', reasoningEffort: 'high' }
+  await press('One seller')
+  assert.ok(!textOf(draw()).includes('Nobody'))
+  await press('Marin')
+  assert.deepEqual(chosen, [{ provider: 'hookah-cheap', model: 'maker/flash', reasoningEffort: 'high' }, { provider: 'hookah-seller', model: 'swap/flash@marin' }], 'a level the seller lacks is not kept')
+  answer = { ok: false, error: new Error('held') }
+  await press('Deep')
+  assert.deepEqual([chosen.at(-1), failed], [{ provider: 'deep', model: 'flash', reasoningEffort: 'high' }, ['held']])
+  page.stop()
+})
+
+test('the tab Lanes: each number and choice is sent alone (the owner\'s pick 4A)', async () => {
+  const limits = { fast: 50, cheap: 3, sessions: 3, keeps: false, night: { on: true, from: 23, to: 8 }, work: { chats: 'fast', coordinator: 'fast', threads: 'fast', reviews: 'fast', small: 'cheap' } }
+  const page = open(dshStub({ providers: {} }), { facts: { models: [FLASH], mixes: { ...kinds(MIX), small: { ...MIX, own: false } }, limits, prompts: { of: 16, out: 3 } } })
+  await page.press('Lanes')
+  assert.ok(page.text().includes('Would leave out 3 of your 16 sellers') && page.text().includes('97 of 100 tokens are cached') && page.text().includes('Too few calls') && !page.text().includes('Add a'), page.text())
+  const field = (label) => nodes(page.tree).find((n) => n.type === 'input' && n.props['aria-label'] === label)
+  for (const typed of ['50', 'x', '', '60,5']) { page.type('Cheap, times slower', typed === '50' ? '3' : typed); field('Cheap, times slower').props.onBlur(); await settle(); page.render() }
+  assert.deepEqual(page.sent, [['limits', { cheap: 60.5 }]], 'what is no number, or the same one, is not sent')
+  page.stop()
+})
+
+test('who can be the only seller, and where a new model is added, without a price (0177 rows 7, 8)', () => {
+  const at = (key, more) => seller(key, { cost: 1 }, more), ids = (keeps) => soloSellers({ sellers: [at('a', { seller: 'a', keeps: false }), at('b', { seller: 'b' }), at('c'), at('d', { price: undefined, kinds: kinds({}) }), at('e', { seller: 'e', price: undefined }), at('f', { used: false }), at('g', { forbidden: true })] }, 'threads', keeps).map(({ key }) => key)
+  assert.deepEqual([ids(false), ids(true)], [['a', 'b', 'c', 'd'], ['a', 'c', 'd']])
+  const p = { provider: 'p', cost: kinds(1) }, q = { provider: 'q' }, r = { provider: 'r' }
+  assert.deepEqual([usualSellers({ sellers: [q, p, r] }, 'threads'), usualSellers({ sellers: [q, r] }, 'threads')], [[p], [q]])
 })

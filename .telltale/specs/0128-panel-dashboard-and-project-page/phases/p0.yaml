@@ -2759,3 +2759,43 @@ entries:
     0177 phase 3: three texts name the new place of prices; no row says more or has another button.
   evidence: plugins/projects/client/words.js:125
   action: decided
+- n: 262
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T15:02:03Z"
+  attempt: 1
+  claim: |-
+    The model dropdown of Projects takes a provider's name from dsh where Providers does not give one; which page stands in the main slot is as before
+  evidence: plugins/projects/client/fields.jsx:36
+  action: decided
+- n: 263
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T15:02:03Z"
+  attempt: 1
+  claim: |-
+    The model dropdown of Projects takes a provider's name from dsh where Providers does not give one; nothing new opens
+  evidence: plugins/projects/client/fields.jsx:36
+  action: decided
+- n: 264
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T15:02:03Z"
+  attempt: 1
+  claim: |-
+    The model dropdown of Projects takes a provider's name from dsh where Providers does not give one; no button was added
+  evidence: plugins/projects/client/fields.jsx:36
+  action: decided
+- n: 265
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T15:02:04Z"
+  attempt: 1
+  claim: |-
+    The model dropdown of Projects takes a provider's name from dsh where Providers does not give one; it is the dropdown in settings and beside the field, and no row of a thread or coordinator shows it
+  evidence: plugins/projects/client/fields.jsx:36
+  action: decided

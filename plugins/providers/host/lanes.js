@@ -1,13 +1,17 @@
 /** Lanes: providers of our own in dsh, which pass each call on to whoever sells the model (0177). */
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { rulesFor } from './markets.js'
+import { keyOf } from './models.js'
 import { timed } from './work.js'
 
+/** The lane that is the one of the kind of work, and the provider whose models are each sold by one seller inside a market. */
+export const USUAL = 'hookah-usual', ONE = 'hookah-seller'
+export const WAYS = { 'hookah-fast': 'fast', 'hookah-cheap': 'cheap' }
 /** The lanes by their id as a provider of dsh (0177 row 1). */
-export const LANES = { 'hookah-fast': 'Fast', 'hookah-cheap': 'Cheap' }
+export const LANES = { [USUAL]: 'Usual lane', 'hookah-fast': 'Fast', 'hookah-cheap': 'Cheap', [ONE]: 'One seller' }
 const KIND = 'hookah-lane'
 
-/** What a lane stored with an answer (0177 row 3): `{ kind, provider, model, seller?, replay? }`. */
+/** What a lane stored with an answer (0177 row 3): `{ kind, provider, model, seller?, lane, way?, replay? }`, `lane` what was asked and `way` the lane the seller came from. */
 const noteOf = (source) => source?.replayState?.response?.kind === KIND ? source.replayState.response : undefined
 
 /** Who gave the answer with this source: `{ provider, model, seller? }`, behind a lane too. */
@@ -25,8 +29,8 @@ function unwrap(message) {
 }
 
 /** The replay data of an answer with who sold it. `blocks` stays as it is: dsh takes out an entry together with its block. */
-const wrap = ({ provider, model, seller }, state) => ({
-  response: { kind: KIND, provider, model, ...seller !== undefined && { seller }, ...state !== undefined && { replay: state.response } },
+const wrap = ({ provider, model, seller, way }, lane, state) => ({
+  response: { kind: KIND, provider, model, ...seller !== undefined && { seller }, lane, ...way !== undefined && { way }, ...state !== undefined && { replay: state.response } },
   ...state?.blocks !== undefined && { blocks: state.blocks },
 })
 
@@ -54,12 +58,25 @@ export function together(infos) {
 
 /**
  * Register the lanes with dsh.
- * `models()` gives `[{ id, name, sellers: [{ provider, model, seller?, efforts? }] }]`, only sellers a lane may take; `pick({ lane, model, effort, sessionId,
+ * `models()` gives `[{ id, name, sellers: [{ key, name, provider, model, seller?, efforts? }] }]`, only sellers a lane may take; `pick({ lane, model, effort, sessionId,
  * purpose, last })` the seller of one call, at once, `last` being who gave the newest answer of this session. `ready` is
- * over when both can be asked. `record(step, options, seller)` hears of every call of this dsh that went well, through a lane or not.
- * Returns `{ show(on), changed() }`: whether dsh lists the lanes, and that their models are other ones now.
+ * over when both can be asked. `next({ lane, model, effort, sessionId, failure })` is asked once dsh gave up on a seller: the line for
+ * `note(session, line)`, or undefined when the turn is to fail. `record(step, options, seller)` hears of every call of this dsh that went well, through a lane or not.
+ * Returns `{ show(on), changed(), ask(seller, options) }`: whether dsh lists the lanes, that their models are other ones now, and one call outside a session.
  */
-export function registerLanes(ctx, { models, pick, ready = Promise.resolve(), record = () => {} }) {
+/**
+ * What new sessions start with after a choice in one session. dsh makes every choice the one for new sessions too; a lane or a
+ * seller that was chosen for one session would then take the place of the tab Lanes for all of them. `sold` is the lanes' model of each `provider/model`.
+ */
+export function startOf(next, now, sold) {
+  const usual = (model) => model === undefined ? next : { ...next, provider: USUAL, model }
+  if (Object.hasOwn(WAYS, next.provider)) return usual(next.model)
+  if (next.provider === ONE) return usual(sold[next.model.slice(0, next.model.lastIndexOf('@'))])
+  // Who starts new sessions with a provider of their own, and not with a lane, keeps doing so.
+  return Object.hasOwn(LANES, now.provider) ? usual(sold[`${next.provider}/${next.model}`]) : next
+}
+
+export function registerLanes(ctx, { models, pick, next: another = () => undefined, failed = () => false, note = () => {}, ready = Promise.resolve(), record = () => {} }) {
   /** The seller whose call is being made, for the headers of that call alone. */
   const calling = new AsyncLocalStorage()
   let starting = true
@@ -71,36 +88,54 @@ export function registerLanes(ctx, { models, pick, ready = Promise.resolve(), re
     return next()
   })
 
-  const modelOf = (id) => {
-    const model = models().find((one) => one.id === id)
+  const modelsIn = (lane) => lane !== ONE ? models() : models().flatMap(({ name, sellers }) => sellers.filter(({ seller }) => seller !== undefined).map((one) => ({ id: `${one.provider}/${one.model}@${one.seller}`, name: `${name} · ${one.name}`, sellers: [one] })))
+  const modelOf = (lane, id) => {
+    const model = modelsIn(lane).find((one) => one.id === id)
     if (model === undefined || model.sellers.length === 0) throw new Error(`Nobody in use sells ${id}. Choose another model, or switch a seller on in Settings, Models`)
     return model
   }
 
-  async function* viaLane(options) {
-    let seller
-    try {
-      const { signal } = options
-      // Right after the start of dsh it is not known yet who sells what.
-      if (starting) await new Promise((go) => { ready.then(go, go); signal?.addEventListener('abort', go, { once: true }) })
-      if (signal?.aborted) { yield { type: 'finish', reason: { kind: 'aborted', failure: { message: 'stopped', code: 'ABORTED' } } }; return }
-      // An answer the owner stopped names nobody, so the newest one that does counts.
-      const last = options.messages.findLast(({ source }) => noteOf(source) !== undefined)?.source
-      seller = pick({ lane: options.provider, model: modelOf(options.model), effort: options.reasoningEffort, sessionId: options.sessionId, purpose: options.purpose, ...last && { last: servedBy(last) } })
-    } catch (error) {
-      yield { type: 'finish', reason: { kind: 'error', failure: { message: error.message, code: 'NO_SELLER' } } }
-      return
-    }
-    const chunks = calling.run(seller, () => ctx.llm.stream(direct(options, seller))[Symbol.asyncIterator]())
+  /** Right after the start of dsh it is not known yet who sells what; `key` is the seller a session had before. */
+  async function knows(lane, model, signal, key) {
+    while (starting && !signal?.aborted && !modelsIn(lane).some(({ id, sellers }) => id === model && (key === undefined ? sellers.length > 0 : sellers.some((one) => one.key === key)))) await Promise.race([ready.catch(() => {}), new Promise((go) => { setTimeout(go, 100) })])
+  }
+
+  /** The chunks of a call to this seller. */
+  async function* from(seller, options) {
+    const chunks = calling.run(seller, () => ctx.llm.stream(options)[Symbol.asyncIterator]())
     try {
       while (true) {
         const { done, value } = await calling.run(seller, () => chunks.next())
         if (done) return
-        yield value.type !== 'finish' || value.reason.kind === 'error' || value.reason.kind === 'aborted' ? value : { ...value, replayState: wrap(seller, value.replayState) }
+        yield value
       }
     } finally {
       await chunks.return?.()
     }
+  }
+  async function* viaLane(options) {
+    const { signal, provider: lane, purpose = 'assistant' } = options, tried = new Set()
+    // An answer the owner stopped names nobody, so the newest one that does counts.
+    const source = options.messages.findLast(({ source }) => noteOf(source) !== undefined)?.source, last = source && { ...servedBy(source), key: keyOf(servedBy(source)), lane: noteOf(source).lane, way: noteOf(source).way }
+    let seller, chunks, head, failure
+    do {
+      try {
+        await knows(lane, options.model, signal, last?.lane === lane && source.model === options.model ? last.key : undefined)
+        if (signal?.aborted) { yield { type: 'finish', reason: { kind: 'aborted', failure: { message: 'stopped', code: 'ABORTED' } } }; return }
+        seller = pick({ lane, model: modelOf(lane, options.model), effort: options.reasoningEffort, sessionId: options.sessionId, purpose, tried, ...last && { last } })
+        if (tried.has(seller.key)) throw new Error('nobody else')
+      } catch (error) {
+        yield { type: 'finish', reason: { kind: 'error', failure: failure ?? { message: error.message, code: 'NO_SELLER' } } }
+        return
+      }
+      chunks = from(seller, direct(options, seller))
+      // The session's own calls are tried again by dsh, and by the hook below; of the others nobody would see to it.
+      if (purpose === 'assistant' || lane === ONE) break
+      failure = undefined
+      try { head = (await chunks.next()).value; if (head?.type === 'finish' && head.reason.kind === 'error') failure = head.reason.failure } catch (error) { if (signal?.aborted) throw error; failure = { message: error.message, code: error.code, status: error.status } }
+    } while (failure !== undefined && failed({ model: modelOf(lane, options.model), seller, failure, tried }))
+    if (failure !== undefined && head?.type !== 'finish') { yield { type: 'finish', reason: { kind: 'error', failure } }; return }
+    for await (const chunk of (async function* () { try { if (head !== undefined) yield head; yield* chunks } finally { await chunks.return() } })()) yield chunk.type !== 'finish' || chunk.reason.kind === 'error' || chunk.reason.kind === 'aborted' ? chunk : { ...chunk, replayState: wrap(seller, options.provider, chunk.replayState) }
   }
   /** The call as one to the seller itself. Its signal is a new one: dsh's timeline knows the session's own call by it, and would count this as another. */
   const direct = (options, { provider, model }) => ({ ...options, provider, model, messages: options.messages.map(unwrap), ...options.signal && { signal: AbortSignal.any([options.signal]) } })
@@ -113,8 +148,19 @@ export function registerLanes(ctx, { models, pick, ready = Promise.resolve(), re
     return options.messages.some(({ source }) => noteOf(source) !== undefined) ? ctx.llm.stream(direct(options, options)) : timed(next(), (step) => record(step, options, calling.getStore()))
   }, { global: true })
 
+  // dsh tries a seller again by itself first; what it then says, or that it will not, is known before this looks (row 9).
+  ctx.on('agent/request-finish', async ({ agent, config, reason, signal }, next) => {
+    const said = await next()
+    if (said !== undefined || reason.kind !== 'error' || signal.aborted || !Object.hasOwn(LANES, config.provider) || config.provider === ONE) return said
+    const model = models().find(({ id }) => id === config.model), line = model && another({ lane: config.provider, model, effort: config.reasoningEffort, sessionId: agent.session.id, failure: reason.failure })
+    if (line === undefined) return said
+    await note(agent.session, line)
+    return { kind: 'retry' }
+  })
+
   const resolveModel = async (provider, id, signal) => {
-    const { name, sellers } = modelOf(id)
+    await knows(provider, id, signal)
+    const { name, sellers } = modelOf(provider, id)
     // One that dsh cannot describe says nothing here: dsh's menu would lose the whole lane by an error. Its call says what is wrong.
     const infos = (await Promise.all(sellers.map((seller) => ctx.llm.resolveModelInfo(seller.provider, seller.model, signal).then((info) => takes(info, seller.efforts), () => [])))).flat()
     return { ...together(infos), provider, id, name }
@@ -125,11 +171,11 @@ export function registerLanes(ctx, { models, pick, ready = Promise.resolve(), re
     providerInfo: (id) => ({ id, name: LANES[id] }),
     // dsh's usual one.
     providerRetryPolicy: () => undefined,
-    listModels: async (provider) => models().filter(({ sellers }) => sellers.length > 0).map(({ id, name }) => ({ provider, id, name })),
+    listModels: async (provider) => modelsIn(provider).filter(({ sellers }) => sellers.length > 0).map(({ id, name }) => ({ provider, id, name })),
     resolveModel,
     prepareCall: async (provider, id, signal) => ({ model: await resolveModel(provider, id, signal), stream }),
-    imageRequestPricing: (provider, id) => { const seller = models().find((one) => one.id === id)?.sellers[0]; return seller && ctx.llm.imageRequestPricing(seller.provider, seller.model) },
-    imageRequestTarget: (provider, id, image) => { const [seller] = modelOf(id).sellers; return ctx.llm.imageRequestTarget(seller.provider, seller.model, image) },
+    imageRequestPricing: (provider, id) => { const seller = modelsIn(provider).find((one) => one.id === id)?.sellers[0]; return seller && ctx.llm.imageRequestPricing(seller.provider, seller.model) },
+    imageRequestTarget: (provider, id, image) => { const [seller] = modelOf(provider, id).sellers; return ctx.llm.imageRequestTarget(seller.provider, seller.model, image) },
     stream,
   }
   let shown
@@ -139,5 +185,6 @@ export function registerLanes(ctx, { models, pick, ready = Promise.resolve(), re
       else if (!on) { shown?.(); shown = undefined }
     },
     changed: () => shown?.replace(Object.keys(LANES)),
+    async ask(seller, options) { for await (const chunk of from(seller, { ...options, provider: seller.provider, model: seller.model })) if (chunk.type === 'finish' && ['error', 'aborted'].includes(chunk.reason.kind)) throw new Error(chunk.reason.failure.message) },
   }
 }

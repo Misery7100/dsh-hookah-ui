@@ -15,6 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Providers:** add a provider in one dialog: pick one dsh knows or type an address. Hookah finds its models with their prices. Where no list says how hard a model can think, Find out asks the model itself.
 
+- **Providers:** Add a model finds any model your providers have, by its name, and adds it at all of them that are not dearer than its maker. Each provider is asked for its list at most once a day.
+
+- **Providers:** the page of a model says what it is: context, inputs, release date and, for models Artificial Analysis has scored, how it compares with your best one. Sellers that are off can be hidden.
+
+- **Providers:** sessions now choose their seller by a lane: Fast takes the quickest one under your price limit, Cheap the cheapest that is not too slow. Settings, Models, Lanes says which work takes which. In the menu of a session's model you can take the other lane, or one seller only.
+
+- **Providers:** when a seller stops answering, the session goes on with the next one of its lane, and a line in the chat says so. Before, the turn failed.
+
+- **Providers:** Try it now asks a seller whose speed is not known for three made-up steps and shows how fast it was. The card says beforehand what that costs.
+
 - **Providers:** balance and prices of MartLLM and AI Exchange, when you add one of them to dsh as a provider of your own. Prices are what calls there cost lately, because sellers bid and there is no fixed list. The balance needs no extra sign-in.
 
 ### Changed

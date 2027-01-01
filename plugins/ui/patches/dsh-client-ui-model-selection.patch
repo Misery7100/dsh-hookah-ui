@@ -75,17 +75,19 @@ index 6c93471..bc0d590 100644
 +  color: var(--dsw-alias-label-primary);
 +}
 diff --git a/src/client/ModelSelect.tsx b/src/client/ModelSelect.tsx
-index 520c8d9..833fd47 100644
+index 520c8d9..9502955 100644
 --- a/src/client/ModelSelect.tsx
 +++ b/src/client/ModelSelect.tsx
-@@ -23,6 +23,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
+@@ -23,7 +23,8 @@ import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
  import type { ModelLabelOwner, ModelMenuControls, ModelMenuPaneRef, ModelSelectInjected } from './slots.ts'
  import css from './ModelSelect.module.css'
  import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
+-import { pickerGroups } from './provider-order.ts'
 +import { offeredEfforts } from './efforts.ts'
- import { pickerGroups } from './provider-order.ts'
++import { choiceOf, foldLanes, pickerGroups, rowOf } from './provider-order.ts'
  
  /** Which pane the dropdown shows: the root menu, one drilled-in list, or a plugin-owned detail pane. */
+ type Pane =
 @@ -39,10 +40,6 @@ const ROOT_PANE: Pane = { kind: 'root' }
  const MODEL_PANE: DrilledPane = { kind: 'model' }
  const EFFORT_PANE: DrilledPane = { kind: 'effort' }
@@ -97,20 +99,25 @@ index 520c8d9..833fd47 100644
  /** One dynamic effort row; undefined means preserve the provider default. */
  interface EffortChoice {
    key: string
-@@ -56,9 +53,9 @@ interface EffortChoice {
+@@ -56,20 +53,28 @@ interface EffortChoice {
   * @returns the trigger and, while open, the two-level menu.
   */
  export function ModelSelect(
 -  { locked, available, directory, load, select, resolveText, t, renderSlot, useProjection, useMobile, useDocumentPortal }:
-+  { locked, available, directory, load, select, resolveText, t, renderSlot, useProjection, useMobile, useMediaQuery, useDocumentPortal }:
++  { locked, available, directory, lanes, laneSession, load, select, resolveText, t, renderSlot, useProjection, useMobile, useMediaQuery, useDocumentPortal }:
    ModelSelectInjected & PropsLocale<'model'>
 -    & Pick<PropsRuntime<'conversation.input.model'>, 'locked' | 'useProjection' | 'useMobile' | 'useDocumentPortal'>
 +    & Pick<PropsRuntime<'conversation.input.model'>, 'locked' | 'useProjection' | 'useMobile' | 'useMediaQuery' | 'useDocumentPortal'>
      & Omit<PropsRenderSlots<'conversation.input.model.label' | 'conversation.input.model.teamIcon' | 'conversation.input.model.options' | 'conversation.input.model.pane'>, 'SessionProvider'>,
  ) {
    const state = useSyncExternalStore(
-@@ -67,9 +64,13 @@ export function ModelSelect(
+     fn => directory.subscribe(fn),
+     () => directory.getSnapshot(),
    )
++  // hookah-harness (spec 0177 P4): each model once, and the lane beside the effort.
++  const desk = useSyncExternalStore(fn => lanes.subscribe(fn), () => lanes.getSnapshot())
++  const row = useMemo(() => rowOf(state.current, state.groups, desk), [state.current, state.groups, desk])
++  const sending = useMemo(() => rowOf(state.pending, state.groups, desk), [state.pending, state.groups, desk])
    const teamEnabled = useProjection('agentTeam', team => team?.enabled === true)
    const mobile = useMobile()
 +  const phone = useMediaQuery('(width < 480px)')
@@ -123,12 +130,45 @@ index 520c8d9..833fd47 100644
    const [query, setQuery] = useState('')
    const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null)
    const [selectionFocus, setSelectionFocus] = useState(false)
-@@ -122,12 +123,10 @@ export function ModelSelect(
+@@ -92,9 +97,10 @@ export function ModelSelect(
+   }
+ 
+   const accountProviderName = t('provider.account')
+-  const groups = useMemo(() => pickerGroups(state.groups, accountProviderName).map(group => ({
++  const lanesName = t('menu.model')
++  const groups = useMemo(() => foldLanes(pickerGroups(state.groups, accountProviderName), desk, lanesName).map(group => ({
+     ...group, provider: { id: group.id, name: group.name },
+-  })), [state.groups, accountProviderName])
++  })), [state.groups, accountProviderName, desk, lanesName])
+   const choices = useMemo(() => groups.flatMap(group => group.models.map(model => ({ group, model }))), [groups])
+   const showSearch = choices.length > 4
+   const groupIndexes = useMemo(() => groups.map(group => ({
+@@ -107,13 +113,14 @@ export function ModelSelect(
+     provider: group.id, model: model.id,
+   }))), [filteredGroups])
+   const currentVisibleIndex = visibleModels.findIndex(model =>
+-    model.provider === state.current?.provider && model.model === state.current.model)
++    model.provider === row?.provider && model.model === row.model)
+   const activeModelIndex = Math.min(highlightedIndex ?? Math.max(0, currentVisibleIndex), visibleModels.length - 1)
+-  const selectedIndex = state.current === null
++  const selectedIndex = row === null
+     ? -1
+-    : choices.findIndex(c => c.group.id === state.current?.provider && c.model.id === state.current.model)
++    : choices.findIndex(c => c.group.id === row.provider && c.model.id === row.model)
+   const currentChoice = choices[selectedIndex]
+-  const reasoning = currentChoice?.model.reasoning
++  // The levels are those of what is really chosen, e.g. of its one seller.
++  const reasoning = (state.groups.find(group => group.id === state.current?.provider)?.models.find(model => model.id === state.current?.model) ?? currentChoice?.model)?.reasoning
+   const effectiveEffort = state.current?.reasoningEffort ?? reasoning?.defaultEffort
+   const effortLabel = currentChoice === undefined
+     ? undefined
+@@ -122,12 +129,11 @@ export function ModelSelect(
        : effectiveEffort === undefined
          ? t('effort.providerDefault')
          : reasoning.efforts.find(level => level.id === effectiveEffort)?.name ?? effectiveEffort
 -  const hidesOff = currentChoice !== undefined && OFF_HIDDEN_PROVIDERS.has(currentChoice.group.id)
-+  const provider = currentChoice?.group.id
++  const provider = currentChoice === undefined ? undefined : state.current?.provider
++  const laneLabel = currentChoice === undefined ? undefined : desk?.caption(laneSession, state.current)
    const effortChoices = useMemo<readonly EffortChoice[]>(() => {
      if (reasoning === undefined) return []
 -    const offered = hidesOff
@@ -138,7 +178,7 @@ index 520c8d9..833fd47 100644
      return [
        ...reasoning.defaultEffort === undefined
          ? [{ key: 'provider-default', effort: undefined, label: t('effort.providerDefault') }]
-@@ -138,7 +137,7 @@ export function ModelSelect(
+@@ -138,7 +144,7 @@ export function ModelSelect(
          label: effort.name,
        })),
      ]
@@ -147,7 +187,17 @@ index 520c8d9..833fd47 100644
    const { pending } = state
    const busy = pending !== null
  
-@@ -215,10 +214,10 @@ export function ModelSelect(
+@@ -147,6 +153,9 @@ export function ModelSelect(
+     load()
+   }
+ 
++  const known = desk !== undefined
++  useEffect(() => { if (known && available) lanes.getSnapshot()?.ask(laneSession) }, [known, available, lanes, laneSession, open, state.current?.provider, state.current?.model])
++
+   useEffect(() => {
+     if (!open) return
+     const closeOutside = (event: MouseEvent): void => {
+@@ -215,10 +224,10 @@ export function ModelSelect(
    }, [available, open, pane, filteredGroups])
  
    useLayoutEffect(() => {
@@ -160,7 +210,7 @@ index 520c8d9..833fd47 100644
  
    const changeQuery = useCallback((next: string): void => {
      setQuery(next)
-@@ -237,7 +236,8 @@ export function ModelSelect(
+@@ -237,7 +246,8 @@ export function ModelSelect(
      setQuery('')
      setHighlightedIndex(null)
      if (currentChoice === undefined) paneFocus.current = 'drill'
@@ -170,7 +220,7 @@ index 520c8d9..833fd47 100644
      setOpen(true)
      reload()
    }
-@@ -277,7 +277,7 @@ export function ModelSelect(
+@@ -277,7 +287,7 @@ export function ModelSelect(
  
    const moveFocus = (offset: number): void => {
      const items = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>(
@@ -179,7 +229,7 @@ index 520c8d9..833fd47 100644
      ) ?? [])
      if (items.length === 0) return
      const active = items.findIndex(item => item === document.activeElement)
-@@ -305,7 +305,7 @@ export function ModelSelect(
+@@ -305,7 +315,7 @@ export function ModelSelect(
        close(true)
        return
      }
@@ -188,7 +238,7 @@ index 520c8d9..833fd47 100644
        event.preventDefault()
        if (!busy && visibleModels.length > 0) {
          const direction = event.key === 'ArrowDown' ? 1 : -1
-@@ -315,7 +315,7 @@ export function ModelSelect(
+@@ -315,7 +325,7 @@ export function ModelSelect(
        return
      }
      // The search field is the model pane's only text input.
@@ -197,7 +247,7 @@ index 520c8d9..833fd47 100644
        && (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey))) {
        if (event.key === 'Tab' && visibleModels.length === 0) return
        event.preventDefault()
-@@ -349,7 +349,7 @@ export function ModelSelect(
+@@ -349,7 +359,7 @@ export function ModelSelect(
        }
        if (focused !== triggerRef.current) return
        event.preventDefault()
@@ -206,19 +256,51 @@ index 520c8d9..833fd47 100644
          setHighlightedIndex(null)
          searchRef.current?.focus()
          return
-@@ -510,9 +510,8 @@ export function ModelSelect(
+@@ -397,11 +407,11 @@ export function ModelSelect(
+   }
+ 
+   const choose = (selection: ModelSelection): void => {
+-    if (state.current?.provider === selection.provider && state.current.model === selection.model) {
++    if (row?.provider === selection.provider && row.model === selection.model) {
+       closeAfterSelection()
+       return
+     }
+-    submit(selection)
++    submit(desk === undefined ? selection : choiceOf(selection, state.current))
+   }
+ 
+   const chooseEffort = (effort: string | undefined): void => {
+@@ -425,12 +435,13 @@ export function ModelSelect(
+       ?? t('trigger.fallback')
+   const showTeam = teamEnabled && !waiting
+   const modelsIcon = <IconDataOutlineRegular size={16} />
+-  const triggerLabel = effortLabel === undefined ? modelLabel : `${modelLabel} · ${effortLabel}`
++  const caption = [effortLabel, laneLabel].filter(Boolean).join(' · ')
++  const triggerLabel = caption === '' ? modelLabel : `${modelLabel} · ${caption}`
+   const triggerDescription = showTeam ? `${triggerLabel} · ${t('trigger.team')}` : triggerLabel
+   let triggerAria: string
+   if (waiting) triggerAria = modelLabel
+   else if (currentChoice === undefined) triggerAria = showTeam ? triggerDescription : t('trigger.selectAria')
+-  else if (showTeam || effortLabel === undefined) triggerAria = t('trigger.aria', { model: triggerDescription })
++  else if (showTeam || effortLabel === undefined || laneLabel !== undefined) triggerAria = t('trigger.aria', { model: triggerDescription })
+   else triggerAria = t('trigger.ariaEffort', { model: modelLabel, effort: effortLabel })
+   const renderModelLabel = (
+     provider: ModelLabelOwner['provider'], model: ModelLabelOwner['model'],
+@@ -509,10 +520,9 @@ export function ModelSelect(
+           {currentChoice === undefined ? modelLabel : renderModelLabel(currentChoice.group.provider, currentChoice.model, 'trigger', true)}
          </span>
          {showTeam && <span className={css.teamIcon}>{renderSlot('conversation.input.model.teamIcon', { size: 14 })}</span>}
-         {effortLabel !== undefined && <span className={css.triggerCaption}>{effortLabel}</span>}
+-        {effortLabel !== undefined && <span className={css.triggerCaption}>{effortLabel}</span>}
 -        {busy
 -          ? <StateDot state="ongoing" />
 -          : <IconChevronDownOutlineRegular className={clsx(css.chevron, open && css.chevronOpen)} />}
++        {caption !== '' && <span className={css.triggerCaption}>{caption}</span>}
 +        {/* hookah-harness (spec 0163 row 46): no loader here, it would look like the context ring; the chosen row has one. */}
 +        <IconChevronDownOutlineRegular className={clsx(css.chevron, open && css.chevronOpen)} />
        </button>
  
        {/* Portaled to the application document's body so the sidebar and
-@@ -527,11 +526,11 @@ export function ModelSelect(
+@@ -527,11 +537,11 @@ export function ModelSelect(
            className={clsx(css.menu, (pane.kind === 'root' || pane.kind === 'detail') && css.settingsMenu)}
            style={anchorStyle}
            // A detail pane holds plugin controls and prose, not menu items.
@@ -232,7 +314,7 @@ index 520c8d9..833fd47 100644
              <>
                <button ref={itemRef()} type="button" role="menuitem" className={css.cell} onClick={() => { drill(MODEL_PANE) }}>
                  <span className={css.cellLabel}>{t('menu.model')}</span>
-@@ -547,11 +546,11 @@ export function ModelSelect(
+@@ -547,11 +557,11 @@ export function ModelSelect(
                    <IconChevronRightOutlineRegular className={css.cellChevron} />
                  </button>
                )}
@@ -246,7 +328,25 @@ index 520c8d9..833fd47 100644
              <>
                {showSearch && <div className={css.searchRow}>
                  <Input
-@@ -654,6 +653,22 @@ export function ModelSelect(
+@@ -610,7 +620,7 @@ export function ModelSelect(
+                     <MenuGroup key={group.id} label={group.provider.name}>
+                       {group.models.map((model) => {
+                         const index = modelIndex++
+-                        const selected = state.current?.provider === group.id && state.current.model === model.id
++                        const selected = row?.provider === group.id && row.model === model.id
+                         return (
+                           <button
+                             ref={itemRef()}
+@@ -637,7 +647,7 @@ export function ModelSelect(
+                               <span className={css.modelName}>{renderModelLabel(group.provider, model, 'option', selected)}</span>
+                             </span>
+                             <span className={css.check}>
+-                              {pending?.provider === group.id && pending.model === model.id
++                              {sending?.provider === group.id && sending.model === model.id
+                                 ? <StateDot state="ongoing" />
+                                 : selected ? <IconCheckOutlineRegular /> : null}
+                             </span>
+@@ -654,6 +664,22 @@ export function ModelSelect(
              </>
            )}
  
@@ -296,7 +396,7 @@ index 0000000..387a2c9
 +    : reasoning.efforts
 +}
 diff --git a/src/client/index.ts b/src/client/index.ts
-index 702fe66..bc4ceaa 100644
+index 702fe66..4043dd0 100644
 --- a/src/client/index.ts
 +++ b/src/client/index.ts
 @@ -4,6 +4,7 @@
@@ -307,18 +407,26 @@ index 702fe66..bc4ceaa 100644
  import type { ModelSelection } from '@deepseek-ai/dsh-api-session-controller/types'
  import type {} from '@deepseek-ai/dsh-api-session-controller/client'
  import type { SessionId } from '@deepseek-ai/dsh-session/types'
-@@ -22,6 +23,7 @@ import { ModelDirectoryResolver } from './service.ts'
+@@ -22,7 +23,8 @@ import { ModelDirectoryResolver } from './service.ts'
  import type { ModelSelectInjected } from './slots.ts'
  import { ModelSelect } from './ModelSelect.tsx'
  import { en, ja, es, fr, de, ru, pt, zh, type ModelKey } from './locales.ts'
+-import { pickerGroups } from './provider-order.ts'
 +import { offeredEfforts } from './efforts.ts'
- import { pickerGroups } from './provider-order.ts'
++import { choiceOf, foldLanes, pickerGroups, rowOf, type LaneDesk } from './provider-order.ts'
  
  export { ModelDirectory } from './directory.ts'
-@@ -47,11 +49,13 @@ function rowId(providerId: string, modelId: string): string {
- function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>): SelectOption[] {
+ export type { ModelCatalogState } from './catalog.ts'
+@@ -44,17 +46,20 @@ function rowId(providerId: string, modelId: string): string {
+ }
+ 
+ /** Flatten the directory into popup rows; failure rows are listed for visibility but never selectable. */
+-function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>): SelectOption[] {
++function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>, desk: LaneDesk | undefined): SelectOption[] {
    const rows: SelectOption[] = []
-   for (const group of pickerGroups(directory.groups, t('provider.account'))) {
+-  for (const group of pickerGroups(directory.groups, t('provider.account'))) {
++  const current = rowOf(directory.current, directory.groups, desk)
++  for (const group of foldLanes(pickerGroups(directory.groups, t('provider.account')), desk, t('menu.model'))) {
 +    // hookah-harness (spec 0161): the heading says which provider it is, as the model menu's rows do; the popup only draws it.
 +    const heading = createElement('span', { 'data-provider-id': group.id }, group.name) as unknown as string
      for (const model of group.models) {
@@ -326,11 +434,40 @@ index 702fe66..bc4ceaa 100644
          id: rowId(group.id, model.id),
          label: model.name,
 -        group: { name: group.id, label: group.name },
+-        ...(directory.current !== null
+-          && directory.current.provider === group.id
+-          && directory.current.model === model.id
 +        group: { name: group.id, label: heading },
-         ...(directory.current !== null
-           && directory.current.provider === group.id
-           && directory.current.model === model.id
-@@ -94,6 +98,25 @@ function selectionOf(state: ModelDirectoryState, id: string): ModelSelection | u
++        ...(current !== null
++          && current.provider === group.id
++          && current.model === model.id
+           ? { active: true } : {}),
+       })
+     }
+@@ -76,7 +81,9 @@ function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>): Sel
+  * @param id - the picked row id.
+  * @returns the row's model selection, or undefined for failure rows / stale ids.
+  */
+-function selectionOf(state: ModelDirectoryState, id: string): ModelSelection | undefined {
++function selectionOf(state: ModelDirectoryState, id: string, desk: LaneDesk | undefined): ModelSelection | undefined {
++  const now = rowOf(state.current, state.groups, desk)
++  if (state.current !== null && now !== null && rowId(now.provider, now.model) === id) return state.current
+   for (const group of state.groups) {
+     for (const model of group.models) {
+       if (rowId(group.id, model.id) !== id) continue
+@@ -84,16 +91,35 @@ function selectionOf(state: ModelDirectoryState, id: string): ModelSelection | u
+       const reasoningEffort = sameRoute
+         ? state.current?.reasoningEffort ?? model.reasoning?.defaultEffort
+         : model.reasoning?.defaultEffort
+-      return {
++      return choiceOf({
+         provider: group.id,
+         model: model.id,
+         ...reasoningEffort === undefined ? {} : { reasoningEffort },
+-      }
++      }, desk === undefined ? null : state.current)
+     }
+   }
    return undefined
  }
  
@@ -356,7 +493,24 @@ index 702fe66..bc4ceaa 100644
  /** Dictionary namespace owned by this plugin. */
  const NS = 'model'
  
-@@ -160,6 +183,31 @@ export function apply(ctx: ClientContext): void {
+@@ -141,14 +167,14 @@ export function apply(ctx: ClientContext): void {
+           if (!available(session.sessionId)) {
+             throw new Error('model selection is unavailable for addressed subagent sessions')
+           }
+-          return optionsOf(await models.directoryFor(session.sessionId).load(), t)
++          return optionsOf(await models.directoryFor(session.sessionId).load(), t, models.lanes.getSnapshot())
+         },
+         onSelect: async (option, session) => {
+           if (!available(session.sessionId)) {
+             throw new Error('model selection is unavailable for addressed subagent sessions')
+           }
+           const directory = models.directoryFor(session.sessionId)
+-          const selection = selectionOf(directory.store.getSnapshot(), option.id)
++          const selection = selectionOf(directory.store.getSnapshot(), option.id, models.lanes.getSnapshot())
+           if (selection === undefined) {
+             throw new Error('this provider\'s catalog failed to load — pick a model from a loaded group')
+           }
+@@ -160,6 +186,31 @@ export function apply(ctx: ClientContext): void {
          },
        },
      }), 'ui-model-selection: /model contribution')
@@ -388,6 +542,15 @@ index 702fe66..bc4ceaa 100644
    })
  
    // Entry 2: the composer's named model seat over the SAME directory.
+@@ -181,6 +232,8 @@ export function apply(ctx: ClientContext): void {
+         return {
+           available,
+           directory: directory.store,
++          lanes: models.lanes,
++          laneSession: sessionId,
+           load: () => {
+             if (available) directory.load().catch(() => { /* surfaced on the store */ })
+           },
 diff --git a/src/client/locales.ts b/src/client/locales.ts
 index 71ec819..a79b792 100644
 --- a/src/client/locales.ts
@@ -456,3 +619,102 @@ index 71ec819..a79b792 100644
    'option.loadError': 'Falha ao carregar o catálogo: {message}',
    'trigger.fallback': 'Selecione o modelo',
    'trigger.loading': 'Carregando modelos…',
+diff --git a/src/client/provider-order.ts b/src/client/provider-order.ts
+index b6ff376..ca17a8c 100644
+--- a/src/client/provider-order.ts
++++ b/src/client/provider-order.ts
+@@ -1,7 +1,47 @@
+ /** Display names and selectable model metadata shared by chat and settings. */
+ import type { ModelProviderGroup } from '@deepseek-ai/dsh-api-settings-controller/types'
++import type { ModelSelection } from '@deepseek-ai/dsh-api-remotes/client'
++
++/** hookah-harness (spec 0177 row 1): the lanes of the Providers plugin, as providers of dsh. */
++const USUAL = 'hookah-usual'
++const LANES = [USUAL, 'hookah-fast', 'hookah-cheap', 'hookah-seller']
++
++/** hookah-harness (spec 0177 P4): what the Providers plugin says of the lanes; without it the menu lists the lanes as any provider. */
++export interface LaneDesk {
++  /** The model of the lanes each `provider/model` of dsh is. */
++  readonly sold: Readonly<Record<string, string>>
++  /** What stands beside the effort of a session, e.g. Fast. */
++  readonly caption: (sessionId: string, current: ModelSelection | null) => string | undefined
++  /** Ask anew what lane a session is in. */
++  readonly ask: (sessionId: string) => void
++}
++
++/** hookah-harness: the lanes' models once, then what no lane has. */
++export function foldLanes(groups: readonly ModelProviderGroup[], desk: LaneDesk | undefined, name: string): readonly ModelProviderGroup[] {
++  const usual = groups.find(group => group.id === USUAL)
++  if (desk === undefined || usual === undefined) return groups
++  const ids = new Set(usual.models.map(model => model.id))
++  return [{ ...usual, name }, ...groups.filter(group => !LANES.includes(group.id)).map(group => ({
++    ...group, models: group.models.filter(model => !ids.has(desk.sold[`${group.id}/${model.id}`] ?? '')),
++  }))].filter(group => group.models.length > 0)
++}
++
++/** hookah-harness: the row of the folded list a selection stands for. */
++export function rowOf(current: ModelSelection | null, groups: readonly ModelProviderGroup[], desk: LaneDesk | undefined): ModelSelection | null {
++  if (current === null || desk === undefined) return current
++  const { provider, model } = current
++  const id = provider === 'hookah-seller' ? desk.sold[model.slice(0, model.lastIndexOf('@'))]
++    : LANES.includes(provider) ? model : desk.sold[`${provider}/${model}`]
++  return groups.some(group => group.id === USUAL && group.models.some(one => one.id === id)) ? { ...current, provider: USUAL, model: id as string } : current
++}
++
++/** hookah-harness: a row that is chosen; a session in a lane of its own stays in it with another model. */
++export function choiceOf(row: ModelSelection, current: ModelSelection | null): ModelSelection {
++  return row.provider === USUAL && (current?.provider === 'hookah-fast' || current?.provider === 'hookah-cheap') ? { ...row, provider: current.provider } : row
++}
+ 
+ function priority(id: string): number {
++  if (LANES.includes(id)) return LANES.indexOf(id) - LANES.length
+   if (id === 'deepseek-account') return 0
+   if (id === 'deepseek-official') return 1
+   return 2
+diff --git a/src/client/service.ts b/src/client/service.ts
+index 19065da..aac95a0 100644
+--- a/src/client/service.ts
++++ b/src/client/service.ts
+@@ -10,10 +10,11 @@ import type { ModelProviderGroup } from '@deepseek-ai/dsh-api-settings-controlle
+ import type { SessionBinding } from '@deepseek-ai/dsh-api-session-controller/client'
+ import type { SessionId } from '@deepseek-ai/dsh-session/types'
+ import { WeakMapWithValues } from '@deepseek-ai/dsh-util-values'
+-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
++import type { ObservableSnapshot, SnapshotStore } from '@deepseek-ai/dsh-client-store'
++import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+ import { ModelCatalogDirectory, type ModelCatalogState } from './catalog.ts'
+ import { ModelDirectory } from './directory.ts'
+-import { pickerGroups } from './provider-order.ts'
++import { pickerGroups, type LaneDesk } from './provider-order.ts'
+ 
+ declare module '@deepseek-ai/cordis' {
+   interface Context {
+@@ -33,6 +34,8 @@ export class ModelDirectoryResolver extends Service {
+ 
+   private readonly live: LiveState = { directories: new WeakMapWithValues() }
+   private readonly catalog: ModelCatalogDirectory
++  /** hookah-harness (spec 0177 P4): set by the Providers plugin. */
++  readonly lanes: SnapshotStore<LaneDesk | undefined> = createSnapshotStore<LaneDesk | undefined>(undefined)
+ 
+   /**
+    * @param ctx - owning root context (the service registers itself as `models`).
+diff --git a/src/client/slots.ts b/src/client/slots.ts
+index 9db6297..493333f 100644
+--- a/src/client/slots.ts
++++ b/src/client/slots.ts
+@@ -1,4 +1,5 @@
+ /** Composer model selection injection and inline label extension. */
++import type { LaneDesk } from './provider-order.ts'
+ import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
+ import type { ModelSelection } from '@deepseek-ai/dsh-api-remotes/client'
+ import type { ModelCatalogModel, ModelProviderGroup } from '@deepseek-ai/dsh-api-settings-controller/types'
+@@ -115,6 +116,9 @@ export interface ModelSelectInjected {
+   available: boolean
+   /** The session's shared directory store (same instance the /model popup reads). */
+   directory: SnapshotStore<ModelDirectoryState>
++  /** hookah-harness (spec 0177 P4): what is known of the lanes, and the Session to ask it of. */
++  lanes: SnapshotStore<LaneDesk | undefined>
++  laneSession: string
+   /** Ensure the shared advisory catalog is loaded (errors land on the store). */
+   load: () => void
+   /**

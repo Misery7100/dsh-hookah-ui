@@ -2818,3 +2818,33 @@ entries:
     0177 phase 3: only three texts changed; the built half still requires only React and the shared controls, and needed no other change.
   evidence: plugins/projects/client/words.js:125
   action: decided
+- n: 288
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T15:02:03Z"
+  attempt: 1
+  claim: |-
+    The list of models for the dropdowns got one more field, the provider's name; no session event was added in Projects
+  evidence: plugins/projects/host/routes.js:254
+  action: decided
+- n: 289
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T15:02:03Z"
+  attempt: 1
+  claim: |-
+    The model dropdown of Projects takes a provider's name from dsh where Providers does not give one; nothing new is required by the browser half
+  evidence: "`node --test plugins/projects/test/` 199 pass, 0 fail"
+  action: decided
+- n: 290
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T15:02:03Z"
+  attempt: 1
+  claim: |-
+    The list of models for the dropdowns got one more field, the provider's name; it comes from the live catalog and no model or provider is named in the code
+  evidence: "`node --test plugins/projects/test/` 199 pass, 0 fail"
+  action: decided

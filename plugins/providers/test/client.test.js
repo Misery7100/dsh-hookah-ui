@@ -125,7 +125,7 @@ test('the page: a line per provider, each opened on its own, prices edited and Q
   let refuse, now = STATE, tell
   const source = { get: () => now, watch: (listener) => { tell = listener; return () => {} }, load: () => {}, send: async (...what) => { sent.push(what); if (refuse) throw new Error(refuse) }, facts: { get: () => ({ models: [], mixes: {} }), watch: () => () => {}, load: () => {} } }
   let page
-  api.apply({ effect: (fn) => fn(), slots: { inject: (_name, fn) => fn(), register: ({ name }, Component) => { if (name === 'settings.section') page = Component } } })
+  api.apply({ inject: () => {}, effect: (fn) => fn(), slots: { inject: (_name, fn) => fn(), register: ({ name }, Component) => { if (name === 'settings.section') page = Component } } })
   let tree
   const render = () => { tree = runtime.render(page, { source, asked: () => 'providers' }) }
   const all = (role, name) => nodes(tree).filter((n) => (n.type === role || n.props.role === role) && `${n.props['aria-label'] ?? ''} ${textOf(n)}`.includes(name))
@@ -258,7 +258,7 @@ test("the ring's card: reads again what can be read, and opens the page where ds
   globalThis.document = { hidden: true, addEventListener: () => {}, removeEventListener: () => {}, querySelectorAll: () => [], createElement: () => ({ dataset: {}, remove() {} }), head: { appendChild() {} } }
   const runtime = hookRuntime(), { api } = loadClient(runtime.React, [], new URL('../lib/client.js', import.meta.url)), sent = []
   let Left, opened = 0, refuse = false, page = () => { opened++ }
-  api.apply({ effect: (fn) => fn(), slots: { inject: (_name, fn) => fn(), register: ({ name }, Component) => { if (name === 'sidebar.footer.action') Left = Component } } })
+  api.apply({ inject: () => {}, effect: (fn) => fn(), slots: { inject: (_name, fn) => fn(), register: ({ name }, Component) => { if (name === 'sidebar.footer.action') Left = Component } } })
   const draw = (providers, rest) => runtime.render(Left, { source: { get: () => ({ providers }), watch: () => () => {}, send: async (...what) => { sent.push(what); if (refuse) throw new Error('HTTP 502') } }, opener: () => page, wide: true, ...rest })
   const button = (tree, name) => nodes(tree).find((n) => n.type === 'button' && `${n.props['aria-label'] ?? ''}${textOf(n)}`.includes(name))
   const both = [qwen({ state: 'signed-out' }), deepseek(usd)]

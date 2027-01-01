@@ -281,3 +281,13 @@ entries:
   evidence: |-
     `node --test plugins/projects/test/` with "proposed rules: the coordinator proposes from two threads, only the owner adds or dismisses" 0 failed
   action: decided
+- n: 28
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T15:02:04Z"
+  attempt: 1
+  claim: |-
+    The list of models for the dropdowns got one more field, the provider's name; the route that adds a review rule is as before
+  evidence: "`node --test plugins/projects/test/` 199 pass, 0 fail"
+  action: decided

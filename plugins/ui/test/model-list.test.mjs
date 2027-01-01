@@ -23,7 +23,7 @@ test('each heading of the list of /model carries its provider\'s id', async () =
     effect: run => run(), plugin() {}, locale: { register() {}, bind: () => key => key },
     inject: (names, use) => { if (names.includes('commandUi')) use(ctx) },
     commandUi: { register: contribution => { if (contribution.name === 'model') list = contribution.ui } },
-    modelDirectories: { directoryFor: () => ({ load: async () => directory }) }, sessions: { subagentAddress: () => undefined },
+    modelDirectories: { lanes: { getSnapshot: () => undefined }, directoryFor: () => ({ load: async () => directory }) }, sessions: { subagentAddress: () => undefined },
   }
   apply(ctx)
   const rows = await list.options({ sessionId: 's' })
@@ -53,4 +53,27 @@ test('/effort lists the efforts of the model in use and keeps the model (0161 ro
   assert.deepEqual(picked, [{ provider: 'b', model: 'm', reasoningEffort: 'hi' }, { provider: 'b', model: 'm' }])
   assert.equal(command.available({}), true)
   at('b', 'plain'); assert.equal(command.available({}), false, 'a model without efforts has no such command')
+})
+
+test('with lanes each model is there once, a session in any of them has it ticked, and it stays in its lane with another model (0177 rows 1, 9)', async () => {
+  const model = (id, name) => ({ id, name }), lane = (id, ...models) => ({ id, name: id, models })
+  const all = [model('maker/flash', 'Flash'), model('maker/pro', 'Pro')]
+  const groups = [lane('deep', model('flash', 'Flash'), model('odd', 'Odd')), lane('hookah-usual', ...all), lane('hookah-fast', ...all), lane('hookah-cheap', ...all), lane('hookah-seller', model('swap/flash@marin', 'Flash · Marin')), lane('swap', model('flash', 'Flash'))]
+  const desk = { sold: { 'deep/flash': 'maker/flash', 'swap/flash': 'maker/flash' } }, picked = []
+  let current, list
+  const directory = { load: async () => ({ groups, failures: [], current }), store: { getSnapshot: () => ({ groups, failures: [], current }) }, select: async one => { picked.push(one); return { ok: true } } }
+  const ctx = {
+    effect: run => run(), plugin() {}, locale: { register() {}, bind: () => key => key },
+    inject: (names, use) => { if (names.includes('commandUi')) use(ctx) },
+    commandUi: { register: contribution => { if (contribution.name === 'model') list = contribution.ui } },
+    modelDirectories: { lanes: { getSnapshot: () => desk }, directoryFor: () => directory }, sessions: { subagentAddress: () => undefined },
+  }
+  apply(ctx)
+  for (const [provider, id, ticked] of [['hookah-cheap', 'maker/flash', 'Flash'], ['hookah-seller', 'swap/flash@marin', 'Flash'], ['deep', 'flash', 'Flash'], ['deep', 'odd', 'Odd']]) {
+    current = { provider, model: id }
+    const rows = await list.options({ sessionId: 's' })
+    assert.deepEqual([rows.map(({ label }) => label), rows.filter(({ active }) => active).map(({ label }) => label)], [['Flash', 'Pro', 'Odd'], [ticked]], provider)
+    await list.onSelect(rows[0], { sessionId: 's' }); await list.onSelect(rows[1], { sessionId: 's' })
+  }
+  assert.deepEqual(picked.slice(0, 4).map(one => [one.provider, one.model]), [['hookah-cheap', 'maker/flash'], ['hookah-cheap', 'maker/pro'], ['hookah-seller', 'swap/flash@marin'], ['hookah-usual', 'maker/pro']], 'the ticked one keeps what it has')
 })

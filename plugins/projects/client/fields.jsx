@@ -33,7 +33,7 @@ const tagged = (name, tag) => <span className="hui-pj-tagged">{name}<span>{tag}<
 export function ModelMenu({ label, value, models, providers = [], first, exact = false, face, said, onChange, menu, t }) {
   const all = Array.isArray(models) ? models : [], usual = first === undefined && !exact ? all.find(m => m.usual) : undefined
   const follows = !value?.model, chosen = follows ? usual : all.find(m => modelKey(m) === modelKey(value)), idOf = m => m === usual ? '' : modelKey(m)
-  const known = id => providers.find(p => p.id === id), nameOf = id => known(id)?.name ?? id, left = id => known(id)?.left && menuText(known(id).left)
+  const known = id => providers.find(p => p.id === id), nameOf = id => known(id)?.name ?? all.find(m => m.provider === id)?.providerName ?? id, left = id => known(id)?.left && menuText(known(id).left)
   const unlisted = !follows && !chosen, name = unlisted ? Array.isArray(models) ? fill(t('notInList'), { value: value.model }) : value.model : chosen?.name ?? chosen?.model ?? first ?? t('inheritModel')
   // The effort in force: the one named, else the one dsh has with its default model, else the model's own default.
   const usualEffort = (follows && usual?.usual.effort) || chosen?.defaultEffort || '', effort = value?.effort || usualEffort, effortName = id => chosen?.effortNames?.[id] ?? id

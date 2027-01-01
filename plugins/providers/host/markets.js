@@ -73,7 +73,7 @@ export function rulesFor(seller) {
 }
 
 /**
- * Who sells these models on AI Exchange now: { [model]: [{ seller, price, keeps, forbidden?, efforts?, guess? }] }, the
+ * Who sells these models on AI Exchange now: { [model]: [{ seller, name?, price, keeps, forbidden?, efforts?, guess? }] }, the
  * cheapest first. `keeps`: false for one that promises to keep no prompts. `forbidden`: the key's own limits leave it out.
  * `guess`: how fast all buyers found it. `before` is its last answer. Undefined when the key is not taken.
  */
@@ -83,12 +83,12 @@ async function exchangeSellers(key, fetch, models, before = {}) {
   if (book === undefined) return undefined
   if (!Array.isArray(book.items)) throw new Error('AI Exchange answered with something that is no list of offers')
   const found = new Map((Array.isArray(speeds) ? speeds : []).filter((one) => one?.samples >= 20 && one.median_tokens_per_sec > 0 && one.median_first_event_ms > 0).map((one) => [`${one.slug} ${one.served_model}`, { wait: one.median_first_event_ms, rate: one.median_tokens_per_sec }]))
-  const offers = book.items.flatMap(({ served_model: model, provider_slug: slug, service_tier: tier, billing_schema: rates, attribution, reasoning_efforts: efforts, synthetic, unverified }) => {
+  const offers = book.items.flatMap(({ served_model: model, provider_slug: slug, display_name: called, service_tier: tier, billing_schema: rates, attribution, reasoning_efforts: efforts, synthetic, unverified }) => {
     const { rate_uncached_input: miss, rate_cache_read: hit, rate_generation: output, fixed_fee: fixed } = rates ?? {}
     if (!wanted.has(model) || synthetic || unverified || ![miss, output].every(amount) || fixed > 0 || !/^[\w.-]+$/.test(slug) || !['standard', 'flex'].includes(tier)) return []
     // Its speed is not told by class, and the other class is the slower one.
     const guess = tier === 'standard' ? found.get(`${slug} ${model}`) : undefined
-    return [{ model, seller: sellerOf(slug, tier), price: { miss: digits(miss * FEE), hit: digits((amount(hit) ? hit : miss) * FEE), output: digits(output * FEE) }, keeps: !attribution?.some(({ claim }) => claim === 'zero_retention'), ...Array.isArray(efforts) && { efforts }, ...guess && { guess } }]
+    return [{ model, seller: sellerOf(slug, tier), ...typeof called === 'string' && called.trim() !== '' && { name: sellerOf(called.trim().slice(0, 40), tier) }, price: { miss: digits(miss * FEE), hit: digits((amount(hit) ? hit : miss) * FEE), output: digits(output * FEE) }, keeps: !attribution?.some(({ claim }) => claim === 'zero_retention'), ...Array.isArray(efforts) && { efforts }, ...guess && { guess } }]
   })
   // Of several offers of one seller the exchange takes the one that costs least; most of what agents send is cached.
   const weight = ({ price }) => 2 * price.miss + 97 * price.hit + price.output

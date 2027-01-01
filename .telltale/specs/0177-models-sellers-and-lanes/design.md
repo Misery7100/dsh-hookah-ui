@@ -1,6 +1,6 @@
 # Spec 0177 — Models, sellers and lanes
 
-- **Status:** Accepted 2027-01-01 — the owner on the canvas and its description: every A, then "all good, we can implement".
+- **Status:** Accepted 2027-01-01 — the owner on the canvas and its description: every A, then "all good, we can implement". All four phases are done (phase 4, log).
 - **Scope:** one page Models in the place of dsh's own, which also takes in our page Providers; every model once with all its sellers; lanes that pick the seller. Touches `plugins/providers`, a copy of `dsh-client-ui-settings-models`, the model menu, and how Projects reads who served a call. Providers, keys and models stay in dsh's settings.
 - **Related:** 0158 (Providers: prices and what is left), 0106 (usage and cost), 0172 (dsh 0.4). Outside: dsh's `dsh-llm`, `dsh-llm-pi-ai`, `dsh-llm-retry`; the manuals of AI Exchange and MartLLM. Canvas: "Models, sellers and lanes", boards 1A to 5A.
 

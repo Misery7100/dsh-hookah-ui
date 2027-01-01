@@ -251,7 +251,7 @@ export function routes(app) {
       return json(catalog.groups.flatMap((g) => g.models.map((m) => {
         const efforts = m.reasoning?.efforts ?? []
         return {
-          provider: g.id, model: m.id, name: m.name ?? m.id, efforts: efforts.map((e) => e.id), effortNames: Object.fromEntries(efforts.map((e) => [e.id, e.name ?? e.id])),
+          provider: g.id, providerName: g.name ?? g.id, model: m.id, name: m.name ?? m.id, efforts: efforts.map((e) => e.id), effortNames: Object.fromEntries(efforts.map((e) => [e.id, e.name ?? e.id])),
           ...(m.reasoning?.defaultEffort === undefined ? {} : { defaultEffort: m.reasoning.defaultEffort }),
           ...(usual?.provider === g.id && usual.model === m.id ? { usual: { effort: usual.reasoningEffort ?? '' } } : {}),
         }

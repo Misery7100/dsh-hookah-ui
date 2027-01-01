@@ -27,13 +27,15 @@ const books = new WeakMap()
 /** models.dev read by name: worked out once per list, which has some 10,000 rows. */
 function bookOf(list) {
   if (!books.has(list)) {
-    const rows = Object.values(list).flatMap(({ models }) => Object.entries(models).map(([model, [, , , maker, about = {}]]) => ({ name: plain(model), maker, about }))).filter(({ maker }) => maker !== null)
+    const rows = Object.entries(list).flatMap(([seller, { models }]) => Object.entries(models).map(([model, [, , , maker, about = {}]]) => ({ seller, name: plain(model), maker, about }))).filter(({ maker }) => maker !== null)
     const byName = new Map([...Map.groupBy(rows, ({ name }) => name)].map(([name, same]) => [name, most(same.map(({ maker }) => maker))]))
     const facts = new Map([...Map.groupBy(rows, ({ maker }) => maker)].map(([maker, same]) => {
       const own = same.filter(({ name }) => name === plain(maker))
-      const say = (key) => most(same.map(({ about }) => about[key]).filter((value) => value !== undefined).map((value) => JSON.stringify(value)))
+      // What the maker writes of its own model comes before what most sellers write.
+      const first = same.filter(({ seller, about }) => about.text && maker.startsWith(`${seller}/`))
+      const say = (key) => most((key === 'text' && first.length > 0 ? first : same).map(({ about }) => about[key]).filter((value) => value !== undefined).map((value) => JSON.stringify(value)))
       const name = most((own.length > 0 ? own : same).map(({ about }) => about.name).filter(Boolean))
-      return [maker, Object.fromEntries([['name', name], ...['efforts', 'context', 'output', 'images'].map((key) => [key, say(key) && JSON.parse(say(key))])].filter(([, value]) => value !== undefined))]
+      return [maker, Object.fromEntries([['name', name], ...['efforts', 'context', 'output', 'takes', 'text', 'released', 'knows', 'open'].map((key) => [key, say(key) && JSON.parse(say(key))])].filter(([, value]) => value !== undefined))]
     }))
     // By the name people read, for a provider whose ids are its own; one that two models share says nothing.
     const titled = Map.groupBy([...facts].filter(([, { name }]) => name), ([, { name }]) => name.toLowerCase())
@@ -43,7 +45,7 @@ function bookOf(list) {
 }
 
 /**
- * Which model this is: `{ id, name, efforts?, context?, output?, images?, unclear? }`. `said` are the owner's own answers by provider and model, each
+ * Which model this is: `{ id, name, efforts?, context?, output?, takes?, text?, released?, knows?, open?, unclear? }`. `said` are the owner's own answers by provider and model, each
  * the id of a model. One nobody knows is a model of its own.
  */
 export function canonical(list, said, provider, model, name) {
@@ -57,7 +59,19 @@ export function canonical(list, said, provider, model, name) {
   if (answer === `${provider}/${model}`) return { id: answer, name: name || model }
   if (answer !== undefined) return { id: answer, ...known(answer) }
   if (id === undefined) return { id: `${provider}/${model}`, name: name || model, unclear: true }
-  return copy ? { id: `${id}-${word}`, ...known(id), name: `${known(id).name} ${word}` } : { id, ...known(id) }
+  if (!copy) return { id, ...known(id) }
+  // What is written of the maker's model, and when it came out, is not true of a copy.
+  const { text, released, name: whose, ...same } = known(id)
+  return { id: `${id}-${word}`, ...same, name: `${whose} ${word}` }
+}
+
+const scored = new WeakMap()
+/** The scores of a model. Two lists may write its maker in two ways, so its bare name counts where only one model has it. */
+function scoresOf(list, id) {
+  if (list === undefined) return undefined
+  if (!scored.has(list)) scored.set(list, Map.groupBy(Object.keys(list), plain))
+  const same = scored.get(list).get(plain(id)) ?? []
+  return list[id] ?? (same.length === 1 ? list[same[0]] : undefined)
 }
 
 // ---- cost and speed (0177 rows 5, 6) ----
@@ -71,6 +85,8 @@ const sum = (rows, key) => rows.reduce((all, row) => all + row[key], 0)
 /** The least steps a number is made of, and the least calls of a mix. */
 export const STEPS = 20
 const CALLS = 200
+/** The calls of one trial of a seller (row 6); they say how fast it is and nothing of the work. */
+export const TRIES = 3
 
 /** Who sold a step, and who is a seller of a model: `seller` only inside a market. */
 export const keyOf = ({ provider, model, seller }) => JSON.stringify([provider, model, seller ?? null])
@@ -90,14 +106,15 @@ export function learn(steps, now = Date.now()) {
     mixes,
     /** `{ wait, rate, reuse }` of a seller in one kind of work, each only when enough steps say it. */
     of(seller, kind) {
-      const all = bySeller.get(keyOf(seller)) ?? [], same = all.filter((step) => step.kind === kind)
+      const calls = bySeller.get(keyOf(seller)) ?? [], tried = calls.filter((step) => step.kind === 'trial'), all = calls.filter((step) => step.kind !== 'trial'), same = all.filter((step) => step.kind === kind)
       // In another kind of work it waits and writes much the same; what it reuses is a matter of the work.
-      const near = same.length >= STEPS ? same : all, rows = enough(near), long = enough(near.filter(({ out, write }) => out >= 20 && write >= 50))
+      const near = same.length >= STEPS ? same : all.length < STEPS && tried.length >= TRIES ? [...all, ...tried] : all, least = near === all || near === same ? STEPS : TRIES
+      const rows = enough(near), long = enough(near.filter(({ out, write }) => out >= 20 && write >= 50))
       const input = sum(same, 'fresh') + sum(same, 'cached')
       return {
         steps: same.length,
-        ...rows.length >= STEPS && { wait: median(rows.map(({ wait }) => wait)) },
-        ...long.length >= STEPS && { rate: 1000 * median(long.map(({ out, write }) => out / write)) },
+        ...rows.length >= least && { wait: median(rows.map(({ wait }) => wait)) },
+        ...long.length >= least && { rate: 1000 * median(long.map(({ out, write }) => out / write)) },
         // ponytail: many short sessions look like a seller that reuses little; compare by length of session if that misleads.
         ...same.length >= STEPS && input > 0 && { reuse: sum(same, 'cached') / input },
       }
@@ -118,20 +135,20 @@ const stepOf = (wait, rate, tokens) => wait + 1000 * tokens / rate
  * Every model with its sellers.
  * @param groups dsh's providers `[{ id, name, models: [{ id, name, efforts? }] }]`, without the lanes.
  * @param lists as priceOf takes them. `offers` by provider and model: who sells it in a market.
- * @param kept what the owner set: `{ own, same, off }`.
+ * @param kept what the owner set: `{ own, same, off, unseen }`.
  */
-export function modelsOf({ groups, lists, offers = {}, kept: { own = [], same = {}, off = [] } = {}, learned = learn([]), now = Date.now() }) {
+export function modelsOf({ groups, lists, offers = {}, kept: { own = [], same = {}, off = [], unseen = [] } = {}, learned = learn([]), now = Date.now() }) {
   const rows = groups.flatMap((group) => group.models.flatMap((model) => {
     const of = canonical(lists.prices ?? {}, same, group.id, model.id, model.name), sold = offers[group.id]?.[model.id]
     const base = { provider: group.id, model: model.id, name: group.name, ...model.efforts && { efforts: model.efforts }, ...same[`${group.id}/${model.id}`] !== undefined && { said: true } }
     const levels = (given) => given === undefined ? model.efforts : (model.efforts ?? []).filter((id) => given.includes(id === 'off' ? 'none' : id) || given.includes(id))
     const sellers = sold?.length > 0
-      ? sold.map(({ seller, price, efforts, ...rest }) => ({ ...base, ...rest, seller, name: seller, market: group.name, price: { ...price, hours: '', peakFactor: 1 }, ...levels(efforts) && { efforts: levels(efforts) } }))
+      ? sold.map(({ seller, name = seller, price, efforts, ...rest }) => ({ ...base, ...rest, seller, name, market: group.name, price: { ...price, hours: '', peakFactor: 1 }, ...levels(efforts) && { efforts: levels(efforts) } }))
       : [{ ...base, price: priceOf(lists, own, group.id, model.id), ...isPlan(group.id) && { plan: true } }]
     return sellers.map((seller) => ({ of, seller }))
   }))
   return [...Map.groupBy(rows, ({ of }) => of.id)].map(([id, same]) => {
-    const [{ of }] = same, maker = makerPrice(lists, id, now)
+    const [{ of }] = same, maker = makerPrice(lists, id, now), scores = scoresOf(lists.scores, id)
     const sellers = same.map(({ seller: { guess, ...seller } }) => {
       const factor = seller.price === undefined ? 1 : priceFactor(seller.price, now)
       const kinds = Object.fromEntries(Object.entries(learned.mixes).map(([kind, mix]) => {
@@ -143,9 +160,11 @@ export function modelsOf({ groups, lists, offers = {}, kept: { own = [], same = 
       }))
       // A market whose sellers are not known now would pass the call on to one of them that is switched off.
       const hides = offers[seller.provider] !== undefined && seller.seller === undefined && off.some((key) => { const [provider, model, inside] = JSON.parse(key); return provider === seller.provider && model === seller.model && inside !== null })
-      return { ...seller, key: keyOf(seller), used: !hides && !off.includes(keyOf(seller)), kinds }
+      const key = keyOf(seller), used = !hides && !off.includes(key)
+      // One that is in use again is shown again.
+      return { ...seller, key, used, ...unseen.includes(key) && (!used || seller.forbidden) && { unseen: true }, kinds }
     })
-    return { ...of, sellers, ...maker && { maker: Object.fromEntries(Object.entries(learned.mixes).map(([kind, mix]) => [kind, costOf(maker, mix)])) } }
+    return { ...of, ...scores && { scores }, sellers, ...maker && { maker: Object.fromEntries(Object.entries(learned.mixes).map(([kind, mix]) => [kind, costOf(maker, mix)])) } }
   }).sort((a, b) => a.name.localeCompare(b.name))
 }
 
@@ -163,28 +182,28 @@ export function paidOf(steps, models, plain = [], now = Date.now()) {
   return paid
 }
 
-/** What the numbers of a lane are until the owner changes them: percent of the maker's price, and times the quickest. */
-const LIMITS = { fast: 50, cheap: 3 }
+/** What the owner can change of the lanes, as it is until then: Fast in percent of the maker's price, Cheap in times the quickest, sessions at once on one plan. */
+export const LIMITS = { fast: 50, cheap: 3, sessions: 3, keeps: false, night: { on: false, from: 23, to: 8 }, work: { chats: 'fast', coordinator: 'fast', threads: 'fast', reviews: 'fast', small: 'cheap' } }
 
 /**
- * Whom each lane would take for one kind of work (0177 row 7): `{ fast, cheap }`, each the key of a seller, or undefined.
- * @param model one of modelsOf.
+ * Whom each lane would take for one kind of work (0177 rows 7, 27), the best first: `{ fast, cheap, ceiling }`, the lanes as
+ * `[{ key, plan, cost, step }]`, `ceiling` what Fast may cost.
+ * @param model one of modelsOf; `all` are its sellers where `sellers` are only some of them.
+ * @param may whether a seller comes into question now.
  */
-export function choose({ sellers, maker }, kind, limits = LIMITS) {
-  // What is paid by the month costs nothing more.
-  const may = sellers.filter(({ used, forbidden, kinds }) => used && !forbidden && kinds[kind].cost !== undefined).map(({ key, plan, kinds }) => ({ key, plan, cost: plan ? 0 : kinds[kind].cost, step: kinds[kind].step }))
-  if (may.length === 0) return {}
-  const least = (rows, field) => rows.reduce((best, row) => row[field] < best[field] ? row : best)
-  const timed = may.filter(({ step }) => step !== undefined)
-  // Nobody has a speed: then only the cost is left to go by.
-  if (timed.length === 0) { const { key } = least(may, 'cost'); return { fast: key, cheap: key } }
+export function ranked({ sellers, all = sellers, maker }, kind, limits = LIMITS, may = () => true) {
+  const by = (rows, field) => rows.toSorted((a, b) => a[field] - b[field])
   // Without a price of the maker the middle one of all sellers is the limit itself.
-  const ceiling = maker === undefined ? median(sellers.flatMap(({ kinds }) => kinds[kind].cost ?? [])) : maker[kind] * limits.fast / 100
-  const within = timed.filter(({ cost }) => cost <= ceiling), quick = timed.filter(({ step }) => step <= limits.cheap * least(timed, 'step').step)
-  const plans = quick.filter(({ plan }) => plan)
-  const fast = within.length > 0 ? least(within, 'step') : least(timed, 'cost'), cheap = plans.length > 0 ? least(plans, 'step') : least(quick, 'cost')
+  const costs = all.flatMap(({ kinds }) => kinds[kind].cost ?? []), ceiling = maker !== undefined ? maker[kind] * limits.fast / 100 : costs.length > 0 ? median(costs) : 0
+  // What is paid by the month costs nothing more.
+  const rows = sellers.filter((seller) => seller.used && !seller.forbidden && seller.kinds[kind].cost !== undefined && may(seller)).map(({ key, plan, kinds }) => ({ key, plan, cost: plan ? 0 : kinds[kind].cost, step: kinds[kind].step }))
+  const timed = by(rows.filter(({ step }) => step !== undefined), 'step')
+  // Nobody has a speed: then only the cost is left to go by.
+  if (timed.length === 0) return { fast: by(rows, 'cost'), cheap: by(rows, 'cost'), ceiling }
+  const within = timed.filter(({ cost }) => cost <= ceiling), quick = timed.filter(({ step }) => step <= limits.cheap * timed[0].step)
+  const fast = within.length > 0 ? within : by(timed, 'cost').slice(0, 1), cheap = [...quick.filter(({ plan }) => plan), ...by(quick.filter(({ plan }) => !plan), 'cost')]
   // Where only slow ones are within the limit of Fast, Cheap would be the dearer lane.
-  return { fast: fast.key, cheap: cheap.cost > fast.cost ? fast.key : cheap.key }
+  return { fast, cheap: cheap[0].cost > fast[0].cost ? fast : cheap, ceiling }
 }
 
 const LEVELS = ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']
@@ -201,7 +220,7 @@ export function foundOf({ provider, given, lists, kept: { own = [], same = {} } 
     const others = all.find(({ id }) => id === of.id)?.sellers.filter((one) => one.provider !== provider) ?? []
     const factor = price === undefined ? 1 : priceFactor(price, now), by = (cost) => Object.fromEntries(Object.entries(learned.mixes).flatMap(([kind, mix]) => { const n = cost(kind, mix); return n === undefined ? [] : [[kind, n]] }))
     // dsh sends a model's output limit with every call, so only the provider's own is taken, never what other sellers allow.
-    const levels = of.efforts && LEVELS.filter((level) => of.efforts.includes(level)), input = model.inputModalities ?? (of.images ? ['text', 'image'] : undefined)
+    const levels = of.efforts && LEVELS.filter((level) => of.efforts.includes(level)), input = model.inputModalities ?? (of.takes?.includes('image') ? ['text', 'image'] : undefined)
     const contextWindow = model.contextWindow ?? of.context, { maxTokens } = model
     return {
       id: model.id, of: of.id, name: of.unclear ? model.name || model.id : of.name, ...of.unclear && { unclear: true }, ...levels?.length > 0 && { efforts: levels },
@@ -213,6 +232,24 @@ export function foundOf({ provider, given, lists, kept: { own = [], same = {} } 
       },
     }
   })
+}
+
+/**
+ * Every model the owner's providers have and dsh does not list yet, once, with the providers that have it: the newest first.
+ * @param stock `[{ provider, name, given, have, baseURL }]`: what a provider says it has, as foundOf takes it, the ids dsh lists already, and its address.
+ */
+export function indexOf({ stock, lists, kept = {}, all, learned = learn([]), now = Date.now() }) {
+  const rows = stock.flatMap(({ provider, name, given, have, baseURL }) => foundOf({ provider, given: given.filter(({ id }) => !have.includes(id)), lists, kept, all, learned, now }).map((one) => ({ ...one, provider, seller: name, at: baseURL })))
+  return [...Map.groupBy(rows, ({ of }) => of)].map(([id, sellers]) => {
+    const [{ name, unclear }] = sellers, { context, takes, released } = bookOf(lists.prices ?? {}).facts.get(id) ?? {}, maker = makerPrice(lists, id, now)
+    const by = unclear ? undefined : lists.prices?.[id.slice(0, id.indexOf('/'))]?.name
+    return {
+      id, name, ...unclear && { unclear }, ...by && { by }, ...context && { context }, ...takes && { takes }, ...released && { released },
+      ...maker && { maker: Object.fromEntries(Object.entries(learned.mixes).map(([kind, mix]) => [kind, costOf(maker, mix)])) },
+      have: new Set(all.find((one) => one.id === id)?.sellers.map((one) => one.provider)).size,
+      sellers: sellers.map(({ provider, seller, at, id, cost, guess, plan, efforts, entry }) => ({ provider, name: seller, at, model: id, ...cost && { cost }, ...guess && { guess }, ...plan && { plan }, ...efforts && { efforts }, entry })),
+    }
+  }).sort((a, b) => (b.released ?? '').localeCompare(a.released ?? '') || a.name.localeCompare(b.name))
 }
 
 /** Levels of thinking as dsh's settings have them: each with the word that is sent, and none for Off. A model that cannot think has no levels there at all. */
