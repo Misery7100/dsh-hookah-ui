@@ -2788,3 +2788,23 @@ entries:
     0176: searching past sessions calls no model; no model or provider name is in the change.
   evidence: plugins/projects/host/said.js:1-20
   action: decided
+- n: 285
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T13:21:40Z"
+  attempt: 1
+  claim: |-
+    0177 phase 2: who sold a call is read from the answers dsh already stores; no event type was added, and the last seller is kept in the store of Projects.
+  evidence: plugins/projects/host/common.js:86-101
+  action: decided
+- n: 286
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T13:21:40Z"
+  attempt: 1
+  claim: |-
+    0177 phase 2: Projects still chooses models as before; it only reads the provider and model a lane wrote down, and the two lane ids are imported from Providers, used for counting and never to choose.
+  evidence: plugins/projects/host/common.js:86-101
+  action: decided

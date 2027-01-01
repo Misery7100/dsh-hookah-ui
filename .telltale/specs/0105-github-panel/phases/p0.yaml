@@ -769,3 +769,13 @@ entries:
   evidence: |-
     `node --test plugins/ui/test/ plugins/core/test/ test/ plugins/projects/test/ plugins/providers/test/` 651 tests, 0 failed; "pull request title, body and the setting command (0105 rows 3, 6)" passed
   action: decided
+- n: 81
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T13:21:41Z"
+  attempt: 1
+  claim: |-
+    0177 phase 2: common.js changed only in callOf, which counts a model call; nothing that runs git or gh and no tool was touched. No test covers that by itself, the diff of the file shows it.
+  evidence: plugins/projects/host/common.js:86-101
+  action: decided
