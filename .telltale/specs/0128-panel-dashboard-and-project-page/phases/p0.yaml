@@ -2719,3 +2719,43 @@ entries:
     0174 phase 3: only a hint in the settings changed its words; no page, row or button did.
   evidence: plugins/projects/client/words.js:158
   action: decided
+- n: 258
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T13:56:48Z"
+  attempt: 1
+  claim: |-
+    0177 phase 3: three texts name the new place of prices; which page opens where did not change.
+  evidence: plugins/projects/client/words.js:125
+  action: decided
+- n: 259
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T13:56:48Z"
+  attempt: 1
+  claim: |-
+    0177 phase 3: three texts name the new place of prices; what opens and the four sections did not change.
+  evidence: plugins/projects/client/words.js:125
+  action: decided
+- n: 260
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T13:56:48Z"
+  attempt: 1
+  claim: |-
+    0177 phase 3: three texts name the new place of prices; no button was added or moved.
+  evidence: plugins/projects/client/words.js:125
+  action: decided
+- n: 261
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T13:56:48Z"
+  attempt: 1
+  claim: |-
+    0177 phase 3: three texts name the new place of prices; no row says more or has another button.
+  evidence: plugins/projects/client/words.js:125
+  action: decided

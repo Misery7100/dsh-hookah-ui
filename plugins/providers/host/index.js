@@ -9,9 +9,10 @@ import { readList } from './list.js'
 import { callOf, eventsAfter, subagentAddress } from '../../projects/host/common.js'
 import { foldUsage, usageCost } from '../../projects/host/store.js'
 import { LANES, registerLanes } from './lanes.js'
-import { MARKETS, marketsOf } from './markets.js'
-import { keyOf, learn, modelsOf } from './models.js'
-import { checkOwn, isPlan, priceOf } from './prices.js'
+import { MARKETS, marketsOf, profileOf } from './markets.js'
+import { findEfforts } from './efforts.js'
+import { KINDS, choose, effortEntry, foundOf, keyOf, learn, modelsOf, paidOf } from './models.js'
+import { checkOwn, isPlan, listed, priceOf } from './prices.js'
 import { quotaLeft, signInOf as qwenSignIn } from './qwen.js'
 import { openWork } from './work.js'
 
@@ -25,6 +26,8 @@ const LISTS = { prices: ['models.dev', readList], deepseek: ['LiteLLM', readDeep
 const HOUR = 3600_000, DAY = 24 * HOUR
 /** A reading older than this is taken again when a page asks (0158 row 9). */
 const FRESH_MS = 10 * 60_000
+/** Counts up when more is kept of a list: one kept in an earlier form is read again at once. */
+const FORM = 3
 /** Providers that say what is left to their own console page only, by dsh's id: where dsh keeps that sign-in, beside its other keys, and how it is read and used (0158 rows 11, 23). */
 const CONSOLES = {
   'qwen-token-plan-individual': { key: 'HOOKAH_QWEN_CLOUD_SIGN_IN', signInOf: qwenSignIn, left: quotaLeft, again: 'Qwen Cloud does not take this sign-in. Load its page again and copy the line api.json anew.' },
@@ -32,7 +35,7 @@ const CONSOLES = {
 }
 const BODY_LIMIT = 256 * 1024
 /** What a provider is called when dsh has nothing but its id for a name (0158 row 21). */
-const NAMES = { 'qwen-token-plan-individual': 'Qwen Token Plan', 'deepseek-official': 'DeepSeek API', 'deepseek-account': 'DeepSeek', anthropic: 'Anthropic' }
+const NAMES = { 'qwen-token-plan-individual': 'Qwen Token Plan', 'qwen-token-plan-individual-cn': 'Qwen Token Plan (China)', 'qwen-token-plan': 'Qwen Token Plan for teams', 'qwen-token-plan-cn': 'Qwen Token Plan for teams (China)', 'deepseek-official': 'DeepSeek API', 'deepseek-account': 'DeepSeek', anthropic: 'Anthropic' }
 
 /** The version of dsh this package is built for, which DeepSeek is told. */
 const version = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8')).config.dsh
@@ -66,8 +69,9 @@ export function apply(ctx, config = {}) {
   mkdirSync(root, { recursive: true })
   // `own` is what the owner says about models' prices, `update` and `menu` are the switches of the page,
   // `names` what the owner calls a provider, by its id, `same` which model an unclear name is, `off` the sellers no lane
-  // takes, `lanes` whether dsh lists the lanes: not before the page can choose them (0177, phase 4).
-  const store = file(join(root, 'store.json'), { update: true, menu: true, own: [], names: {}, same: {}, off: [], lanes: false })
+  // takes, `hidden` the models left out of the page and the lanes, `lanes` whether dsh lists the lanes: not before the
+  // page can choose them (0177, phase 4).
+  const store = file(join(root, 'store.json'), { update: true, menu: true, own: [], names: {}, same: {}, off: [], hidden: [], lanes: false })
   /** What was last read of each of LISTS: { at, value }. */
   const list = file(join(root, 'lists.json'), {})
   const lists = () => {
@@ -112,6 +116,11 @@ export function apply(ctx, config = {}) {
 
   // ---- models and their sellers (0177) ----
 
+  // dsh calls many providers by their id; the list has the names people know.
+  const listName = (id) => lists().prices?.[listed(id)]?.name
+  const usualName = ({ id, name }) => name !== id ? name : Object.hasOwn(NAMES, id) ? NAMES[id] : listName(id) ?? name
+  const nameOf = (group) => { const { names } = store.read(); return Object.hasOwn(names, group.id) ? names[group.id] : usualName(group) }
+
   const work = openWork(root)
   /** The sellers inside a market that sold something in the last seven days. Projects keeps every price it is told, so it hears of these alone. */
   const sold = () => new Set(work.steps().filter(({ seller }) => seller !== undefined).map(({ provider, model, seller }) => `${provider}/${model}@${seller}`))
@@ -119,32 +128,55 @@ export function apply(ctx, config = {}) {
   /** Every model with its sellers, as last worked out. */
   let models = []
   /** The models with the sellers a lane may take (0177 row 8). */
-  const forLanes = () => models.map((model) => ({ ...model, sellers: model.sellers.filter(({ used, forbidden, price }) => used && !forbidden && price !== undefined) })).filter(({ sellers }) => sellers.length > 0)
+  const forLanes = () => models.filter(({ hidden }) => !hidden).map((model) => ({ ...model, sellers: model.sellers.filter(({ used, forbidden, price }) => used && !forbidden && price !== undefined) })).filter(({ sellers }) => sellers.length > 0)
   /** What dsh says of a provider's model: the levels of thinking it takes there. */
   const effortsOf = async (provider, model) => (await ctx.get('llm')?.resolveModelInfo?.(provider, model).catch(() => undefined))?.reasoning?.efforts.map(({ id }) => id)
   async function survey() {
     const all = await catalog()
-    const groups = await Promise.all(all.map(async (group) => ({ ...group, models: await Promise.all(group.models.map(async (model) => { const efforts = await effortsOf(group.id, model.id); return { ...model, ...efforts && { efforts } } })) })))
+    const groups = await Promise.all(all.map(async (group) => ({ ...group, name: nameOf(group), models: await Promise.all(group.models.map(async (model) => { const efforts = await effortsOf(group.id, model.id); return { ...model, ...efforts && { efforts } } })) })))
     // Read only now: what the owner changed while dsh was asked counts.
-    const { own, same, off } = store.read(), known = () => JSON.stringify(forLanes().map(({ id, name, sellers }) => [id, name, sellers.map(({ key, efforts }) => [key, efforts])])), before = known()
-    models = modelsOf({ groups, lists: lists(), offers: list.read().offers?.value, kept: { own, same, off }, learned: learn(work.steps()) })
+    const { own, same, off, hidden } = store.read(), known = () => JSON.stringify(forLanes().map(({ id, name, sellers }) => [id, name, sellers.map(({ key, efforts }) => [key, efforts])])), before = known()
+    models = modelsOf({ groups, lists: lists(), offers: list.read().offers?.value, kept: { own, same, off }, learned: learn(work.steps()) }).map((model) => ({ ...model, ...hidden.includes(model.id) && { hidden: true }, lanes: Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, choose(model, kind)])) }))
     if (known() !== before) lanes?.changed()
     return models
   }
   /** Who sells inside the markets, read again when it is ten minutes old: offers there come and go. */
   let asking
   function readOffers() {
-    const kept = list.read().offers
-    if (asking !== undefined || !store.read().update || Date.now() - (kept?.at ?? 0) < FRESH_MS) return asking
-    asking = Promise.all(Object.entries(markets).filter(([, { host }]) => MARKETS[host].sellers).map(async ([provider, { host, keyRef }]) => {
-      const key = keyRef && (await credentials()?.resolve(keyRef))?.value?.trim(), wanted = groups.get(provider)?.models.map(({ id }) => id) ?? []
-      try { return [provider, (key && sound(key) && wanted.length > 0 ? await MARKETS[host].sellers(key, fetch, wanted, kept?.value?.[provider]) : undefined) ?? {}] } catch (error) {
+    const kept = list.read().offers, idsOf = (provider) => groups.get(provider)?.models.map(({ id }) => id) ?? []
+    // While dsh starts it names no models yet: that is no answer to keep.
+    const named = Object.entries(markets).filter(([provider, { host }]) => MARKETS[host].sellers && idsOf(provider).length > 0)
+    const news = named.some(([provider]) => idsOf(provider).some((id) => !kept?.of?.[provider]?.includes(id)))
+    if (asking !== undefined || named.length === 0 || !store.read().update || (!news && Date.now() - kept.at < FRESH_MS)) return asking
+    const of = Object.fromEntries(named.map(([provider]) => [provider, idsOf(provider)]))
+    asking = Promise.all(named.map(async ([provider, { host, keyRef }]) => {
+      const key = keyRef && (await credentials()?.resolve(keyRef))?.value?.trim(), wanted = of[provider]
+      try { return [provider, (key && sound(key) ? await MARKETS[host].sellers(key, fetch, wanted, kept?.value?.[provider]) : undefined) ?? {}] } catch (error) {
         warn(`sellers at ${MARKETS[host].name} not read`, error)
         return [provider, kept?.value?.[provider] ?? {}]
       }
-    })).then((read) => { if (read.length > 0) list.write({ ...list.read(), offers: { at: Date.now(), value: Object.fromEntries(read) } }) }).then(survey).then(tell)
+    })).then((read) => { list.write({ ...list.read(), offers: { at: Date.now(), of, value: Object.fromEntries(read) } }) }).then(survey).then(tell)
       .catch((error) => warn('sellers not read', error)).finally(() => { asking = undefined })
     return asking
+  }
+  /** What models a provider has to offer, for the one who adds it or some of its models. */
+  async function found({ provider, baseURL, models: given }) {
+    if (typeof provider !== 'string' || !Array.isArray(given) || given.length > 5000 || given.some((one) => typeof one?.id !== 'string' || (one.name !== undefined && typeof one.name !== 'string'))) throw new Error('Say which models')
+    const host = URL.parse(baseURL ?? '')?.hostname, known = lists()
+    // A market that is new here: its prices are read now, not when the list is due.
+    if (Object.hasOwn(MARKETS, host ?? '') && known.markets[provider] === undefined && store.read().update) known.markets[provider] = { name: MARKETS[host].name, models: known[host] ?? await LISTS[host][1](fetch).catch(() => undefined) }
+    await survey()
+    return { models: foundOf({ provider, given, lists: known, kept: store.read(), all: models, learned: learn(work.steps()) }) }
+  }
+  /** Which levels of thinking a model takes. A provider is asked at the address in dsh's settings alone: its key goes nowhere else. */
+  async function efforts({ provider, model }) {
+    if (typeof model !== 'string' || model === '') throw new Error('Say which model')
+    const { baseURL, api, apiKeyEnv } = profileOf(ctx, provider) ?? {}
+    if (typeof baseURL !== 'string') throw new Error('This provider has no address of its own to ask')
+    const key = (apiKeyEnv && (await credentials()?.resolve(apiKeyEnv))?.value?.trim()) || undefined
+    if (key !== undefined && !sound(key)) throw new Error('The key has characters that cannot be sent')
+    const { efforts: levels, why } = await findEfforts({ baseURL, api, key, model }, fetch)
+    return levels ? { efforts: levels, entry: effortEntry(levels) } : { why }
   }
   /** Who takes a call. Until the limits of the lanes count (phase 4): the seller the session has, else the first one that may. */
   function pick({ model, effort, last }) {
@@ -176,7 +208,7 @@ export function apply(ctx, config = {}) {
     const late = setTimeout(known, 15_000)
     late.unref?.()
     // A provider or a model was added, or taken away. The lanes' own change comes here too and finds nothing new.
-    ctx.on('llm/adapters-updated', () => { survey().catch((error) => warn('models not read', error)) })
+    ctx.on('llm/adapters-updated', () => { survey().then(readOffers).catch((error) => warn('models not read', error)) })
     ctx.effect(() => () => { clearTimeout(late); lanes = undefined }, 'hookah-providers: lanes')
   })
 
@@ -220,7 +252,7 @@ export function apply(ctx, config = {}) {
   function update() {
     if (updating !== undefined || !store.read().update) return updating
     const now = Date.now(), kept = list.read()
-    const due = Object.keys(LISTS).filter((key) => used(key) && now - (kept[key]?.at ?? 0) >= DAY && now - (tried[key] ?? 0) >= HOUR - 60_000)
+    const due = Object.keys(LISTS).filter((key) => used(key) && (now - (kept[key]?.at ?? 0) >= DAY || kept[key].form !== FORM) && now - (tried[key] ?? 0) >= HOUR - 60_000)
     if (due.length === 0) return undefined
     // All at once and told once, so that a model's first price comes with its hours when both can be read.
     updating = Promise.all(due.map(async (key) => {
@@ -229,7 +261,7 @@ export function apply(ctx, config = {}) {
       try {
         const value = await read(fetch)
         delete failed[key]
-        return [[key, { at: Date.now(), value }]]
+        return [[key, { at: Date.now(), form: FORM, value }]]
       } catch (error) {
         failed[key] = String(error?.message ?? error)
         warn(`${who} not read`, error)
@@ -311,7 +343,7 @@ export function apply(ctx, config = {}) {
       // Plans first, then what has a balance, then the rest; by id, so that no line moves when a number comes.
       providers: all.toSorted((one, other) => rank(one) - rank(other)).map(({ id, name, models }) => {
         const { asked, ...left } = readings.get(id) ?? { state: readerOf(id) === undefined ? 'unknown' : 'reading' }
-        const usual = name === id && Object.hasOwn(NAMES, id) ? NAMES[id] : name, shown = Object.hasOwn(names, id) ? names[id] : usual
+        const usual = usualName({ id, name }), shown = nameOf({ id, name })
         // `renamed`: dsh's own menu may say another name; dsh's account it calls by a translated one.
         return { id, name: shown, usual, renamed: Object.hasOwn(names, id) || shown !== name, plan: isPlan(id), connects: Object.hasOwn(CONSOLES, id), left, models: models.map((model) => ({ ...model, price: priceOf(known, own, id, model.id), list: priceOf(known, [], id, model.id) })) }
       }),
@@ -361,6 +393,12 @@ export function apply(ctx, config = {}) {
       change({ same: id === '' ? others : { ...others, [`${provider}/${model}`]: id } })
       await survey()
     },
+    /** Whether the page and the lanes leave a model out. */
+    async hide({ id, hidden }) {
+      if (typeof hidden !== 'boolean' || !models.some((one) => one.id === id)) throw new Error('This model is not known now')
+      change({ hidden: [...store.read().hidden.filter((one) => one !== id), ...hidden ? [id] : []] })
+      await survey()
+    },
     /** Whether lanes may take a seller. */
     async seller({ key, used }) {
       if (typeof used !== 'boolean' || !models.some(({ sellers }) => sellers.some((one) => one.key === key))) throw new Error('This seller is not known now')
@@ -390,8 +428,8 @@ export function apply(ctx, config = {}) {
     },
   }
 
-  /** One route, for the owner of dsh only (0158 row 10). dsh has refused requests of other sites already. */
-  const route = (method, act) => async (req, res, peer) => {
+  /** One route, for the owner of dsh only (0158 row 10). `said` is what answers once `act` is done, given what it gave. dsh has refused requests of other sites already. */
+  const route = (method, act, limit = BODY_LIMIT, said = state) => async (req, res, peer) => {
     const send = (status, body) => {
       res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' })
       res.end(JSON.stringify(body))
@@ -405,14 +443,13 @@ export function apply(ctx, config = {}) {
       let size = 0
       for await (const chunk of req) {
         size += chunk.length
-        if (size > BODY_LIMIT) return send(413, { error: 'That is too long' })
+        if (size > limit) return send(413, { error: 'That is too long' })
         chunks.push(chunk)
       }
       let body
       // The parser's own words would repeat a part of what was sent, which may be a sign-in.
       try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')) } catch { return send(400, { error: 'body must be JSON' }) }
-      await act(body ?? {})
-      return send(200, await state())
+      return send(200, await said(await act(body ?? {})))
     } catch (error) {
       return send(400, { error: error?.message ?? String(error) })
     }
@@ -421,7 +458,20 @@ export function apply(ctx, config = {}) {
     const serve = (path, method, act) => ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: `/hookah/providers/${path}`, auth: 'required', handler: route(method, act) }), `hookah-providers: ${path} route`)
     serve('state', 'GET', state)
     serve('spent', 'GET', spent)
-    serve('models', 'GET', async () => { await survey(); update(); readOffers(); return { models, mixes: learn(work.steps()).mixes, reading: asking !== undefined } })
+    serve('models', 'GET', async () => {
+      await survey()
+      update()
+      readOffers()
+      // What the providers sell beside the models that are set up, as far as a list names it.
+      const known = lists(), sells = (id) => Object.keys(known.markets[id]?.models ?? known.prices?.[listed(id)]?.models ?? {})
+      const more = [...groups.values()].reduce((sum, { id, models }) => sum + sells(id).filter((model) => !models.some((one) => one.id === model)).length, 0)
+      const names = Object.fromEntries((ctx.get('llm')?.listConfigurableProviders?.() ?? []).map(({ provider: id, displayName }) => [id, usualName({ id, name: displayName ?? id })]))
+      return { models, names, mixes: learn(work.steps()).mixes, paid: paidOf(work.steps(), models, await prices()), more, reading: asking !== undefined || updating !== undefined }
+    })
+    // Two questions of the page that change nothing; the key somebody types stays out of every answer and error.
+    const answer = (path, act) => ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: `/hookah/providers/${path}`, auth: 'required', handler: route('POST', act, 1_000_000, (given) => given) }), `hookah-providers: ${path} route`)
+    answer('found', found)
+    answer('efforts', efforts)
     for (const [path, act] of Object.entries(ACTIONS)) serve(path, 'POST', act)
   })
 

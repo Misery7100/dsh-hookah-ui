@@ -1,0 +1,148 @@
+# telltale: the log of phase 3 of spec 0177: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 177
+phase: 3
+entries:
+- n: 1
+  at: "2027-01-01T13:23:30Z"
+  plan: |-
+    plugins/providers/client/index.jsx: the page registers as dsh's settings section 'models' with a lower priority, which is dsh's own way to shadow one; dsh's page comes back when ours goes, so no copy of dsh's package is made (row 10). It takes dsh's own store and writers from the shadowed entry, so providers, keys and models are written by dsh's own operations (row 4). Advanced hands the section back to dsh's page for everything ours does not offer, with a way back in the footer seat dsh declares. client/Models.jsx (new): the tab Models and the page of a model. client/Providers.jsx (from Settings.jsx): the tab Providers with key, rename, prices, remove. client/Add.jsx (new): one dialog for a provider from dsh's list or an address, its key, its models, and what stays unclear (row 12). host/list.js keeps context, output limit and picture input. host/models.js: whom Fast and Cheap would take by 5.5 (row 7), shown as columns; what a found model is, costs and needs in dsh's settings. host/index.js: routes for these. host/efforts.js (new): Find out, one tiny call per level, and one with a level that does not exist, since many servers take any. The tab Lanes, its numbers and Try it now come with phase 4. Our page inside Settings, Hookah Harness goes; its two switches move to the tab Providers; the ring in the sidebar opens Models. Decisions the spec does not settle: shadowing instead of a copy; Advanced as dsh's own page; the address's API style is found by trying the three styles in turn; a provider's id is made from its name; what Hide this model means.
+- n: 2
+  decision: 10
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T13:56:48Z"
+  attempt: 1
+  claim: |-
+    dsh shows the section with the lowest priority of each id, so our page can stand before dsh's without the copy of dsh-client-ui-settings-models that the scope line names
+  evidence: plugins/providers/client/index.jsx:26
+  action: departed
+  proposal: |-
+    ASSUMED: Our page is a section of its own with the id models and priority -1. It writes through the store and the writers of dsh's own section behind it. Advanced, and a provider that needs more than a key, show dsh's page; a button in its footer, leaving it, or five seconds without that footer bring ours back.
+  options:
+  - "a copy of dsh's package with patches: every dsh release has to be merged"
+  - "an own writer for dsh's settings: two places that know their form"
+  lean: "stand before dsh's section"
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2027-01-01T13:56:48Z"
+  attempt: 1
+  claim: |-
+    dsh's list of sections does not leave out a section that another one stands before, so Models stood there twice
+  evidence: plugins/providers/client/page.css:44
+  action: decided
+  proposal: |-
+    ASSUMED: Both rows of the section models get our icon, and a style hides the one that directly follows another; without the style nothing breaks but the second row shows.
+  options:
+  - "a copy of dsh's settings dialog"
+  lean: hide the second row
+- n: 4
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T13:56:48Z"
+  attempt: 1
+  claim: |-
+    the row does not say what a lane takes when nobody is within its limit, when only some sellers have a speed, or when the maker names no price
+  evidence: plugins/providers/host/models.js:173
+  action: departed
+  proposal: |-
+    ASSUMED: Once one seller of a model has a speed, those without one are left out of both lanes; with no speed at all both take the cheapest. Where nobody is within the limit of Fast, Fast is the cheapest with a speed. Without a price of the maker the middle cost of all sellers is the limit itself. Cheap is never dearer than Fast.
+  options:
+  - |-
+    a lane without a seller where nobody is within the limit: a model with one seller could not be used in Fast
+  lean: always a seller
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-01T13:56:48Z"
+  attempt: 1
+  claim: with many models nothing said how the owner leaves one out of the page
+  evidence: plugins/providers/host/index.js:397
+  action: decided
+  proposal: |-
+    ASSUMED: Hide this model leaves a model out of the page and of both lanes, by its canonical id in hidden of store.json. Show hidden ones on the tab Models brings it back.
+  options:
+  - "switch off every seller: one press for each"
+  lean: hide
+- n: 6
+  decision: 12
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T13:56:48Z"
+  attempt: 1
+  claim: |-
+    a provider of dsh's catalog brings dozens of models the owner did not pick one by one, so asking for each unclear name while adding it would be a long list
+  evidence: plugins/providers/client/Add.jsx:69
+  action: departed
+  proposal: |-
+    ASSUMED: For a provider dsh knows nothing is asked while adding. Unclear names stand as one line on the tab Models until they are answered, and an answer can be taken back on the page of its model. Levels are only asked about, and tried, at a provider with an address of its own in an OpenAI style.
+  options:
+  - ask for all at once
+  lean: one line on the tab
+- n: 7
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-01T13:56:48Z"
+  attempt: 1
+  claim: |-
+    the style of an address is not said by its owner, and the list of models looks the same in both OpenAI styles
+  evidence: plugins/providers/client/dsh.js:54
+  action: decided
+  proposal: |-
+    ASSUMED: On Next an address is asked for its models in the OpenAI, Anthropic and Gemini style in turn, and the first that names some wins. The Responses style is set on dsh's own page. An Anthropic address is kept without a closing /v1, which the calls add themselves.
+  options:
+  - "ask the owner for the style: most do not know it"
+  lean: try in turn
+- n: 8
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2027-01-01T13:56:48Z"
+  attempt: 1
+  claim: |-
+    models.dev says of many models only that thinking can be switched, and dsh takes a list with Off alone for a model that cannot think and sends an explicit output limit with every call
+  evidence: plugins/providers/host/list.js:10
+  action: decided
+  proposal: |-
+    ASSUMED: Levels come from models.dev only where it names one; a model it calls not reasoning is written as one that cannot think; a switch alone counts as not known. The output limit is written only when the provider itself names it.
+  options:
+  - |-
+    write the limit most sellers state: a seller with a lower one refuses the call
+  lean: only what is said
+- n: 9
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2027-01-01T13:56:48Z"
+  attempt: 1
+  claim: dsh shows of a kept key only dots, not its last letters as on the canvas
+  evidence: plugins/providers/client/Providers.jsx:159
+  action: decided
+  proposal: |-
+    ASSUMED: A key shows as Kept by dsh or None yet, with how many of a market's sellers it allows. Hookah never reads it into the page.
+  options:
+  - |-
+    read the key in the host for its last letters: one more way for it to leak
+  lean: Kept by dsh
+- n: 10
+  at: "2027-01-01T13:56:48Z"
+  note: |-
+    Left for phase 4 (row 7): what is left of a plan, how many sessions use it, and the limits the owner sets. The labels Fast and Cheap do not count them yet, and no lane can be chosen before phase 4.
+- n: 11
+  at: "2027-01-01T13:56:48Z"
+  note: |-
+    Found on the way: sellers were asked for before dsh had named its models at start, and the empty answer was kept for ten minutes. Who was asked for what is now kept beside the answer, and lists.json carries the form of each list.
+- n: 12
+  at: "2027-01-01T13:56:48Z"
+  note: |-
+    Row 10: with the plugin off every registration is gone, so dsh's page is back; a test holds it, with Advanced and the three ways back.
+- n: 13
+  at: "2027-01-01T13:57:05Z"
+  review: |-
+    25 findings: 15 fixed (9 bugs, the used seller label's words, the old place's name, the guessed output limit, taking an answer back, the switch for prices, the missing test), 10 logged (p3#2-10)

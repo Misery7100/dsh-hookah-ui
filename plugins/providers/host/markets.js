@@ -114,6 +114,13 @@ export const MARKETS = {
   'router.inference.ai.exchange': { name: 'AI Exchange', prices: exchangePrices, left: exchangeLeft, sellers: exchangeSellers },
 }
 
+/** What dsh's settings say of a provider, without secrets; undefined for one they do not have. */
+export function profileOf(ctx, provider) {
+  const entry = (ctx.get('llm')?.listConfigurableProviders?.() ?? []).find((one) => one.provider === provider)
+  const form = (ctx.get('settings')?.describe?.({ redactSecrets: true }) ?? []).find(({ ns }) => ns === entry?.settingsNs)
+  return entry && entry.settingsPath.reduce((value, step) => value?.[step], form?.value)
+}
+
 /**
  * dsh's providers that are such a market: { [provider]: { host, keyRef } }. dsh's settings say where a provider goes and
  * under which name its key is kept; the key itself is not among them.

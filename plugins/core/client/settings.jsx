@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular, IconWarningOutlineRegular, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Button, Field, Select } from '../../../kit/kit.jsx'
-import { askedPage } from '../../../kit/page.js'
 
 const MODULE = 'hookah.settings.module'
 
@@ -90,7 +89,7 @@ function Modes({ form, set, projects, setProjects }) {
 
 export function Settings({ plugins, usePlugins, useModes, set, setMode, renderSlot }) {
   const states = usePlugins(value => value), modes = useModes(form => form)
-  const [open, setOpen] = useState(askedPage), back = useRef(null), rows = useRef({}), left = useRef(undefined)
+  const [open, setOpen] = useState(undefined), back = useRef(null), rows = useRef({}), left = useRef(undefined)
   // The keyboard goes where the reader went: to the way back, and from there to the row they came from.
   useEffect(() => {
     if (open !== undefined) back.current?.focus({ preventScroll: true })

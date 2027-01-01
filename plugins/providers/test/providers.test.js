@@ -449,6 +449,9 @@ test('a marketplace is known by its address: its own prices, and what is left wi
   await none.call('state')
   await wait(20)
   assert.ok(!none.asked.some((url) => /martllm|ai\.exchange/.test(url)))
+  await none.call('models')
+  await wait(20)
+  assert.equal((await none.call('models'))[1].reading, false, 'the page does not ask without end')
   none.stop()
 })
 
@@ -489,6 +492,18 @@ test('sellers inside a market: on the route of the page, with their own price fo
   await b.call('same', { provider: 'swap', model: 'flash', id: '' })
   assert.equal((await b.call('models'))[1].models[0].unclear, true)
 
+  // Hidden from the page and the lanes, and back.
+  await b.call('hide', { id: 'swap/flash', hidden: true })
+  assert.equal((await b.call('models'))[1].models[0].hidden, true)
+  await b.call('hide', { id: 'swap/flash', hidden: false })
+  assert.equal((await b.call('models'))[1].models[0].hidden, undefined)
+  assert.deepEqual((await b.call('found', { provider: 'new', baseURL: 'https://router.inference.ai.exchange/v1', models: [{ id: 'flash' }] }))[1].models.map(({ name, cost, guess }) => [name, typeof cost.threads, guess]), [['flash', 'number', undefined]])
+  // The key dsh keeps goes to its own address, whatever address the question names.
+  const probe = await b.call('efforts', { provider: 'swap', baseURL: 'https://evil.example', model: 'flash' })
+  assert.equal(b.asked.at(-1), 'https://router.inference.ai.exchange/v1/chat/completions', JSON.stringify(probe))
+  assert.ok(!b.asked.some((url) => url.includes('evil')))
+  assert.match((await b.call('efforts', { provider: 'nobody', baseURL: 'https://evil.example', model: 'flash' }))[1].error, /no address of its own/)
+
   // A direct call is written down; no seller is known, so no price of one is told.
   async function* answer() { yield { type: 'text-delta', text: 'x' }; yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 2 } }; yield { type: 'finish', reason: { kind: 'stop' } } }
   for await (const _ of b.events['llm/stream']({ provider: 'swap', model: 'flash', sessionId: 'thread', messages: [] }, answer));
@@ -508,6 +523,34 @@ test('sellers inside a market: on the route of the page, with their own price fo
   await again.call('models')
   assert.deepEqual((await again.service.prices()).map(({ model, miss, hit, output }) => [model, miss, hit, output]), [['flash', undefined, undefined, undefined], ['flash@marin', 1.05, 0, 2.1]])
   again.stop()
+})
+
+test('sellers are asked for once dsh names the models, and a list kept in an earlier form is read again (0177)', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'hui-')), asked = []
+  writeFileSync(join(root, 'lists.json'), JSON.stringify({ prices: { at: Date.now(), value: { old: { name: 'Old', models: {} } } } }))
+  let models = []
+  const b = bench({
+    root,
+    web: {
+      [LIST_URL]: () => Response.json(LIST), ...PAGES,
+      'v1/exchange/models': async () => Response.json(EXCHANGE), '/throughput': async () => Response.json([]), '/dry-run': async () => Response.json({ excluded: [] }),
+      '/mcp': async (url, init) => { const { name } = JSON.parse(init.body).params; asked.push(name); return new Response(`data: ${JSON.stringify({ result: { structuredContent: name === 'get_book' ? { items: ['flash', 'pro'].map((served_model) => ({ served_model, provider_slug: 'marin', service_tier: 'standard', billing_schema: { rate_uncached_input: 1, rate_cache_read: 0, rate_generation: 2, fixed_fee: 0 } })) } : { available: 1 } } })}\n\n`) },
+    },
+    settings: { describe: () => [{ ns: 'llm-pi-ai', value: { providers: { swap: { baseURL: 'https://router.inference.ai.exchange/v1', apiKeyEnv: 'SWAP' } } } }] },
+    llm: { listConfigurableProviders: () => [{ provider: 'swap', settingsNs: 'llm-pi-ai', settingsPath: ['providers', 'swap'] }], registerAdapter: () => Object.assign(() => {}, { replace() {} }) },
+    modelController: { catalog: async () => ({ groups: [{ id: 'swap', name: 'swap', models }], failures: [] }) },
+  })
+  b.secrets.SWAP = 'k-swap'
+  const books = () => asked.filter((name) => name === 'get_book').length, look = async () => { await b.call('models'); await wait(20); return (await b.call('models'))[1] }
+  await look()
+  assert.equal(books(), 0, 'no model yet: nobody is asked, and no empty answer is kept')
+  assert.equal(JSON.parse(readFileSync(join(root, 'lists.json'), 'utf8')).prices.value.old, undefined, 'the earlier form was read again')
+  for (const [id, count] of [['flash', 1], ['pro', 2]]) {
+    models = [...models, { id, name: id }]
+    assert.equal((await look()).models.find((one) => one.sellers[0].model === id).sellers[0].seller, 'marin')
+    assert.equal(books(), count, 'asked once for a new model, not again within ten minutes')
+  }
+  b.stop()
 })
 
 test('a lane takes only a seller in use, with a known price and the chosen level, and keeps the one of its session (0177 rows 8, 18)', async () => {

@@ -12,12 +12,33 @@ async function call(path, body) {
 /** How often an open page asks; the server half reads anew what is older than ten minutes (0158 row 9). */
 const AGAIN_MS = 5 * 60_000, BUSY_MS = 1500
 
+/** A question that changes nothing: what models a provider has to offer (`found`), which levels one takes (`efforts`). */
+export const question = (path, body) => call(path, body)
+
+/** Every model with its sellers, read while somebody looks at it. */
+function openFacts() {
+  let state, timer, turn = 0
+  const listeners = new Set()
+  async function load() {
+    clearTimeout(timer)
+    if (listeners.size === 0) return
+    const mine = ++turn
+    let next
+    try { next = await call('models') } catch (error) { next = state?.models ? state : { error: error.message } }
+    if (mine !== turn) return
+    state = next
+    for (const listener of [...listeners]) listener(next)
+    if (next.reading && listeners.size > 0) timer = setTimeout(load, BUSY_MS)
+  }
+  return { get: () => state, load, watch(listener) { listeners.add(listener); return () => { listeners.delete(listener); if (listeners.size === 0) clearTimeout(timer) } } }
+}
+
 /** What a subagent has cost so far, or undefined without a price for its model. */
 export const spentOf = async (session, parent) => (await call(`spent?${new URLSearchParams({ session, parent })}`)).cost
 
 export function openSource(page = document) {
   let state, timer, over = false, guest = false, turn = 0, sending = 0
-  const listeners = new Set()
+  const listeners = new Set(), facts = openFacts()
   const take = next => { state = next; for (const listener of [...listeners]) listener(next); wait(next.busy ? BUSY_MS : AGAIN_MS) }
   const wait = ms => { clearTimeout(timer); if (!over) timer = setTimeout(load, ms) }
   /** An answer to an earlier question than the last one says nothing new. */
@@ -40,6 +61,7 @@ export function openSource(page = document) {
     sending++
     // Refused, it has made an answer on its way an old one: ask again soon.
     try { await ask(path, body) } catch (error) { wait(BUSY_MS); throw error } finally { sending-- }
+    await facts.load()
   }
   const seen = () => { if (!page.hidden) load() }
   page.addEventListener('visibilitychange', seen)
@@ -49,6 +71,7 @@ export function openSource(page = document) {
     watch(listener) { listeners.add(listener); return () => listeners.delete(listener) },
     load,
     send,
+    facts,
     stop() { over = true; clearTimeout(timer); page.removeEventListener('visibilitychange', seen); listeners.clear() },
   }
 }

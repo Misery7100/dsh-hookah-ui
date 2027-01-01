@@ -276,7 +276,7 @@ decisions:
 - id: 20
   grade: ASSUMED
   text: |-
-    See all, and Sign in again, in that card open Settings, Hookah Harness at the Providers page. dsh has no call for this, so the openSection of the store that dsh registers with sidebar.settings is used, and the wished page is left under Symbol.for('hookah-harness.settings.page') for the core plugin, which takes it once. Where that store is not there or has another form, the button is left out.
+    See all, and Sign in again, in that card open Settings, Models at the tab Providers (0177 row 10). dsh has no call for this, so the openSection of the store that dsh registers with sidebar.settings is used. Where that store is not there or has another form, the button is left out.
   paths:
   - kit/page.js
   - "plugins/core/client/**"
@@ -286,6 +286,11 @@ decisions:
     was: |-
       Providers in that card opens Settings, Hookah Harness at the Providers page. dsh has no call for this, so the openSection of the store that dsh registers with sidebar.settings is used, and the wished page is left under Symbol.for('hookah-harness.settings.page') for the core plugin, which takes it once. Where that store is not there or has another form, the button is left out.
     why: "p0#9: owner 2026-12-28 on the sketch 'Cards, menus and the quota'"
+  - at: "2027-01-01T13:57:06Z"
+    field: text
+    was: |-
+      See all, and Sign in again, in that card open Settings, Hookah Harness at the Providers page. dsh has no call for this, so the openSection of the store that dsh registers with sidebar.settings is used, and the wished page is left under Symbol.for('hookah-harness.settings.page') for the core plugin, which takes it once. Where that store is not there or has another form, the button is left out.
+    why: the page Providers went into Settings, Models (0177 phase 3)
 - id: 21
   grade: ASSUMED
   text: |-

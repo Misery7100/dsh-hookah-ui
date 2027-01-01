@@ -687,3 +687,13 @@ entries:
     0174 phase 3: a review with must lines left is no longer carried; what may be skipped is still project.reviewSkip alone.
   evidence: plugins/projects/host/reviews.js:455-475
   action: decided
+- n: 70
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T13:56:48Z"
+  attempt: 1
+  claim: |-
+    0177 phase 3: three texts name the new place of prices; reviewSkip and its owner-only route were not touched.
+  evidence: plugins/projects/client/words.js:125
+  action: decided

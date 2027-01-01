@@ -29,7 +29,8 @@ web client, on desktop and phone. Unofficial; not made by or affiliated with Dee
   add a project.
 - **Providers**: what is left at DeepSeek, Anthropic, MartLLM and AI Exchange and in a Qwen
   token plan, also in the model menu, and what each model costs, peak hours and night
-  discounts included.
+  discounts included. Settings, Models shows every model once with all who sell it, their
+  cost and speed, and adds providers.
   Off until you switch it on.
 
 ## Install
@@ -38,8 +39,9 @@ web client, on desktop and phone. Unofficial; not made by or affiliated with Dee
 dsh plugin --profile <profile> add hookah-harness
 ```
 
-Restart dsh for that profile. The look, Projects and Providers each have a switch and
-their settings in Settings, Hookah Harness. To turn off everything, use the switch on dsh's Plugins page,
+Restart dsh for that profile. The look, Projects and Providers each have a switch in
+Settings, Hookah Harness, and the look and Projects their settings; those of Providers
+are in Settings, Models. To turn off everything, use the switch on dsh's Plugins page,
 or run the same command with `remove`. Use one theme per profile: it does not combine
 with others, such as dsh-dream-skin.
 

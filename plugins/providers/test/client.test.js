@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { hookRuntime, loadClient, nodes, settle, textOf } from '../../projects/test/helpers.js'
-import { pageOpener } from '../../../kit/page.js'
+import { sectionOpener } from '../../../kit/page.js'
 import { about, ago, amount, dollars, expiry, from, gauge, hoursLine, inFoot, low, menuCss, menuText, parts, when } from '../client/say.js'
 import { openSource } from '../client/source.js'
 
@@ -123,11 +123,11 @@ test('the page: a line per provider, each opened on its own, prices edited and Q
   globalThis.document = { hidden: true, addEventListener: () => {}, removeEventListener: () => {}, querySelectorAll: () => [], createElement: () => ({ dataset: {}, remove() {} }), head: { appendChild() {} } }
   const sent = [], runtime = hookRuntime(), { api } = loadClient(runtime.React, [], new URL('../lib/client.js', import.meta.url))
   let refuse, now = STATE, tell
-  const source = { get: () => now, watch: (listener) => { tell = listener; return () => {} }, load: () => {}, send: async (...what) => { sent.push(what); if (refuse) throw new Error(refuse) } }
+  const source = { get: () => now, watch: (listener) => { tell = listener; return () => {} }, load: () => {}, send: async (...what) => { sent.push(what); if (refuse) throw new Error(refuse) }, facts: { get: () => ({ models: [], mixes: {} }), watch: () => () => {}, load: () => {} } }
   let page
-  api.apply({ effect: (fn) => fn(), slots: { inject: (_name, fn) => fn(), register: ({ name }, Component) => { if (name === 'hookah.settings.module') page = Component } } })
+  api.apply({ effect: (fn) => fn(), slots: { inject: (_name, fn) => fn(), register: ({ name }, Component) => { if (name === 'settings.section') page = Component } } })
   let tree
-  const render = () => { tree = runtime.render(page, { source }) }
+  const render = () => { tree = runtime.render(page, { source, asked: () => 'providers' }) }
   const all = (role, name) => nodes(tree).filter((n) => (n.type === role || n.props.role === role) && `${n.props['aria-label'] ?? ''} ${textOf(n)}`.includes(name))
   const press = async (name) => { all('button', name).at(-1).props.onClick(); await settle(); render() }
   const type = (label, value) => { nodes(tree).find((n) => ['input', 'textarea'].includes(n.type) && n.props['aria-label']?.startsWith(label)).props.onChange({ target: { value } }); render() }
@@ -277,10 +277,10 @@ test("the ring's card: reads again what can be read, and opens the page where ds
   assert.deepEqual([button(tree, 'See all'), button(tree, 'Sign in again')], [undefined, undefined], 'no way to the page, no button')
 })
 
-test("a plugin's own page is opened by dsh's settings store, and by nothing else (0158 row 20)", () => {
+test("the ring opens Models in dsh's settings through their own store, and nothing else does (0158 row 20, 0177 row 10)", () => {
   const asked = [], store = { create: () => ({ actions: { openSection: (id) => asked.push(id) } }) }
-  const slots = (shell, sections = [{ options: { id: 'hookah-harness' } }]) => ({ entries: (name) => (name === 'sidebar.settings' ? shell : sections) })
-  pageOpener(slots([{ options: {}, store }]), 'hookah-providers')()
-  assert.deepEqual(asked, ['hookah-harness'])
-  for (const other of [slots([]), slots([{ options: {} }]), slots([{ store: { create: () => ({ actions: {} }) } }]), slots([{ store }], []), {}]) assert.equal(pageOpener(other, 'x'), undefined)
+  const slots = (shell, sections = [{ options: { id: 'models' } }]) => ({ entries: (name) => (name === 'sidebar.settings' ? shell : sections) })
+  sectionOpener(slots([{ options: {}, store }]), 'models', () => asked.push('before'))()
+  assert.deepEqual(asked, ['before', 'models'])
+  for (const other of [slots([]), slots([{ options: {} }]), slots([{ store: { create: () => ({ actions: {} }) } }]), slots([{ store }], []), {}]) assert.equal(sectionOpener(other, 'models'), undefined)
 })

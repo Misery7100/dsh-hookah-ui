@@ -158,3 +158,43 @@ decisions:
   text: |-
     A model's name is the owner's own answer, else what models.dev says of it at this provider, else the one most sellers there mean by the same bare name, also without an ending that only says how it is served (free, flex, fp8), else the one with the same display name. An ending like fast or thinking stays, because some makers' models are called so. A name that says somebody changed the model (abliterated, uncensored and the like) is a model of its own beside the original, unless its maker calls it so itself. A version without a date is its own model beside the dated one until the owner says otherwise.
   from: p2#5
+- id: 25
+  grade: ASSUMED
+  text: |-
+    Our page is a section of its own with the id models and priority -1. It writes through the store and the writers of dsh's own section behind it. Advanced, and a provider that needs more than a key, show dsh's page; a button in its footer, leaving it, or five seconds without that footer bring ours back.
+  from: p3#2
+- id: 26
+  grade: ASSUMED
+  text: |-
+    Both rows of the section models get our icon, and a style hides the one that directly follows another; without the style nothing breaks but the second row shows.
+  from: p3#3
+- id: 27
+  grade: ASSUMED
+  text: |-
+    Once one seller of a model has a speed, those without one are left out of both lanes; with no speed at all both take the cheapest. Where nobody is within the limit of Fast, Fast is the cheapest with a speed. Without a price of the maker the middle cost of all sellers is the limit itself. Cheap is never dearer than Fast.
+  from: p3#4
+- id: 28
+  grade: ASSUMED
+  text: |-
+    Hide this model leaves a model out of the page and of both lanes, by its canonical id in hidden of store.json. Show hidden ones on the tab Models brings it back.
+  from: p3#5
+- id: 29
+  grade: ASSUMED
+  text: |-
+    For a provider dsh knows nothing is asked while adding. Unclear names stand as one line on the tab Models until they are answered, and an answer can be taken back on the page of its model. Levels are only asked about, and tried, at a provider with an address of its own in an OpenAI style.
+  from: p3#6
+- id: 30
+  grade: ASSUMED
+  text: |-
+    On Next an address is asked for its models in the OpenAI, Anthropic and Gemini style in turn, and the first that names some wins. The Responses style is set on dsh's own page. An Anthropic address is kept without a closing /v1, which the calls add themselves.
+  from: p3#7
+- id: 31
+  grade: ASSUMED
+  text: |-
+    Levels come from models.dev only where it names one; a model it calls not reasoning is written as one that cannot think; a switch alone counts as not known. The output limit is written only when the provider itself names it.
+  from: p3#8
+- id: 32
+  grade: ASSUMED
+  text: |-
+    A key shows as Kept by dsh or None yet, with how many of a market's sellers it allows. Hookah never reads it into the page.
+  from: p3#9

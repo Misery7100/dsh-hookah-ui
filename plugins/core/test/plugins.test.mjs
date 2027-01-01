@@ -79,7 +79,7 @@ test('what could not be done is said, and a change that waits for a restart keep
 })
 
 /** The built browser half on a page: what it registers, and the settings page drawn as a tree of plain objects. */
-function page(access = true, asked, modes = { status: 'loading' }, told) {
+function page(access = true, modes = { status: 'loading' }, told) {
   const cells = [], slots = {}, focused = []
   let at = 0, entry, effects = []
   const cell = make => { const i = at++; if (!(i in cells)) cells[i] = make(); return [cells[i], value => { cells[i] = value }] }
@@ -90,7 +90,7 @@ function page(access = true, asked, modes = { status: 'loading' }, told) {
     '@deepseek-ai/dsh-client-ui-primitives/client': { Switch: 'Switch', IconChevronLeftOutlineRegular: 'svg', IconChevronRightOutlineRegular: 'svg', IconWarningOutlineRegular: 'svg' },
   }
   const styles = [], document = { createElement: () => ({ dataset: {}, remove() {} }), head: { appendChild: style => styles.push(style.textContent) } }
-  vm.runInNewContext(readFileSync('plugins/core/lib/client.js', 'utf8'), { window: { __ModuleLoader__: { load: e => { entry = e } } }, document, location: { reload() {} }, __HOOKAH_UI_MODES__: told, ...asked && { [Symbol.for('hookah-harness.settings.page')]: asked } })
+  vm.runInNewContext(readFileSync('plugins/core/lib/client.js', 'utf8'), { window: { __ModuleLoader__: { load: e => { entry = e } } }, document, location: { reload() {} }, __HOOKAH_UI_MODES__: told })
   const rows = { 'hookah-ui': true, 'hookah-projects': false }
   const ctx = {
     effect: run => run(), on: () => () => {}, inject: (_, run) => run(ctx),
@@ -125,13 +125,6 @@ function page(access = true, asked, modes = { status: 'loading' }, told) {
   return { draw, slots, styles, focused, settle: () => new Promise(resolve => setTimeout(resolve)) }
 }
 
-test('a page asked for from elsewhere is open at once, and only that time (0158 row 20)', async () => {
-  const p = page(true, 'hookah-ui')
-  await p.settle()
-  const all = p.draw().all
-  assert.deepEqual(all.filter(e => e.type === 'slot').map(e => e.props.only), ['hookah-ui'])
-})
-
 test('the page lists each plugin with its switch, and opens what the plugin put there', async () => {
   const p = page()
   await p.settle()
@@ -152,7 +145,7 @@ test('the page lists each plugin with its switch, and opens what the plugin put 
 })
 
 test('the row of project sessions counts with Projects on, and says when a change was not saved (0163 row 13)', async () => {
-  const modes = { status: 'ready', writable: true, value: {}, refuses: true }, p = page(true, undefined, modes), LABEL = 'Show project sessions in Code'
+  const modes = { status: 'ready', writable: true, value: {}, refuses: true }, p = page(true, modes), LABEL = 'Show project sessions in Code'
   await p.settle()
   assert.equal(p.draw().find('Switch', LABEL).props.disabled, true, 'Projects is off')
   p.draw().find('Switch', 'Projects').props.onChange(true); await p.settle()
@@ -168,7 +161,7 @@ test('the row of project sessions counts with Projects on, and says when a chang
 
 test('Modes: Chat with its folder, and Open at offers only what is on (0163 row 13)', async () => {
   const modes = { status: 'ready', writable: true, value: { openAt: 'projects' } }
-  const p = page(true, undefined, modes, { chat: true, folders: ['/home/chats'], broken: 'no space left' })
+  const p = page(true, modes, { chat: true, folders: ['/home/chats'], broken: 'no space left' })
   await p.settle()
   const openAt = () => { const { value, options } = p.draw().all.find(e => e.props.label === 'Open at' && e.props.options).props; return [value, ...options.map(({ id }) => id)] }
   const why = () => p.draw().all.filter(e => e.props.role === 'alert').map(e => e.text), folder = () => p.draw().find('form')?.text
@@ -186,7 +179,7 @@ test('Modes: Chat with its folder, and Open at offers only what is on (0163 row 
 })
 
 test('Modes: one always stays on, and what belongs to a mode that is off cannot be changed (0163 row 13)', async () => {
-  const modes = { status: 'ready', writable: true, value: {} }, p = page(true, undefined, modes, { chat: true, folders: ['/home/chats'] })
+  const modes = { status: 'ready', writable: true, value: {} }, p = page(true, modes, { chat: true, folders: ['/home/chats'] })
   await p.settle()
   const NAMES = ['Chat', 'Code', 'Files and commands in chats', 'Show project sessions in Code']
   // '+' is on, '-' off, and '!' cannot be changed.

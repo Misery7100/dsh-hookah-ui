@@ -2808,3 +2808,13 @@ entries:
     0177 phase 2: Projects still chooses models as before; it only reads the provider and model a lane wrote down, and the two lane ids are imported from Providers, used for counting and never to choose.
   evidence: plugins/projects/host/common.js:86-101
   action: decided
+- n: 287
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-01T13:56:48Z"
+  attempt: 1
+  claim: |-
+    0177 phase 3: only three texts changed; the built half still requires only React and the shared controls, and needed no other change.
+  evidence: plugins/projects/client/words.js:125
+  action: decided

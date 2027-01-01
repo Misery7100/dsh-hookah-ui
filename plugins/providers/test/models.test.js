@@ -6,7 +6,8 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { cut } from '../host/list.js'
 import { MARKETS, rulesFor } from '../host/markets.js'
-import { canonical, costOf, learn, modelsOf } from '../host/models.js'
+import { findEfforts } from '../host/efforts.js'
+import { canonical, choose, costOf, effortEntry, foundOf, learn, modelsOf, paidOf } from '../host/models.js'
 import { openWork, timed } from '../host/work.js'
 
 const row = (input, cached, output, maker, name, options) => ({ cost: { input, output, cache_read: cached }, canonical_model_id: maker, name, ...options && { reasoning_options: options } })
@@ -33,10 +34,22 @@ test('a name is found by its seller\'s own list, then by everybody\'s, and a cha
   for (const provider of ['p1', 'gateway']) assert.deepEqual(canonical(venice, {}, provider, 'venice-uncensored').id, 'venice/venice-uncensored')
   assert.deepEqual(of('gateway', 'ds-turbo', { 'gateway/ds-turbo': FLASH }), [FLASH, 'DeepSeek V4.1 Flash 1214'])
   assert.deepEqual(canonical(list, {}, 'gateway', 'deepseek-v4.1-flash-1214').efforts, ['off', 'low', 'high', 'max'])
+  assert.deepEqual(canonical(list, { 'gateway/odd': 'gateway/odd' }, 'gateway', 'odd', 'Odd Model'), { id: 'gateway/odd', name: 'Odd Model' }, 'one of its own keeps its name')
   assert.deepEqual(canonical({}, {}, 'gateway', 'm', 'M'), { id: 'gateway/m', name: 'M', unclear: true }, 'without a list')
 })
 
 const NOW = Date.parse('2027-01-01T12:00:00Z'), HOUR = 3600_000
+
+test('levels come from the list only where it names one: a switch alone does not, and a model that cannot think has none', () => {
+  const ten = (model) => cut(Object.fromEntries(Array.from({ length: 10 }, (_, n) => [`p${n}`, { name: 'P', models: { m: { ...row(1, 1, 1, 'maker/m', 'M'), ...model } } }]))).p0.models.m[4].efforts
+  assert.deepEqual([ten({ reasoning: true, reasoning_options: [{ type: 'toggle' }] }), ten({ reasoning: true, reasoning_options: LEVELS }), ten({ reasoning: false }), ten({})], [undefined, ['off', 'low', 'high', 'max'], ['off'], undefined])
+})
+
+test('what was paid counts a call whose seller is not known at the market\'s own price, and a plan nothing', () => {
+  const step = (provider, seller) => ({ at: NOW - HOUR, provider, model: 'm', ...seller && { seller }, fresh: 1e6, cached: 0, out: 0 }), price = { miss: 1, hit: 0, output: 1, hours: '', peakFactor: 1 }
+  const models = [{ sellers: [{ key: JSON.stringify(['swap', 'm', 'marin']), price: { ...price, miss: 3 } }] }], plain = [{ provider: 'swap', model: 'm', ...price }, { provider: 'qwen-token-plan-individual', model: 'm', ...price }, { provider: 'mute', model: 'm' }]
+  assert.deepEqual(paidOf([step('swap', 'marin'), step('swap'), step('qwen-token-plan-individual'), step('mute')], models, plain, NOW), { swap: 4 })
+})
 const steps = (n, step) => Array.from({ length: n }, (_, i) => ({ at: NOW - HOUR - i, kind: 'threads', provider: 'gateway', model: 'm', wait: 1000, write: 2000, fresh: 10, cached: 980, out: 400, ...step }))
 
 test('cost and speed are learned from the owner\'s calls, for each kind of work, and only from enough of them', () => {
@@ -83,6 +96,46 @@ test('a model has all its sellers, those in a market by name, with the levels ea
   const day = modelsOf({ groups, lists: { prices: list }, offers, learned: learn(steps(30, { provider: 'mine', model: 'ds-turbo', kind: 'chats' }), NOW), now: NOW })[1].sellers[0].kinds
   assert.deepEqual([day.chats.guess, day.threads.guess], [undefined, true], 'speed from other work is only about right')
   assert.deepEqual([unknown.price, unknown.kinds.threads], [undefined, { steps: 0 }], 'nothing is made up')
+})
+
+test('Fast is the quickest below its part of the maker\'s price, Cheap the cheapest that is not too slow, a plan first (0177 row 7)', () => {
+  const seller = (key, cost, step, more) => ({ key, used: true, kinds: { threads: { cost, step } }, ...more })
+  const of = (sellers, maker = 10, limits) => { const { fast, cheap } = choose({ sellers, ...maker && { maker: { threads: maker } } }, 'threads', limits); return [fast, cheap] }
+  const all = [seller('maker', 10, 1), seller('quick', 4, 2), seller('mid', 2, 3), seller('slow', 0.5, 7)]
+  assert.deepEqual(of(all), ['quick', 'mid'], 'the maker costs more than half, the slow one is more than 3 times slower')
+  assert.deepEqual(of(all, 10, { fast: 100, cheap: 10 }), ['maker', 'slow'])
+  assert.deepEqual(of([...all, seller('plan', 9, 3, { plan: true })]), ['quick', 'plan'], 'what is paid by the month costs nothing more')
+  assert.deepEqual(of([...all, seller('off', 1, 1, { used: false }), seller('shut', 1, 1, { forbidden: true }), seller('mute', undefined, 1)]), ['quick', 'mid'])
+  assert.deepEqual(of(all, null), ['mid', 'mid'], 'without a maker\'s price nobody above the middle one')
+  assert.deepEqual(of([seller('maker', 10, 1), seller('near', 8, 1.5), seller('slow', 1, 9)]), ['slow', 'slow'], 'Cheap is never the dearer lane')
+  assert.deepEqual(of([seller('only', 9, 1)]), ['only', 'only'], 'one seller is better than none')
+  assert.deepEqual(of([seller('a', 3, undefined), seller('b', 2, undefined)]), ['b', 'b'])
+  assert.deepEqual(of([]), [undefined, undefined])
+})
+
+test('a model that is found says what it is and costs, and comes with its entry for dsh\'s settings', () => {
+  const all = modelsOf({ groups: [{ id: 'qwen-token-plan-individual', name: 'Plan', models: [{ id: 'deepseek-v4.1-flash', name: 'x' }] }], lists: { prices: list }, now: NOW })
+  const [flash, own] = foundOf({ provider: 'new', given: [{ id: 'x/deepseek-v4.1-flash-1214', contextWindow: 1000 }, { id: 'odd', name: 'Odd' }], lists: { prices: list }, all, now: NOW })
+  assert.deepEqual([flash.name, flash.others, flash.inPlan, flash.guess, flash.unclear], ['DeepSeek V4.1 Flash 1214', 1, true, true, undefined])
+  assert.deepEqual(flash.entry, { id: 'x/deepseek-v4.1-flash-1214', name: 'DeepSeek V4.1 Flash 1214', contextWindow: 1000, reasoningEfforts: { off: null, low: 'low', high: 'high', max: 'max' } })
+  assert.equal(typeof flash.cost.threads, 'number')
+  assert.deepEqual(own, { id: 'odd', of: 'new/odd', name: 'Odd', unclear: true, entry: { id: 'odd', name: 'Odd' } })
+})
+
+test('levels are asked for one by one, and a server that takes any says so', async () => {
+  const server = (takes, seen = []) => Object.assign(async (url, { headers, body }) => { const { reasoning_effort: level, ...rest } = JSON.parse(body); seen.push([url, headers.authorization, level, rest.max_tokens]); return new Response('{}', { status: takes(level) }) }, { seen })
+  const target = { baseURL: 'https://api.example.ai/v1/', key: 'made-up', model: 'm' }, known = server((level) => [undefined, 'none', 'low', 'high'].includes(level) ? 200 : 400)
+  assert.deepEqual(await findEfforts(target, known), { efforts: ['off', 'low', 'high'] })
+  assert.deepEqual(known.seen[0], ['https://api.example.ai/v1/chat/completions', 'Bearer made-up', undefined, 16])
+  assert.equal(known.seen.length, 9)
+  const deaf = server(() => 200)
+  assert.match((await findEfforts(target, deaf)).why, /any level/)
+  assert.equal(deaf.seen.length, 2)
+  assert.match((await findEfforts({ ...target, api: 'anthropic-messages' }, deaf)).why, /no levels/)
+  await assert.rejects(findEfforts(target, server(() => 401)), /key was refused/)
+  await assert.rejects(findEfforts(target, server((level) => level ? 429 : 200)), /answered 429/)
+  await assert.rejects(findEfforts({ ...target, baseURL: 'file:///etc' }, deaf), /https/)
+  assert.deepEqual([effortEntry(['off', 'max']), effortEntry(['off'])], [{ off: null, max: 'max' }, false])
 })
 
 test('AI Exchange names its sellers, their prices with its fee, and whom the key leaves out', async () => {

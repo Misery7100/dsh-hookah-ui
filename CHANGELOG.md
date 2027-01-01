@@ -11,9 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Projects:** on dsh 0.4 a coordinator's memory search also finds what was said in the project's past sessions, not only what was written to memory. The excerpts go to the coordinator's own model, also when the old session ran with another provider.
 
+- **Providers:** Settings, Models has a new page. It shows every model once under its usual name, with everyone who sells it, what 100M tokens cost there in your own mix of work, and how fast it is. For AI Exchange it lists the sellers inside, and marks the ones your key does not allow.
+
+- **Providers:** add a provider in one dialog: pick one dsh knows or type an address. Hookah finds its models with their prices. Where no list says how hard a model can think, Find out asks the model itself.
+
 - **Providers:** balance and prices of MartLLM and AI Exchange, when you add one of them to dsh as a provider of your own. Prices are what calls there cost lately, because sellers bid and there is no fixed list. The balance needs no extra sign-in.
 
 ### Changed
+
+- **Providers:** its page moved from Settings, Hookah Harness to Settings, Models, in the place of dsh's own page. That one is still there under Advanced, and comes back when you switch Providers off.
 
 - **Projects:** four reviewers read a change the first time instead of one, each with an eye for something else. In a test on three past changes they found 86% of the known defects, one reviewer 36%. Reviewers in Settings makes it fewer.
 
