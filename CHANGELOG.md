@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Providers:** Try it now asks a seller whose speed is not known for three made-up steps and shows how fast it was. The card says beforehand what that costs.
 
+- **Providers:** Cost and speed count your calls of the last seven days from the first start on. They are read once from the sessions dsh keeps, only times and token counts.
+
 - **Providers:** balance and prices of MartLLM and AI Exchange, when you add one of them to dsh as a provider of your own. Prices are what calls there cost lately, because sellers bid and there is no fixed list. The balance needs no extra sign-in.
 
 ### Changed

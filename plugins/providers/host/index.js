@@ -273,9 +273,12 @@ export function apply(ctx, config = {}) {
       },
     })
     lanes.show(true)
+    // Nothing waits for it, and by then Projects can say which session does which work.
+    const reading = setTimeout(() => { work.past(config.sessions ?? join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'sessions'), (sessionId) => kindOf({ sessionId })).then(survey).catch((error) => warn('earlier calls not read', error)) }, 5000)
+    reading.unref?.()
     // A provider or a model was added, or taken away. The lanes' own change comes here too and finds nothing new.
     ctx.on('llm/adapters-updated', () => { survey().then(readOffers).catch((error) => warn('models not read', error)) })
-    ctx.effect(() => () => { stopped = true; clearTimeout(late); lanes = undefined }, 'hookah-providers: lanes')
+    ctx.effect(() => () => { stopped = true; clearTimeout(late); clearTimeout(reading); lanes = undefined }, 'hookah-providers: lanes')
   })
 
   ctx.inject(['agentDefaultModel'], ({ agentDefaultModel: start }) => {

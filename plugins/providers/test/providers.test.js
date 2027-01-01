@@ -179,7 +179,7 @@ function bench({ web = {}, root = mkdtempSync(join(tmpdir(), 'hui-')), ...servic
     provide: (name, value) => { assert.equal(name, 'hookahProviders'); service = value }, inject: (names, fn) => { if (names.every((name) => all[name])) fn({ ...ctx, ...all }) },
   }
   const fetch = async (url, init) => { asked.push(String(url)); const answer = Object.entries(web).find(([part]) => String(url).includes(part))?.[1]; if (!answer) throw new Error('offline'); return answer(url, init) }
-  apply(ctx, { root, fetch })
+  apply(ctx, { root, fetch, sessions: join(root, 'sessions') })
   const call = async (path, body, peer = { principal: { kind: 'owner' } }) => {
     const res = { writeHead(status) { this.status = status }, end(text) { this.body = JSON.parse(text) } }
     const req = { url: `/hookah/providers/${path}`, method: body === undefined ? 'GET' : 'POST', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(typeof body === 'string' ? body : JSON.stringify(body)) } }

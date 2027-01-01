@@ -1,9 +1,10 @@
 // One model with all who sell it, and what each costs and how fast it is (0177 rows 5, 6, 8, 11).
 import assert from 'node:assert/strict'
-import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { zstdCompressSync } from 'node:zlib'
 import { cut } from '../host/list.js'
 import { MARKETS, rulesFor } from '../host/markets.js'
 import { findEfforts } from '../host/efforts.js'
@@ -177,6 +178,9 @@ test('AI Exchange names its sellers, their prices with its fee, and whom the key
   // When no dry run answers, whom the key leaves out is still known from before.
   const mute = async (url, init) => url.endsWith('/dry-run') ? new Response('', { status: 500 }) : fetch(url, init), shut = async (before) => (await sellers('made-up', mute, ['flash'], before)).flash.map(({ forbidden }) => forbidden)
   assert.deepEqual([await shut({ flash: [{ seller: 'asari-ai', forbidden: true }] }), await shut()], [[undefined, true], [undefined, undefined]])
+  // When the exchange does not say how fast they are, its last answer counts.
+  const slow = async (url, init) => url.endsWith('/throughput') ? new Response('', { status: 503 }) : fetch(url, init), known = { wait: 1, rate: 2 }
+  assert.deepEqual((await sellers('made-up', slow, ['flash'], { flash: [{ seller: 'marin', guess: known }] })).flash.map(({ guess }) => guess), [known, undefined])
   assert.equal(await sellers('no', async () => new Response('', { status: 401 }), ['flash']), undefined)
   assert.deepEqual(rulesFor('asari-ai flex'), { candidates: { providers: { allow: ['asari-ai'] }, service_tier: 'flex' } })
 })
@@ -200,4 +204,18 @@ test('calls are written down by day without a text, and old days go', async () =
   work.add({ at: now, kind: 'chats' })
   assert.equal(work.steps(now).length, 2, 'what was added since is read too')
   assert.deepEqual(readdirSync(join(root, 'calls')).filter((name) => /2020|mine/.test(name)), ['mine.txt'])
+})
+
+test('calls from before they were written down come out of dsh\'s sessions, once', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'hookah-past-')), sessions = join(root, 'sessions'), work = openWork(root), now = Date.now()
+  const put = (id, ...events) => { mkdirSync(join(sessions, 'space', id), { recursive: true }); writeFileSync(join(sessions, 'space', id, 'session.v4.jsonl.zstd'), zstdCompressSync(events.map(([type, time, data]) => JSON.stringify({ type, seq: 1, time, data })).join('\n') + '\n')) }
+  const answer = (time, first, provider = 'p') => ['assistant/message', time, { message: { source: { provider, model: 'm' }, content: 'secret' }, usage: { inputTokens: 1, cacheReadTokens: 2, outputTokens: 3 }, stream: [{ type: 'chunk', time: first }] }]
+  const old = [['step/start', now - 9000, {}], answer(now - 8000, now - 8700)]
+  put('a', ...old, ['step/start', now - 7000, {}], ['llm/retry-started', now - 6000, {}], answer(now - 5000, now - 5500), ['step/start', now - 4000, {}], answer(now - 3900, now - 3950, 'hookah-fast'), ['step/start', now - 1000, {}], answer(now - 900, now - 950))
+  put('fork', ...old, ['step/start', now - 9 * 86400_000, {}], answer(now - 9 * 86400_000 + 5, now - 9 * 86400_000 + 1))
+  mkdirSync(join(sessions, 'space', 'bad')); writeFileSync(join(sessions, 'space', 'bad', 'session.v4.jsonl.zstd'), 'no')
+  work.add({ at: now - 2000, kind: 'chats' })
+  for (let i = 0; i < 2; i++) await work.past(sessions, (id) => `kind of ${['a', 'fork'].includes(id)}`, now)
+  const same = { fresh: 1, cached: 2, out: 3, provider: 'p', model: 'm', kind: 'kind of true' }
+  assert.deepEqual(work.steps(now).slice(1).sort((a, b) => a.at - b.at), [{ at: now - 9000, wait: 300, write: 700, ...same }, { at: now - 6000, wait: 500, write: 500, ...same }])
 })

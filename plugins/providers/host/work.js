@@ -1,6 +1,9 @@
 /** One line per model call of this dsh, for what a seller costs and how fast it is (0177 row 6). Times and token counts, never a text. */
-import { appendFileSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { readFile, readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
+import { promisify } from 'node:util'
+import { zstdDecompress } from 'node:zlib'
 
 const DAY = 86400_000
 const dayOf = (at) => new Date(at).toISOString().slice(0, 10)
@@ -10,10 +13,20 @@ const FILE = /^(\d{4}-\d{2}-\d{2})\.jsonl$/
 export function openWork(root) {
   const folder = join(root, 'calls'), read = new Map()
   mkdirSync(folder, { recursive: true, mode: 0o700 })
+  const write = (steps) => { for (const [day, rows] of Map.groupBy(steps, ({ at }) => dayOf(at))) appendFileSync(join(folder, `${day}.jsonl`), rows.map((step) => `${JSON.stringify(step)}\n`).join(''), { mode: 0o600 }) }
   return {
-    add(step) {
-      const path = join(folder, `${dayOf(step.at)}.jsonl`)
-      appendFileSync(path, `${JSON.stringify(step)}\n`, { mode: 0o600 })
+    add: (step) => write([step]),
+    /** The calls from before this was there, out of dsh's own sessions: once, and then never again. `kindOf(sessionId)` is the kind of work of a session. */
+    async past(sessions, kindOf, now = Date.now()) {
+      const done = join(folder, 'past')
+      if (existsSync(done)) return
+      const until = this.steps(now).reduce((first, { at }) => Math.min(first, at), now), steps = new Map()
+      for await (const { id, ...step } of answersIn(sessions, now - 7 * DAY)) {
+        // A fork begins with its parent's answers, at their times.
+        if (step.at >= now - 7 * DAY && step.at < until) steps.set(`${step.at} ${step.provider} ${step.model} ${step.out}`, { ...step, kind: kindOf(id) })
+      }
+      writeFileSync(done, '', { mode: 0o600 })
+      write([...steps.values()])
     },
     steps(now = Date.now()) {
       const first = dayOf(now - 7 * DAY), all = []
@@ -43,5 +56,32 @@ export async function* timed(chunks, done) {
       ended = false
     }
     yield chunk
+  }
+}
+
+const unpack = promisify(zstdDecompress), STEP = /^.{0,40}"type":"(?:step\/start|llm\/retry-started|assistant\/message)"/
+/** The answers in dsh's stored sessions that changed since then, as `timed` tells them, with the session's `id`. */
+async function* answersIn(folder, since) {
+  for (const name of await readdir(folder, { recursive: true }).catch(() => [])) {
+    if (!/session\.v\d+\.jsonl\.zstd$/.test(name)) continue
+    let lines
+    try {
+      if ((await stat(join(folder, name))).mtimeMs < since) continue
+      lines = (await unpack(await readFile(join(folder, name)))).toString().split('\n')
+    } catch { continue }
+    const id = name.split(/[\\/]/).at(-2)
+    let start
+    for (const line of lines) {
+      if (!STEP.test(line)) continue
+      let event
+      try { event = JSON.parse(line) } catch { continue }
+      if (event.type !== 'assistant/message') { start = event.time; continue }
+      const { message, usage, stream } = event.data ?? {}, { provider, model } = message?.source ?? {}, first = stream?.[0]?.time ?? stream?.[0]?.time0
+      // Lanes write down their own calls, and who took them.
+      if (start !== undefined && first >= start && usage && typeof provider === 'string' && typeof model === 'string' && !provider.startsWith('hookah-')) {
+        yield { id, at: start, wait: first - start, write: event.time - first, fresh: (usage.inputTokens ?? 0) + (usage.cacheWriteTokens ?? 0), cached: usage.cacheReadTokens ?? 0, out: usage.outputTokens ?? 0, provider, model }
+      }
+      start = undefined
+    }
   }
 }
