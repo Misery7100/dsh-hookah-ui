@@ -19,13 +19,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Providers:** Add a model finds any model your providers have, by its name, and adds it at all of them that are not dearer than its maker. Each provider is asked for its list at most once a day.
 
-- **Providers:** the page of a model says what it is: context, inputs, release date and, for models Artificial Analysis has scored, how it compares with your best one. Sellers that are off can be hidden.
+- **Providers:** a model that a provider sells but does not list can be added by its name. Hookah asks the providers you choose for one word with it, and adds it where the answer is yes.
+
+- **Providers:** the page of a model says what it is: context, inputs, release date and, for models Artificial Analysis has scored, how it compares with your best one.
+
+- **Providers:** on the page of a model each seller shows its prices of this hour, and until when they are half or full. The menu at its end measures its speed, changes its price, hides it, or removes the model from it.
 
 - **Providers:** sessions now choose their seller by a lane: Fast takes the quickest one under your price limit, Cheap the cheapest that is not too slow. Settings, Models, Lanes says which work takes which. In the menu of a session's model you can take the other lane, or one seller only.
 
 - **Providers:** when a seller stops answering, the session goes on with the next one of its lane, and a line in the chat says so. Before, the turn failed.
 
-- **Providers:** Try it now asks a seller whose speed is not known for three made-up steps and shows how fast it was. The card says beforehand what that costs.
+- **Providers:** Measure speed asks a seller for three made-up steps and shows how fast it was. The menu says beforehand what that costs.
 
 - **Providers:** Cost and speed count your calls of the last seven days from the first start on. They are read once from the sessions dsh keeps, only times and token counts.
 
@@ -34,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Providers:** its page moved from Settings, Hookah Harness to Settings, Models, in the place of dsh's own page. That one is still there under Advanced, and comes back when you switch Providers off.
+
+- **Providers:** the models and prices of a provider are no longer listed under it. They are on the tab Models, which can be searched and shown for one provider.
 
 - **Projects:** four reviewers read a change the first time instead of one, each with an eye for something else. In a test on three past changes they found 86% of the known defects, one reviewer 36%. Reviewers in Settings makes it fewer.
 

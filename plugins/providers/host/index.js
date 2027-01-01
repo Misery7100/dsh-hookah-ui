@@ -241,10 +241,12 @@ export function apply(ctx, config = {}) {
   /** Whether nothing is left of a plan until one of its windows begins anew. */
   const empty = (provider) => readings.get(provider)?.windows?.some(({ left, resetsAt }) => left <= 0 && !(resetsAt <= Date.now())) === true
   const choice = openChoice({ limits, empty, kindOf })
+  /** Whether another hour began, with another price. */
+  const turned = () => models.some(({ sellers }) => sellers.some(({ turn }) => turn?.at <= Date.now()))
   /** Who takes a call. Offers, hours and plans change also while no page is open. */
   function pick(call) {
     if (Date.now() - plansRead > FRESH_MS) readPlans()
-    if (Date.now() - surveyed > FRESH_MS) survey().then(readOffers).catch((error) => warn('models not read', error))
+    if (Date.now() - surveyed > FRESH_MS || turned()) survey().then(readOffers).catch((error) => warn('models not read', error))
     return choice.pick(call)
   }
   /** Ask a seller once for a made-up text as long as a step of this work, to see how fast it is (0177 row 6); TRIES of them say it (0178 row 4). */

@@ -4,7 +4,7 @@ import { IconDataOutlineMedium, IconPlusOutlineRegular } from '@deepseek-ai/dsh-
 import { Button, Failed, Row } from '../../../kit/kit.jsx'
 import { Add } from './Add.jsx'
 import { AddModel } from './AddModel.jsx'
-import { takesModels } from './dsh.js'
+import { namesModels } from './dsh.js'
 import { Lanes } from './Lanes.jsx'
 import { Model, Models } from './Models.jsx'
 import { Providers } from './Providers.jsx'
@@ -35,7 +35,7 @@ function Tabs({ at, onChange }) {
 export function Page({ source, dsh, advanced, asked }) {
   const [tab, setTab] = useState(() => asked?.() ?? 'models'), [open, setOpen] = useState(undefined), [adding, setAdding] = useState(undefined)
   const [state, setState] = useState(source.get()), [facts, setFacts] = useState(source.facts.get()), [rows, setRows] = useState(dsh?.controller.store.getSnapshot())
-  const [kind, setKind] = useState('threads')
+  const [kind, setKind] = useState('threads'), [from, setFrom] = useState(''), [times, setTimes] = useState({})
   useEffect(() => {
     const stops = [source.watch(setState), source.facts.watch(setFacts)]
     source.load()
@@ -50,24 +50,35 @@ export function Page({ source, dsh, advanced, asked }) {
     return () => { for (const stop of stops) stop?.() }
   }, [])
 
+  const model = facts?.models?.find(({ id }) => id === open), gone = open !== undefined && facts?.models !== undefined && model === undefined
+  // Who removed the model they looked at is at the list, also when it comes back later.
+  useEffect(() => { if (gone) setOpen(undefined) }, [gone])
+  // Prices that depend on the hour are read again when the next of those hours begins.
+  const next = Math.min(...(facts?.models ?? []).flatMap(one => one.sellers.flatMap(({ turn }) => turn?.at ?? [])))
+  useEffect(() => {
+    if (!Number.isFinite(next)) return undefined
+    const timer = setTimeout(source.facts.load, Math.max(1000, next - Date.now() + 1000))
+    return () => clearTimeout(timer)
+  }, [next])
+
   const error = state?.error ?? facts?.error
   if (error) return <div className="hui-pv hui-kit"><Failed>{error}</Failed><div><Button onClick={advanced}>Open dsh's own page</Button></div></div>
   if (state === undefined || facts === undefined) return <p className="hui-kit-hint" role="status">Reading…</p>
   const shared = { source, dsh, rows, state, facts, kind, onKind: setKind, onAdd: setAdding }
-  const model = facts.models.find(({ id }) => id === open), can = dsh !== undefined && rows?.writable === true
-  // Without a provider whose models are chosen one by one there is nothing to choose from.
-  const byModel = tab === 'models' && can && rows.rows.some(row => takesModels(dsh, row))
+  const can = dsh !== undefined && rows?.writable === true
+  // Without a provider that takes a model by its name there is nothing to add one to.
+  const byModel = tab === 'models' && can && rows.rows.some(namesModels)
   return <div className="hui-pv hui-kit">
-    {model ? <Model {...shared} model={model} onBack={() => setOpen(undefined)} /> : <>
+    {model ? <Model {...shared} can={can} model={model} times={times} onTimes={setTimes} onBack={() => setOpen(undefined)} /> : <>
       <div className="hui-pv-top"><p className="hui-kit-hint">{TABS.find(([id]) => id === tab)[2]}</p>
         {can && tab !== 'lanes' && <Button kind="main" icon={<IconPlusOutlineRegular />} aria-haspopup="dialog" onClick={() => setAdding(byModel ? { model: true } : {})}>{byModel ? 'Add a model' : 'Add a provider'}</Button>}</div>
       <Tabs at={tab} onChange={setTab} />
       <div role="tabpanel" aria-label={TABS.find(([id]) => id === tab)[1]} className="hui-pv-panel">
-        {tab === 'models' ? <Models {...shared} can={can} onOpen={setOpen} /> : tab === 'lanes' ? <Lanes {...shared} /> : <Providers {...shared} can={can} advanced={advanced} />}
+        {tab === 'models' ? <Models {...shared} from={from} onFrom={setFrom} onOpen={setOpen} /> : tab === 'lanes' ? <Lanes {...shared} /> : <Providers {...shared} can={can} advanced={advanced} onShow={id => { setFrom(id); setTab('models') }} />}
       </div>
     </>}
-    {adding?.model && <AddModel {...shared} onClose={() => setAdding(undefined)} />}
-    {adding && !adding.model && <Add {...shared} start={adding} advanced={advanced} onClose={() => setAdding(undefined)} />}
+    {adding?.model && <AddModel {...shared} of={adding.of} onClose={() => setAdding(undefined)} />}
+    {adding && !adding.model && <Add {...shared} advanced={advanced} onClose={() => setAdding(undefined)} />}
   </div>
 }
 

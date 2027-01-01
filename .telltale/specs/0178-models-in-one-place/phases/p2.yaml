@@ -1,0 +1,88 @@
+# telltale: the log of phase 2 of spec 0178: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 178
+phase: 2
+entries:
+- n: 1
+  at: "2027-01-01T16:22:42Z"
+  plan: |-
+    P2, the page. New client/form.jsx (Act, Footer, useSend) and Price.jsx (the price dialog) out of Providers.jsx; ByName.jsx (row 6, 11). Models.jsx: search and provider filter, model page with two cards, seller rows with this hour's prices and hours line, menus, measuring, removing (rows 4, 8, 9, 10, 12). AddModel.jsx: add by name, who else sells a model (row 13). Providers.jsx: no models or prices, a row Models (row 7). Add.jsx: only providers. dsh.js: namesModels, listOf, removeModel, overrides folded into the list (row 11, 12). count.js: turnLine. page.css, tests page.test.js and client.test.js, changelog, README. Not settled by the spec: the order of the tabs (Models, Lanes, Providers as today); what Show does with a provider that goes (filter falls back to all).
+- n: 2
+  decision: 11
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T16:37:21Z"
+  attempt: 1
+  claim: |-
+    While dsh is asked for all models of a provider its settings can change in another window, or the provider can go
+  evidence: plugins/providers/client/dsh.js:115
+  action: departed
+  proposal: |-
+    ASSUMED: A list of models is written against the settings as they were before anybody was asked, so dsh refuses it when they changed since. A provider that is no longer in the settings is not written back. What the settings said of a model dsh does not know goes into the list too.
+  options:
+  - "write over what changed: a list made in another window would be lost"
+  lean: let dsh refuse
+- n: 3
+  decision: 9
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-01T16:37:21Z"
+  attempt: 1
+  claim: |-
+    Nothing read the prices again when the hour turned, so an open page and the lanes went on with the old ones for up to ten minutes
+  evidence: plugins/providers/client/Page.jsx:56
+  action: departed
+  proposal: |-
+    ASSUMED: When the next cheaper or dearer hours of any seller begin, an open page reads the models again within a second or two, and so does the first call of a lane after it.
+  options:
+  - "wait for the next look: up to ten minutes at the wrong price"
+  lean: read at the turn
+- n: 4
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T16:37:21Z"
+  attempt: 1
+  claim: |-
+    The row does not say what a provider without any model shows, nor which number counts
+  evidence: plugins/providers/client/Providers.jsx:92
+  action: departed
+  proposal: |-
+    ASSUMED: The row Models counts the models dsh lists for the provider, also when sellers of them are switched off, and is left out when dsh lists none. A provider whose prices nobody knows says so and that they are set under Models.
+  options:
+  - "count only what lanes may use: another number than the line above it"
+  lean: what dsh lists
+- n: 5
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T16:37:21Z"
+  attempt: 1
+  claim: |-
+    The entries of a seller's menu depend on the seller, which the design lists only in part
+  evidence: plugins/providers/client/Models.jsx:174
+  action: departed
+  proposal: |-
+    ASSUMED: The menu of a seller leaves out Measure speed where the key does not allow the seller, Change price and hours inside a market, and Remove for DeepSeek's own providers, whose models are fixed. Measure all in use asks all sellers at the same time, each of them three times in a row; measuring goes on when the page is left.
+  options:
+  - "show them greyed out: three rows that never work"
+  lean: leave them out
+- n: 6
+  decision: 12
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-01T16:37:21Z"
+  attempt: 1
+  claim: |-
+    A provider can have one model under two names, which the row does not mention
+  evidence: plugins/providers/client/Models.jsx:88
+  action: departed
+  proposal: |-
+    ASSUMED: Remove this model takes out all names a provider has it under, in one write. Where these are all its models it stays there, and the dialog says so beforehand. The menu of one seller takes out that one name.
+  options:
+  - "one name after the other: the last one fails half way"
+  lean: all names at once
+- n: 7
+  at: "2027-01-01T16:37:21Z"
+  review: "21 findings: 18 fixed, 3 logged with two of the fixes (p2#2-6)"

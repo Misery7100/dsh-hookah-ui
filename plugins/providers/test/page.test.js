@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { hookRuntime, loadClient, nodes, settle, textOf } from '../../projects/test/helpers.js'
 import { captionOf, lineText, modelOf, only, openLanes, through } from '../client/lanes.js'
-import { costLines, costText, factsOf, levelsOf, money, offerLine, offerText, picked, scoresOf, sellerFacts, sellerLine, sellersText, soloSellers, speedLines, speedText, usualSellers } from '../client/count.js'
-import { addAddress, addKnown, addModels, asksLevels, askAddress, dshModels, idFor, isNew, keyIsAll, keyRefOf, removeProvider, replaceKey, setLevels, takesModels } from '../client/dsh.js'
+import { costLines, costText, factsOf, levelsOf, money, offerLine, offerText, picked, scoresOf, sellerFacts, sellerLine, sellersText, soloSellers, speedLines, speedText, turnLine, usualSellers } from '../client/count.js'
+import { addAddress, addKnown, addModels, asksLevels, askAddress, dshModels, idFor, isNew, keyIsAll, keyRefOf, namesModels, removeModels, removeProvider, replaceKey, setLevels, takesModels } from '../client/dsh.js'
 
 const MIX = { fresh: 2, cached: 97, out: 1, step: 400, calls: 300, own: true }
 const kinds = (one) => Object.fromEntries(['chats', 'coordinator', 'threads', 'reviews', 'small'].map((kind) => [kind, one]))
@@ -156,7 +156,7 @@ test('what can be added: a provider that is not in use, here when a key is all i
 function open(dsh, { facts, questions = {}, lines = [] }) {
   globalThis.document = { hidden: true, addEventListener: () => {}, removeEventListener: () => {}, querySelectorAll: () => [], createElement: () => ({ dataset: {}, remove() {} }), head: { appendChild() {} } }
   const before = globalThis.fetch, asked = []
-  globalThis.fetch = async (url, { body }) => { const path = url.replace('/hookah/providers/', ''); asked.push([path, JSON.parse(body)]); return Response.json(questions[path](JSON.parse(body))) }
+  globalThis.fetch = async (url, { body }) => { const path = url.replace('/hookah/providers/', ''); asked.push([path, JSON.parse(body)]); return Response.json(await questions[path](JSON.parse(body))) }
   const sent = [], parts = {}, runtime = hookRuntime(), { api } = loadClient(runtime.React, [], new URL('../lib/client.js', import.meta.url))
   api.apply({ inject: () => {}, effect: (fn) => fn(), slots: { inject: (_name, fn) => fn(), register: (given, Component) => { parts[given.name] = { given, Component }; return () => {} } } })
   const state = { providers: lines, update: true, menu: true, unread: [] }
@@ -166,6 +166,13 @@ function open(dsh, { facts, questions = {}, lines = [] }) {
   page.all = (name) => nodes(page.tree).filter((n) => ['button', 'input'].includes(n.type) && `${n.props['aria-label'] ?? ''} ${textOf(n)}`.includes(name))
   page.press = async (name) => { const found = page.all(name).at(-1); assert.ok(found, `no "${name}" in: ${textOf(page.tree).replace(/\s+/g, ' ')}`); found.props.onClick(); await settle(); await settle(); page.render() }
   page.type = (label, value) => { nodes(page.tree).find((n) => n.type === 'input' && n.props['aria-label'] === label).props.onChange({ target: { value } }); page.render() }
+  /** Opens a menu behind three dots and takes the item that begins so. */
+  page.items = (menu) => {
+    const turn = () => { nodes(page.tree).find((n) => n.type === 'button' && n.props['aria-label'] === menu).props.onClick(); page.render() }
+    turn(); const all = nodes(page.tree).filter((n) => n.props.role === 'menuitem'); turn()
+    return all
+  }
+  page.pick = (menu, item) => { const all = page.items(menu), found = all.find((n) => textOf(n).startsWith(item)); assert.ok(found, `no "${item}" in: ${all.map(textOf).join(' | ')}`); found.props.onClick(); page.render() }
   page.text = () => textOf(page.tree).replace(/\s+/g, ' ')
   page.stop = () => { globalThis.fetch = before }
   page.render(); page.render()
@@ -208,7 +215,8 @@ test('the page takes the place of dsh\'s section, shows a model with its sellers
   assert.deepEqual(page.sent.pop(), ['seller', { key: 'slow', used: false }])
   await page.press('Take it back')
   assert.deepEqual(page.sent.pop(), ['same', { provider: 'gw', model: 'flash', id: '' }])
-  await page.press('Hide this model')
+  page.pick('More about Flash', 'Hide this model')
+  await settle(); page.render()
   assert.deepEqual(page.sent.pop(), ['hide', { id: 'deepseek/flash', hidden: true }])
   page.stop()
 })
@@ -219,13 +227,15 @@ test('sellers that are off can be left out of a model, one or all, and looked at
   await page.press('1 of 4 sellers')
   assert.ok(page.text().includes('Shut') && !page.text().includes('Gone'))
   assert.ok(nodes(page.tree).some((n) => n.props.of === 'Shut' && textOf(n).includes('Your key does not allow it.')) || page.text().includes('Your key does not allow it.') || JSON.stringify(nodes(page.tree).map(({ props }) => props.label)).includes('Your key does not allow it.'))
-  await page.press('Hide Off')
+  page.pick('More about Off', 'Hide')
+  await settle(); page.render()
   assert.deepEqual(page.sent.pop(), ['unseen', { keys: ['off'], unseen: true }])
-  await page.press('Hide the 2 that are off')
+  page.pick('More about Flash', 'Hide the 2 that are off')
+  await settle(); page.render()
   assert.deepEqual(page.sent.pop(), ['unseen', { keys: ['off', 'shut'], unseen: true }])
-  assert.equal(page.all('Hide quick').length, 0, 'one in use stays')
   await page.press('Show 1 hidden')
-  await page.press('Show Gone')
+  page.pick('More about Gone', 'Show')
+  await settle(); page.render()
   assert.deepEqual(page.sent.pop(), ['unseen', { keys: ['gone'], unseen: false }])
   page.stop()
 })
@@ -261,7 +271,7 @@ test('a provider is removed, and the page stands it that its row goes while the 
   const page = open(dsh, { facts: { models: [FLASH], mixes: kinds(MIX), paid: { gw: 3.861 } }, lines: [line] })
   nodes(page.tree).find((n) => n.props.role === 'tab' && textOf(n) === 'Providers').props.onClick(); page.render()
   await page.press('My gateway')
-  assert.ok(page.text().includes('None yet') && page.text().includes('$3.86') && page.text().includes('Its prices are not known, so lanes leave it out'), page.text())
+  assert.ok(page.text().includes('None yet') && page.text().includes('$3.86') && page.text().includes('No prices known, so lanes leave it out. Set them under Models'), page.text())
   await page.press('Remove')
   await page.press('Remove')
   assert.equal(dsh.settings.providers.gw, undefined)
@@ -379,4 +389,149 @@ test('who can be the only seller, and where a new model is added, without a pric
   assert.deepEqual([ids(false), ids(true)], [['a', 'b', 'c', 'd'], ['a', 'c', 'd']])
   const p = { provider: 'p', cost: kinds(1) }, q = { provider: 'q' }, r = { provider: 'r' }
   assert.deepEqual([usualSellers({ sellers: [q, p, r] }, 'threads'), usualSellers({ sellers: [q, r] }, 'threads')], [[p], [q]])
+})
+
+test('prices of this hour, and until when they are so (0178 row 9)', () => {
+  const now = new Date(2027, 0, 8, 12).getTime(), at = new Date(2027, 0, 8, 18).getTime(), one = { price: { miss: 1, hit: 0.1, output: 4, peakFactor: 2, source: { kind: 'own' } } }
+  assert.deepEqual([turnLine({}), turnLine({ turn: { part: 1 } })], [undefined, undefined])
+  const half = { ...one, turn: { part: 0.5, at, then: 1 } }, full = { ...one, turn: { part: 1, at, then: 0.6 } }
+  assert.deepEqual([turnLine(half, now), turnLine(full, now)], [{ text: 'Half price until 18:00', less: true }, { text: 'Full price until 18:00, then 40% off' }])
+  assert.deepEqual([sellerLine(half).text, sellerLine(full).text], ['$1.00 · $0.10 · $4.00', '$2.00 · $0.20 · $8.00'])
+  assert.equal(turnLine(half, at), undefined, 'that hour is over, and the next is being read')
+  assert.equal(sellerLine({ price: { ...one.price, peakFactor: 0.5 }, turn: { part: 0.5, at, then: 1 } }).text, '$0.50 · $0.05 · $2.00', 'the full price is the dearer of the two')
+})
+
+test('a model goes in by its name and out again, also where dsh has all of a provider\'s (0178 rows 11, 12)', async () => {
+  const dsh = dshStub({ providers: { gw: { models: [{ id: 'a' }] }, anthropic: { modelOverrides: { one: { name: 'One' }, late: { name: 'Late' } } } } }, { discover: () => ({ kind: 'found', models: [{ id: 'one' }, { id: 'two' }] }) })
+  await assert.rejects(removeModels(dsh, rowOf(dsh, 'gw'), ['a']), /only model there/)
+  await addModels(dsh, rowOf(dsh, 'anthropic'), [{ id: 'new' }])
+  assert.deepEqual(dsh.settings.providers.anthropic, { models: [{ id: 'one', name: 'One' }, { id: 'two' }, { id: 'late', name: 'Late' }, { id: 'new' }] }, 'its own list now, with all that was said of single models')
+  await removeModels(dsh, rowOf(dsh, 'anthropic'), ['two'])
+  assert.deepEqual(dsh.settings.providers.anthropic.models.map(({ id }) => id), ['one', 'late', 'new'])
+  assert.deepEqual([rowOf(dsh, 'gw'), { configured: true, entry: { settingsNs: 'llm-deepseek' } }, undefined].map(namesModels), [true, false, false])
+
+  // While dsh is asked for its models the settings may change: they are written as of before, so dsh refuses, and a provider that went stays away.
+  const { store } = dsh.controller, { getSnapshot } = store, row = rowOf(dsh, 'anthropic')
+  delete dsh.settings.providers.anthropic.models; await dsh.controller.load()
+  dsh.operations.discoverModels = async () => { store.getSnapshot = () => { const now = getSnapshot(); return { ...now, namespaces: new Map([['llm-pi-ai', { ...now.namespaces.get('llm-pi-ai'), revision: 8 }]]) } }; return { kind: 'found', models: [{ id: 'one' }, { id: 'two' }] } }
+  await removeModels(dsh, row, ['two'])
+  assert.equal(dsh.calls.findLast(([what]) => what === 'write')[2], 7)
+  delete dsh.settings.providers.anthropic; await dsh.controller.load()
+  await assert.rejects(addModels(dsh, row, [{ id: 'x' }]), /no longer in the settings/)
+  assert.equal(dsh.settings.providers.anthropic, undefined)
+})
+
+const two = () => { const own = (id) => ({ displayName: id, api: 'openai-completions', baseURL: `https://${id}.example`, models: [{ id: 'flash' }, { id: 'deepseek-a' }] }); return { one: own('one'), two: own('two'), three: { ...own('three'), models: [{ id: 'other' }] } } }
+const lineOf = (id, ...models) => ({ id, name: id, left: { state: 'unknown' }, models: models.map((model) => ({ id: model, name: model })) })
+const at = (provider, rest) => seller(provider, { steps: 30, cost: 2, rate: 90, wait: 500, step: 3000 }, { provider, ...rest })
+
+test('a seller is measured with three calls one after another, and removed after a question (0178 rows 4, 12)', async () => {
+  const dsh = dshStub({ providers: two() }), model = { ...FLASH, sellers: [at('one'), at('two', { used: false })] }
+  let hold = Promise.withResolvers()
+  const page = open(dsh, { facts: { models: [model], mixes: kinds(MIX) }, lines: [lineOf('one', 'flash'), lineOf('two', 'flash')], questions: { trial: () => hold.promise } })
+  await page.press('1 of 2 sellers')
+  page.pick('More about one', 'Measure speed'); assert.ok(page.text().includes('1 of 3…'), page.text())
+  await page.press('Models'); await page.press('1 of 2 sellers'); page.pick('More about one', 'Measure speed') // it goes on meanwhile, and is not begun twice
+  assert.ok(page.text().includes('1 of 3…'), 'seen again by who comes back')
+  hold.resolve({})
+  for (let i = 0; i < 9; i++) await settle()
+  page.render()
+  assert.deepEqual([page.asked.map(([path]) => path), page.text().includes('of 3…')], [Array(3).fill('trial'), false])
+  page.pick('More about Flash', 'Measure all in use')
+  for (let i = 0; i < 9; i++) await settle()
+  page.render()
+  assert.equal(page.asked.length, 6, 'not the one that is off')
+
+  page.pick('More about one', 'Remove from one')
+  assert.ok(page.text().includes('Remove Flash from one?') && page.text().includes('needs another model to go on'))
+  await page.press('Remove')
+  assert.deepEqual([dsh.settings.providers.one.models, dsh.settings.providers.two.models.length], [[{ id: 'deepseek-a' }], 2])
+  page.stop()
+})
+
+test('a name no list has: the providers with others of its maker are asked, and who says yes gets it (0178 rows 6, 13)', async () => {
+  const dsh = dshStub({ providers: two() }), index = () => ({ silent: [], models: [] }), entry = { id: 'deepseek-x', contextWindow: 9 }
+  const check = ({ provider, model }) => provider === 'one' ? { has: true, offer: { id: model, of: 'deepseek/x', name: 'X', efforts: ['off'], others: 1, entry } } : { why: 'It has no model with this name' }
+  const facts = { models: [{ ...FLASH, sellers: [at('one'), at('two')] }], mixes: kinds(MIX) }, lines = [lineOf('one', 'flash', 'deepseek-a'), lineOf('two', 'flash', 'deepseek-a'), lineOf('three', 'other')]
+  const page = open(dsh, { facts, lines, questions: { index, check } }), turns = async () => { for (let i = 0; i < 6; i++) await settle(); page.render() }
+  await page.press('Add a model'); await turns()
+  await page.press('Add it by name')
+  page.type('Name, as the provider writes it', 'deepseek-x')
+  const boxes = () => nodes(page.tree).filter((n) => n.props.type === 'checkbox').map((n) => n.props.checked)
+  assert.deepEqual(boxes(), [true, true, false])
+  await page.press('Check'); await turns()
+  assert.deepEqual([page.asked.filter(([path]) => path === 'check').map(([, body]) => body.provider), boxes()], [['one', 'two'], [true, false]])
+  assert.ok(page.text().includes('It has no model with this name') && page.text().includes('You have it from 1 other.') && page.text().includes('1 model at 1 provider'), page.text())
+  nodes(page.tree).filter((n) => n.type === 'button' && textOf(n).trim() === 'Add')[0].props.onClick(); await turns()
+  assert.deepEqual([dsh.settings.providers.one.models.at(-1), dsh.settings.providers.two.models.length], [entry, 2])
+  assert.ok(!page.text().includes('Add by name'))
+
+  // From the page of a model: who does not list it can still be asked, alone.
+  await page.press('2 sellers')
+  await page.press('Add a seller'); await turns()
+  assert.ok(page.text().includes('Who else sells Flash?') && page.text().includes('Does not list it'))
+  await page.press('Ask three for it')
+  assert.deepEqual(boxes(), [false, false, true])
+  page.stop()
+})
+
+test('the models can be searched, and shown for one provider; Providers leads there (0178 rows 7, 8)', async () => {
+  const other = { ...FLASH, id: 'z/glm', name: 'GLM', sellers: [at('two', { model: 'glm' })] }
+  const page = open(dshStub({ providers: two() }), { facts: { models: [{ ...FLASH, sellers: [at('one')] }, other], mixes: kinds(MIX) }, lines: [lineOf('one', 'flash'), lineOf('two', 'glm')] })
+  const shown = () => ['Flash', 'GLM'].filter((name) => nodes(page.tree).some((n) => n.type === 'button' && textOf(n).startsWith(name)))
+  page.type('Search your models', 'gl'); assert.deepEqual(shown(), ['GLM'])
+  page.type('Search your models', 'nothing'); assert.ok(page.text().includes('None of them is shown here.'))
+  page.type('Search your models', '')
+  nodes(page.tree).find((n) => n.props.role === 'tab' && textOf(n) === 'Providers').props.onClick(); page.render()
+  nodes(page.tree).find((n) => n.props['aria-expanded'] !== undefined && textOf(n).startsWith('one')).props.onClick(); page.render()
+  await page.press('Show the models of one')
+  assert.deepEqual(shown(), ['Flash'])
+  page.stop()
+})
+
+test('the price of a model at one provider: the list\'s or an own one, with its hours (0158 row 6, 0178)', async () => {
+  const price = (miss, source, rest) => ({ miss, hit: miss / 10, output: miss * 4, hours: '', peakFactor: 1, source, ...rest }), auto = { hours: 'Mon-Fri 01:00-04:00', peakFactor: 2, except: ['2027-01-01'], hoursFrom: 'Qwen Cloud' }
+  const listed = price(1.413, { kind: 'seller', name: 'Alibaba' }), timed = price(1, { kind: 'seller', name: 'Alibaba' }, auto)
+  const page = async (its) => {
+    const one = open(dshStub({ providers: two() }), { facts: { models: [{ ...FLASH, sellers: [at('one'), at('m', { provider: 'gw', market: 'M', seller: 'x' })] }], mixes: kinds(MIX) }, lines: [{ ...lineOf('one'), models: [{ id: 'flash', name: 'Flash', ...its }] }] })
+    await one.press('2 sellers')
+    assert.ok(!one.items('More about m').some((n) => textOf(n).startsWith('Change price')), 'sellers in a market set their own')
+    one.pick('More about one', 'Change price')
+    one.choose = (i) => { nodes(one.tree).filter((n) => n.props.type === 'radio')[i].props.onChange(); one.render() }
+    return one
+  }
+  const first = await page({ price: listed, list: listed })
+  first.choose(1); first.type('Input, dollars per million tokens', '1,20'); first.type('Cheaper or dearer hours, in UTC', '00:00-08:00')
+  nodes(first.tree).find((n) => n.type === 'input' && n.props['aria-label']?.startsWith('Price in those hours')).props.onChange({ target: { value: '0.5' } }); first.render()
+  await first.press('Save')
+  assert.deepEqual(first.sent.pop(), ['price', { provider: 'one', model: 'flash', miss: 1.2, hit: 1.413 / 10, output: 1.413 * 4, hours: '00:00-08:00', peakFactor: 0.5 }])
+  first.stop()
+  const second = await page({ price: timed, list: timed })
+  assert.ok(second.text().includes('Left empty: ') && second.text().includes('and not on Chinese public holidays.'))
+  second.choose(1); second.choose(0); second.choose(1)
+  await second.press('Save')
+  assert.deepEqual(second.sent.pop(), ['price', { provider: 'one', model: 'flash', miss: 1, hit: 0.1, output: 4, hours: 'Mon-Fri 01:00-04:00', peakFactor: 2 }], 'an own price takes the hours along')
+  second.stop()
+  const third = await page({})
+  assert.ok(third.text().includes('The first price of a model counts for its earlier calls too'))
+  third.choose(0)
+  await third.press('Save')
+  assert.deepEqual(third.sent.pop(), ['price', { provider: 'one', model: 'flash', hours: '', peakFactor: 1 }], 'no price at all')
+  third.stop()
+})
+
+test('removing: a model with two names goes at once, the only one stays, and what dsh has is asked about (0178 rows 11, 12)', async () => {
+  const providers = { ...two(), one: { models: [{ id: 'flash' }, { id: 'z/flash' }] }, three: {} }, dsh = dshStub({ providers }, { discover: () => ({ kind: 'found', models: [{ id: 'flash' }, { id: 'b' }] }) })
+  const model = { ...FLASH, sellers: [at('one'), at('one', { key: 'again', model: 'z/flash' }), at('two', { forbidden: true }), at('three')] }
+  const page = open(dsh, { facts: { models: [model], mixes: kinds(MIX) }, lines: [] })
+  await page.press('3 of 4 sellers')
+  assert.deepEqual(page.items('More about two').map(textOf).map((text) => text.split(/(?<=Hide)/)[0].trim()), ['Hide', 'Remove from two…'], 'who the key does not allow is not measured')
+  assert.ok(page.items('More about Flash').some((n) => textOf(n).includes('From 3 providers')))
+  page.pick('More about Flash', 'Remove this model')
+  assert.ok(['It leaves the settings of two, three', 'three has all models dsh knows of', 'It is the only model of one'].every((text) => page.text().includes(text)), page.text())
+  await page.press('Remove'); for (let i = 0; i < 6; i++) await settle()
+  page.render()
+  assert.deepEqual(['one', 'two', 'three'].map((id) => dsh.settings.providers[id].models.map((one) => one.id)), [['flash', 'z/flash'], ['deepseek-a'], ['b']])
+  assert.ok(!page.text().includes('It leaves the settings'))
+  page.stop()
 })

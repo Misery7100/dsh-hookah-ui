@@ -111,3 +111,28 @@ decisions:
   text: |-
     A yes is the beginning of an answer in the provider's own style; anything else is a no, also with status 200. The reasons are: no model with this name, the key was refused, no key that can be used here, the key may not use it, nothing left to pay with, busy, no answer, no address, an API that cannot be asked from here, and otherwise the provider's own words, at most 140 characters and without the key. A provider whose settings name no style is asked in that of its host, and then in Anthropic's; the first reason is the one shown.
   from: p1#7
+- id: 20
+  grade: ASSUMED
+  text: |-
+    A list of models is written against the settings as they were before anybody was asked, so dsh refuses it when they changed since. A provider that is no longer in the settings is not written back. What the settings said of a model dsh does not know goes into the list too.
+  from: p2#2
+- id: 21
+  grade: ASSUMED
+  text: |-
+    When the next cheaper or dearer hours of any seller begin, an open page reads the models again within a second or two, and so does the first call of a lane after it.
+  from: p2#3
+- id: 22
+  grade: ASSUMED
+  text: |-
+    The row Models counts the models dsh lists for the provider, also when sellers of them are switched off, and is left out when dsh lists none. A provider whose prices nobody knows says so and that they are set under Models.
+  from: p2#4
+- id: 23
+  grade: ASSUMED
+  text: |-
+    The menu of a seller leaves out Measure speed where the key does not allow the seller, Change price and hours inside a market, and Remove for DeepSeek's own providers, whose models are fixed. Measure all in use asks all sellers at the same time, each of them three times in a row; measuring goes on when the page is left.
+  from: p2#5
+- id: 24
+  grade: ASSUMED
+  text: |-
+    Remove this model takes out all names a provider has it under, in one write. Where these are all its models it stays there, and the dialog says so beforehand. The menu of one seller takes out that one name.
+  from: p2#6

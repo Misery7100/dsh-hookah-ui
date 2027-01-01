@@ -1,9 +1,9 @@
-// The dialogs that add a provider or some of its models, and what stays unclear after it (0177 row 12; the owner's pick 2A).
-import { useEffect, useRef, useState } from 'react'
+// The dialogs that add a provider, and what stays unclear after it (0177 row 12; the owner's pick 2A).
+import { useRef, useState } from 'react'
 import { IconChevronRightOutlineRegular, IconSearchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Button, Dialog, Failed, Field, Row, Select } from '../../../kit/kit.jsx'
 import { KINDS, count, money } from './count.js'
-import { addAddress, addKnown, addModels, addressOf, asksLevels, askAddress, askProvider, idFor, isNew, keyIsAll, ownModels, setLevels } from './dsh.js'
+import { addAddress, addKnown, addressOf, asksLevels, askAddress, askProvider, idFor, isNew, keyIsAll, setLevels } from './dsh.js'
 import { useRun } from './run.js'
 import { question } from './source.js'
 
@@ -24,10 +24,8 @@ const beside = ({ others, from, inPlan, unclear }, kind) => inPlan ? 'You have i
 export const openOf = (dsh, added) => added.map(one => { const row = dsh.controller.store.getSnapshot().rows.find(({ entry }) => entry.provider === one.provider); return { ...one, ask: !one.efforts && row !== undefined && asksLevels(dsh, row) } }).filter(one => one.unclear || one.ask)
 export const Left = ({ source, dsh, facts, left, onClose }) => <Settle source={source} dsh={dsh} models={source.facts.get()?.models ?? facts.models} names={left.filter(one => one.unclear).map(one => ({ id: one.of, name: one.name, sellers: [{ provider: one.provider, model: one.id, name: one.seller }] }))} levels={left.filter(one => one.ask)} onClose={onClose} />
 
-/** `start`: {} adds a provider, { row } models of this one. */
-export function Add({ source, dsh, rows, facts, kind, onKind, start, advanced, onClose }) {
-  const only = start.row, more = only !== undefined
-  const [step, setStep] = useState(only ? 'look' : 'pick'), [row, setRow] = useState(only), [query, setQuery] = useState('')
+export function Add({ source, dsh, rows, facts, kind, onKind, advanced, onClose }) {
+  const [step, setStep] = useState('pick'), [row, setRow] = useState(undefined), [query, setQuery] = useState('')
   const [form, setForm] = useState({ address: '', key: '', name: '' }), [got, setGot] = useState(undefined), [on, setOn] = useState(new Set()), [left, setLeft] = useState(undefined)
   const [{ busy, error }, run] = useRun(), written = useRef(false), id = useRef(undefined)
   const called = ({ entry }) => facts.names?.[entry.provider] ?? entry.displayName
@@ -35,17 +33,14 @@ export function Add({ source, dsh, rows, facts, kind, onKind, start, advanced, o
   const pick = one => { setRow(one); setQuery(''); setStep('key') }
 
   /** What there is to choose from: each with what it is, costs and needs. */
-  async function look(given, provider, baseURL, said, have = []) {
+  async function look(given, provider, baseURL, said) {
     const { models } = await question('found', { provider, baseURL, models: given })
-    const fresh = models.filter(one => !have.includes(one.id))
-    setGot({ models: fresh, ...said })
+    setGot({ models, ...said })
     // Models the owner has from others are on: this adds one more seller to them.
-    setOn(new Set(more ? [] : fresh.filter(({ others }) => others).map(one => one.id)))
+    setOn(new Set(models.filter(({ others }) => others).map(one => one.id)))
     setQuery('')
     setStep('models')
   }
-  const lookAt = one => run('look', async () => look(await askProvider(dsh, one), one.entry.provider, addressOf(dsh, one), {}, ownModels(dsh, one)?.map(({ id }) => id)))
-  useEffect(() => { if (only) lookAt(only) }, [])
   const next = () => run('look', async () => {
     if (key === '' && row) throw new Error('A provider needs its key')
     if (row) {
@@ -62,20 +57,19 @@ export function Add({ source, dsh, rows, facts, kind, onKind, start, advanced, o
   })
   const add = () => run('add', async () => {
     const wanted = got.models.filter(one => on.has(one.id)), entries = wanted.map(one => one.entry), provider = row?.entry.provider ?? id.current
-    if (more) await addModels(dsh, row, entries)
-    else if (row) await addKnown(dsh, row, key, on.size === got.models.length ? undefined : [...on])
+    if (row) await addKnown(dsh, row, key, on.size === got.models.length ? undefined : [...on])
     else { written.current = true; await addAddress(dsh, { id: provider, name, api: got.api, baseURL: got.baseURL, key, models: entries }) }
     await source.load()
     await source.facts.load()
-    const open = row && !more ? [] : openOf(dsh, wanted.map(one => ({ ...one, provider, seller: name })))
+    const open = row ? [] : openOf(dsh, wanted.map(one => ({ ...one, provider, seller: name })))
     if (open.length === 0) return onClose()
     setLeft(open)
   })
 
   if (left) return <Left source={source} dsh={dsh} facts={facts} left={left} onClose={onClose} />
 
-  const back = !only && <Button aria-disabled={busy || undefined} onClick={busy ? undefined : () => setStep(step === 'models' && !more ? 'key' : 'pick')}>Back</Button>
-  const foot = main => <>{error && <Failed>{error}</Failed>}{step === 'pick' ? <Button onClick={onClose}>Cancel</Button> : back || <Button onClick={onClose}>Cancel</Button>}{main}</>
+  const back = <Button aria-disabled={busy || undefined} onClick={busy ? undefined : () => setStep(step === 'models' ? 'key' : 'pick')}>Back</Button>
+  const foot = main => <>{error && <Failed>{error}</Failed>}{step === 'pick' ? <Button onClick={onClose}>Cancel</Button> : back}{main}</>
   // While something is written the dialog stays until there is an answer.
   const close = () => { if (busy !== 'add') onClose() }
 
@@ -90,9 +84,6 @@ export function Add({ source, dsh, rows, facts, kind, onKind, start, advanced, o
     </Dialog>
   }
   const waiting = busy === 'look'
-  if (step === 'look') return <Dialog title={`Models of ${name}`} close="Close" onClose={close} footer={foot(<Button kind="main" aria-disabled={waiting || undefined} onClick={waiting ? undefined : () => lookAt(row)}>{waiting ? 'Asking…' : error ? 'Ask again' : 'Ask for its models'}</Button>)}>
-    <p className="hui-kit-hint" role="status">{waiting ? `Asking ${name} for its models…` : `Hookah asks ${name} which models it has.`}</p>
-  </Dialog>
   if (step === 'key') return <Dialog title={row ? name : 'Another address'} close="Close" onClose={close} footer={foot(<Button kind="main" aria-disabled={waiting || undefined} onClick={waiting ? undefined : next}>{waiting ? 'Asking…' : 'Next'}</Button>)}>
     <form className="hui-pv-form" onSubmit={event => { event.preventDefault(); if (!waiting) next() }}>
       {!row && <Labelled label="Address" placeholder="https://api.example.ai/v1" value={form.address} onChange={value => set('address', value)} inputMode="url" autoComplete="off" spellCheck={false} data-modal-autofocus="" hint="Hookah finds out which style of API it speaks." />}
@@ -106,14 +97,13 @@ export function Add({ source, dsh, rows, facts, kind, onKind, start, advanced, o
   const { models, style } = got, found = models.filter(one => has(`${one.name}\n${one.id}`, query)), turn = one => setOn(before => { const now = new Set(before); if (!now.delete(one)) now.add(one); return now })
   const every = found.length > 0 && found.every(one => on.has(one.id))
   return <Dialog title={`Models of ${name}`} close="Close" onClose={close} footer={<><span className="hui-pv-count" role="status">{count(on.size, 'model')}</span>{foot(<Button kind="main" disabled={on.size === 0} aria-disabled={busy || undefined} onClick={busy ? undefined : add}>{busy ? 'Adding…' : 'Add'}</Button>)}</>}>
-    <p className="hui-kit-hint">{style && `It answers in the ${style} style. `}{more ? 'These are the ones you do not have from it yet.' : models.some(one => one.others) ? 'The ones you already use are on. This only adds one more seller to them.' : 'Turn on what you want.'}</p>
+    <p className="hui-kit-hint">{style && `It answers in the ${style} style. `}{models.some(one => one.others) ? 'The ones you already use are on. This only adds one more seller to them.' : 'Turn on what you want.'}</p>
     {models.length > 8 && <Search label={`Search ${models.length} models`} value={query} onChange={setQuery} />}
     <Row title="Cost of 100M tokens for"><Select label="Kind of work" value={kind} options={KINDS.map(([one, label]) => ({ id: one, label }))} onChange={onKind} /></Row>
     {found.length > 1 && <label className="hui-pv-found"><input type="checkbox" checked={every} onChange={() => setOn(before => { const now = new Set(before); for (const one of found) if (every) now.delete(one.id); else now.add(one.id); return now })} /><span className="hui-pv-name">{query.trim() ? `All ${found.length} found` : `All ${found.length}`}</span></label>}
     {found.slice(0, SHOWN).map(one => <label key={one.id} className="hui-pv-found"><input type="checkbox" checked={on.has(one.id)} onChange={() => turn(one.id)} />
       <span className="hui-pv-name">{one.name}<span className="hui-kit-hint">{beside(one, kind)}</span></span><span>{one.plan ? 'In plan' : one.cost?.[kind] === undefined ? '–' : `${one.guess ? '≈ ' : ''}${money(one.cost[kind])}`}</span></label>)}
     {found.length > SHOWN && <p className="hui-kit-hint">{found.length - SHOWN} more. Search for them by name.</p>}
-    {models.length === 0 && <p className="hui-kit-hint">You have all its models.</p>}
   </Dialog>
 }
 

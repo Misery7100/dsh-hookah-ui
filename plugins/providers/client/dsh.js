@@ -33,6 +33,9 @@ export const addressOf = (dsh, row) => profileOf(dsh, row)?.baseURL ?? row.entry
 /** Whether models can be added to it here. */
 export const takesModels = (dsh, row) => row.configured && row.adapterNs === PI && ownModels(dsh, row) !== undefined
 
+/** Whether a model can be added to it by name, and taken out: dsh's settings have the models of such a provider, or can have them. */
+export const namesModels = row => row?.configured === true && row.entry.settingsNs === PI
+
 /** Whether its models can be asked how hard they think: at an address of its own, in a style that has levels. */
 export const asksLevels = (dsh, row) => { const { baseURL, api } = profileOf(dsh, row) ?? {}; return takesModels(dsh, row) && baseURL !== undefined && ['openai-completions', 'openai-responses'].includes(api) }
 
@@ -41,8 +44,8 @@ export const isNew = ({ configured, credential, entry }) => entry.provider !== '
 /** Whether a key is all it needs: others want an account's id, an address or a sign-in, which dsh's own page asks for. */
 export const keyIsAll = ({ entry: { baseURLEnv = [], nativeAuth } }) => baseURLEnv.length === 0 && (nativeAuth === undefined || nativeAuth.env.some(name => /_API_KEY$|^HF_TOKEN$/.test(name)))
 
-async function write({ controller, operations }, ns, ops) {
-  const answer = await operations.writeSettings(ns, ops, controller.store.getSnapshot().namespaces.get(ns)?.revision)
+async function write({ controller, operations }, ns, ops, revision = controller.store.getSnapshot().namespaces.get(ns)?.revision) {
+  const answer = await operations.writeSettings(ns, ops, revision)
   if (answer.kind === 'conflict') { await controller.load(); throw new Error('The settings were changed somewhere else meanwhile. Try again.') }
   if (answer.kind !== 'written') throw new Error(answer.message)
 }
@@ -105,14 +108,29 @@ export async function removeProvider(dsh, row) {
   if (refused !== undefined) throw new Error(`It is removed, but its key was not: ${refused}`)
 }
 
-const setModels = (dsh, { entry }, models) => write(dsh, entry.settingsNs, [{ op: 'set', path: [...entry.settingsPath, 'models'], value: models }])
-export async function addModels(dsh, row, entries) {
-  const have = ownModels(dsh, row) ?? []
-  await setModels(dsh, row, [...have, ...entries.filter(({ id }) => !have.some(one => one.id === id))])
+/**
+ * Changes the list of models of a provider: `edit` makes the new one of the one it has, or answers undefined where nothing changes.
+ * One that has all dsh knows has them written out (0178 row 11); what the settings say of single models goes into the list, because dsh refuses it beside one.
+ */
+async function change(dsh, row, edit) {
+  const { settingsNs: ns, settingsPath: path } = row.entry, { revision } = dsh.controller.store.getSnapshot().namespaces.get(ns) ?? {}, profile = profileOf(dsh, row)
+  if (profile === undefined) throw new Error('This provider is no longer in the settings')
+  let have = ownModels(dsh, row)
+  if (have === undefined) {
+    const { modelOverrides: said = {} } = profile, known = (await askProvider(dsh, row)).map(({ id }) => id)
+    have = [...new Set([...known, ...Object.keys(said)])].map(id => ({ id, ...said[id] }))
+  }
+  const models = edit(have)
+  // Of the settings as they were before anybody was asked: what changed since is not written over.
+  if (models) await write(dsh, ns, [{ op: 'set', path: [...path, 'models'], value: models }, ...profileOf(dsh, row, 'user')?.modelOverrides ? [{ op: 'unset', path: [...path, 'modelOverrides'] }] : []], revision)
   await dsh.controller.load()
 }
+export const addModels = (dsh, row, entries) => change(dsh, row, have => [...have, ...entries.filter(({ id }) => !have.some(one => one.id === id))])
+/** Takes models out of a provider. Without any it would have all that dsh knows, so the last one stays. */
+export const removeModels = (dsh, row, ids) => change(dsh, row, have => {
+  const left = have.filter(({ id }) => !ids.includes(id))
+  if (left.length === 0) throw new Error('It is the only model there. Remove the provider instead')
+  return left.length < have.length ? left : undefined
+})
 /** The levels of thinking of one model, as dsh's settings have them. */
-export async function setLevels(dsh, row, model, reasoningEfforts) {
-  await setModels(dsh, row, (ownModels(dsh, row) ?? []).map(one => one.id === model ? { ...one, reasoningEfforts } : one))
-  await dsh.controller.load()
-}
+export const setLevels = (dsh, row, model, reasoningEfforts) => change(dsh, row, have => have.map(one => one.id === model ? { ...one, reasoningEfforts } : one))

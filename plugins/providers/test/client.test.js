@@ -119,7 +119,7 @@ const STATE = { update: true, menu: true, listAt: Date.now(), unread: [{ list: '
   { id: 'qwen-token-plan-individual', name: 'Qwen Token Plan', plan: true, connects: true, left: { state: 'not-connected' }, models: [{ id: 'max', name: 'Max', price: listed, list: listed }] },
   { id: 'gw', name: 'My gateway', plan: false, left: { state: 'unknown' }, models: [{ id: 'mine', name: 'Mine' }] }] }
 
-test('the page: a line per provider, each opened on its own, prices edited and Qwen Cloud connected in dialogs (0158 rows 2, 6)', async () => {
+test('the page: a line per provider, each opened on its own, its models shown on the other tab, and Qwen Cloud connected in a dialog (0158 row 2, 0178 row 7)', async () => {
   globalThis.document = { hidden: true, addEventListener: () => {}, removeEventListener: () => {}, querySelectorAll: () => [], createElement: () => ({ dataset: {}, remove() {} }), head: { appendChild() {} } }
   const sent = [], runtime = hookRuntime(), { api } = loadClient(runtime.React, [], new URL('../lib/client.js', import.meta.url))
   let refuse, now = STATE, tell
@@ -129,7 +129,7 @@ test('the page: a line per provider, each opened on its own, prices edited and Q
   let tree
   const render = () => { tree = runtime.render(page, { source, asked: () => 'providers' }) }
   const all = (role, name) => nodes(tree).filter((n) => (n.type === role || n.props.role === role) && `${n.props['aria-label'] ?? ''} ${textOf(n)}`.includes(name))
-  const press = async (name) => { all('button', name).at(-1).props.onClick(); await settle(); render() }
+  const press = async (name) => { all('button', name).filter((n) => !/^Show the models/.test(n.props['aria-label'] ?? '')).at(-1).props.onClick(); await settle(); render() }
   const type = (label, value) => { nodes(tree).find((n) => ['input', 'textarea'].includes(n.type) && n.props['aria-label']?.startsWith(label)).props.onChange({ target: { value } }); render() }
   const lines = () => nodes(tree).filter((n) => n.props['aria-expanded'] !== undefined).map((n) => n.props['aria-expanded'])
   render(); render()
@@ -140,27 +140,15 @@ test('the page: a line per provider, each opened on its own, prices edited and Q
   assert.deepEqual(lines(), [true, true, false])
   await press('DeepSeek')
   assert.deepEqual(lines(), [false, true, false])
-  assert.ok(textOf(tree).includes('Alibaba list') && textOf(tree).includes('A plan has no price per token'))
-
-  // An own price: the fields start from the one that counts; the list again sends no numbers.
-  await press('Edit the price of Max')
-  nodes(tree).filter((n) => n.props.type === 'radio')[1].props.onChange()
-  render()
-  type('Input', '1,20')
-  type('Cheaper', '00:00-08:00')
-  type('Price in those hours', '0.5')
-  refuse = 'Hours look like this'
-  await press('Save')
-  assert.deepEqual(sent.pop(), ['price', { provider: 'qwen-token-plan-individual', model: 'max', miss: 1.2, hit: 1.413 / 10, output: 1.413 * 4, hours: '00:00-08:00', peakFactor: 0.5 }])
-  assert.ok(all('alert', 'Hours look like this').length === 1 && all('dialog', 'Price of Max').length === 1, 'a refusal keeps the dialog')
-  refuse = undefined
-  await press('Save')
-  sent.pop()
-  assert.equal(all('dialog', '').length, 0)
+  assert.ok(textOf(tree).includes('1 in the plan. Spend is counted at their prices.') && !textOf(tree).includes('Alibaba list'), 'its models and prices are on the other tab')
 
   await press('Connect')
   assert.equal(all('button', 'Connect').at(-1).props.disabled, true)
   type('Copied request', 'curl x')
+  refuse = 'Not a request'
+  await press('Connect')
+  assert.ok(all('alert', 'Not a request').length === 1 && sent.pop()[0] === 'connect', 'a refusal keeps the dialog')
+  refuse = undefined
   await press('Connect')
   assert.deepEqual([sent.pop(), all('dialog', '').length], [['connect', { provider: 'qwen-token-plan-individual', request: 'curl x' }], 0])
 
@@ -176,30 +164,8 @@ test('the page: a line per provider, each opened on its own, prices edited and Q
   now = STATE; tell(now); render()
   await press('Qwen Token Plan')
 
-  // Hours kept up to date are said under the field and never saved as typed ones.
-  const auto = { hours: 'Mon-Fri 01:00-04:00', peakFactor: 2, except: ['2027-01-01'], hoursFrom: 'Qwen Cloud' }, timed = price(1, { kind: 'seller', name: 'Alibaba' }, auto)
-  now = { ...STATE, providers: STATE.providers.map((one, i) => i === 1 ? { ...one, models: [{ id: 'max', name: 'Max', price: timed, list: timed }] } : one) }
-  tell(now); render()
-  assert.ok(textOf(tree).includes('×2 Mon–Fri 01:00–04:00 UTC (Qwen Cloud)') && textOf(tree).includes('just now · Not read: LiteLLM (LiteLLM answered 500; what it said 3 days ago counts)'))
+  assert.ok(textOf(tree).includes('just now · Not read: LiteLLM (LiteLLM answered 500; what it said 3 days ago counts)'))
   assert.ok(all('tooltip', 'Nothing about you is sent').length === 1 && all('button', 'About: Update prices once a day').length === 1)
-  await press('Edit the price of Max')
-  assert.ok(textOf(tree).includes(`Left empty: ${hoursLine(timed)}, and not on Chinese public holidays.`))
-  await press('Save')
-  assert.deepEqual(sent.pop(), ['price', { provider: 'qwen-token-plan-individual', model: 'max', hours: '', peakFactor: 1 }])
-  await press('Edit the price of Max')
-  const choose = (at) => { nodes(tree).filter((n) => n.props.type === 'radio')[at].props.onChange(); render() }
-  choose(1); choose(0); choose(1)
-  await press('Save')
-  assert.deepEqual(sent.pop(), ['price', { provider: 'qwen-token-plan-individual', model: 'max', miss: 1, hit: 0.1, output: 4, hours: 'Mon-Fri 01:00-04:00', peakFactor: 2 }], 'an own price takes the hours along')
-  now = STATE; tell(now); render()
-
-  await press('My gateway')
-  await press('Edit the price of Mine')
-  assert.ok(textOf(tree).includes('The first price of a model counts for its earlier calls too'))
-  nodes(tree).filter((n) => n.props.type === 'radio')[0].props.onChange()
-  render()
-  await press('Save')
-  assert.deepEqual(sent.pop(), ['price', { provider: 'gw', model: 'mine', hours: '', peakFactor: 1 }], 'no price at all')
   all('switch', 'Show what is left')[0].props.onClick()
   assert.deepEqual(sent, [['settings', { menu: false }]])
 

@@ -1,5 +1,5 @@
 // What the page says of a model and its sellers, as plain texts: cost and speed in one kind of work, and how each was worked out (0177 rows 5, 6).
-import { dollars } from './say.js'
+import { ago, dollars, when } from './say.js'
 
 export const KINDS = [['chats', 'Chats'], ['coordinator', 'Coordinator'], ['threads', 'Threads'], ['reviews', 'Reviews'], ['small', 'Small jobs']]
 
@@ -22,10 +22,21 @@ export const picked = ({ sellers, lanes }, kind, lane) => sellers.find(({ key })
 export const lanesOf = ({ lanes }, kind, key) => [['fast', 'Fast'], ['cheap', 'Cheap']].filter(([lane]) => lanes[kind][lane] === key).map(([, label]) => label)
 
 const each = price => price === 0 ? 'free' : `$${dollars(price)}`
-/** What stands under a seller's name: its prices; `bad` when lanes cannot count with it. */
-export function sellerLine({ plan, price }) {
+/** What stands under a seller's name: its prices at this hour; `bad` when lanes cannot count with it. */
+export function sellerLine({ plan, price, turn }) {
   if (price === undefined) return { text: plan ? '' : 'Prices not known', bad: !plan }
-  return { text: about(!plan && borrowed(price), [price.miss, price.hit, price.output].map(each).join(' · ')) }
+  const factor = turn === undefined ? 1 : turn.part * Math.max(1, price.peakFactor)
+  return { text: about(!plan && borrowed(price), [price.miss, price.hit, price.output].map(one => each(factor * one)).join(' · ')) }
+}
+const partly = part => part === .5 ? 'half' : `${Math.round(100 - 100 * part)}% off`
+/** Until when a seller asks what it asks now: `{ text, less }`, `less` while it is the cheaper part of its day; undefined where every hour costs the same (0178 row 9). */
+export function turnLine({ turn }, now = Date.now()) {
+  if (turn === undefined || (turn.part === 1 && turn.at === undefined)) return undefined
+  const { part, at, then } = turn
+  // That hour is over: the new prices are being read.
+  if (at <= now) return undefined
+  const until = at === undefined ? '' : ` until ${when(at, now).replace(/^at /, '')}`
+  return part < 1 ? { text: `${part === .5 ? 'Half price' : partly(part)}${until}`, less: true } : { text: `Full price${until}, then ${partly(then)}` }
 }
 /** What is good to know about a seller, behind its info icon; empty for most. */
 export const sellerFacts = (model, { name, market, plan, price, forbidden, efforts }) => [
@@ -58,11 +69,11 @@ export function costLines({ market, plan, price, name, kinds }, kind, mix) {
 
 /** How the time of one step was made. */
 export function speedLines({ kinds }, kind, mix) {
-  const { wait, rate, step, guess } = kinds[kind]
-  if (step === undefined) return { lines: [], notes: ['You have too few steps with it to say, and nobody else says it. Lanes leave it out while others have a speed.'] }
+  const { wait, rate, step, guess, measured } = kinds[kind]
+  if (step === undefined) return { lines: [], notes: ['Nobody says how fast it is. When it costs at most half of the others, lanes give it one session an hour to find out.'] }
   return {
     lines: [['Until the first token', '', about(guess, seconds(wait))], ['Writing', `${Math.round(mix.step)} tokens at ${Math.round(rate)} a second`, about(guess, seconds(step - wait))], ['Together', '', about(guess, seconds(step))]],
-    notes: [guess ? 'You have too few steps of this kind with it, so this comes from its market or from your other work. After 20 steps yours count.'
+    notes: [measured ? `Measured ${ago(measured)}. After an hour your own steps count again, once there are 20 of them.` : guess ? 'You have too few steps of this kind with it, so this comes from its market or from your other work. After 20 steps yours count.'
       : 'Learned from your own steps with it. The last day counts if it has enough of them, otherwise the last 7 days.'],
   }
 }
