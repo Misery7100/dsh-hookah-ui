@@ -46,6 +46,15 @@ export function openWork(root) {
 /** Characters of one token, about: what English text has with every usual model. */
 const CHARS = 4.5
 /**
+ * How long a call waited and wrote. One that shows less than a third of the tokens it counts thought out of sight (Claude over
+ * OpenAI's format, GPT, a summary in place of the thinking): all its time was writing. Else 28,000 tokens in 220 s look like 4,700 a second.
+ */
+export const paceOf = ({ wait, write, out, chars }) => out >= 20 && chars / CHARS < out / 3 ? { wait: 0, write: wait + write } : { wait, write }
+/** The characters an answer shows; undefined where its content is of a kind nobody here knows. */
+export const charsOf = (content) => Array.isArray(content) ? content.reduce((sum, { text, arguments: args }) => sum + (text?.length ?? 0) + (args?.length ?? 0), 0) : undefined
+/** When the first of an answer came, out of the stream dsh keeps with it. */
+export const firstOf = (stream) => stream?.[0]?.time ?? stream?.[0]?.time0
+/**
  * The chunks of a call as they come, and once it is over well, `done({ at, wait, write, fresh, cached, out })`.
  * @param enough from how many tokens on a call that breaks off counts too, as one that reached its limit: it was made for its speed,
  * and MartLLM ends every answer that reaches its limit with a line nobody can read.
@@ -56,6 +65,7 @@ export async function* timed(chunks, done, enough = Infinity) {
   for await (const chunk of chunks) {
     if (first === undefined && chunk.type.endsWith('-delta')) first = Date.now()
     if (chunk.type === 'text-delta' || chunk.type === 'reasoning-delta') chars += chunk.text.length
+    if (chunk.type === 'tool-call-delta') chars += chunk.argumentsDelta?.length ?? 0
     if (chunk.type === 'usage') usage = chunk.usage
     if (chunk.type === 'finish' && chunk.reason.kind === 'error' && chars / CHARS >= enough) {
       done({ at, wait: first - at, write: Date.now() - first, fresh: 0, cached: 0, out: Math.round(chars / CHARS) })
@@ -64,7 +74,8 @@ export async function* timed(chunks, done, enough = Infinity) {
     }
     if (chunk.type === 'finish') ended = chunk.reason.kind !== 'error' && chunk.reason.kind !== 'aborted'
     if (ended && first !== undefined && usage !== undefined) {
-      done({ at, wait: first - at, write: Date.now() - first, fresh: (usage.inputTokens ?? 0) + (usage.cacheWriteTokens ?? 0), cached: usage.cacheReadTokens ?? 0, out: usage.outputTokens ?? 0 })
+      const out = usage.outputTokens ?? 0
+      done({ at, ...paceOf({ wait: first - at, write: Date.now() - first, out, chars }), fresh: (usage.inputTokens ?? 0) + (usage.cacheWriteTokens ?? 0), cached: usage.cacheReadTokens ?? 0, out })
       ended = false
     }
     yield chunk
@@ -88,10 +99,10 @@ async function* answersIn(folder, since) {
       let event
       try { event = JSON.parse(line) } catch { continue }
       if (event.type !== 'assistant/message') { start = event.time; continue }
-      const { message, usage, stream } = event.data ?? {}, { provider, model } = message?.source ?? {}, first = stream?.[0]?.time ?? stream?.[0]?.time0
+      const { message, usage, stream } = event.data ?? {}, { provider, model } = message?.source ?? {}, first = firstOf(stream), out = usage?.outputTokens ?? 0
       // Lanes write down their own calls, and who took them.
       if (start !== undefined && first >= start && usage && typeof provider === 'string' && typeof model === 'string' && !provider.startsWith('hookah-')) {
-        yield { id, at: start, wait: first - start, write: event.time - first, fresh: (usage.inputTokens ?? 0) + (usage.cacheWriteTokens ?? 0), cached: usage.cacheReadTokens ?? 0, out: usage.outputTokens ?? 0, provider, model }
+        yield { id, at: start, ...paceOf({ wait: first - start, write: event.time - first, out, chars: charsOf(message.content) }), fresh: (usage.inputTokens ?? 0) + (usage.cacheWriteTokens ?? 0), cached: usage.cacheReadTokens ?? 0, out, provider, model }
       }
       start = undefined
     }

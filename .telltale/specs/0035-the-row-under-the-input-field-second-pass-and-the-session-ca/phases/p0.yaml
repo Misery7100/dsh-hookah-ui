@@ -1,0 +1,22 @@
+# telltale: the log of spec 0035 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 35
+phase: 0
+entries:
+- n: 1
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2027-01-02T15:45:22Z"
+  attempt: 1
+  claim: |-
+    the card's speed came from dsh's own counter, which has the same fault and no field that tells hidden thinking
+  evidence: plugins/ui/host/session-speed.js:1
+  action: decided
+  proposal: |-
+    ASSUMED: The speed in the session card and in the tooltip of the context ring comes from the plugin's own projection hookahUiSpeed, folded from the whole log by the rule of the lanes (0178): a retry starts the time anew. Where the projection is missing, dsh's own counter stands in.
+  options:
+  - "fix it in the page from dsh's totals: they do not say what was shown"
+  lean: own projection

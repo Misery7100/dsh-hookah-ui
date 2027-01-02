@@ -2479,7 +2479,7 @@ index 18a7fd9..19f3fd5 100644
 +  text-align: right;
 +}
 diff --git a/src/client/chat/StatsPills.tsx b/src/client/chat/StatsPills.tsx
-index 9bc5fb4..63cfd60 100644
+index 9bc5fb4..0f9c565 100644
 --- a/src/client/chat/StatsPills.tsx
 +++ b/src/client/chat/StatsPills.tsx
 @@ -1,6 +1,6 @@
@@ -2499,7 +2499,22 @@ index 9bc5fb4..63cfd60 100644
  }
  
  /** Dock entry id carried as `data-composer-stat` on each pill. */
-@@ -165,16 +167,52 @@ function DialogPill({ stat, icon, label, text, title, titleValue, children }: Pi
+@@ -90,10 +92,10 @@ function reading(first: string, second: string | null): Pick<PillContent, 'label
+   }
+ }
+ 
+-function decodeSpeed(stats: SessionStatsProjection, t: Translate): string {
+-  return t('message.tokensPerSecond', {
+-    tps: formatTokensPerSecond(stats.decodeTokens / (stats.decodeMs / 1_000)),
+-  })
++/** hookah-harness (spec 0035): the speed from the plugin's own projection (session-speed.js), which knows thinking out of sight; dsh's without it. */
++function decodeSpeed(stats: SessionStatsProjection, own: { tokens: number, ms: number } | undefined, t: Translate): string | null {
++  const { tokens, ms } = own ?? { tokens: stats.decodeTokens, ms: stats.decodeMs }
++  return ms > 0 ? t('message.tokensPerSecond', { tps: formatTokensPerSecond(tokens / (ms / 1_000)) }) : null
+ }
+ 
+ /** The full reading above a pill, only while an ellipsis cuts its label; the delay matches the dock's context meter. */
+@@ -165,16 +167,53 @@ function DialogPill({ stat, icon, label, text, title, titleValue, children }: Pi
    )
  }
  
@@ -2535,8 +2550,10 @@ index 9bc5fb4..63cfd60 100644
 +export const ActivityPill = memo(function ActivityPill({ useProjection, usePerformanceUsage, t, huiCard }: StatPillProps) {
    const mode = usePerformanceUsage(value => value)
    const stats = useProjection('sessionStats')
++  const own = useProjection('hookahUiSpeed') as { tokens: number, ms: number } | undefined
    if (stats === undefined || stats.steps === 0) return null
-   const speed = stats.decodeMs > 0 ? decodeSpeed(stats, t) : null
+-  const speed = stats.decodeMs > 0 ? decodeSpeed(stats, t) : null
++  const speed = decodeSpeed(stats, own, t)
    const icon = <IconGaugeOutlineRegular />
 +  if (huiCard) {
 +    return <CardSection stat="activity" title={t('hui.session')}
@@ -2553,7 +2570,7 @@ index 9bc5fb4..63cfd60 100644
    if (mode === 'compact') {
      if (speed === null) return null
      return <PlainPill stat="activity" icon={icon} {...reading(speed, null)} />
-@@ -216,7 +254,7 @@ export const ActivityPill = memo(function ActivityPill({ useProjection, usePerfo
+@@ -216,7 +255,7 @@ export const ActivityPill = memo(function ActivityPill({ useProjection, usePerfo
  })
  
  /** Whole-log token total and cache hit; Compact keeps only the cache hit. */
@@ -2562,7 +2579,7 @@ index 9bc5fb4..63cfd60 100644
    const mode = usePerformanceUsage(value => value)
    const usage = useProjection('tokenUsage')
    // Gated on actual token activity: a session whose steps all settled without
-@@ -225,6 +263,20 @@ export const UsagePill = memo(function UsagePill({ useProjection, usePerformance
+@@ -225,6 +264,20 @@ export const UsagePill = memo(function UsagePill({ useProjection, usePerformance
    const cacheHit = cacheHitPercent(usage)
    const cacheHitText = cacheHit !== null ? t('stats.cacheHit', { percent: cacheHit }) : null
    const icon = <IconDatabaseOutlineRegular />

@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { artifactNames, gateway, gatewayKey, nameKey } from './gateway.js'
 import { chat } from './chat.js'
 import { sessionFiles } from './session-files.js'
+import { sessionSpeed } from './session-speed.js'
 
 const copies = createRequire(import.meta.url)('./copies.cjs')
 
@@ -226,6 +227,7 @@ export function apply(ctx, config) {
   }))
   // What the session panel lists as Outputs and Sources (spec 0039).
   if (zod !== undefined) {
+    ctx.inject(['sessionProjections'], async (c) => { await c.sessionProjections.register(sessionSpeed(zod)) })
     ctx.inject(['sessionProjections', 'attachments'], async (c) => {
       await c.sessionProjections.register(sessionFiles(zod, (ref) => {
         // An imported chat names files that were never saved here.

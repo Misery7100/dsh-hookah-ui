@@ -161,3 +161,8 @@ decisions:
   text: |-
     MartLLM, Wokey, AI Exchange, unused.market and ICE stand in the list of Add a provider among those dsh knows, by name, each until dsh has a provider at one of its addresses. Choosing one asks for the key alone; its address and name are ours, and the rest goes as for Another address.
   from: p0#5
+- id: 30
+  grade: ASSUMED
+  text: |-
+    A call of at least 20 tokens that shows less than a third of them, at 4.5 characters a token with what it gives to tools counted, thought out of sight: its whole time counts as writing and it has no wait. Calls written down before keep their times until they leave after seven days.
+  from: p0#7

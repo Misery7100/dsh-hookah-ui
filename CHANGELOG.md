@@ -81,6 +81,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The speed in the session card counts thinking a provider does not show. Before, such a model looked up to thirty times as fast as it was, for example 4784 tok/s in place of 128.
+
 - The to-do card no longer says that something is in progress after the agent has stopped. It then shows how many of the to-dos were completed, because agents often finish without updating their list.
 
 - **Projects:** tokens and cost now include what the summaries of threads and coordinators take. Summaries made before this version stay uncounted.

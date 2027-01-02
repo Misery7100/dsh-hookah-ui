@@ -90,3 +90,20 @@ entries:
   at: "2027-01-02T14:05:42Z"
   note: |-
     Fix: a helper of 8962318 had the name of the imported keyOf and hid it, so the first answer of a seller nobody has timed no longer had the models read again at once (row 2); it counted only from the next regular read. The helper is secretOf now. Found by a reviewer in the rehearsal of 0179.
+- n: 7
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2027-01-02T15:45:22Z"
+  attempt: 1
+  claim: |-
+    a provider that does not show its thinking had all its tokens divided by the seconds its text took: 2,822 tok/s for 38 and 4,784 for 128, on the Models page and in the lanes
+  evidence: plugins/providers/host/work.js:52
+  action: decided
+  proposal: |-
+    ASSUMED: A call of at least 20 tokens that shows less than a third of them, at 4.5 characters a token with what it gives to tools counted, thought out of sight: its whole time counts as writing and it has no wait. Calls written down before keep their times until they leave after seven days.
+  options:
+  - the time after the first token, as dsh counts
+  - |-
+    always the whole time: a short step then looks slower than the model writes
+  lean: the whole time only where thinking is hidden

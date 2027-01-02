@@ -261,6 +261,21 @@ test('calls are written down by day without a text, and old days go', async () =
   assert.deepEqual(readdirSync(join(root, 'calls')).filter((name) => /2020|mine/.test(name)), ['mine.txt'])
 })
 
+test('a call that thinks out of sight wrote all the time it took (0178)', async () => {
+  const call = async (out, ...pieces) => {
+    let said
+    async function* chunks() { await new Promise((done) => setTimeout(done, 60)); yield* pieces; yield { type: 'usage', usage: { outputTokens: out } }; yield { type: 'finish', reason: { kind: 'stop' } } }
+    for await (const _ of timed(chunks(), (step) => { said = step }));
+    return said
+  }
+  const hidden = await call(400, { type: 'text-delta', text: 'x'.repeat(90) })
+  assert.ok(hidden.wait === 0 && hidden.write >= 50, JSON.stringify(hidden))
+  for (const piece of [{ type: 'text-delta', text: 'x'.repeat(1800) }, { type: 'tool-call-delta', argumentsDelta: 'x'.repeat(1800) }]) {
+    const open = await call(400, piece)
+    assert.ok(open.wait >= 50 && open.write < 50, JSON.stringify(open))
+  }
+})
+
 test('calls from before they were written down come out of dsh\'s sessions, once', async () => {
   const root = mkdtempSync(join(tmpdir(), 'hookah-past-')), sessions = join(root, 'sessions'), work = openWork(root), now = Date.now()
   const put = (id, ...events) => { mkdirSync(join(sessions, 'space', id), { recursive: true }); writeFileSync(join(sessions, 'space', id, 'session.v4.jsonl.zstd'), zstdCompressSync(events.map(([type, time, data]) => JSON.stringify({ type, seq: 1, time, data })).join('\n') + '\n')) }

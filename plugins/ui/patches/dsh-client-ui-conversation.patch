@@ -5812,10 +5812,10 @@ index 0000000..3373395
 +}
 diff --git a/src/client/skeleton/SessionMeter.tsx b/src/client/skeleton/SessionMeter.tsx
 new file mode 100644
-index 0000000..b9ffe47
+index 0000000..b93b474
 --- /dev/null
 +++ b/src/client/skeleton/SessionMeter.tsx
-@@ -0,0 +1,155 @@
+@@ -0,0 +1,156 @@
 +/**
 + * hookah-harness (specs 0028, 0035, 0161): the context bar at the end of the composer's row, its reading as a
 + * tooltip, and the session card a click opens: context and dsh's counters.
@@ -5846,6 +5846,7 @@ index 0000000..b9ffe47
 +  const context = contextOccupancy(useProjection('contextPressure'))
 +  const breakdown = useProjection('contextBreakdown')
 +  const stats = useProjection('sessionStats')
++  const speed = useProjection('hookahUiSpeed') as { tokens: number, ms: number } | undefined
 +  const [open, setOpen] = useState(false)
 +  const root = useRef<HTMLButtonElement>(null)
 +  const card = useRef<HTMLDivElement>(null)
@@ -5892,7 +5893,7 @@ index 0000000..b9ffe47
 +      used: formatTokens(context.usedTokens, t),
 +      window: formatTokens(context.contextWindow, t),
 +    },
-+    stats,
++    speed === undefined ? stats : { decodeTokens: speed.tokens, decodeMs: speed.ms },
 +  )
 +  const parts = context === null ? [] : contextParts(context, breakdown)
 +  const tint = (key: keyof typeof TINT): string | undefined => ROWS.find(row => row.key === key)?.color
