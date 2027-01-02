@@ -86,3 +86,7 @@ entries:
   - "a group of their own above the list: says they are better than others"
   - "leave it: everyone has to find the address"
   lean: in the same list
+- n: 6
+  at: "2027-01-02T14:05:42Z"
+  note: |-
+    Fix: a helper of 8962318 had the name of the imported keyOf and hid it, so the first answer of a seller nobody has timed no longer had the models read again at once (row 2); it counted only from the next regular read. The helper is secretOf now. Found by a reviewer in the rehearsal of 0179.

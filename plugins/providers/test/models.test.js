@@ -116,7 +116,7 @@ test('models are asked in Claude\'s style only where Claude and the others answe
   })
   assert.deepEqual(await ask(['gpt-6', 'claude-opus-5-6', 'claude-sonnet-4-6']), { baseURL: 'https://api.example.ai/api', adaptive: true })
   assert.deepEqual(seen, [['https://api.example.ai/api/v1/messages', 'claude-opus-5-6'], ['https://api.example.ai/api/v1/messages', 'gpt-6']])
-  for (const [id, adaptive] of [['claude-opus-4-20250514', false], ['claude-haiku-4-5', false], ['claude-3-5-sonnet', false], ['anthropic/claude-sonnet-4.6', true], ['claude-fable-5', true]]) assert.equal((await ask([id])).adaptive, adaptive, id)
+  for (const [id, adaptive] of [['claude-opus-4-20250514', false], ['claude-haiku-4-5', false], ['claude-3-5-sonnet', false], ['anthropic/claude-sonnet-4.6', true], ['claude-fable-5', true], ['anthropic/claude-4.6-sonnet', true], ['claude-4-6-sonnet-20260101', true], ['claude-5-sonnet', true], ['claude-4.5-sonnet', false], ['claude-4-sonnet-20250514', false], ['claude-3-5-sonnet-20241022', false], ['claude-opus-latest', false]]) assert.equal((await ask([id])).adaptive, adaptive, id)
   assert.deepEqual(await ask(['claude-opus-5-6'], () => false), { why: "It does not serve claude-opus-5-6 in Claude's format" })
   assert.match((await ask(['claude-opus-5-6', 'gpt-6'], (model) => model !== 'gpt-6')).why, /but not gpt-6.*Add it once more/)
   assert.match((await ask(['gpt-6'])).why, /no Claude model/)

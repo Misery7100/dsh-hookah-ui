@@ -71,8 +71,8 @@ export async function claudeStyle({ baseURL, key, models, headers }, fetch) {
   return { baseURL: at, adaptive: claude.every(takesLevel) }
 }
 const isClaude = (id) => /claude/i.test(id)
-/** Claude 4.6 and later: their names have the family before the number. */
-const takesLevel = (id) => { const [, major, minor = 0] = /claude-[a-z]+-(\d{1,2})(?:[-.](\d{1,2}))?(?!\d)/i.exec(id) ?? []; return major > 4 || (+major === 4 && minor >= 6) }
+/** Claude 4.6 and later, with the family before the number as Anthropic writes it, or after it as some gateways do. */
+const takesLevel = (id) => { const [, major, minor = 0] = /claude-(?:[a-z]+-)?(\d{1,2})(?:[-.](\d{1,2}))?(?!\d)/i.exec(id) ?? []; return major > 4 || (+major === 4 && minor >= 6) }
 
 /** What an answer that is no yes means; `answer` is its body where that could be read. */
 function whyNot(status, answer, key) {

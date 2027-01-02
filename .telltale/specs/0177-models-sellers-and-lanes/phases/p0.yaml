@@ -58,3 +58,7 @@ entries:
   - |-
     split a mixed provider in two: its sessions, prices and name would belong to one half
   lean: ask for a word, and change only what answers
+- n: 5
+  at: "2027-01-02T14:05:42Z"
+  note: |-
+    Fix to row 53: Claude 4.6 and later is known too where a gateway writes the number before the family, as claude-4.6-sonnet. Found by the tester in the trial of 0179.

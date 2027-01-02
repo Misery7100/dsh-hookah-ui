@@ -713,6 +713,24 @@ test('sellers inside a market: on the route of the page, with their own price fo
   await again.call('models')
   assert.deepEqual((await again.service.prices()).map(({ model, miss, hit, output }) => [model, miss, hit, output]), [['flash', undefined, undefined, undefined], ['flash@marin', 1.05, 0, 2.1]])
   again.stop()
+
+  // The first long enough answer of a seller nobody has timed has the models read again at once, so its speed counts (0178 row 2).
+  let reads = 0
+  const late = bench({ modelController: { catalog: async () => { reads += 1; return { groups: [own('gw')], failures: [] } } }, llm: { registerAdapter: () => () => {} } })
+  await late.call('models')
+  await wait(30)
+  const before = reads, now = Date.now
+  Date.now = () => now() + 30_000
+  try {
+    const long = (out) => async function* () { yield { type: 'text-delta', text: 'x' }; yield { type: 'usage', usage: { inputTokens: 1, outputTokens: out } }; yield { type: 'finish', reason: { kind: 'stop' } } }
+    for await (const _ of late.events['llm/stream']({ provider: 'gw', model: 'flash', sessionId: 's', messages: [] }, long(5)));
+    await wait(30)
+    assert.equal(reads, before, 'too short to say anything')
+    for await (const _ of late.events['llm/stream']({ provider: 'gw', model: 'flash', sessionId: 's', messages: [] }, long(50)));
+    await wait(30)
+    assert.ok(reads > before, 'read again')
+  } finally { Date.now = now }
+  late.stop()
 })
 
 test('sellers are asked for once dsh names the models, and a list kept in an earlier form is read again (0177)', async () => {
