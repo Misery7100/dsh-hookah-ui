@@ -19,7 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Providers:** add a provider in one dialog: pick one dsh knows or type an address. Hookah finds its models with their prices. Where no list says how hard a model can think, Find out asks the model itself.
 
-- **Providers:** a service that sells Claude in both formats is now added in Claude's own, so its thinking and cached tokens show. A provider you already have gets the button Use Claude's format. Hookah first asks for one word that way.
+- **Providers:** one provider can serve each model in the format that suits it: Claude in Claude's, so its thinking and cached tokens show, GPT and the others in OpenAI's. Hookah finds the formats itself, and the provider's line shows them.
+
+- **Providers:** some of a provider's models can be asked at another address with the same key: Add an address, under Formats.
 
 - **Providers:** Add a model finds any model your providers have, by its name, and adds it at all of them that are not dearer than its maker. Each provider is asked for its list at most once a day.
 
@@ -39,7 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Providers:** prices of unused.market, when you add it to dsh as a provider of your own: what buyers there paid on average in seven days, or the cheapest offer for a model that is rarely sold. What is left there cannot be read with an API key.
 
-- **Providers:** two switches for providers that are asked in Claude's style. One sends the thinking level, which Claude 4.6 and later need for the level to count and for a summary you can read. The other keeps the cache for an hour instead of five minutes.
+- **Providers:** Claude 4.6 and later get the thinking level they need at any provider, so the level counts and you can read a summary. A switch keeps Claude's cache for an hour instead of five minutes.
 
 - **Providers:** balance and prices of MartLLM, AI Exchange and Wokey, when you add one of them to dsh as a provider of your own. At the first two prices are what calls there cost lately, because sellers bid. The balance needs no extra sign-in.
 
@@ -80,6 +82,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Projects:** a memory topic past 24,000 characters moves its oldest lines to an archive file by itself. Nothing is deleted, and search still finds them.
 
 ### Fixed
+
+- **Providers:** when a seller fails at once, small jobs such as naming a session go on with the next one of their lane. Before, they failed.
 
 - The speed in the session card counts thinking a provider does not show. Before, such a model looked up to thirty times as fast as it was, for example 4784 tok/s in place of 128.
 

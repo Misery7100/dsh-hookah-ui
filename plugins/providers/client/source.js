@@ -15,6 +15,17 @@ const AGAIN_MS = 5 * 60_000, BUSY_MS = 1500
 /** A question that changes nothing: what models a provider has to offer (`found`), which levels one takes (`efforts`). */
 export const question = (path, body) => call(path, body)
 
+/** The formats a provider is asked in, as the server half said last (0180). */
+export const placesOf = (source, provider) => source.get()?.providers?.find(({ id }) => id === provider)?.formats?.places
+
+/**
+ * After models were added: most such services have both formats and few say so, and one word tells. Each is asked once; what cannot be asked
+ * now stays as it is, and its line offers it again. Nobody waits for it: the models are there already.
+ */
+export async function lookAt(source, providers) {
+  for (const one of new Set(providers)) { const { looks, tried, off } = source.get()?.providers?.find(({ id }) => id === one)?.formats ?? {}; if (looks && !tried && !off) try { await source.send('look', { provider: one }) } catch {} }
+}
+
 /** Every model with its sellers, read while somebody looks at it. */
 function openFacts() {
   let state, timer, turn = 0

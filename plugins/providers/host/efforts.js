@@ -52,27 +52,13 @@ const ASKS = {
   'openai-responses': ['/responses', bearer, (model) => ({ model, stream: true, input: ASK, store: false }), ({ type, output }) => String(type).startsWith('response.') || Array.isArray(output)],
   'anthropic-messages': ['/v1/messages', (key) => ({ 'anthropic-version': '2023-06-01', ...key && { 'x-api-key': key } }), (model) => ({ model, stream: true, max_tokens: 16, messages: [{ role: 'user', content: ASK }] }), ({ type, content }) => type === 'message_start' || Array.isArray(content)],
 }
-const NOT = 'It has no model with this name'
+export const NOT = 'It has no model with this name'
 /** The style of a provider whose settings name none: dsh knows it by itself and does not tell. */
 const styleAt = (host) => /(^|\.)anthropic\.com$/.test(host) ? 'anthropic-messages' : /(^|\.)googleapis\.com$/.test(host) ? 'google-generative-ai' : 'openai-completions'
 
-/**
- * Whether models that are asked in an OpenAI style are served in Claude's own too, which alone tells of thinking and of the cache.
- * A provider has one style for all it has, so beside a Claude model another one is asked, where there is one.
- * @returns `{ baseURL, adaptive }`, the address as calls in that style need it and whether its Claude models take a level of thinking, or `{ why }`.
- */
-export async function claudeStyle({ baseURL, key, models, headers }, fetch) {
-  const claude = models.filter(isClaude), other = models.find((id) => !isClaude(id)), at = baseURL.replace(/\/+$/, '').replace(/\/v1$/, '')
-  if (claude.length === 0) return { why: 'It has no Claude model' }
-  const ask = (model) => hasModel({ baseURL: at, api: 'anthropic-messages', key, model, headers }, fetch)
-  const { has, why } = await ask(claude[0])
-  if (!has) return { why: `It does not serve ${claude[0]} in Claude's format${why === NOT ? '' : `. ${why}`}` }
-  if (other !== undefined && !(await ask(other)).has) return { why: `It serves ${claude[0]} in Claude's format, but not ${other}, and a provider has one format. Add it once more as Another address, with the Claude models only` }
-  return { baseURL: at, adaptive: claude.every(takesLevel) }
-}
-const isClaude = (id) => /claude/i.test(id)
+export const isClaude = (id) => /claude/i.test(id)
 /** Claude 4.6 and later, with the family before the number as Anthropic writes it, or after it as some gateways do. */
-const takesLevel = (id) => { const [, major, minor = 0] = /claude-(?:[a-z]+-)?(\d{1,2})(?:[-.](\d{1,2}))?(?!\d)/i.exec(id) ?? []; return major > 4 || (+major === 4 && minor >= 6) }
+export const takesLevel = (id) => { const [, major, minor = 0] = /claude-(?:[a-z]+-)?(\d{1,2})(?:[-.](\d{1,2}))?(?!\d)/i.exec(id) ?? []; return major > 4 || (+major === 4 && minor >= 6) }
 
 /** What an answer that is no yes means; `answer` is its body where that could be read. */
 function whyNot(status, answer, key) {
@@ -88,26 +74,26 @@ function whyNot(status, answer, key) {
 /**
  * Whether a provider answers for a model.
  * @param target `{ baseURL, api, key, model, headers }`; without `api` the style of its host is tried, then Anthropic's, which some gateways have.
- * @returns `{ has: true }` or `{ why }`, the reason of the first style.
+ * @returns `{ has: true, api }`, the style it answered in, or `{ why }`, the reason of the first style; with `unsure` where that says nothing of the model: 'busy', also for a server that is silent, or 'refused' for the key.
  */
-export async function hasModel({ baseURL, api, key, model, headers }, fetch) {
+export async function hasModel({ baseURL, api, key, model, headers, patience = 60_000 }, fetch) {
   const url = URL.parse(baseURL ?? '')
   if (!['http:', 'https:'].includes(url?.protocol)) return { why: 'It has no address that can be asked' }
   const own = api ?? styleAt(url.hostname)
   if (!Object.hasOwn(ASKS, own)) return { why: 'Its API cannot be asked from here' }
-  let why
+  let why, unsure
   for (const style of new Set([own, ...api === undefined ? ['anthropic-messages'] : []])) {
     const [path, auth, body, isAnswer] = ASKS[style]
     let status, answer
     try {
-      const response = await fetch(`${baseURL.replace(/\/+$/, '')}${path}`, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(60_000), headers: { ...headers, 'content-type': 'application/json', ...auth(key) }, body: JSON.stringify(body(model)) })
+      const response = await fetch(`${baseURL.replace(/\/+$/, '')}${path}`, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(patience), headers: { ...headers, 'content-type': 'application/json', ...auth(key) }, body: JSON.stringify(body(model)) })
       status = response.status
       const text = await response.text()
       try { answer = JSON.parse(/^data:\s*(\{.*)$/m.exec(text)?.[1] ?? text) } catch {}
-    } catch { why ??= 'It did not answer'; continue }
+    } catch { if (why === undefined) { why = 'It did not answer'; unsure = 'busy' }; continue }
     // Some say what is wrong in an answer that went well.
-    if (status === 200 && answer !== null && typeof answer === 'object' && !answer.error && isAnswer(answer)) return { has: true }
-    why ??= whyNot(status, answer, key)
+    if (status === 200 && answer !== null && typeof answer === 'object' && !answer.error && isAnswer(answer)) return { has: true, api: style }
+    if (why === undefined) { why = whyNot(status, answer, key); unsure = [401, 402, 403].includes(status) ? 'refused' : [408, 429].includes(status) || status >= 500 ? 'busy' : undefined }
   }
-  return { why }
+  return { why, ...unsure && { unsure } }
 }

@@ -13,7 +13,8 @@ import { callOf, eventsAfter, subagentAddress } from '../../projects/host/common
 import { foldUsage, usageCost } from '../../projects/host/store.js'
 import { LANES, USUAL, registerLanes, startOf } from './lanes.js'
 import { MARKETS, dollarsFrom, marketsOf, profileOf, offAt } from './markets.js'
-import { claudeStyle, findEfforts, hasModel } from './efforts.js'
+import { findEfforts, hasModel } from './efforts.js'
+import { askTyped, lookFor, openFormats, otherOf, placesOf, readPublished, recordOf, saidNo, suited } from './formats.js'
 import { KINDS, LIMITS, effortEntry, foundOf, indexOf, keyOf, learn, modelsOf, paidOf } from './models.js'
 import { checkOwn, isPlan, listed, priceOf } from './prices.js'
 import { quotaLeft, signInOf as qwenSignIn } from './qwen.js'
@@ -79,12 +80,15 @@ export function apply(ctx, config = {}) {
   mkdirSync(root, { recursive: true })
   // `own` is what the owner says about models' prices, `update` and `menu` are the switches of the page,
   // `names` what the owner calls a provider, by its id, `same` which model an unclear name is, `off` the sellers no lane
-  // takes, `unseen` those of them the page leaves out, `hidden` the models left out of the page and the lanes, `limits` what the owner changed of LIMITS.
-  const store = file(join(root, 'store.json'), { update: true, menu: true, own: [], names: {}, same: {}, off: [], unseen: [], hidden: [], limits: {} })
+  // takes, `unseen` those of them the page leaves out, `hidden` the models left out of the page and the lanes, `limits` what the owner changed of LIMITS,
+  // `formats` in which other formats a provider's models are asked, by its id (0180 5.1).
+  const store = file(join(root, 'store.json'), { update: true, menu: true, own: [], names: {}, same: {}, off: [], unseen: [], hidden: [], limits: {}, formats: {} })
   /** What was last read of each of LISTS: { at, value }. */
   const list = file(join(root, 'lists.json'), {})
   /** What each provider last said it has: { [provider]: { at, from, given } }, `from` the address it was asked at. */
   const stock = file(join(root, 'stock.json'), {})
+  /** Which formats each provider publishes for its models: { [provider]: { at, from, said } }, `said` null where it publishes none. */
+  const published = file(join(root, 'formats.json'), {})
   const lists = () => {
     const known = Object.fromEntries(Object.entries(list.read()).map(([key, { value }]) => [key, value]))
     return { ...known, markets: Object.fromEntries(Object.entries(markets).map(([provider, { host }]) => [provider, { name: MARKETS[host].name, models: known[host] }])) }
@@ -98,12 +102,80 @@ export function apply(ctx, config = {}) {
   async function catalog() {
     const answer = await ctx.get('modelController')?.catalog()
     try { markets = marketsOf(ctx) } catch (error) { warn('markets not found', error) }
+    formats.sync()
     if (answer === undefined) return [...groups.values()]
     const failed = new Set(answer.failures?.map(({ id }) => id))
     const next = new Map([...groups].filter(([id]) => failed.has(id)))
     for (const group of answer.groups) if (!Object.hasOwn(LANES, group.id)) next.set(group.id, { id: group.id, name: group.name, models: group.models.map(({ id, name }) => ({ id, name })) })
     groups = next
     return [...groups.values()]
+  }
+
+  // ---- formats (0180) ----
+
+  /** The providers somebody set up with an address and models of their own, `[[provider, profile]]`. One that dsh knows by itself is left as it is: what dsh knows of its models goes by its id, and a route of ours has another. */
+  function addressed() {
+    const form = (ctx.get('settings')?.describe?.({ redactSecrets: true }) ?? []).find(({ ns }) => ns === CHOSEN)
+    return (ctx.get('llm')?.listConfigurableProviders?.() ?? []).filter(({ settingsNs, declared }) => settingsNs === CHOSEN && declared)
+      .map(({ provider, settingsPath }) => [provider, settingsPath.reduce((value, step) => value?.[step], form?.value)])
+      .filter(([, profile]) => otherOf(profile) !== undefined && profile.models?.length > 0)
+  }
+  /** What is known of a provider's formats now, as `placesOf` wants it. */
+  function formatsNow(provider, profile) {
+    const kept = published.read()[provider]
+    return [profile, recordOf(store.read().formats[provider], profile), kept?.from === profile.baseURL ? kept.said : undefined]
+  }
+  const formats = openFormats({ warn, read: () => addressed().map(([provider, profile]) => [provider, ...formatsNow(provider, profile)]) })
+  const addressOf = (provider) => {
+    const profile = addressed().find(([id]) => id === provider)?.[1]
+    if (profile === undefined) throw new Error('This provider has no address of its own with a format Hookah knows')
+    return profile
+  }
+  /** A provider's settings with its key. Both are of the same moment: a key that is put in with a new address never goes to the one before. */
+  async function keyed(provider) {
+    const profile = addressOf(provider), key = await secretOf(profile)
+    unmoved(provider, profile)
+    return { profile, key }
+  }
+  const unmoved = (provider, before) => {
+    const now = profileOf(ctx, provider)
+    if (['baseURL', 'apiKeyEnv', 'api'].some((part) => now?.[part] !== before?.[part])) throw new Error('The settings of this provider were changed meanwhile. Try again')
+  }
+  /** Where a model of a provider is asked and how, one it does not have yet too; undefined where dsh's settings alone say it. */
+  function placeOf(provider, model) {
+    const found = addressed().find(([id]) => id === provider)
+    if (found === undefined) return undefined
+    const [profile, ...rest] = formatsNow(...found), models = profile.models.some(({ id }) => id === model) ? profile.models : [...profile.models, { id: model }]
+    return placesOf({ ...profile, models }, ...rest).find((place) => place.models.includes(model))
+  }
+  /** What providers publish of their formats, once a day, or now for the one that is named. */
+  async function readFormats(only) {
+    const kept = published.read(), due = addressed().filter(([id, { baseURL }]) => only === undefined ? kept[id]?.from !== baseURL || Date.now() - kept[id].at >= DAY : id === only)
+    if (due.length === 0) return
+    const news = await Promise.all(due.map(async ([id, { baseURL }]) => {
+      try { return [id, { at: Date.now(), from: baseURL, said: await readPublished(baseURL, fetch) }] } catch {
+        // One that is silent counts with what it said before, and is asked again in an hour.
+        return [id, { said: null, ...kept[id]?.from === baseURL && kept[id], from: baseURL, at: Date.now() - DAY + 60 * 60_000 }]
+      }
+    }))
+    published.write({ ...published.read(), ...Object.fromEntries(news) })
+    formats.sync()
+  }
+  let publishing
+  const readFormatsDaily = () => { publishing ??= readFormats().catch((error) => warn('formats not read', error)).finally(() => { publishing = undefined }) }
+  const keepFormats = (provider, { baseURL }, record) => { change({ formats: { ...store.read().formats, [provider]: { ...record, at: baseURL } } }); formats.sync() }
+  /** What the page says of a provider's formats; undefined for one that has none beside dsh's settings. */
+  function formatsOf(provider, all) {
+    const found = all.find(([id]) => id === provider)
+    if (found === undefined) return undefined
+    const [profile, record, said] = formatsNow(...found), named = (id) => ({ id, name: models.find(({ sellers }) => sellers.some((one) => one.provider === provider && one.model === id))?.name ?? profile.models.find((one) => one.id === id).name ?? id })
+    const [first, ...rest] = placesOf(profile, record, said), quiet = rest.find((one) => one.quiet)?.models ?? []
+    const places = [{ ...first, models: [...first.models, ...quiet] }, ...rest.filter((one) => !one.quiet)].map(({ models, ...one }) => ({ ...one, models: models.map(named), ...one.id !== '' && { down: formats.downAt(provider, one.id) } }))
+    // Whether models are left that would gain by a format nobody has found yet.
+    const wanted = suited(profile, record), looks = !rest.some(({ id }) => id === 'other') && wanted.some((id) => first.models.includes(id)), no = saidNo(profile, record, said)
+    // What a look found out holds for the models there were then; one that came later is not known.
+    const tried = no !== undefined ? { at: published.read()[provider].at, why: no } : wanted.every((id) => record.tried?.models?.includes(id)) ? record.tried : undefined
+    return { places: places.filter(({ models }) => models.length > 0), looks, keeps: record.keeps === true, ...looks && (record.off ? { off: true } : tried && { tried }) }
   }
 
   // ---- prices ----
@@ -181,13 +253,17 @@ export function apply(ctx, config = {}) {
     return asking
   }
   /** What models a provider has to offer, for the one who adds it or some of its models. */
-  async function found({ provider, baseURL, models: given }) {
+  async function found({ provider, baseURL, api, models: given }) {
     if (typeof provider !== 'string' || !Array.isArray(given) || given.length > 5000 || given.some((one) => typeof one?.id !== 'string' || (one.name !== undefined && typeof one.name !== 'string'))) throw new Error('Say which models')
     const host = URL.parse(baseURL ?? '')?.hostname, known = lists()
     // A market that is new here: its prices are read now, not when the list is due.
     if (Object.hasOwn(MARKETS, host ?? '') && known.markets[provider] === undefined && store.read().update) known.markets[provider] = { name: MARKETS[host].name, models: known[host] ?? await LISTS[host][1](fetch).catch(() => undefined) }
     await survey()
-    return { models: foundOf({ provider, off: offAt(baseURL), given, lists: known, kept: store.read(), all: models, learned: learn(work.steps()) }) }
+    const offers = foundOf({ provider, off: offAt(baseURL), given, lists: known, kept: store.read(), all: models, learned: learn(work.steps()) })
+    // For one that is being added: in which format each will be asked, where the provider publishes it.
+    const profile = { baseURL, api, models: given }, said = api !== undefined && otherOf(profile) !== undefined && store.read().update ? await readPublished(baseURL, fetch).catch(() => null) : null
+    const other = said === null ? [] : placesOf(profile, recordOf(undefined, profile), said).filter(({ id }) => id === 'other')
+    return { models: offers, formats: Object.fromEntries(other.flatMap(({ api, models }) => models.map((id) => [id, api]))) }
   }
   /**
    * What the owner's providers have beside the models dsh lists: each provider is asked when the page wants to know, at most
@@ -226,14 +302,18 @@ export function apply(ctx, config = {}) {
     const profile = profileOf(ctx, provider), { baseURL, api } = profile ?? {}
     if (typeof baseURL !== 'string') throw new Error('This provider has no address of its own to ask')
     const key = await secretOf(profile)
-    const { efforts: levels, why } = await findEfforts({ baseURL, api, key, model }, fetch)
+    unmoved(provider, profile)
+    const { efforts: levels, why } = await findEfforts({ baseURL, api, ...placeOf(provider, model), key, model }, fetch)
     return levels ? { efforts: levels, entry: effortEntry(levels, 'none') } : { why }
   }
-  /** Whether a provider's models can be asked in Claude's own style. Changes nothing: the page writes dsh's settings. */
-  async function claude({ provider }) {
-    const profile = profileOf(ctx, provider), { baseURL, api, headers, models: chosen = [] } = profile ?? {}
-    if (typeof baseURL !== 'string' || !api?.startsWith('openai-')) throw new Error('This provider is not asked in an OpenAI style at an address of its own')
-    return claudeStyle({ baseURL, key: await secretOf(profile), models: chosen.map(({ id }) => id), headers }, fetch)
+  /** Whether a place of a provider answers now, in one word of its first model. */
+  async function ping({ provider, place }) {
+    // The models that differ in the level alone stand in the row of the settings' format.
+    const { profile, key } = await keyed(provider), one = placesOf(...formatsNow(provider, profile)).find(({ id, quiet, models }) => (id === place || (quiet && place === '')) && models.length > 0)
+    if (one === undefined) throw new Error('No model is asked there')
+    const { has, why } = await hasModel({ api: one.api, baseURL: one.baseURL, key, model: one.models[0], headers: profile.headers }, fetch)
+    if (has) formats.again(provider, place)
+    return has ? {} : { why }
   }
   /** Whether a provider has a model it may not list, and what that model is, costs and needs (0178 row 6). Its key goes to its address in dsh's settings, or the one dsh has for it, alone. */
   async function check({ provider, model: typed }) {
@@ -242,7 +322,8 @@ export function apply(ctx, config = {}) {
     const entry = ctx.get('llm')?.listConfigurableProviders?.().find((one) => one.provider === provider)
     if (entry?.settingsNs !== CHOSEN) throw new Error('dsh itself says which models this provider has')
     const profile = profileOf(ctx, provider), { baseURL = entry.defaultBaseURL, api, headers } = profile ?? {}, key = await secretOf(profile)
-    const { has, why } = await hasModel({ baseURL, api, key, model, headers }, fetch)
+    unmoved(provider, profile)
+    const { has, why } = await hasModel({ baseURL, api, ...placeOf(provider, model), key, model, headers }, fetch)
     return has ? { has, offer: (await found({ provider, baseURL, models: [{ id: model }] })).models[0] } : { why }
   }
   /** A summary takes the whole session once more, so it is that session's kind of work; titles and the like are small jobs. */
@@ -285,6 +366,7 @@ export function apply(ctx, config = {}) {
       }
     }
     lanes = registerLanes(ctx, {
+      formats,
       models: forLanes, pick, next: choice.next, failed: choice.failed, note, ready: Promise.race([start(), new Promise((go) => { late = setTimeout(go, 20_000); late.unref?.() })]),
       record: (step, options, seller) => {
         const { provider, model } = options, who = seller?.provider === provider ? seller.seller : undefined, name = `${provider}/${model}@${who}`
@@ -304,6 +386,21 @@ export function apply(ctx, config = {}) {
     // A provider or a model was added, or taken away. The lanes' own change comes here too and finds nothing new.
     ctx.on('llm/adapters-updated', () => { survey().then(readOffers).catch((error) => warn('models not read', error)) })
     ctx.effect(() => () => { stopped = true; clearTimeout(late); clearTimeout(reading); lanes = undefined }, 'hookah-providers: lanes')
+  })
+
+  ctx.inject(['llm', 'piAiProviders', 'settings'], (ctx) => {
+    formats.open(ctx)
+    const there = () => { const set = ctx.settings.describe({ redactSecrets: true }).find(({ ns }) => ns === CHOSEN)?.value?.providers; return set && new Set(Object.keys(set)) }
+    let here = there() ?? new Set()
+    ctx.on('settings/document-updated', (ns) => {
+      if (ns !== CHOSEN) return
+      // One that is removed takes along what was said of its formats: added anew, its key goes nowhere it was not given for. One that was
+      // never here may be another dsh's, which keeps its own in the same file.
+      const now = there(), { formats: kept } = store.read(), gone = now === undefined ? [] : [...here].filter((id) => !now.has(id) && Object.hasOwn(kept, id))
+      if (gone.length > 0) change({ formats: Object.fromEntries(Object.entries(kept).filter(([id]) => !gone.includes(id))) })
+      here = now ?? here
+      formats.sync()
+    })
   })
 
   ctx.inject(['agentDefaultModel'], ({ agentDefaultModel: start }) => {
@@ -351,6 +448,7 @@ export function apply(ctx, config = {}) {
   /** Read what is a day old; after a failure not before an hour has passed (0158 row 5). */
   function update() {
     if (updating !== undefined || !store.read().update) return updating
+    readFormatsDaily()
     const now = Date.now(), kept = list.read()
     const due = Object.keys(LISTS).filter((key) => used(key) && (now - (kept[key]?.at ?? 0) >= DAY || kept[key].form !== FORM) && now - (tried[key] ?? 0) >= HOUR - 60_000)
     if (due.length === 0) return undefined
@@ -434,18 +532,18 @@ export function apply(ctx, config = {}) {
 
   const rank = ({ id }) => isPlan(id) ? 0 : readerOf(id) ? 1 : 2
   async function state() {
-    const all = await catalog(), { update: updates, menu, own, names } = store.read(), known = lists()
+    const all = await catalog(), set = addressed(), { update: updates, menu, own, names } = store.read(), known = lists()
     update()
     for (const { id } of all) read(id)
     tell().catch((error) => warn('prices not told', error))
     return {
-      update: updates, menu, listAt: list.read().prices?.at, unread: Object.keys(LISTS).filter((key) => failed[key] && used(key)).map((key) => ({ list: LISTS[key][0], why: failed[key], at: list.read()[key]?.at })), busy: updating !== undefined || reading.size > 0,
+      update: updates, menu, listAt: list.read().prices?.at, unread: Object.keys(LISTS).filter((key) => failed[key] && used(key)).map((key) => ({ list: LISTS[key][0], why: failed[key], at: list.read()[key]?.at })), busy: updating !== undefined || publishing !== undefined || reading.size > 0,
       // Plans first, then what has a balance, then the rest; by id, so that no line moves when a number comes.
       providers: all.toSorted((one, other) => rank(one) - rank(other)).map(({ id, name, models }) => {
         const { asked, ...left } = readings.get(id) ?? { state: readerOf(id) === undefined ? 'unknown' : 'reading' }
         const usual = usualName({ id, name }), shown = nameOf({ id, name })
         // `renamed`: dsh's own menu may say another name; dsh's account it calls by a translated one.
-        return { id, name: shown, usual, renamed: Object.hasOwn(names, id) || shown !== name, plan: isPlan(id), connects: Object.hasOwn(CONSOLES, id), left, models: models.map((model) => ({ ...model, price: priceOf(known, own, id, model.id), list: priceOf(known, [], id, model.id) })) }
+        return { id, name: shown, usual, renamed: Object.hasOwn(names, id) || shown !== name, plan: isPlan(id), connects: Object.hasOwn(CONSOLES, id), left, formats: formatsOf(id, set), models: models.map((model) => ({ ...model, price: priceOf(known, own, id, model.id), list: priceOf(known, [], id, model.id) })) }
       }),
     }
   }
@@ -530,6 +628,52 @@ export function apply(ctx, config = {}) {
       await survey()
       await tell()
     },
+    /** Find out in which formats a provider answers: what it publishes, or else one word of one model (0180 5.6). */
+    async look({ provider }) {
+      addressOf(provider)
+      if (store.read().update) await readFormats(provider)
+      const { profile, key } = await keyed(provider), now = () => recordOf(store.read().formats[provider], profile), before = now(), news = await lookFor(...formatsNow(provider, profile), key, fetch)
+      unmoved(provider, profile)
+      // Read only now: what the owner said of this format while it was asked counts more than the answer.
+      const { own, keeps, found: had, off } = now()
+      if (off === before.off && had?.baseURL === before.found?.baseURL) keepFormats(provider, profile, { own, ...keeps && { keeps }, ...news })
+      formats.again(provider, 'other')
+      await survey()
+    },
+    /** Ask some of a provider's models at an address the owner typed, once it has answered for one of them; `place` is the one this takes the place of. */
+    async address({ provider, place, baseURL, models: wanted }) {
+      const { profile, key } = await keyed(provider), typed = typeof baseURL === 'string' ? baseURL.trim() : '', { protocol, username } = URL.parse(typed) ?? {}
+      // The key goes there, so without https only for a provider that is asked so already.
+      if (!['https:', URL.parse(profile.baseURL).protocol].includes(protocol) || username) throw new Error('An address starts with https://')
+      const ids = Array.isArray(wanted) ? profile.models.map(({ id }) => id).filter((id) => wanted.includes(id)) : []
+      if (ids.length === 0) throw new Error('Choose at least one model')
+      const way = await askTyped(typed, { api: profile.api, key, model: ids[0], headers: profile.headers }, fetch)
+      unmoved(provider, profile)
+      // Read only now: what was changed while the address was asked counts.
+      const { own, ...record } = recordOf(store.read().formats[provider], profile), others = own.filter(({ id }) => id !== place)
+      let n = 1
+      while (own.some(({ id }) => id === `a${n}`)) n++
+      const left = others.map((one) => ({ ...one, models: one.models.filter((id) => !ids.includes(id)) })).filter(({ models }) => models.length > 0)
+      // The same models at another address: it stays the format for all of their family, those that are added later too.
+      const before = placesOf(...formatsNow(provider, profile)).find(({ id }) => id === 'other')?.models ?? []
+      if (place === 'other' && way.api === otherOf(profile).api && before.length === ids.length && before.every((id) => ids.includes(id))) keepFormats(provider, profile, { ...record, found: way, own })
+      else keepFormats(provider, profile, { ...record, ...place === 'other' && { off: otherOf(profile).api }, own: [...left, { id: own.some(({ id }) => id === place) ? place : `a${n}`, ...way, models: ids }] })
+      await survey()
+    },
+    /** Its models are asked as the rest of the rules say again. */
+    async unplace({ provider, place }) {
+      const profile = addressOf(provider), { own, ...record } = recordOf(store.read().formats[provider], profile)
+      if (place !== 'other' && !own.some(({ id }) => id === place)) throw new Error('This format is not there any more')
+      keepFormats(provider, profile, { ...record, ...place === 'other' && { off: otherOf(profile).api }, own: own.filter(({ id }) => id !== place) })
+      await survey()
+    },
+    /** Whether Claude models that are asked in a format beside dsh's settings keep their cache for an hour. */
+    async keeps({ provider, on }) {
+      if (typeof on !== 'boolean') throw new Error('This is on or off')
+      const profile = addressOf(provider)
+      if (profile.api === 'anthropic-messages') throw new Error("dsh's own settings have this for a provider in Claude's format")
+      keepFormats(provider, profile, { ...recordOf(store.read().formats[provider], profile), keeps: on })
+    },
     async refresh({ provider }) {
       if (readerOf(provider) === undefined) throw new Error('What is left there is not known')
       await read(provider, true)
@@ -605,7 +749,7 @@ export function apply(ctx, config = {}) {
     answer('found', found)
     answer('index', index)
     answer('efforts', efforts)
-    answer('claude', claude)
+    answer('ping', ping)
     answer('check', check)
     for (const [path, act] of Object.entries(ACTIONS)) serve(path, 'POST', act)
   })

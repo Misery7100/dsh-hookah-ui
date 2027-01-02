@@ -850,3 +850,179 @@ test('a title and a summary go to the next seller when one fails; a limit that l
   assert.ok(told > before, 'nobody promises, so dsh lists the models anew')
   b.stop()
 })
+
+test('formats: published ones at once, others when asked, an address by hand; the key goes to these alone (0180)', async () => {
+  const OPUS = 'claude-opus-5-6', models = [{ id: OPUS, name: 'Opus' }, { id: 'gpt-6' }, { id: 'glm' }], routes = new Map(), sent = []
+  const profiles = { tells: { baseURL: 'https://tells.example', api: 'anthropic-messages', apiKeyEnv: 'TELLS', models }, mute: { baseURL: 'https://mute.example/v1', api: 'openai-completions', apiKeyEnv: 'MUTE', models }, known: { baseURL: 'https://known.example/v1', api: 'openai-completions', models } }
+  let claude = false
+  let published = 200, during
+  const ask = (host) => async (url, init = {}) => {
+    if (init.method !== 'POST') { sent.push([url, init.headers]); return host === 'tells' ? published !== 200 ? new Response('', { status: published }) : Response.json({ data: models.map(({ id }) => ({ model_name: id, supported_endpoint_types: ['openai', 'anthropic'] })) }) : new Response('', { status: 404 }) }
+    sent.push([url, init.headers['x-api-key'] ?? init.headers.authorization, JSON.parse(init.body).model])
+    await during?.()
+    if (claude === 'busy') return new Response('{}', { status: 529 })
+    return url.endsWith('/messages') ? claude ? new Response('data: {"type":"message_start"}\n\n') : new Response('{}', { status: 404 }) : new Response('data: {"choices":[]}\n\n')
+  }
+  const b = bench({
+    web: { 'tells.example': ask('tells'), 'mute.example': ask('mute'), 'two.example': ask('two') },
+    llm: { listConfigurableProviders: () => Object.keys(profiles).map((provider) => ({ provider, settingsNs: 'llm-pi-ai', settingsPath: ['providers', provider], declared: provider !== 'known' })), listProviders: () => [] },
+    settings: { describe: () => [{ ns: 'llm-pi-ai', value: { providers: profiles } }] },
+    piAiProviders: { register: (id, profile) => { routes.set(id, profile); return Object.assign(() => routes.delete(id), { replace: (next) => routes.set(id, next) }) } },
+    modelController: { catalog: async () => ({ groups: Object.keys(profiles).map((id) => ({ id, name: id, models })), failures: [] }) },
+  })
+  b.secrets.TELLS = 'k-tells'
+  b.secrets.MUTE = 'k-mute'
+  const places = (answer, id) => line(answer, id).formats?.places.map(({ id, api, baseURL, models }) => [id, api.split('-')[0], baseURL, models.map((one) => one.name).join()])
+  await b.call('state')
+  await wait(20)
+  const state = await b.call('state')
+  assert.deepEqual(places(state, 'tells'), [['', 'anthropic', 'https://tells.example', 'Opus'], ['other', 'openai', 'https://tells.example/v1', 'gpt-6,glm']])
+  assert.deepEqual(places(state, 'mute'), [['', 'openai', 'https://mute.example/v1', 'Opus,gpt-6,glm']])
+  assert.equal(line(state, 'known').formats, undefined, 'one dsh knows by itself')
+  assert.deepEqual([...routes].map(([id, { api, models }]) => [id, api, models.length]), [['hookah-format:tells:level', 'anthropic-messages', 1], ['hookah-format:tells:other', 'openai-completions', 2]])
+  assert.deepEqual(sent.sort(), [['https://mute.example/api/pricing', undefined], ['https://tells.example/api/pricing', undefined]], 'once a day, without a key')
+
+  // The one that tells nothing is asked: first it has no other format, then it has.
+  sent.length = 0
+  assert.match(line(await b.call('look', { provider: 'mute' }), 'mute').formats.tried.why, /not served in Claude's format/)
+  claude = true
+  const found = await b.call('look', { provider: 'mute' })
+  assert.deepEqual([places(found, 'mute')[1], line(found, 'mute').formats.tried], [['other', 'anthropic', 'https://mute.example', 'Opus'], undefined])
+  assert.deepEqual(sent.filter(([, , model]) => model), Array(2).fill(['https://mute.example/v1/messages', 'k-mute', OPUS]))
+  assert.equal((await b.call('keeps', { provider: 'mute', on: true }))[1].providers.length, 3)
+  assert.equal(routes.get('hookah-format:mute:other').cacheRetention, 'long')
+  assert.deepEqual(await b.call('ping', { provider: 'mute', place: 'other' }), [200, {}])
+  // A busy server does not take away what was found, and what is done while it is asked counts.
+  claude = 'busy'
+  assert.match((await b.call('look', { provider: 'mute' }))[1].error, /busy/)
+  claude = true
+  assert.equal(places(await b.call('state'), 'mute').length, 2)
+  during = async () => { during = undefined; await b.call('keeps', { provider: 'mute', on: false }) }
+  assert.equal(line(await b.call('look', { provider: 'mute' }), 'mute').formats.keeps, false)
+  // The key that comes with another address does not go to the one before.
+  const before = profiles.mute
+  during = async () => { during = undefined; profiles.mute = { ...before, baseURL: 'https://else.example/v1' } }
+  assert.match((await b.call('look', { provider: 'mute' }))[1].error, /changed meanwhile/)
+  profiles.mute = before
+  assert.match((await b.call('keeps', { provider: 'tells', on: true }))[1].error, /own settings/)
+  // What is published counts on while the provider is silent.
+  published = 503
+  assert.equal(places(await b.call('look', { provider: 'tells' }), 'tells').length, 2)
+  // The same models at another address: one that is added later goes there too.
+  const there = await b.call('address', { provider: 'mute', place: 'other', baseURL: 'https://two.example/v1', models: [OPUS] })
+  assert.deepEqual(places(there, 'mute')[1], ['other', 'anthropic', 'https://two.example', 'Opus'])
+  profiles.mute = { ...before, models: [...models, { id: 'claude-new', name: 'New' }] }
+  assert.deepEqual(places(await b.call('state'), 'mute')[1][3], 'Opus,New')
+  profiles.mute = before
+  await b.call('address', { provider: 'mute', place: 'other', baseURL: 'https://mute.example', models: [OPUS] })
+
+  // An address by hand takes its models over, and gives them back.
+  sent.length = 0
+  const typed = await b.call('address', { provider: 'mute', baseURL: ' https://two.example/ ', models: ['glm', 'gone'] })
+  assert.deepEqual(places(typed, 'mute').slice(1), [['a1', 'openai', 'https://two.example', 'glm'], ['other', 'anthropic', 'https://mute.example', 'Opus']])
+  assert.deepEqual(sent, [['https://two.example/chat/completions', 'Bearer k-mute', 'glm']])
+  const moved = await b.call('address', { provider: 'mute', place: 'other', baseURL: 'https://two.example', models: [OPUS, 'glm'] })
+  assert.deepEqual(places(moved, 'mute'), [['', 'openai', 'https://mute.example/v1', 'gpt-6'], ['a2', 'anthropic', 'https://two.example', 'Opus,glm']])
+  for (const [body, says] of [[{ baseURL: 'two.example', models: ['glm'] }, /starts with https/], [{ baseURL: 'https://u:p@two.example', models: ['glm'] }, /starts with https/], [{ baseURL: 'http://two.example', models: ['glm'] }, /starts with https/], [{ baseURL: 'https://two.example', models: ['gone'] }, /at least one/], [{ baseURL: 'https://offline.example', models: ['glm'] }, /did not answer/], [{ provider: 'known' }, /no address of its own/]]) assert.match((await b.call('address', { provider: 'mute', ...body }))[1].error, says)
+  assert.deepEqual(places(await b.call('unplace', { provider: 'mute', place: 'a2' }), 'mute'), [['', 'openai', 'https://mute.example/v1', 'Opus,gpt-6,glm']], 'what the owner removed does not come back by itself')
+  assert.equal(places(await b.call('look', { provider: 'mute' }), 'mute').length, 2, 'but when it is asked for')
+
+  // Another address in dsh's settings: nothing that was said for the old one counts.
+  await b.call('address', { provider: 'mute', baseURL: 'https://two.example', models: ['glm'] })
+  profiles.mute = { ...profiles.mute, baseURL: 'https://else.example/v1' }
+  b.events['settings/document-updated']('llm-pi-ai')
+  assert.deepEqual([...routes.keys()].filter((id) => id.includes('mute')), [])
+  // Removed and added anew: nothing is left of it either.
+  const again = { ...before }
+  profiles.mute = before
+  await b.call('address', { provider: 'mute', baseURL: 'https://two.example', models: ['glm'] })
+  delete profiles.mute
+  b.events['settings/document-updated']('llm-pi-ai')
+  profiles.mute = again
+  assert.equal(places(await b.call('state'), 'mute').length, 1)
+  assert.ok(!JSON.stringify([await b.call('state'), b.warnings]).includes('k-mute'))
+  b.stop()
+})
+
+test('formats: what the owner said stands, whatever is asked or silent meanwhile (0180, second review)', async () => {
+  const OPUS = 'claude-opus-5-6', gw = (host, ids, more) => ({ baseURL: `https://${host}.example/v1`, api: 'openai-completions', apiKeyEnv: 'K', models: ids.map((id) => ({ id })), ...more })
+  const profiles = { g: gw('g', [OPUS, 'gpt-6']), own: gw('own', [OPUS, 'gpt-6']), c: gw('c', [OPUS], { baseURL: 'https://c.example', api: 'anthropic-messages' }), known: gw('known', [OPUS]) }, routes = new Map(), sent = []
+  const both = (formats) => Response.json({ data: [OPUS, 'gpt-6'].map((model_name) => ({ model_name, supported_endpoint_types: formats })) })
+  let during, prices = () => new Response('', { status: 404 })
+  const web = async (url, init = {}) => {
+    if (init.method !== 'POST') return url.includes('own.example') ? both(['openai']) : prices(url)
+    sent.push([url, init.headers['x-api-key'] ?? init.headers.authorization])
+    await during?.()
+    return new Response(url.endsWith('/messages') ? 'data: {"type":"message_start"}\n\n' : 'data: {"choices":[]}\n\n')
+  }
+  const b = bench({
+    web: { '.example': web },
+    llm: { listConfigurableProviders: () => Object.keys(profiles).map((provider) => ({ provider, settingsNs: 'llm-pi-ai', settingsPath: ['providers', provider], declared: provider !== 'known' })), listProviders: () => [] },
+    settings: { describe: () => [{ ns: 'llm-pi-ai', value: { providers: profiles } }] },
+    piAiProviders: { register: (id, profile) => { routes.set(id, profile); return Object.assign(() => routes.delete(id), { replace: (next) => routes.set(id, next) }) } },
+    modelController: { catalog: async () => ({ groups: Object.entries(profiles).map(([id, { models }]) => ({ id, name: id, models: models.map(({ id }) => ({ id, name: id })) })), failures: [] }) },
+  })
+  b.secrets.K = 'k-one'
+  await b.call('state'); await wait(20)
+  const of = async (id, answer = b.call('state')) => line(await answer, id).formats, at = ({ places }) => places.map(({ id, baseURL }) => [id, baseURL])
+  // What dsh knows of the models of its own providers goes by their id, which a route of ours has not.
+  assert.equal(await of('known'), undefined)
+  assert.deepEqual([...routes.keys()].filter((id) => id.includes('known')), [])
+  // Its models differ in the level alone, so they stand in the one row, and that is what a check asks.
+  assert.deepEqual([(await of('c')).places.length, await b.call('ping', { provider: 'c', place: '' })], [1, [200, {}]])
+  // A provider that says it has one format is not one that says nothing.
+  assert.match((await of('own')).tried.why, /By its own list .* not served in Claude's format/)
+  // Removed: that is what the page says then, and not that nobody asked.
+  await b.call('look', { provider: 'g' })
+  const gone = await of('g', b.call('unplace', { provider: 'g', place: 'other' }))
+  assert.deepEqual([gone.places.length, gone.looks, gone.off, gone.tried], [1, true, true, undefined])
+  await b.call('look', { provider: 'g' })
+  // An address that is typed, or a removal, while it is asked again counts more than the answer.
+  const typed = { provider: 'g', place: 'other', baseURL: 'https://two.example', models: [OPUS] }
+  during = async () => { during = undefined; await b.call('address', typed) }
+  assert.deepEqual(at(await of('g', b.call('look', { provider: 'g' }))), [['', 'https://g.example/v1'], ['other', 'https://two.example']])
+  during = async () => { during = undefined; await b.call('unplace', { provider: 'g', place: 'other' }) }
+  assert.equal((await of('g', b.call('look', { provider: 'g' }))).off, true)
+  // The address the owner gave the format stays, also where the provider publishes its formats for the usual one.
+  await b.call('address', { ...typed, place: undefined }); await b.call('unplace', { provider: 'g', place: 'a1' })
+  await b.call('look', { provider: 'g' }); await b.call('address', typed)
+  prices = () => both(['openai', 'anthropic'])
+  assert.deepEqual(at(await of('g', b.call('look', { provider: 'g' })))[1], ['other', 'https://two.example'])
+  // A Claude model that comes after "no model would gain" is not said to be refused.
+  prices = () => new Response('', { status: 404 })
+  profiles.late = gw('late', ['gpt-6'])
+  b.events['settings/document-updated']('llm-pi-ai')
+  await b.call('state'); await b.call('look', { provider: 'late' })
+  profiles.late = gw('late', ['gpt-6', OPUS])
+  const late = await of('late')
+  assert.deepEqual([late.looks, late.tried], [true, undefined])
+  // A price page that is out of order does not keep a provider from being added.
+  prices = () => new Response('', { status: 500 })
+  assert.equal((await b.call('found', { provider: 'n', baseURL: 'https://n.example/v1', api: 'openai-completions', models: [{ id: OPUS }] }))[0], 200)
+  // The key of one address never goes to the next one, in a check of a model too.
+  sent.length = 0
+  Object.defineProperty(b.secrets, 'K', { get() { profiles.g = gw('moved', [OPUS, 'gpt-6']); return 'k-one' } })
+  assert.match(JSON.stringify((await b.call('check', { provider: 'g', model: 'gpt-7' }))[1]), /changed meanwhile/)
+  assert.deepEqual(sent, [])
+  b.stop()
+})
+
+test('formats: two dsh with one store; one that never had a provider does not take its formats away (0180)', async () => {
+  const both = { web: { '.example': async (url, init = {}) => init.method === 'POST' ? new Response('data: {"choices":[]}\n\n') : new Response('', { status: 404 }) } }
+  const dsh = (profiles, root) => bench({ ...both, ...root && { root },
+    llm: { listConfigurableProviders: () => Object.keys(profiles).map((provider) => ({ provider, settingsNs: 'llm-pi-ai', settingsPath: ['providers', provider], declared: true })), listProviders: () => [] },
+    settings: { describe: () => [{ ns: 'llm-pi-ai', value: { providers: profiles } }] }, piAiProviders: { register: () => Object.assign(() => {}, { replace() {} }) },
+    modelController: { catalog: async () => ({ groups: Object.keys(profiles).map((id) => ({ id, name: id, models: profiles[id].models })), failures: [] }) } })
+  const mine = { g: { baseURL: 'https://g.example/v1', api: 'openai-completions', apiKeyEnv: 'K', models: [{ id: 'glm' }] } }, one = dsh(mine)
+  one.secrets.K = 'k'
+  const kept = () => Object.keys(JSON.parse(readFileSync(join(one.root, 'store.json'), 'utf8')).formats)
+  await one.call('address', { provider: 'g', baseURL: 'https://two.example', models: ['glm'] })
+  assert.deepEqual(kept(), ['g'])
+  const two = dsh({ h: mine.g }, one.root)
+  two.events['settings/document-updated']('llm-pi-ai')
+  assert.deepEqual(kept(), ['g'])
+  delete mine.g
+  one.events['settings/document-updated']('llm-pi-ai')
+  assert.deepEqual(kept(), [], 'its own dsh does, when the owner removes it')
+  one.stop(); two.stop()
+})

@@ -6,7 +6,7 @@ import { openOf } from './Add.jsx'
 import { count } from './count.js'
 import { addModels, namesModels, ownModels } from './dsh.js'
 import { useRun } from './run.js'
-import { question } from './source.js'
+import { lookAt, question } from './source.js'
 
 /** What a model's name begins with, without who made it: 'deepseek' of 'deepseek/deepseek-v4.1-flash'. */
 const familyOf = name => /^[a-z]{2,}/i.exec(name.trim().slice(name.trim().lastIndexOf('/') + 1))?.[0].toLowerCase()
@@ -34,8 +34,9 @@ export function ByName({ source, dsh, rows, state, start, onBack, onLeft, onClos
   const add = () => run('add', async () => {
     for (const { row, offer } of wanted) await addModels(dsh, row, [offer.entry])
     await source.load()
+    lookAt(source, wanted.map(({ provider }) => provider))
     await source.facts.load()
-    const open = openOf(dsh, wanted.map(({ provider, name, offer }) => ({ ...offer, provider, seller: name })))
+    const open = openOf(dsh, wanted.map(({ provider, name, offer }) => ({ ...offer, provider, seller: name })), source)
     if (open.length > 0) onLeft(open)
     else onClose()
   })

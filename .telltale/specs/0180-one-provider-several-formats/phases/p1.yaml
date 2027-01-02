@@ -1,0 +1,125 @@
+# telltale: the log of phase 1 of spec 0180: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 180
+phase: 1
+entries:
+- n: 1
+  at: "2027-01-02T15:57:37Z"
+  plan: |-
+    P1, host only. New host/formats.js: placesOf (rows 1, 2, 7), published list reader (row 6), route sync and the two list wrappers (row 3). host/lanes.js: the llm/stream hook passes a call on, records it under the provider, falls back on 404/405 (rows 4, 5); rules header looks at the base provider. host/efforts.js: hasModel tells which style answered; claudeStyle goes; lookFor asks one model in the other format. host/index.js: store, daily read, state.formats, actions look/address/unplace/keep/ping, efforts and check ask in the model's format. Tests: new test/formats.test.js with dsh's own code and a server in both formats. Not settled by the spec: nothing load-bearing; the shape of state.formats for the page is decided here.
+- n: 2
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-02T15:59:11Z"
+  attempt: 1
+  claim: |-
+    Nothing says where the key of a provider may go once it has several addresses
+  evidence: plugins/providers/host/markets.js:220-225
+  action: decided
+  proposal: |-
+    ASSUMED: The key of a provider goes only to the host in dsh's settings and to an address the owner typed for this provider. What is kept for one address in the settings does not count once another stands there.
+  options:
+  - |-
+    Keep it by the provider's id alone: a provider added anew under the same id would send its key to an old address
+  lean: Bind it to the address
+- n: 3
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2027-01-02T16:02:52Z"
+  attempt: 1
+  claim: |-
+    dsh's adapter yields a usage chunk before the finish of a call that failed at once, so looking at the first chunk alone never saw a failure: the 404 fallback did not work, and a small job of a lane never went to another seller
+  evidence: plugins/providers/host/lanes.js
+  action: decided
+  proposal: |-
+    ASSUMED: Whether a call failed at once is known from the first chunk that is not of type usage; lanes' small jobs and the fallback of a format both read it so.
+  options:
+  - "Look at the first chunk only: misses every failure dsh reports itself"
+  lean: Skip usage chunks
+- n: 4
+  decision: 1
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-02T16:11:34Z"
+  attempt: 1
+  claim: |-
+    a model a provider publishes only in the other format cannot be asked in its family's: GLM sold in Anthropic's format alone would answer 404
+  evidence: plugins/providers/host/formats.js:40
+  action: departed
+  proposal: |-
+    ASSUMED: The family decides, except for a model its provider publishes only in the other format: that one is asked there.
+  options:
+  - |-
+    Always by family: such a model answers 404 until the owner types an address
+  lean: Follow what is published
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-02T16:11:34Z"
+  attempt: 1
+  claim: |-
+    a provider dsh's catalog knows can have an address, a format and models of its own too, but a route of ours finds its key only where the settings name it
+  evidence: plugins/providers/host/index.js:117
+  action: decided
+  proposal: |-
+    ASSUMED: A provider dsh knows by itself has formats too once its settings give it an address, a format, models and the name of its key.
+  options:
+  - Only providers dsh does not know
+  lean: With the key named
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2027-01-02T16:11:34Z"
+  attempt: 1
+  claim: |-
+    signed thinking is bound by dsh to the id of the route and to a digest of the history with that id in it, so an open session in Anthropic's format loses the thinking of earlier answers once, when its model gets a route
+  evidence: plugins/providers/host/lanes.js:165
+  action: decided
+  proposal: |-
+    ASSUMED: Answers made before a model got its route go back without their thinking; it is not rewritten, because dsh's digest of the history would not hold.
+  options:
+  - |-
+    Rewrite the history's provider: the digest differs and dsh drops it anyway
+  lean: Accept it, once per session
+- n: 7
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-02T16:11:34Z"
+  attempt: 1
+  claim: |-
+    nothing says which address may be typed without https, nor which OpenAI format is tried there
+  evidence: plugins/providers/host/index.js:638
+  action: decided
+  proposal: |-
+    ASSUMED: A typed address is https, or http where the provider's own address is http too; it is asked in the OpenAI format of dsh's settings, then in chat completions, with and without /v1.
+  options:
+  - "Any http address: the key in clear"
+  lean: https unless it is asked without already
+- n: 8
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-02T16:11:34Z"
+  attempt: 1
+  claim: |-
+    the address of a found format can change with the same models, or with others
+  evidence: plugins/providers/host/index.js:649
+  action: decided
+  proposal: |-
+    ASSUMED: The found format with the same models at another address stays the format of their family, later models too; with other models it becomes an entry of the owner for these, and the rest go as dsh's settings say.
+  options:
+  - "Always an entry of the owner: a model added later would miss it"
+  lean: Keep it where the models are the same
+- n: 9
+  at: "2027-01-02T16:11:34Z"
+  note: |-
+    The cache setting 'none' goes along into every format; 'long' only within one. What was published counts on while the provider is silent, for which it is asked again in an hour. Adding a provider reads /api/pricing of its address for the dialog. That dsh's catalog has no route is looked at on a trial dsh in p2: its builder is not exported.
+- n: 10
+  at: "2027-01-02T16:11:34Z"
+  review: "24 findings: 19 fixed, 5 logged (p1#4-8) or noted"

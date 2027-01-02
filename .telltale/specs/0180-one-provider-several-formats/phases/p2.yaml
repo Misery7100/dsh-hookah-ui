@@ -1,0 +1,103 @@
+# telltale: the log of phase 2 of spec 0180: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 180
+phase: 2
+entries:
+- n: 1
+  at: "2027-01-02T16:12:30Z"
+  plan: |-
+    P2, the page. New client/Formats.jsx (section Formats: rows, menu, AddressDialog, switch for the cache; row 7), client/More.jsx (the three dots, out of Models.jsx, so both use one), Providers.jsx (ClaudeWays goes, Formats comes after Key), dsh.js (claudeWays, hidesClaude, useClaude, setWay go; cacheKept and keepCache for a provider whose settings are in Claude's format; asksLevels by the place of the model), Add.jsx (formats beside the found models, one look after adding where nothing is published; row 5), page.css (16 px inset, row 7), page.test.js, README, CHANGELOG. A trial dsh to look at it, and that dsh's catalog shows no route (row 2). Settled here, not in the spec: the row of the settings' own format cannot be removed, its address is changed on dsh's own page; 'Look for others' stands only while a model would gain by it.
+- n: 2
+  at: "2027-01-02T16:17:52Z"
+  note: |-
+    Looked at on a trial dsh with a made-up seller: 'Look for others' found Claude's format, a session of two messages went out to /v1/messages with its thinking back in the second call, dsh's model menu and its own Models page list no route of ours. A provider whose other format is absent keeps one row and says so.
+- n: 3
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-02T16:28:05Z"
+  attempt: 1
+  claim: |-
+    What dsh knows of its own providers' models, such as levels and images, goes by the provider's id; a route of ours has another id, and a call with a level ended in UNSUPPORTED_REASONING_EFFORT
+  evidence: plugins/providers/host/index.js:117
+  action: departed
+  proposal: |-
+    ASSUMED: A provider dsh knows by itself has no further formats: dsh finds the levels and inputs of its models by the provider's id, which a route of ours does not have. Only providers the owner declared have them.
+  options:
+  - |-
+    copy what dsh knows of each model into the route: a second copy of dsh's catalog to keep right
+  - leave such providers as they are
+  lean: leave such providers as they are
+- n: 4
+  decision: 5
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-02T16:28:05Z"
+  attempt: 1
+  claim: |-
+    A Claude model added later to a provider nobody asked would stay without its thinking until the owner finds the button
+  evidence: plugins/providers/client/source.js:26
+  action: departed
+  proposal: |-
+    ASSUMED: Formats a provider publishes at /api/pricing are read once a day without its key, for https addresses of their own, and only while prices are updated. Others are asked for one word on the owner's press, or once when a provider or a model is added to it, in the background; never again by itself after the owner removed the format or a look found none for these models.
+  options:
+  - "only when a provider is added: a later model needs the button"
+  - also when models are added
+  lean: also when models are added
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2027-01-02T16:28:05Z"
+  attempt: 1
+  claim: |-
+    Board 2 names the formats in the dialog before Add, but a provider that publishes nothing is known only after a paid word, which takes up to half a minute
+  evidence: plugins/providers/client/Add.jsx:64
+  action: decided
+  proposal: |-
+    ASSUMED: The dialog that adds a provider names formats only where the provider publishes them. Otherwise it closes once the provider is added, the word is asked behind it, and the provider's line shows what was found.
+  options:
+  - "ask before Add: the owner waits and pays for a provider they may not add"
+  - ask after Add, behind the dialog
+  lean: ask after Add, behind the dialog
+- n: 6
+  decision: unlisted
+  grade: UNLISTED
+  class: spec-gap
+  at: "2027-01-02T16:28:05Z"
+  attempt: 1
+  claim: |-
+    The row of dsh's own settings cannot be taken away while the provider is there, and its address is a setting of dsh
+  evidence: plugins/providers/client/Formats.jsx:53
+  action: decided
+  proposal: |-
+    ASSUMED: The row of the format in dsh's settings has no Remove, and its address is changed on dsh's own page.
+  options:
+  - "edit dsh's settings from the row: a second form for what dsh's page does"
+  - "send to dsh's page"
+  lean: "send to dsh's page"
+- n: 7
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2027-01-02T16:28:05Z"
+  attempt: 1
+  claim: |-
+    Two dsh with different settings share the store, and one took away the formats of providers it never had
+  evidence: plugins/providers/host/index.js:393
+  action: decided
+  proposal: |-
+    ASSUMED: What was said of a provider's formats goes when this dsh had the provider and its settings no longer name it. A provider this dsh never had is left alone, since another dsh may share the store.
+  options:
+  - "one store per dsh home: the prices and names would part too"
+  - remove only what this dsh had
+  lean: remove only what this dsh had
+- n: 8
+  at: "2027-01-02T16:28:05Z"
+  note: |-
+    Second review: where the owner's word on a format (typed address, removal) came while it was asked, the answer is dropped. The address dialog does not name the format it found: it closes on the line that does.
+- n: 9
+  at: "2027-01-02T16:28:05Z"
+  review: |-
+    25 findings: 19 fixed with tests where a test can hold them, 5 logged (p2#3-7), 1 noted (p2#8)

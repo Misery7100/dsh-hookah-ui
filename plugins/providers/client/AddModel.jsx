@@ -7,7 +7,7 @@ import { ByName } from './ByName.jsx'
 import { KINDS, count, offerCost, offerLine, offerSellers, offerText, usualSellers } from './count.js'
 import { addModels, namesModels } from './dsh.js'
 import { useRun } from './run.js'
-import { question } from './source.js'
+import { lookAt, question } from './source.js'
 
 /** One provider's entry of a model: a provider may have it under two names. */
 const seat = ({ provider, model }) => JSON.stringify([provider, model])
@@ -48,8 +48,9 @@ export function AddModel({ source, dsh, rows, state, facts, kind, onKind, of, on
   const add = () => run('add', async () => {
     for (const provider of new Set(chosen.map(one => one.provider))) await addModels(dsh, rows.rows.find(({ entry }) => entry.provider === provider), chosen.filter(one => one.provider === provider).map(({ entry }) => entry))
     await source.load()
+    lookAt(source, chosen.map(({ provider }) => provider))
     await source.facts.load()
-    const open = openOf(dsh, chosen.map(({ provider, name, model, efforts, offer }) => ({ provider, seller: name, id: model, of: offer.id, name: offer.name, efforts, unclear: offer.unclear })))
+    const open = openOf(dsh, chosen.map(({ provider, name, model, efforts, offer }) => ({ provider, seller: name, id: model, of: offer.id, name: offer.name, efforts, unclear: offer.unclear })), source)
     if (open.length === 0) return onClose()
     setLeft(open)
   })

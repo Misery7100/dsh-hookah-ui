@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { hookRuntime, loadClient, nodes, settle, textOf } from '../../projects/test/helpers.js'
 import { captionOf, lineText, modelOf, only, openLanes, through } from '../client/lanes.js'
+import { lookAt } from '../client/source.js'
 import { costLines, costText, factsOf, levelsOf, money, offerLine, offerText, picked, scoresOf, sellerFacts, sellerLine, sellersText, soloSellers, speedLines, speedText, turnLine, usualSellers } from '../client/count.js'
-import { addAddress, addKnown, addModels, asksLevels, askAddress, claudeWays, dshModels, hidesClaude, idFor, isNew, keyIsAll, keyRefOf, namesModels, removeModels, removeProvider, replaceKey, setLevels, setWay, takesModels, useClaude } from '../client/dsh.js'
+import { addAddress, addKnown, addModels, asksLevels, askAddress, cacheKept, dshModels, idFor, isNew, keepCache, keyIsAll, keyRefOf, namesModels, removeModels, removeProvider, replaceKey, setLevels, takesModels } from '../client/dsh.js'
 
 const MIX = { fresh: 2, cached: 97, out: 1, step: 400, calls: 300, own: true }
 const kinds = (one) => Object.fromEntries(['chats', 'coordinator', 'threads', 'reviews', 'small'].map((kind) => [kind, one]))
@@ -112,7 +113,9 @@ test('a provider, its key and its models are written as dsh\'s own page writes t
   assert.deepEqual(dsh.settings.providers.gw.models[1], { id: 'b', reasoningEfforts: { off: null, high: 'high' } })
   await replaceKey(dsh, rowOf(dsh, 'gw'), 'k2')
   assert.equal(dsh.settings.providers.gw.apiKeyEnv, 'GW_API_KEY')
-  assert.deepEqual(['gw', 'anthropic', 'new'].map((id) => asksLevels(dsh, rowOf(dsh, id))), [true, false, true], 'only at an address of its own')
+  assert.deepEqual(['gw', 'anthropic', 'new'].map((id) => asksLevels(dsh, rowOf(dsh, id), 'a')), [true, false, true], 'only at an address of its own')
+  const places = [{ api: 'openai-completions', models: [{ id: 'b' }] }, { api: 'anthropic-messages', models: [{ id: 'a' }] }]
+  assert.deepEqual(['a', 'b'].map((id) => asksLevels(dsh, rowOf(dsh, 'gw'), id, places)), [false, true], 'and in a format that has levels to ask for')
   await removeProvider(dsh, rowOf(dsh, 'gw'))
   assert.deepEqual([dsh.settings.providers.gw, dsh.keys.has('GW_API_KEY')], [undefined, false])
   // A key under another name may serve others, so it stays.
@@ -122,28 +125,21 @@ test('a provider, its key and its models are written as dsh\'s own page writes t
   assert.ok(dsh.keys.has('SHARED'))
 })
 
-test('the thinking level and the long cache of calls in Claude\'s style (0178)', async () => {
-  const claude = { baseURL: 'https://c.example', api: 'anthropic-messages', compat: { supportsTemperature: false }, models: [{ id: 'opus' }] }
-  const dsh = dshStub({ providers: { c: claude, gw: { ...claude, api: 'openai-completions' }, anthropic: { apiKeyEnv: 'A' } } })
-  assert.deepEqual(['c', 'gw', 'anthropic'].map((id) => claudeWays(dsh, rowOf(dsh, id))), [{ thinks: false, keeps: false }, undefined, undefined])
-  await setWay(dsh, rowOf(dsh, 'c'), 'thinks', true)
-  await setWay(dsh, rowOf(dsh, 'c'), 'keeps', true)
-  assert.deepEqual(dsh.settings.providers.c, { ...claude, compat: { supportsTemperature: false, forceAdaptiveThinking: true }, cacheRetention: 'long' })
-  assert.deepEqual(claudeWays(dsh, rowOf(dsh, 'c')), { thinks: true, keeps: true })
-  await setWay(dsh, rowOf(dsh, 'c'), 'thinks', false)
-  await setWay(dsh, rowOf(dsh, 'c'), 'keeps', false)
-  assert.deepEqual([dsh.settings.providers.c.compat, 'cacheRetention' in dsh.settings.providers.c], [{ supportsTemperature: false }, false])
+test('the cache of an hour stands in dsh\'s settings where these are in Claude\'s format, and nowhere else (0180)', async () => {
+  const claude = { baseURL: 'https://c.example', api: 'anthropic-messages', models: [{ id: 'claude-opus-5-6' }] }
+  const dsh = dshStub({ providers: { c: claude, gw: { ...claude, api: 'openai-completions' } } })
+  assert.deepEqual(['c', 'gw'].map((id) => cacheKept(dsh, rowOf(dsh, id))), [false, undefined])
+  await keepCache(dsh, rowOf(dsh, 'c'), true)
+  assert.deepEqual([dsh.settings.providers.c, cacheKept(dsh, rowOf(dsh, 'c'))], [{ ...claude, cacheRetention: 'long' }, true])
+  await keepCache(dsh, rowOf(dsh, 'c'), false)
+  assert.ok(!('cacheRetention' in dsh.settings.providers.c))
 })
 
-test('Claude models that are asked in an OpenAI style can be asked in their own', async () => {
-  const gw = { baseURL: 'https://c.example/v1', api: 'openai-completions', models: [{ id: 'claude-opus-5-6' }] }
-  const dsh = dshStub({ providers: { gw, plain: { ...gw, models: [{ id: 'gpt-6' }] }, own: { ...gw, api: 'anthropic-messages' }, anthropic: { apiKeyEnv: 'A' } } })
-  assert.deepEqual(['gw', 'plain', 'own', 'anthropic'].map((id) => hidesClaude(dsh, rowOf(dsh, id))), [true, false, false, false])
-  await useClaude(dsh, rowOf(dsh, 'gw'), { baseURL: 'https://c.example', adaptive: true })
-  assert.deepEqual(dsh.settings.providers.gw, { ...gw, baseURL: 'https://c.example', api: 'anthropic-messages', compat: { forceAdaptiveThinking: true } })
-  assert.deepEqual([hidesClaude(dsh, rowOf(dsh, 'gw')), claudeWays(dsh, rowOf(dsh, 'gw'))], [false, { thinks: true, keeps: false }])
-  await useClaude(dsh, rowOf(dsh, 'plain'), { baseURL: 'https://c.example', adaptive: false })
-  assert.equal(dsh.settings.providers.plain.compat, undefined)
+test('after models were added a provider is asked once for its other format, and only where that is open (0180)', async () => {
+  const sent = [], providers = [{ id: 'open', formats: { looks: true } }, { id: 'tried', formats: { looks: true, tried: { why: 'x' } } }, { id: 'known', formats: { looks: false } }, { id: 'off', formats: { looks: true, off: true } }, { id: 'none' }]
+  await lookAt({ get: () => ({ providers }), send: async (path, { provider }) => { sent.push([path, provider]); throw new Error('busy') } }, ['open', 'open', 'tried', 'known', 'off', 'none', 'gone'])
+  assert.deepEqual(sent, [['look', 'open']])
+  await lookAt({ get: () => undefined }, ['open'])
 })
 
 test('after a refused key the next try writes what is wanted then; a conflict says so', async () => {
@@ -301,6 +297,55 @@ test('a provider is removed, and the page stands it that its row goes while the 
   assert.equal(dsh.settings.providers.gw, undefined)
   page.render()
   assert.ok(!page.text().includes('Remove My gateway?'))
+  page.stop()
+})
+
+test('the formats of a provider: a line each, its menu, an address by hand, and the cache of an hour (0180, board 1A)', async () => {
+  const dsh = dshStub({ providers: { gw: { baseURL: 'https://gw.example/v1', api: 'openai-completions', models: [{ id: 'gpt-6' }, { id: 'claude-opus-5-6' }] } } })
+  const first = { id: '', api: 'openai-completions', baseURL: 'https://gw.example/v1', models: [{ id: 'gpt-6', name: 'GPT-6' }] }, other = { id: 'other', api: 'anthropic-messages', baseURL: 'https://gw.example', models: [{ id: 'claude-opus-5-6', name: 'Opus' }] }
+  const line = { id: 'gw', name: 'Marin', usual: 'Marin', left: { state: 'unknown' }, models: [], formats: { places: [first, other], looks: false, keeps: false } }
+  const page = open(dsh, { facts: { models: [], mixes: kinds(MIX) }, lines: [line], questions: { ping: ({ place }) => place === '' ? {} : { why: 'It has no model with this name' } } })
+  nodes(page.tree).find((n) => n.props.role === 'tab' && textOf(n) === 'Providers').props.onClick(); page.render()
+  await page.press('Marin')
+  assert.match(page.text(), /OpenAI ?GPT-6 ?https:\/\/gw\.example\/v1.*Claude ?Opus ?https:\/\/gw\.example.*Add an address.*Keep Claude's cache for an hour/)
+  assert.deepEqual(['OpenAI', 'Claude'].map((name) => page.items(`More about the ${name} format of Marin`).map((n) => textOf(n).split(/(?<=…|it|Remove)/)[0])), [['Change the address…', 'Check it'], ['Change address and models…', 'Check it', 'Remove']])
+  page.pick('More about the OpenAI format of Marin', 'Check it'); await settle(); await settle(); page.render()
+  assert.ok(page.text().includes('It answers'))
+  page.pick('More about the Claude format of Marin', 'Check it'); await settle(); await settle(); page.render()
+  assert.ok(page.text().includes('It has no model with this name'))
+  page.pick('More about the Claude format of Marin', 'Remove'); await settle(); page.render()
+  await page.press('Check again')
+  nodes(page.tree).find((n) => n.props.role === 'switch' && n.props['aria-label'] === "Keep Claude's cache for an hour").props.onClick(); await settle(); page.render()
+  assert.deepEqual(page.sent, [['unplace', { provider: 'gw', place: 'other' }], ['look', { provider: 'gw' }], ['keeps', { provider: 'gw', on: true }]])
+
+  // The address of a format with its models as they are, and a new one without any.
+  page.sent.length = 0
+  page.pick('More about the Claude format of Marin', 'Change address')
+  const boxes = () => nodes(page.tree).filter((n) => n.type === 'input' && n.props.type === 'checkbox')
+  assert.deepEqual(boxes().map(({ props }) => props.checked), [false, true])
+  page.type('Address', 'https://two.example')
+  await page.press('Save')
+  await page.press('Add an address')
+  assert.deepEqual(boxes().map(({ props }) => props.checked), [false, false])
+  page.type('Address', 'https://three.example'); await page.press('Save')
+  assert.equal(page.sent.length, 1, 'nothing goes out without a model')
+  boxes()[0].props.onChange(); page.render()
+  await page.press('Save')
+  assert.deepEqual(page.sent, [['address', { provider: 'gw', place: 'other', baseURL: 'https://two.example', models: ['claude-opus-5-6'] }], ['address', { provider: 'gw', place: undefined, baseURL: 'https://three.example', models: ['gpt-6'] }]])
+
+  // What else can be: one that stopped, and a provider that says nothing, before and after it was asked.
+  other.down = { at: Date.now() - 600_000, why: 'x' }; page.render()
+  assert.match(page.text(), /Not served 10 min ago\. Opus is asked in OpenAI's format until it is.*Try again/)
+  assert.ok(page.items('More about the Claude format of Marin').some((n) => textOf(n).startsWith('Change address')), 'a dead address can be changed')
+  line.formats = { places: [other], looks: false, keeps: false }; other.down = undefined; page.render()
+  assert.match(page.text(), /Claude ?Opus ?https/)
+  line.formats = { places: [first], looks: true, off: true, keeps: false }; page.render()
+  assert.match(page.text(), /You removed the other format.*Look for others/)
+  line.formats = { places: [{ ...first, models: [...first.models, ...other.models] }], looks: true, keeps: false }; page.render()
+  assert.match(page.text(), /GPT-6, Opus.*It does not say which formats it has.*Look for others/)
+  line.formats.tried = { at: Date.now(), why: "claude-opus-5-6 is not served in Claude's format" }; page.render()
+  assert.match(page.text(), /Only one format works.*not served in Claude's format\. The thinking of Claude does not show this way\. Asked/)
+  assert.equal(page.all('Keep Claude').length, 0)
   page.stop()
 })
 

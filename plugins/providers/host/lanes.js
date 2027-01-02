@@ -76,7 +76,29 @@ export function startOf(next, now, sold) {
   return Object.hasOwn(LANES, now.provider) ? usual(sold[`${next.provider}/${next.model}`]) : next
 }
 
-export function registerLanes(ctx, { models, pick, next: another = () => undefined, failed = () => false, note = () => {}, ready = Promise.resolve(), record = () => {} }) {
+/**
+ * How a call begins: `{ head, failure }`, `head` what came until it is known whether it failed at once. dsh tells what was used, which is
+ * nothing, before it tells of a failure. What is thrown counts as one too.
+ */
+async function begin(chunks, signal) {
+  const head = []
+  try {
+    while (true) {
+      const { done, value } = await chunks.next()
+      if (done) return { head }
+      head.push(value)
+      if (value.type !== 'usage') return { head, ...value.type === 'finish' && value.reason.kind === 'error' && { failure: value.reason.failure } }
+    }
+  } catch (error) {
+    if (signal?.aborted) throw error
+    return { head, thrown: error, failure: { message: error.message, code: error.code, status: error.status } }
+  }
+}
+
+/** Without formats beside those of dsh's settings. */
+const ONE_FORMAT = { isRoute: () => false, home: (provider) => provider, at: () => undefined }
+
+export function registerLanes(ctx, { models, pick, next: another = () => undefined, failed = () => false, note = () => {}, ready = Promise.resolve(), record = () => {}, formats = ONE_FORMAT }) {
   /** The seller whose call is being made, for the headers of that call alone. */
   const calling = new AsyncLocalStorage()
   let starting = true
@@ -84,7 +106,7 @@ export function registerLanes(ctx, { models, pick, next: another = () => undefin
   ready.then(started, started)
   ctx.on('llm-pi-ai/request-headers', (request, headers, next) => {
     const { provider, seller } = calling.getStore() ?? {}
-    if (seller !== undefined && provider === request.provider) headers.set('x-architect-rules', JSON.stringify(rulesFor(seller)))
+    if (seller !== undefined && provider === formats.home(request.provider)) headers.set('x-architect-rules', JSON.stringify(rulesFor(seller)))
     return next()
   })
 
@@ -117,7 +139,7 @@ export function registerLanes(ctx, { models, pick, next: another = () => undefin
     const { signal, provider: lane, purpose = 'assistant' } = options, tried = new Set()
     // An answer the owner stopped names nobody, so the newest one that does counts.
     const source = options.messages.findLast(({ source }) => noteOf(source) !== undefined)?.source, last = source && { ...servedBy(source), key: keyOf(servedBy(source)), lane: noteOf(source).lane, way: noteOf(source).way, ...noteOf(source).trying && { trying: true } }
-    let seller, chunks, head, failure
+    let seller, chunks, head = [], failure, thrown
     do {
       try {
         await knows(lane, options.model, signal, last?.lane === lane && source.model === options.model ? last.key : undefined)
@@ -131,21 +153,42 @@ export function registerLanes(ctx, { models, pick, next: another = () => undefin
       chunks = from(seller, direct(options, seller))
       // The session's own calls are tried again by dsh, and by the hook below; of the others nobody would see to it.
       if (purpose === 'assistant' || lane === ONE) break
-      failure = undefined
-      try { head = (await chunks.next()).value; if (head?.type === 'finish' && head.reason.kind === 'error') failure = head.reason.failure } catch (error) { if (signal?.aborted) throw error; failure = { message: error.message, code: error.code, status: error.status } }
+      ;({ head, failure, thrown } = await begin(chunks, signal))
     } while (failure !== undefined && failed({ model: modelOf(lane, options.model), seller, failure, tried }))
-    if (failure !== undefined && head?.type !== 'finish') { yield { type: 'finish', reason: { kind: 'error', failure } }; return }
-    for await (const chunk of (async function* () { try { if (head !== undefined) yield head; yield* chunks } finally { await chunks.return() } })()) yield chunk.type !== 'finish' || chunk.reason.kind === 'error' || chunk.reason.kind === 'aborted' ? chunk : { ...chunk, replayState: wrap(seller, options.provider, chunk.replayState) }
+    if (thrown !== undefined) { yield { type: 'finish', reason: { kind: 'error', failure } }; return }
+    for await (const chunk of (async function* () { try { yield* head; yield* chunks } finally { await chunks.return() } })()) yield chunk.type !== 'finish' || chunk.reason.kind === 'error' || chunk.reason.kind === 'aborted' ? chunk : { ...chunk, replayState: wrap(seller, options.provider, chunk.replayState) }
   }
   /** The call as one to the seller itself. Its signal is a new one: dsh's timeline knows the session's own call by it, and would count this as another. */
   const direct = (options, { provider, model }) => ({ ...options, provider, model, messages: options.messages.map(unwrap), ...options.signal && { signal: AbortSignal.any([options.signal]) } })
+
+  /** An answer under the route it came through, so that dsh gives it back its replay data: the session has it under the provider. */
+  const routed = (message) => { const { source } = message, { provider } = source?.replayState?.response ?? {}; return typeof provider === 'string' && formats.isRoute(provider) && formats.home(provider) === source.provider ? { ...message, source: { ...source, provider } } : message }
+  /** A call in the format of its model (0180 5.4); `asSet` makes it as dsh's settings say, for an address that turns out not to serve that format. */
+  async function* inFormat(options, route, asSet, time) {
+    const { signal } = options, chunks = time(ctx.llm.stream({ ...options, provider: route.id, messages: options.messages.map(routed), ...signal && { signal: AbortSignal.any([signal]) } }))
+    let over = false
+    try {
+      const { head, failure, thrown } = await begin(chunks, signal)
+      // A quiet one is at the address and in the format of the settings: the same again would say the same.
+      if (!route.quiet && [404, 405].includes(failure?.status)) { formats.fails(route, failure.message); over = true } else {
+        if (thrown !== undefined) throw thrown
+        yield* head
+        yield* chunks
+      }
+    } finally { await chunks.return() }
+    if (over) yield* time(asSet())
+  }
 
   // Here, and not in the adapter: before an adapter is called dsh cuts the call to what that provider takes, and takes
   // the replay data off the answers of all others. For a lane both are to happen once, for the seller.
   ctx.on('llm/stream', (options, next) => {
     if (Object.hasOwn(LANES, options.provider)) return viaLane(options)
     // A session that left its lane for the seller itself keeps its thinking too.
-    return options.messages.some(({ source }) => noteOf(source) !== undefined) ? ctx.llm.stream(direct(options, options)) : timed(next(), (step) => record(step, options, calling.getStore()), calling.getStore()?.trial ? 50 : undefined)
+    if (options.messages.some(({ source }) => noteOf(source) !== undefined)) return ctx.llm.stream(direct(options, options))
+    // The call was passed on below, and is written down there.
+    if (formats.isRoute(options.provider)) return next()
+    const route = formats.at(options.provider, options.model), from = calling.getStore(), time = (chunks) => timed(chunks, (step) => record(step, options, from), from?.trial ? 50 : undefined)
+    return route === undefined ? time(next()) : inFormat(options, route, next, time)
   }, { global: true })
 
   // dsh tries a seller again by itself first; what it then says, or that it will not, is known before this looks (row 9).

@@ -36,8 +36,8 @@ export const takesModels = (dsh, row) => row.configured && row.adapterNs === PI 
 /** Whether a model can be added to it by name, and taken out: dsh's settings have the models of such a provider, or can have them. */
 export const namesModels = row => row?.configured === true && row.entry.settingsNs === PI
 
-/** Whether its models can be asked how hard they think: at an address of its own, in a style that has levels. */
-export const asksLevels = (dsh, row) => { const { baseURL, api } = profileOf(dsh, row) ?? {}; return takesModels(dsh, row) && baseURL !== undefined && ['openai-completions', 'openai-responses'].includes(api) }
+/** Whether a model can be asked how hard it thinks: at an address, in a format that has levels to ask for. `places` are the formats of its provider (0180). */
+export const asksLevels = (dsh, row, id, places) => { const { baseURL, api } = profileOf(dsh, row) ?? {}, asked = places?.find(({ models }) => models.some(one => one.id === id))?.api ?? api; return takesModels(dsh, row) && baseURL !== undefined && ['openai-completions', 'openai-responses'].includes(asked) }
 
 /** Whether dsh has this provider and it is not in use: one of dsh's own always stands in the settings, and only lacks its key. */
 export const isNew = ({ configured, credential, entry }) => entry.provider !== 'deepseek-account' && (!configured || (entry.settingsPath.length === 0 && entry.settingsNs !== '' && !credential?.configured))
@@ -135,25 +135,13 @@ export const removeModels = (dsh, row, ids) => change(dsh, row, have => {
 /** The levels of thinking of one model, as dsh's settings have them. */
 export const setLevels = (dsh, row, model, reasoningEfforts) => change(dsh, row, have => have.map(one => one.id === model ? { ...one, reasoningEfforts } : one))
 
-/** What calls in Claude's style can have besides; undefined for a provider that is not asked in it at an address of its own. */
-export function claudeWays(dsh, row) {
-  const { baseURL, api, compat, cacheRetention } = profileOf(dsh, row) ?? {}
-  return row.entry.settingsNs === PI && baseURL !== undefined && api === 'anthropic-messages' ? { thinks: compat?.forceAdaptiveThinking === true, keeps: cacheRetention === 'long' } : undefined
+/** Whether the cache is kept for an hour where dsh's settings themselves say it: for a provider whose own format is Claude's. Undefined for another one. */
+export function cacheKept(dsh, row) {
+  const { api, cacheRetention } = profileOf(dsh, row) ?? {}
+  return api === 'anthropic-messages' ? cacheRetention === 'long' : undefined
 }
-/** Whether it has Claude models and is asked in an OpenAI style, in which their thinking and their cache do not show. */
-export function hidesClaude(dsh, row) {
-  const { baseURL, api } = profileOf(dsh, row) ?? {}
-  return takesModels(dsh, row) && baseURL !== undefined && api?.startsWith('openai-') === true && ownModels(dsh, row).some(({ id }) => /claude/i.test(id))
-}
-/** From now on its models are asked in Claude's style; `at` is what the server half found out. */
-export async function useClaude(dsh, row, { baseURL, adaptive }) {
-  const path = row.entry.settingsPath
-  await write(dsh, PI, [{ op: 'set', path: [...path, 'api'], value: 'anthropic-messages' }, { op: 'set', path: [...path, 'baseURL'], value: baseURL }, ...adaptive ? [{ op: 'set', path: [...path, ...WAYS.thinks[0]], value: true }] : []])
-  await dsh.controller.load()
-}
-const WAYS = { thinks: [['compat', 'forceAdaptiveThinking'], true], keeps: [['cacheRetention'], 'long'] }
-export async function setWay(dsh, row, way, on) {
-  const [at, value] = WAYS[way], path = [...row.entry.settingsPath, ...at]
-  await write(dsh, PI, [on ? { op: 'set', path, value } : { op: 'unset', path }])
+export async function keepCache(dsh, row, on) {
+  const path = [...row.entry.settingsPath, 'cacheRetention']
+  await write(dsh, PI, [on ? { op: 'set', path, value: 'long' } : { op: 'unset', path }])
   await dsh.controller.load()
 }

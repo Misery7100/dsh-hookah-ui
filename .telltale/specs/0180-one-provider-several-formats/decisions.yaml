@@ -1,0 +1,126 @@
+# telltale: the graded decision rows of spec 0180. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 180
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    A model whose name has 'claude' is asked in anthropic-messages, every other one in an OpenAI format; an entry of the owner for the model wins over both. What no other place takes is asked as dsh's settings say. A model its provider publishes only in the other format is asked there.
+  paths:
+  - plugins/providers/host/formats.js
+  history:
+  - at: "2027-01-02T16:12:30Z"
+    field: text
+    was: |-
+      A model whose name has 'claude' is asked in anthropic-messages, every other one in an OpenAI format; an entry of the owner for the model wins over both. What no other place takes is asked as dsh's settings say.
+    why: "a model sold in the other format alone answers 404 in its family's"
+    from: p1#4
+- id: 2
+  grade: ASSUMED
+  text: |-
+    A further format is a route hookah-format:<provider>:<place> of ctx.piAiProviders, left out of ctx.llm.listProviders and listConfigurableProviders. dsh's settings are not changed for it.
+  paths:
+  - plugins/providers/host/formats.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    A call passed on to a format counts as one of the provider in dsh's settings: its steps, prices, sessions and the rule for a seller inside a market.
+  paths:
+  - plugins/providers/host/lanes.js
+- id: 4
+  grade: ASSUMED
+  text: |-
+    404 or 405 before anything else came sends the same call, and for 10 minutes those after it, in the format of dsh's settings. Any other failure is dsh's to try again.
+  paths:
+  - plugins/providers/host/lanes.js
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Formats a provider publishes at /api/pricing are read once a day without its key, for https addresses of their own, and only while prices are updated. Others are asked for one word on the owner's press, or once when a provider or a model is added to it, in the background; never again by itself after the owner removed the format or a look found none for these models.
+  paths:
+  - plugins/providers/host/formats.js
+  history:
+  - at: "2027-01-02T16:28:10Z"
+    field: text
+    was: |-
+      Formats a provider publishes at /api/pricing are read once a day without its key, for https addresses of their own, and only while prices are updated. Others are asked for one word, and only on the owner's press or when a provider is added.
+    why: a Claude model added later would stay without its thinking
+    from: p2#4
+- id: 6
+  grade: ASSUMED
+  text: |-
+    Claude 4.6 and later are asked with a level of thinking and older ones without, by model. A flag of a model, or false for the provider, in dsh's settings stays as it is. The switch for it on the page goes.
+  paths:
+  - plugins/providers/host/formats.js
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The page is board 1A, with what opens under a provider set in by 16 px on both sides.
+  paths:
+  - plugins/providers/client/Providers.jsx
+- id: 8
+  grade: ASSUMED
+  text: |-
+    The key of a provider goes only to the host in dsh's settings and to an address the owner typed for this provider. What is kept for one address in the settings does not count once another stands there.
+  paths:
+  - "plugins/providers/host/**"
+  from: p1#2
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Whether a call failed at once is known from the first chunk that is not of type usage; lanes' small jobs and the fallback of a format both read it so.
+  paths:
+  - "plugins/providers/host/**"
+  from: p1#3
+- id: 10
+  grade: ASSUMED
+  text: |-
+    A provider dsh knows by itself has no further formats: dsh finds the levels and inputs of its models by the provider's id, which a route of ours does not have. Only providers the owner declared have them.
+  paths:
+  - "plugins/providers/host/**"
+  from: p1#5
+  history:
+  - at: "2027-01-02T16:28:10Z"
+    field: text
+    was: |-
+      A provider dsh knows by itself has formats too once its settings give it an address, a format, models and the name of its key.
+    why: a call with a level ended in UNSUPPORTED_REASONING_EFFORT
+    from: p2#3
+- id: 11
+  grade: ASSUMED
+  text: |-
+    Answers made before a model got its route go back without their thinking; it is not rewritten, because dsh's digest of the history would not hold.
+  paths:
+  - "plugins/providers/host/**"
+  from: p1#6
+- id: 12
+  grade: ASSUMED
+  text: |-
+    A typed address is https, or http where the provider's own address is http too; it is asked in the OpenAI format of dsh's settings, then in chat completions, with and without /v1.
+  paths:
+  - "plugins/providers/host/**"
+  from: p1#7
+- id: 13
+  grade: ASSUMED
+  text: |-
+    The found format with the same models at another address stays the format of their family, later models too; with other models it becomes an entry of the owner for these, and the rest go as dsh's settings say.
+  paths:
+  - "plugins/providers/host/**"
+  from: p1#8
+- id: 14
+  grade: ASSUMED
+  text: |-
+    The dialog that adds a provider names formats only where the provider publishes them. Otherwise it closes once the provider is added, the word is asked behind it, and the provider's line shows what was found.
+  from: p2#5
+- id: 15
+  grade: ASSUMED
+  text: |-
+    The row of the format in dsh's settings has no Remove, and its address is changed on dsh's own page.
+  from: p2#6
+- id: 16
+  grade: ASSUMED
+  text: |-
+    What was said of a provider's formats goes when this dsh had the provider and its settings no longer name it. A provider this dsh never had is left alone, since another dsh may share the store.
+  from: p2#7

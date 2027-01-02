@@ -14,7 +14,7 @@ const MOST_BYTES = 64 * 1024 * 1024
 export async function page(fetch, url, who, none) {
   const response = await fetch(url, { signal: AbortSignal.timeout(60_000) })
   if (response.status === 404 && none !== undefined) return none
-  if (!response.ok) throw new Error(`${who} answered ${response.status}`)
+  if (!response.ok) throw Object.assign(new Error(`${who} answered ${response.status}`), { status: response.status })
   if (Number(response.headers.get('content-length')) > MOST_BYTES) throw new Error(`${who} answered with too much`)
   return response
 }

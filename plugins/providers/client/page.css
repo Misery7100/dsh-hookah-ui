@@ -15,11 +15,12 @@
 .hui-pv-left[data-low=amber] { color: var(--hui-amber, var(--dsw-alias-state-warn-primary)) }
 .hui-pv-left[data-low=red] { color: var(--hui-red, var(--dsw-alias-state-error-primary)) }
 .hui-pv-left[data-low] > .hui-pv-meter > span { background: currentColor }
-.hui-pv-open { padding: 4px 0 16px }
+.hui-pv-open { padding: 4px 16px 16px }
 .hui-pv-open > * + * { margin-top: 10px }
 .hui-pv-edit { margin: -7px 0; padding: 7px 0; border: 0; background: none; color: var(--dsw-alias-label-secondary); font: inherit; cursor: pointer }
 .hui-pv-edit:hover { color: var(--dsw-alias-label-primary); text-decoration: underline; text-underline-offset: 3px }
 .hui-pv-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.hui-pv-acts > .hui-kit-quiet:first-child { margin-inline-start: -12px }
 .hui-pv-heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 .hui-pv-radio { display: flex; gap: 12px; padding: 12px 0; cursor: pointer }
 .hui-pv-radio + .hui-pv-radio { border-top: 1px solid var(--dsw-alias-border-l1) }
@@ -33,6 +34,17 @@
 .hui-pv-steps > li { padding: 3px 0 }
 .hui-pv-steps a { color: inherit; text-decoration: underline; text-underline-offset: 3px }
 .hui-pv-warn { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--dsw-alias-interactive-bg-hover); font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-secondary) }
+/* The formats of a provider (spec 0180). */
+.hui-pv-formats { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; margin-top: 14px; font-size: 13px; color: var(--dsw-alias-label-secondary) }
+.hui-pv-formats > span { display: inline-flex; align-items: center; gap: 4px }
+.hui-pv-formats > .hui-kit-button { margin-inline-end: -12px }
+.hui-pv-format { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--dsw-alias-border-l1) }
+.hui-pv-format > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.hui-pv-format > .hui-pv-dots { margin-inline-end: -8px }
+.hui-pv-format [data-bad] { color: var(--hui-amber, var(--dsw-alias-state-warn-primary)) }
+.hui-pv-plus.hui-pv-plus { margin: 6px 0 6px -12px }
+.hui-pv-asked { margin: 14px 0 0; padding: 0; border: 0 }
+.hui-pv-asked > legend { padding: 0 0 6px; font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-secondary) }
 /* Models and its dialogs (spec 0177). dsh's list of sections shows its own page behind ours too: one row is enough. */
 nav button:has([data-hui-models]) + button:has([data-hui-models]) { display: none }
 .hui-pv-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px }

@@ -3,9 +3,10 @@ import { useRef, useState } from 'react'
 import { IconChevronRightOutlineRegular, IconSearchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Button, Dialog, Failed, Field, Row, Select } from '../../../kit/kit.jsx'
 import { KINDS, count, money } from './count.js'
-import { addAddress, addKnown, addressOf, asksLevels, askAddress, askProvider, hidesClaude, idFor, isNew, keyIsAll, setLevels, useClaude as toClaude } from './dsh.js'
+import { addAddress, addKnown, addressOf, asksLevels, askAddress, askProvider, idFor, isNew, keyIsAll, setLevels } from './dsh.js'
+import { formatName } from './Formats.jsx'
 import { useRun } from './run.js'
-import { question } from './source.js'
+import { lookAt, placesOf, question } from './source.js'
 
 export const has = (text, query) => text.toLowerCase().includes(query.trim().toLowerCase())
 /** As many lines as a dialog shows at once; the rest is found by its name. */
@@ -18,18 +19,11 @@ export const Search = ({ label, value, onChange }) => <Field label={label} place
 const Labelled = ({ label, hint, ...rest }) => <div className="hui-pv-field"><span aria-hidden="true">{label}</span><Field label={label} {...rest} />{hint && <p className="hui-kit-hint">{hint}</p>}</div>
 
 /** What a found model says under its name. */
-const beside = ({ others, from, inPlan, unclear }, kind) => inPlan ? 'You have it in your plan' : others ? `You have it from ${count(others, 'other')}${from[kind] === undefined ? '' : `, from ${money(from[kind])}`}` : unclear ? 'New, and no list knows its name' : 'New'
+const beside = ({ others, from, inPlan, unclear }, kind, format) => [inPlan ? 'You have it in your plan' : others ? `You have it from ${count(others, 'other')}${from[kind] === undefined ? '' : `, from ${money(from[kind])}`}` : unclear ? 'New, and no list knows its name' : 'New', format && `asked in ${formatName(format)}'s format`].filter(Boolean).join(' · ')
 
 /** What no list says of models just added, `[{ provider, seller, id, of, name, efforts, unclear }]`; only that is asked, once, and all of it can wait (0177 row 12). */
-export const openOf = (dsh, added) => added.map(one => { const row = dsh.controller.store.getSnapshot().rows.find(({ entry }) => entry.provider === one.provider); return { ...one, ask: !one.efforts && row !== undefined && asksLevels(dsh, row) } }).filter(one => one.unclear || one.ask)
+export const openOf = (dsh, added, source) => added.map(one => { const row = dsh.controller.store.getSnapshot().rows.find(({ entry }) => entry.provider === one.provider); return { ...one, ask: !one.efforts && row !== undefined && asksLevels(dsh, row, one.id, placesOf(source, one.provider)) } }).filter(one => one.unclear || one.ask)
 export const Left = ({ source, dsh, facts, left, onClose }) => <Settle source={source} dsh={dsh} models={source.facts.get()?.models ?? facts.models} names={left.filter(one => one.unclear).map(one => ({ id: one.of, name: one.name, sellers: [{ provider: one.provider, model: one.id, name: one.seller }] }))} levels={left.filter(one => one.ask)} onClose={onClose} />
-
-/** Many gateways answer in both styles; Claude's thinking and cache show only in its own. What cannot be asked stays as it is, and its line offers it again. */
-async function claudeWhereItCan(dsh, provider) {
-  const row = dsh.controller.store.getSnapshot().rows.find(({ entry }) => entry.provider === provider)
-  if (row === undefined || !hidesClaude(dsh, row)) return
-  try { const { why, ...at } = await question('claude', { provider }); if (!why) await toClaude(dsh, row, at) } catch {}
-}
 
 export function Add({ source, dsh, rows, facts, kind, onKind, advanced, onClose }) {
   const [step, setStep] = useState('pick'), [row, setRow] = useState(undefined), [market, setMarket] = useState(undefined), [query, setQuery] = useState('')
@@ -41,8 +35,8 @@ export function Add({ source, dsh, rows, facts, kind, onKind, advanced, onClose 
 
   /** What there is to choose from: each with what it is, costs and needs. */
   async function look(given, provider, baseURL, said) {
-    const { models } = await question('found', { provider, baseURL, models: given })
-    setGot({ models, ...said })
+    const { models, formats } = await question('found', { provider, baseURL, api: said?.api, models: given })
+    setGot({ models, formats, ...said })
     // Models the owner has from others are on: this adds one more seller to them.
     setOn(new Set(models.filter(({ others }) => others).map(one => one.id)))
     setQuery('')
@@ -65,10 +59,11 @@ export function Add({ source, dsh, rows, facts, kind, onKind, advanced, onClose 
   const add = () => run('add', async () => {
     const wanted = got.models.filter(one => on.has(one.id)), entries = wanted.map(one => one.entry), provider = row?.entry.provider ?? id.current
     if (row) await addKnown(dsh, row, key, on.size === got.models.length ? undefined : [...on])
-    else { written.current = true; await addAddress(dsh, { id: provider, name, api: got.api, baseURL: got.baseURL, key, models: entries }); await claudeWhereItCan(dsh, provider) }
+    else { written.current = true; await addAddress(dsh, { id: provider, name, api: got.api, baseURL: got.baseURL, key, models: entries }) }
     await source.load()
+    lookAt(source, [provider])
     await source.facts.load()
-    const open = row ? [] : openOf(dsh, wanted.map(one => ({ ...one, provider, seller: name })))
+    const open = row ? [] : openOf(dsh, wanted.map(one => ({ ...one, provider, seller: name })), source)
     if (open.length === 0) return onClose()
     setLeft(open)
   })
@@ -105,15 +100,15 @@ export function Add({ source, dsh, rows, facts, kind, onKind, advanced, onClose 
     <p className="hui-kit-hint">The key is kept where dsh keeps its others, and goes to {row || market ? 'this provider' : 'this address'} only.</p>
   </Dialog>
 
-  const { models, style } = got, found = models.filter(one => has(`${one.name}\n${one.id}`, query)), turn = one => setOn(before => { const now = new Set(before); if (!now.delete(one)) now.add(one); return now })
+  const { models, style, api, formats = {} } = got, two = Object.values(formats).some(one => one !== api), found = models.filter(one => has(`${one.name}\n${one.id}`, query)), turn = one => setOn(before => { const now = new Set(before); if (!now.delete(one)) now.add(one); return now })
   const every = found.length > 0 && found.every(one => on.has(one.id))
   return <Dialog title={`Models of ${name}`} close="Close" onClose={close} footer={<><span className="hui-pv-count" role="status">{count(on.size, 'model')}</span>{foot(<Button kind="main" disabled={on.size === 0} aria-disabled={busy || undefined} onClick={busy ? undefined : add}>{busy ? 'Adding…' : 'Add'}</Button>)}</>}>
-    <p className="hui-kit-hint">{style && `It answers in the ${style} style. `}{models.some(one => one.others) ? 'The ones you already use are on. This only adds one more seller to them.' : 'Turn on what you want.'}</p>
+    <p className="hui-kit-hint">{two ? 'It answers in two formats, and each model is asked in the one that suits it. ' : style && `It answers in the ${style} style. `}{models.some(one => one.others) ? 'The ones you already use are on. This only adds one more seller to them.' : 'Turn on what you want.'}</p>
     {models.length > 8 && <Search label={`Search ${models.length} models`} value={query} onChange={setQuery} />}
     <Row title="Cost of 100M tokens for"><Select label="Kind of work" value={kind} options={KINDS.map(([one, label]) => ({ id: one, label }))} onChange={onKind} /></Row>
     {found.length > 1 && <label className="hui-pv-found"><input type="checkbox" checked={every} onChange={() => setOn(before => { const now = new Set(before); for (const one of found) if (every) now.delete(one.id); else now.add(one.id); return now })} /><span className="hui-pv-name">{query.trim() ? `All ${found.length} found` : `All ${found.length}`}</span></label>}
     {found.slice(0, SHOWN).map(one => <label key={one.id} className="hui-pv-found"><input type="checkbox" checked={on.has(one.id)} onChange={() => turn(one.id)} />
-      <span className="hui-pv-name">{one.name}<span className="hui-kit-hint">{beside(one, kind)}</span></span><span>{one.plan ? 'In plan' : one.cost?.[kind] === undefined ? '–' : `${one.guess ? '≈ ' : ''}${money(one.cost[kind])}`}</span></label>)}
+      <span className="hui-pv-name">{one.name}<span className="hui-kit-hint">{beside(one, kind, two && (formats[one.id] ?? api))}</span></span><span>{one.plan ? 'In plan' : one.cost?.[kind] === undefined ? '–' : `${one.guess ? '≈ ' : ''}${money(one.cost[kind])}`}</span></label>)}
     {found.length > SHOWN && <p className="hui-kit-hint">{found.length - SHOWN} more. Search for them by name.</p>}
   </Dialog>
 }

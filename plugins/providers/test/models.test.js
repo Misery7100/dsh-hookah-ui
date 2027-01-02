@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import { zstdCompressSync } from 'node:zlib'
 import { cut } from '../host/list.js'
 import { MARKETS, rulesFor } from '../host/markets.js'
-import { claudeStyle, findEfforts, hasModel } from '../host/efforts.js'
+import { findEfforts, hasModel, takesLevel } from '../host/efforts.js'
 import { canonical, costOf, effortEntry, foundOf, learn, modelsOf, paidOf, ranked, turnOf } from '../host/models.js'
 
 const choose = (...given) => { const { fast: [fast], cheap: [cheap] } = ranked(...given); return { fast: fast?.key, cheap: cheap?.key } }
@@ -93,15 +93,15 @@ test('a price with hours says what part is paid now, until when, and what then (
 test('a provider is asked for a model it does not list, in the style it has, and says why not (0178 row 6)', async () => {
   const seen = [], server = (answers) => async (url, { headers, body }) => { seen.push([url, headers, JSON.parse(body).model]); const [status, text = status === 200 ? url.endsWith('/messages') ? 'event: message_start\ndata: {"type":"message_start"}\n\n' : 'data: {"choices":[{}]}\n\ndata: [DONE]' : '{}'] = answers.shift(); return new Response(text, { status }) }
   const ask = async (answers, more) => { seen.length = 0; return hasModel({ baseURL: 'https://api.example.ai/v1/', key: 'made-up', model: 'new-1', ...more }, server(answers)) }
-  assert.deepEqual(await ask([[200]]), { has: true })
+  assert.deepEqual(await ask([[200]]), { has: true, api: 'openai-completions' })
   assert.deepEqual([seen[0][0], seen[0][1].authorization, seen[0][2]], ['https://api.example.ai/v1/chat/completions', 'Bearer made-up', 'new-1'])
-  assert.deepEqual(await ask([[404], [200]]), { has: true })
+  assert.deepEqual(await ask([[404], [200]]), { has: true, api: 'anthropic-messages' })
   assert.deepEqual([seen[1][0], seen[1][1]['x-api-key'], seen[1][1].authorization], ['https://api.example.ai/v1/v1/messages', 'made-up', undefined])
   const api = 'openai-completions', why = async (...given) => (await ask(...given)).why
   assert.deepEqual([await why([[404], [401]]), await why([[400]], { api }), await why([[200, '{}']], { api }), await why([[200, '<html>']], { api }), await why([[200, '{"choices":null}']], { api })], Array(5).fill('It has no model with this name'), 'the first style says it, and only an answer is a yes')
   assert.deepEqual([await why([[401], [404]]), await why([[401]], { api, key: undefined }), await why([[429]], { api: 'openai-responses' }), await why([[403]], { api: 'anthropic-messages' })], ['The key was refused', 'It wants a key, and dsh has none for it that can be used here', 'It is busy now. Try again later', 'Your key may not use it'])
   assert.deepEqual([await why([[400, '{"error":{"message":"made-up may not\\nstream"}}']], { api }), await why([[200, '{"code":404,"msg":"no such thing"}']], { api })], ['It said: … may not stream', 'It said: no such thing'])
-  assert.deepEqual(await ask([[200]], { baseURL: 'https://api.anthropic.com', headers: { 'x-team': 'a' } }), { has: true })
+  assert.deepEqual(await ask([[200]], { baseURL: 'https://api.anthropic.com', headers: { 'x-team': 'a' } }), { has: true, api: 'anthropic-messages' })
   assert.deepEqual([seen[0][0], seen[0][1]['x-team']], ['https://api.anthropic.com/v1/messages', 'a'])
   assert.match(await why([], { baseURL: 'https://generativelanguage.googleapis.com/v1beta' }), /cannot be asked/)
   assert.match((await ask([], { api: 'google-generative-ai' })).why, /cannot be asked/)
@@ -109,17 +109,8 @@ test('a provider is asked for a model it does not list, in the style it has, and
   assert.equal(seen.length, 0)
 })
 
-test('models are asked in Claude\'s style only where Claude and the others answer in it', async () => {
-  const seen = [], ask = (models, has = () => true, baseURL = 'https://api.example.ai/api/v1/') => claudeStyle({ baseURL, key: 'made-up', models }, async (url, { body }) => {
-    const { model } = JSON.parse(body); seen.push([url, model])
-    return has(model) ? new Response('event: message_start\ndata: {"type":"message_start"}\n\n') : new Response('{}', { status: 404 })
-  })
-  assert.deepEqual(await ask(['gpt-6', 'claude-opus-5-6', 'claude-sonnet-4-6']), { baseURL: 'https://api.example.ai/api', adaptive: true })
-  assert.deepEqual(seen, [['https://api.example.ai/api/v1/messages', 'claude-opus-5-6'], ['https://api.example.ai/api/v1/messages', 'gpt-6']])
-  for (const [id, adaptive] of [['claude-opus-4-20250514', false], ['claude-haiku-4-5', false], ['claude-3-5-sonnet', false], ['anthropic/claude-sonnet-4.6', true], ['claude-fable-5', true], ['anthropic/claude-4.6-sonnet', true], ['claude-4-6-sonnet-20260101', true], ['claude-5-sonnet', true], ['claude-4.5-sonnet', false], ['claude-4-sonnet-20250514', false], ['claude-3-5-sonnet-20241022', false], ['claude-opus-latest', false]]) assert.equal((await ask([id])).adaptive, adaptive, id)
-  assert.deepEqual(await ask(['claude-opus-5-6'], () => false), { why: "It does not serve claude-opus-5-6 in Claude's format" })
-  assert.match((await ask(['claude-opus-5-6', 'gpt-6'], (model) => model !== 'gpt-6')).why, /but not gpt-6.*Add it once more/)
-  assert.match((await ask(['gpt-6'])).why, /no Claude model/)
+test('which Claude models take a level of thinking, however a gateway writes the name', () => {
+  for (const [id, takes] of [['claude-opus-4-20250514', false], ['claude-haiku-4-5', false], ['claude-3-5-sonnet', false], ['anthropic/claude-sonnet-4.6', true], ['claude-fable-5', true], ['anthropic/claude-4.6-sonnet', true], ['claude-4-6-sonnet-20260101', true], ['claude-5-sonnet', true], ['claude-4.5-sonnet', false], ['claude-4-sonnet-20250514', false], ['claude-3-5-sonnet-20241022', false], ['claude-opus-latest', false]]) assert.equal(takesLevel(id), takes, id)
 })
 
 test('what was paid counts a call whose seller is not known at the market\'s own price, and a plan nothing', () => {

@@ -1,13 +1,14 @@
 // The tab Models, and the page of one model: what it is, who sells it, what 100M tokens cost there, and how fast it is (0177 rows 5, 6, 11; 0178).
 import { useId, useRef, useState } from 'react'
-import { IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular, IconEllipsisOutlineRegular, IconPlusOutlineRegular, IconSearchOutlineRegular, Menu, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular, IconPlusOutlineRegular, IconSearchOutlineRegular, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { About, Button, Dialog, Failed, Field, Group, Row, Select } from '../../../kit/kit.jsx'
 import { KINDS, costLines, count, costText, factsOf, lanesOf, levelsOf, picked, rateText, scoresOf, sellerFacts, sellerLine, sellersText, speedLines, speedText, stepText, TRIES, tryText, tryTokens, turnLine } from './count.js'
 import { asksLevels, namesModels, ownModels, removeModels, setLevels } from './dsh.js'
 import { Settle, has } from './Add.jsx'
 import { Act } from './form.jsx'
+import { More } from './More.jsx'
 import { PriceDialog } from './Price.jsx'
-import { question } from './source.js'
+import { placesOf, question } from './source.js'
 import { useRun } from './run.js'
 
 const WORK = 'Cost is for 100M tokens, in the mix of new, cached and written ones this kind of work has. Speed is how fast a seller writes, and the time of one step: until its first token, then writing.'
@@ -72,18 +73,6 @@ function Why({ label, title, text, made, children }) {
 const Try = ({ seller, step, running, onMeasure }) => <div className="hui-pv-try"><Act busy={running !== undefined && !running.error} onClick={onMeasure}>{running && !running.error ? 'Measuring…' : 'Measure now'}</Act>
   <span className="hui-kit-hint">{running?.error ? <Failed>{running.error}</Failed> : `${TRIES} made-up steps of up to ${tryTokens(step)} tokens, ${tryText(seller, step)}`}</span></div>
 
-/** What is done rarely, behind three dots: `items` are `{ id, label, hint?, danger?, run }` or 'line'; what is false is left out. */
-function More({ label, items }) {
-  const [open, setOpen] = useState(false), shown = items.filter(Boolean)
-  // A line stands between two groups, never at an end.
-  const rows = shown.filter((one, i) => one !== 'line' || (i > 0 && i < shown.length - 1 && shown[i - 1] !== 'line'))
-  if (rows.length === 0) return null
-  return <Menu portal autoFocus align="end" open={open} onClose={() => setOpen(false)} listClassName="hui-kit-menu hui-pv-more"
-    onSelect={id => { setOpen(false); rows.find(one => one.id === id).run() }}
-    items={rows.map((one, i) => one === 'line' ? { type: 'separator', id: `line-${i}` } : { id: one.id, danger: one.danger, label: <span>{one.label}{one.hint && <small>{one.hint}</small>}</span> })}
-    anchor={<Button kind="quiet" className="hui-pv-dots" icon={<IconEllipsisOutlineRegular size={16} />} aria-haspopup="menu" aria-expanded={open} aria-label={label} onClick={() => setOpen(!open)} />} />
-}
-
 /** Takes a model out of the providers in `at`, `[{ row, models, name }]`, where it may have several names (0178 row 12). */
 function RemoveDialog({ name, at: given, all, dsh, source, onClose }) {
   // As they were when this was opened: what is removed leaves the page behind it at once.
@@ -117,10 +106,10 @@ function Cards({ model, models }) {
 }
 
 /** A way to find out the levels of thinking where no list says them. */
-function Levels({ model, dsh, rows, can }) {
+function Levels({ model, dsh, rows, can, source }) {
   const [{ busy, error }, run] = useRun(), [said, setSaid] = useState(undefined), known = levelsOf(model) !== undefined
   // Only a provider with an address and a list of its own can be asked, and told.
-  const asked = can && !known ? model.sellers.flatMap(({ provider, model: id }) => { const row = rows.rows.find(({ entry }) => entry.provider === provider); return row && asksLevels(dsh, row) && ownModels(dsh, row).some(one => one.id === id) ? [{ row, id }] : [] })[0] : undefined
+  const asked = can && !known ? model.sellers.flatMap(({ provider, model: id }) => { const row = rows.rows.find(({ entry }) => entry.provider === provider); return row && asksLevels(dsh, row, id, placesOf(source, provider)) && ownModels(dsh, row).some(one => one.id === id) ? [{ row, id }] : [] })[0] : undefined
   const find = () => run('find', async () => {
     const { why, entry } = await question('efforts', { provider: asked.row.entry.provider, model: asked.id })
     if (entry) await setLevels(dsh, asked.row, asked.id, entry)
@@ -197,7 +186,7 @@ export function Model({ source, dsh, rows, state, facts, kind, onKind, can, mode
       {(model.hidden || model.text) && <p className="hui-pv-text">{[model.hidden && 'Hidden: lanes leave it out.', model.text].filter(Boolean).join(' ')}</p>}
     </div>
     <Cards model={model} models={facts.models} />
-    <Levels model={model} dsh={dsh} rows={rows} can={can} />
+    <Levels model={model} dsh={dsh} rows={rows} can={can} source={source} />
     <Group title="Who sells it" hint="Lanes choose among the ones in use. Under a name: prices now, for 1M tokens of input, cached input and output.">
       <ForWork kind={kind} onKind={onKind} />
       {error && <Failed>{error}</Failed>}

@@ -4,11 +4,11 @@ import { useId, useRef, useState } from 'react'
 import { IconChevronRightOutlineRegular, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Area, Button, Dialog, Failed, Field, Group, Row } from '../../../kit/kit.jsx'
 import { count, money } from './count.js'
-import { claudeWays, hidesClaude, keyRefOf, removeProvider, replaceKey, setWay, useClaude as toClaude } from './dsh.js'
+import { keyRefOf, removeProvider, replaceKey } from './dsh.js'
 import { Act, Footer, useSend } from './form.jsx'
+import { Formats } from './Formats.jsx'
 import { useRun } from './run.js'
 import { about, ago, amount, low, parts } from './say.js'
-import { question } from './source.js'
 
 /** What the dialog says of each provider that is connected by a request copied from its console, by dsh's id. */
 const CONSOLES = {
@@ -73,23 +73,6 @@ function allows(facts, id) {
   return all.size === 0 ? undefined : shut.size === 0 ? 'Allows every seller' : `Allows ${all.size - shut.size} of ${all.size} sellers`
 }
 
-/** Two settings dsh has for calls in Claude's style and shows nowhere. */
-function ClaudeWays({ dsh, row }) {
-  const ways = claudeWays(dsh, row), [state, run] = useRun(), turn = way => on => { if (state.busy === undefined) run(way, () => setWay(dsh, row, way, on)) }
-  const change = () => run('style', async () => {
-    const { why, ...at } = await question('claude', { provider: row.entry.provider })
-    if (why) throw new Error(why)
-    await toClaude(dsh, row, at)
-  })
-  if (hidesClaude(dsh, row)) return <><Row title="Claude is asked in OpenAI's format" hint="Its thinking and its cached tokens do not show this way. Hookah first asks for one word in Claude's own format, and changes it only if that works.">
-    <Act busy={state.busy !== undefined} onClick={change}>{state.busy ? 'Asking…' : "Use Claude's format"}</Act></Row>{state.error && <Failed>{state.error}</Failed>}</>
-  return ways && <>
-    <Row title="Send the thinking level" about="Without it dsh sends a number of tokens to think with, which these models no longer take. Claude 4.5 and older take only that." hint="Claude 4.6 and later need it: the level you choose counts, and you can read a summary of the thinking."><Switch label="Send the thinking level" checked={ways.thinks} onChange={turn('thinks')} /></Row>
-    <Row title="Keep the cache for an hour" hint="Instead of 5 minutes. Helps when you pause between messages. Some providers charge more to write it."><Switch label="Keep the cache for an hour" checked={ways.keeps} onChange={turn('keeps')} /></Row>
-    {state.error && <Failed>{state.error}</Failed>}
-  </>
-}
-
 function Provider({ provider, source, dsh, row, facts, can, advanced, onShow }) {
   const id = useId(), [open, setOpen] = useState(false), [dialog, setDialog] = useState(undefined), [state, send] = useSend(source)
   const { left } = provider, said = amount(left), more = parts(left), line = useRef(null)
@@ -108,9 +91,9 @@ function Provider({ provider, source, dsh, row, facts, can, advanced, onShow }) 
     {open && <div id={id} className="hui-pv-open">
       {more.length > 0 && <p className="hui-kit-hint">{more.join(' · ')}</p>}
       {provider.models.length > 0 && <Row title="Models" hint={provider.plan ? `${provider.models.length} in the plan. Spend is counted at their prices.` : count(provider.models.length, 'model')}><Button aria-label={`Show the models of ${provider.name}`} onClick={() => onShow(provider.id)}>Show</Button></Row>}
-      {row && row.entry.provider !== 'deepseek-account' && <Row title="Key" hint={[keyed ? 'Kept by dsh' : 'None yet', allows(facts, provider.id)].filter(Boolean).join('. ')}>
+      {row && row.entry.provider !== 'deepseek-account' && <Row title="Key" hint={[keyed ? `Kept by dsh${provider.formats?.places.length > 1 ? ', one for all formats' : ''}` : 'None yet', allows(facts, provider.id)].filter(Boolean).join('. ')}>
         {can && row.credential?.writable !== false && <Button aria-haspopup="dialog" onClick={() => setDialog(KEY)}>{keyed ? 'Replace…' : 'Add…'}</Button>}</Row>}
-      {can && row && <ClaudeWays dsh={dsh} row={row} />}
+      {row && provider.formats && <Formats provider={provider} source={source} dsh={dsh} row={row} can={can} advanced={advanced} onGone={() => line.current?.focus()} />}
       {paid > 0 && <Row title="What you paid in 7 days" hint="Counted from its calls, at today's prices"><span className="hui-pv-said">{money(paid)}</span></Row>}
       <div className="hui-pv-acts">
         {connects && left.state === 'not-connected' && <Button aria-haspopup="dialog" onClick={connect}>Connect</Button>}
@@ -141,7 +124,7 @@ export function Providers({ source, dsh, rows, state, facts, can, advanced, onSh
     {all.length === 0 ? <p className="hui-kit-hint">You have no provider yet. Add one.</p>
       : <ul className="hui-pv-list">{all.map(provider => <Provider key={provider.id} provider={provider} source={source} dsh={dsh} facts={facts} can={can} advanced={advanced} onShow={onShow} row={rows?.rows.find(({ entry }) => entry.provider === provider.id)} />)}</ul>}
     <Group title="Where it comes from">
-      <Row title="Update prices once a day" about="Prices and what a model is come from models.dev, its scores by Artificial Analysis from OpenRouter. Hours that cost more or less come from LiteLLM for DeepSeek, from Qwen Cloud's docs for its plan, and Chinese public holidays from holiday-cn. MartLLM, Wokey, AI Exchange, unused.market and ICE name their own once you add them, and the European Central Bank's rate, from frankfurter.dev, turns ICE's yuan into dollars. Nothing about you is sent."
+      <Row title="Update prices once a day" about="Prices and what a model is come from models.dev, its scores by Artificial Analysis from OpenRouter. Hours that cost more or less come from LiteLLM for DeepSeek, from Qwen Cloud's docs for its plan, and Chinese public holidays from holiday-cn. MartLLM, Wokey, AI Exchange, unused.market and ICE name their own once you add them, and the European Central Bank's rate, from frankfurter.dev, turns ICE's yuan into dollars. Some providers publish in which formats they serve each model; that is read from theirs, without your key. Nothing about you is sent."
         hint={[listAt && ago(listAt), unread.length > 0 && `Not read: ${unread.map(({ list, why, at }) => `${list} (${why}; ${at ? `what it said ${ago(at)} counts` : 'nothing known yet'})`).join(', ')}`].filter(Boolean).join(' · ')}>
         <Switch label="Update prices once a day" checked={update} onChange={update => { send('settings', { update }) }} /></Row>
       <Row title="Show what is left in the model menu"><Switch label="Show what is left in the model menu" checked={menu} onChange={menu => { send('settings', { menu }) }} /></Row>
