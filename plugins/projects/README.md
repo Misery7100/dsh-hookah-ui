@@ -103,24 +103,32 @@ a value of their own.
 
 When a thread with acceptance criteria reports done, Hookah has fresh reviewers read
 the change before the coordinator hears of it, unless the project's check failed. They
-are read-only subagents of the coordinator. They run on the project's Reviewer model,
-else on the one of all projects, else on DSH's default subagent model.
+are subagents of the coordinator, and read-only but for the tester. They run on the
+project's Reviewer model, else on the one of all projects, else on DSH's default subagent
+model.
 
 - The first review of a change has four reviewers at once. One goes through the criteria.
   The others look for unusual data, two things at once, and callers that no longer fit.
   Reviewers in Settings makes it fewer, for all projects or for one.
+- A tester works beside them. It writes tests from what the thread was asked to do, runs
+  them, and only then reads the change. It reports what a failing test shows and nothing
+  else, and it can write in its own folder, not in the project. Tester in Settings turns
+  it off.
 - A later review has one reviewer. It says of each must line of the last review whether it
   is fixed, and looks for new defects only in what changed since. When a rework rewrote
   half of the change or more, the reviewers of a first review read it all again.
-- One more subagent joins what the four found into one list and marks each problem must or
+- One more subagent joins what they all found into one list and marks each problem must or
   minor. A finding it leaves out, or cannot judge, counts as must.
 - The coordinator gets one report with the verdict in it: the counts, every must line,
   every criterion no one could prove, and the paths of the full replies and of the minor
   findings. Must lines go back to the thread in one message; minor ones never do.
+- A must line the tester found names its test, and the report the folder of the tests. The
+  thread takes the test into the project's own before it fixes the change, and a later
+  review runs it again. A review that starts over empties the folder first.
 - Hookah's reviewers leave two of DSH's places for subagents to the coordinator; the rest
   wait their turn. One that ends with an error is started again after a minute, and once
   more after five.
-- A reviewer has 45 minutes, and the whole review 90. When any of the other three do not
+- A reviewer has 45 minutes, and the whole review 90. When any of the others do not
   answer, the review stands and the report names them. When the one with the criteria does
   not, the thread goes on with another turn, or you pause the project, the report says
   that there was no review, and the coordinator starts one itself. It cannot resolve the

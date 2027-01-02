@@ -104,6 +104,21 @@ decisions:
   text: |-
     A finding of the tester counts as having a test when it says test: or tests: and a name other than none, or has the word test and a name with ::, also in a line below it. A reply that says some tests fail and has no such finding counts as no answer: missing: the tester (it says that {n} of its tests fail, and names none of them in a form Hookah reads).
   from: p0#1
+- id: 17
+  grade: ASSUMED
+  text: |-
+    A must line that holds lines of the tester ends with [test: {name}; {name}], in Hookah's words whatever the sorter wrote, with at most three names and then 'and {n} more'. Only such a line brings 'Tests that show it: {folder}', also in a later review's report, in what projects_review_record returns, and as 'The tests they name are in: {folder}' when the review is not run and the lines stand unsorted. When the folder is emptied, the marks go from the stored must lines.
+  from: p2#3
+- id: 18
+  grade: ASSUMED
+  text: |-
+    The later review's brief says: '[test: …]' at the end of a line names a test in {folder}. Run that test alone, against the worktree: when it still fails, the line is still there. The names of these tests are left out when its answer is read for a reserve.
+  from: p2#4
+- id: 19
+  grade: ASSUMED
+  text: |-
+    A line of the tester goes to the sorter also when it is the only line, since its test may be wrong.
+  from: p2#5
 declined:
 - from: p1#5
   at: "2027-01-02T13:35:11Z"

@@ -920,6 +920,10 @@ test('Settings › Hookah Harness › Projects: the values of all projects, save
     }
     await page.press(page.switched('pullRequests'))
     assert.deepEqual(sent(), [{ pullRequests: true }])
+    // On unless turned off (0179 rows 2, 13).
+    assert.deepEqual([page.switched('tester').props.checked ?? page.switched('tester').props['aria-checked'], row('tester').includes('testerHint')], [true, true])
+    await page.press(page.switched('tester'))
+    assert.deepEqual(sent(), [{ tester: false }])
     // The prices are Providers' (0158 row 7).
     assert.ok(textOf(page.tree).includes('pricesHint'))
 

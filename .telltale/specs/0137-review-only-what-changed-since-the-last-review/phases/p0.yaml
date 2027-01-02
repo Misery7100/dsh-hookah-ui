@@ -717,3 +717,13 @@ entries:
     0179 phase 1: a tester joins the first review; what skips a review and who sets it are as before
   evidence: "`node --test plugins/projects/test/` 201 pass, 0 fail"
   action: decided
+- n: 73
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-02T14:04:04Z"
+  attempt: 1
+  claim: |-
+    0179 phase 2: Tester is a switch of the owner's settings; what skips a review and who sets it are as before
+  evidence: plugins/projects/client/values.jsx:85
+  action: decided

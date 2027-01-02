@@ -1084,10 +1084,15 @@ test('a tester tries the change beside the reviewers of a first review, and writ
   assert.ok(readFileSync(join(dir, `${a}.sort.md`), 'utf8').includes('\nR1.1 defect: slow, a.js:1\nR2.1 A2: broken — no rows, test: a.test.js::none\n\n'), 'a line with no test is left out')
   starts[3].end('minor (R1.1): slow, a.js:1\nmust (R2.1): no rows')
   await wait(50)
-  assert.match(reviewOf(reports(a)[0]), /^Review: 1 held \(A1\), 1 broken, 1 must fix, 1 minor\.\nmust A2: no rows/)
+  assert.ok(reviewOf(reports(a)[0]).startsWith(`Review: 1 held (A1), 1 broken, 1 must fix, 1 minor.\nmust A2: no rows [test: a.test.js::none]\nTests that show it: ${folder}\nMinor, `), reviewOf(reports(a)[0]))
+  assert.ok(readFileSync(join(dir, `${a}.sort.md`), 'utf8').includes(`names a test in ${folder}. Run that test alone.`))
   // Row 1: a later review has none, and leaves the folder.
   await end(a, 2)
   assert.deepEqual([from(a).length, existsSync(join(folder, 'a.test.js'))], [5, true])
+  assert.ok(readFileSync(join(dir, `${a}.md`), 'utf8').includes(`\nM1 must A2: no rows [test: a.test.js::none]\n'[test: …]' at the end of a line names a test in ${folder}. `))
+  from(a)[4].end('A1: held\nA2: broken — M1\nM1: still there — a.js:1')
+  await wait(50)
+  assert.ok(reviewOf(reports(a)[1]).includes(`\nmust A2: no rows [test: a.test.js::none]\nTests that show it: ${folder}\n`), reviewOf(reports(a)[1]))
 
   const b = await spawn()
   await end(b, 1)
@@ -1142,6 +1147,24 @@ test('a tester tries the change beside the reviewers of a first review, and writ
   leave()
   await wait(50)
   assert.deepEqual([waited, from(f).length, readdirSync(join(dir, `${f}.tests`))], [2, 4, []])
+
+  // Row 8: the tester's line is sorted also when it is the only one. Then a rewrite whose first reviewer breaks off: the
+  // line of the last review stays, without the test that went with the folder.
+  from(f)[2].end('A1: held\nA2: held')
+  from(f)[3].end('defect: lost, test: f.test.js::lost\ntests: 5 written, 1 fail')
+  await wait(50)
+  const shown = `must: lost [test: f.test.js::lost]\nTests that show it: ${join(dir, `${f}.tests`)}\n`
+  from(f)[4].end('must (R2.1): lost')
+  await wait(50)
+  assert.ok(reviewOf(reports(f).at(-1)).includes(`\n${shown}`), reviewOf(reports(f).at(-1)))
+  writeFileSync(join(repo, 'new.js'), 'other\n'.repeat(9000)); git('add', '-A'); git('commit', '-qm', 'rewritten')
+  await end(f, 3)
+  from(f)[5].end('half')
+  from(f)[6].end('defect: cut, test: f.test.js::cut\ntests: 5 written, 1 fail')
+  await wait(50)
+  const failed = reviewOf(reports(f).at(-1))
+  assert.ok(failed.startsWith('Review: not run, ') && failed.includes(`not sorted:\ndefect: cut, test: f.test.js::cut\nThe tests they name are in: ${join(dir, `${f}.tests`)}`), failed)
+  assert.deepEqual((await store()).threads[f].review.must, ['must: lost'])
 })
 
 test('reviewers leave the coordinator two places for subagents, and wait for one without losing a try (0174 row 6)', async (t) => {

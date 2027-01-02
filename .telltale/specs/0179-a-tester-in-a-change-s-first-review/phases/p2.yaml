@@ -1,0 +1,62 @@
+# telltale: the log of phase 2 of spec 0179: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 179
+phase: 2
+entries:
+- n: 1
+  at: "2027-01-02T13:36:56Z"
+  plan: |-
+    host/store.js: numberLines marks what a tester's line names, parseSort keeps it on a must line that holds the line (row 10), sortBrief gets the line on running that test alone (row 8), listLines the line Tests that show it (row 10), reviewBrief the request to run an M line's test (row 12). host/reviews.js passes the folder to them. host/prompts.js: the sentence of row 11. client/values.jsx, settings.jsx, changes.js, words.js: the switch Tester (row 13). README Reviews and CHANGELOG. Tests beside each, and a rehearsal on my own dsh: a real model for the reviewers, the coordinator and thread scripted, through a rework and the later review. Not settled by the spec: a must line that holds several of the tester's lines names at most three of their tests; a later review's report has the folder line too while a line with a test is left; the folder line is left out when the folder is gone.
+- n: 2
+  at: "2027-01-02T13:56:52Z"
+  note: |-
+    Rehearsal 2027-01-02, own DSH 0.4.0-rc.2, coordinator and threads scripted, reviewer, tester and sorter DeepSeek V4.1 Flash high. Python change: both must lines went out with the test that shows them and the folder; the thread fixed one of two; the later reviewer ran both tests, called one fixed and one still there, and the report named the test and the folder again. Two calls of a tester broke off at the provider; it was started again each time. Both worktrees stayed clean.
+- n: 3
+  decision: 10
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-02T14:03:40Z"
+  attempt: 1
+  claim: |-
+    a test: part in free words cannot be told from what a reviewer says of a test, so the report could name the folder for a line no tester wrote, and a name could be cut or lost
+  evidence: plugins/projects/host/store.js:802
+  action: departed
+  proposal: |-
+    ASSUMED: A must line that holds lines of the tester ends with [test: {name}; {name}], in Hookah's words whatever the sorter wrote, with at most three names and then 'and {n} more'. Only such a line brings 'Tests that show it: {folder}', also in a later review's report, in what projects_review_record returns, and as 'The tests they name are in: {folder}' when the review is not run and the lines stand unsorted. When the folder is emptied, the marks go from the stored must lines.
+  options:
+  - "find test: in the text: wrong for reviewers' lines that speak of a test"
+  lean: a mark only Hookah writes
+- n: 4
+  decision: 12
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-02T14:03:40Z"
+  attempt: 1
+  claim: |-
+    the later brief has to say the mark and not the words test:, and a fixed line was taken for one still there when the test's name has a word such as but
+  evidence: plugins/projects/host/store.js:611
+  action: departed
+  proposal: |-
+    ASSUMED: The later review's brief says: '[test: …]' at the end of a line names a test in {folder}. Run that test alone, against the worktree: when it still fails, the line is still there. The names of these tests are left out when its answer is read for a reserve.
+  options:
+  - the words of row 12 alone
+  lean: name the mark
+- n: 5
+  decision: 8
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-02T14:03:40Z"
+  attempt: 1
+  claim: |-
+    0174 sends a single line to no sorter, and the spec did not say whether a tester's only line goes there
+  evidence: plugins/projects/host/reviews.js:447
+  action: departed
+  proposal: |-
+    ASSUMED: A line of the tester goes to the sorter also when it is the only line, since its test may be wrong.
+  options:
+  - "as 0174: the line goes out as must with nobody having run its test again"
+  lean: sort it
+- n: 6
+  at: "2027-01-02T14:03:40Z"
+  review: "11 findings: 11 fixed, 3 of them logged as rows (p2#3-5)"

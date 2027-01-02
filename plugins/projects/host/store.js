@@ -692,6 +692,7 @@ export function reviewBrief(thread, ran, last, rules = '', focus) {
     `Read what changed since: git -C ${worktree} diff ${since}. A criterion that review held and the delta does not touch may be answered 'held: unchanged since ${since.slice(0, 7)}'. Check every broken or unproven criterion again.`,
   ]
   const left = !later || !last.must?.length ? [] : ['', 'The last review left these to fix:', ...last.must.map((line, i) => `M${i + 1} ${line}`),
+    ...(last.tests !== undefined && last.must.some(isShown) ? [`'[test: …]' at the end of a line names a test in ${last.tests}. Run that test alone, against the worktree: when it still fails, the line is still there.`] : []),
     "First answer one line for each: 'M1: fixed | still there | minor | known | wrong — evidence'. wrong: the code shows that it does not happen. When nothing else breaks a criterion than one that is still there, write 'A1: broken — M1', and report no problem twice.", '']
   // One full run of the suite per reviewer at most (0136 row 6).
   const targeted = focus === undefined ? 'Run the tests nearest the change first, and the whole suite at most once.' : 'Run only the tests nearest what you check, never the whole suite.'
@@ -786,6 +787,29 @@ function openLines(reply, criteria) {
 
 /** The test a finding names, as its tester wrote it: 'test: file::name', 'tests: a::b, a::c' or 'failing test a::b'. 'test: none' names none. */
 const NAMED_TEST = /\btests?[*_\x60]*[ \t]*:[\s*_\x60]*(?!(?:none|no|n\/a|nothing)\b)[\w./[]|\btests?\b.*\w::\w/i
+/** What it names, up to the end of the line: a test's name may have spaces. 'tests::a' and 'Test::a' are parts of a name. */
+function testOf(line) {
+  const after = [...line.matchAll(/(?<![\w:.])tests?[*_\x60]*[ \t]*:(?!:)[\s*_\x60]*/gi)].map((m) => line.slice(m.index + m[0].length))
+  const at = after.find((text) => text.includes('::')) ?? /\btests?\b.*?([^\s:()'"\x60]+::.+)$/i.exec(line)?.[1] ?? after.at(-1)
+  // In code marks, the name ends where they do.
+  const name = at !== undefined && line.at(line.lastIndexOf(at) - 1) === '`' ? at.split('`')[0] : at
+  return name?.replace(/[\s.,;*_\x60]+$/, '').replace(/^([^(]*)\)$/, '$1').slice(0, 300)
+}
+/**
+ * The tests that show a must line, at its end and in Hookah's own form, so that what a reviewer says of a test is never taken
+ * for one of them (0179 row 10): 'must A1: no rows [test: a.js::none]'.
+ */
+const SHOWN = / \[test: (.+)\](?=$| \(not answered in this review\)$)/
+export const withoutTests = (line) => line.replace(SHOWN, '')
+const isShown = (line) => SHOWN.test(line)
+/** The line with its tests, three at most; where it ends with nothing but them already, they stand there once. */
+function withTests(text, tests) {
+  if (tests.length === 0) return text
+  const at = text.search(/[\s,;([*_\x60]*(?<![\w:.])tests?[*_\x60]*[ \t]*:(?!:)/i), said = at > 0 ? text.slice(at) : ''
+  const rest = tests.reduce((left, test) => left.replaceAll(test, ''), said).replace(/tests?[*_\x60]*[ \t]*:/i, '')
+  const own = said !== '' && !/\w/.test(rest) ? text.slice(0, at) : text
+  return `${own.replace(/[\s.;,]+$/, '')} [test: ${tests.slice(0, 3).join('; ')}${tests.length > 3 ? `; and ${tests.length - 3} more` : ''}]`
+}
 /** The line that counts the tests, or says that none could run; 'tests: a::b' below a finding names its tests. */
 const COUNT_LINE = new RegExp(String.raw`${LEAD}tests[*_\x60]*[ \t]*:[\s*_\x60]*(?!\s*\S*::)(.*)$`, 'i')
 const NONE_RAN = /(?:\b(?:none|no tests?|nothing) (?:could|can)(?: be)? run\b|^(?:could not|cannot|can't|couldn't) (?:be )?run\b)(?:[\s,:;.*_\x60—–-]*(?:and why\b|because\b)?)*(.*)$/i
@@ -819,18 +843,19 @@ export function readTests(reply, criteria) {
 /**
  * What several reviewers of one change found, numbered for the sorter (0174 row 10): R2.3 is the third line of reviewer 2.
  * An unproven criterion is no finding, so it has no number.
- * @param {readonly { reply: string }[]} replies in the order of the reviewers; one that gave none has an empty reply
+ * @param {readonly { reply: string, tests?: boolean }[]} replies in the order of the reviewers; one that gave none has an empty reply; `tests`: the tester's, whose lines name a test
  * @param {readonly { id: string }[]} criteria
  */
-export const numberLines = (replies, criteria) => replies.flatMap(({ reply }, i) =>
-  openLines(reply, criteria).filter((l) => !l.unproven).map((l, n) => ({ id: `R${i + 1}.${n + 1}`, reviewer: i + 1, ...l })))
+export const numberLines = (replies, criteria) => replies.flatMap(({ reply, tests }, i) =>
+  openLines(reply, criteria).filter((l) => !l.unproven).map((l, n) => ({ id: `R${i + 1}.${n + 1}`, reviewer: i + 1, ...l, ...(tests ? { test: testOf(l.line) } : {}) })))
 
 /**
  * The brief of the sorter, who makes one list of what several reviewers found (0174 rows 10, 11).
  * @param {ReturnType<typeof numberLines>} lines
  * @param {readonly { name: string, path?: string }[]} replies each reviewer's name, and where its full reply is
+ * @param {string} [tests] the folder of the tests the tester's lines name
  */
-export function sortBrief({ worktree, baseCommit, contract }, lines, replies) {
+export function sortBrief({ worktree, baseCommit, contract }, lines, replies, tests) {
   const old = lines.some((l) => l.reviewer === 0)
   return [
     'Several reviewers read one change. Make one list of what they found. You are read-only: change nothing.',
@@ -845,6 +870,7 @@ export function sortBrief({ worktree, baseCommit, contract }, lines, replies) {
     ...(old ? ['The lines R0 are what the review before these left to fix: one that is fixed since is wrong.'] : []),
     '',
     'Check each line against the code. Look for nothing new, and run no test suite.',
+    ...(lines.some((l) => l.test !== undefined) ? [`A line of the tester names a test in ${tests}. Run that test alone. It is wrong when the test passes, or asks for something neither the contract nor the spec says and the base commit did not do.`] : []),
     "Answer one line for each problem, and put the numbers of all lines that report the same problem in it: 'must | minor | known | wrong (R1.2, R3.1): what goes wrong and when, path:line'. When it breaks an acceptance criterion, put the criterion's id before the colon: 'must (R1.2) A3: what goes wrong and when, path:line'.",
     ...MEANINGS,
     'wrong: the code shows that it does not happen; name the line that shows it.',
@@ -882,9 +908,11 @@ export function parseSort(answer, lines, criteria) {
     if (ids.length === 0 || words === '') continue
     ids.forEach((id) => seen.add(id))
     const broken = word === 'must' ? ids.map((id) => byId.get(id).broken) : []
-    entries.push({ word, ids, criteria: criteria.map((c) => c.id).filter((id) => named.includes(id) || broken.includes(id)), text: words })
+    // The test that shows it goes to the thread with it, whatever the sorter wrote (0179 row 10).
+    const shown = withTests(words, word === 'must' ? [...new Set(ids.flatMap((id) => byId.get(id).test ?? []))] : [])
+    entries.push({ word, ids, criteria: criteria.map((c) => c.id).filter((id) => named.includes(id) || broken.includes(id)), text: shown })
   }
-  const left = lines.filter((l) => !seen.has(l.id)).map((l) => ({ word: 'must', ids: [l.id], criteria: l.broken === undefined ? [] : [l.broken], text: l.line }))
+  const left = lines.filter((l) => !seen.has(l.id)).map((l) => ({ word: 'must', ids: [l.id], criteria: l.broken === undefined ? [] : [l.broken], text: withTests(l.line, l.test === undefined ? [] : [l.test]) }))
   const all = [...entries, ...left]
   return { must: all.filter((e) => e.word === 'must'), rest: all.filter((e) => e.word !== 'must'), left: left.length }
 }
@@ -954,6 +982,9 @@ export function readLater(reply, criteria, lastMust = []) {
     const list = entry.word === 'must' ? fresh : rest
     if (!list.some((e) => sortedLine(e) === sortedLine(entry))) list.push(entry)
   }
+  // A test's name may be a sentence: 'fixed — a.js::keeps all but the last passes' has no reserve.
+  const tests = lastMust.flatMap((line) => SHOWN.exec(line)?.[1].split('; ') ?? []).flatMap((test) => [test, ...test.split('::').slice(-1).filter((name) => name.includes(' '))])
+  const unnamed = (said) => tests.reduce((left, test) => left.replaceAll(test, ''), said)
   // A word, or a kind, with nothing after it: what follows is its text, or its bullets.
   let head
   const plain = String(reply).split(/\r?\n/).map((line) => {
@@ -965,7 +996,7 @@ export function readLater(reply, criteria, lastMust = []) {
         const [, named = '', said = ''] = ANSWER_LINE.exec(part) ?? []
         names.push(...namesOf(named) ?? [])
         if (!/\w/.test(said)) continue
-        const answer = answerOf(said)
+        const answer = answerOf(unnamed(said))
         for (const name of names) if (!answers.has(name) || answers.get(name) === 'other' || answer === 'still') answers.set(name, answer)
         names = []
       }
@@ -1030,10 +1061,10 @@ const atMost4000 = (text) => (text.length > 4000 ? `${text.slice(0, 4000)} […]
  * The Review part when several reviewed, or one later (0174 rows 9, 12-14): the counts, who did not answer, the must lines, what
  * reviewer 1 could not prove, and where the rest is.
  * @param {{ review: ReturnType<typeof withFindings>, first: string, criteria: readonly { id: string }[], left: number, total: number,
- *   missing: readonly string[], asked: number, minorPath?: string, path: string }} of `first` is reviewer 1's reply; `left` of
+ *   missing: readonly string[], asked: number, minorPath?: string, path: string, tests?: string }} of `tests`: the folder of the tester's tests; `first` is reviewer 1's reply; `left` of
  *   the `total` numbered lines the sorter did not sort
  */
-export function listLines({ review, first, criteria, left = 0, total = 0, missing = [], asked, minorPath, path }) {
+export function listLines({ review, first, criteria, left = 0, total = 0, missing = [], asked, minorPath, path, tests }) {
   const unproven = openLines(first, criteria).filter((l) => review.unproven.includes(l.unproven)).map((l) => l.line)
   // Whole lines only: each must line is to be sent back, so one that has no room here is named as missing.
   const all = [...review.must, ...unproven]
@@ -1045,6 +1076,7 @@ export function listLines({ review, first, criteria, left = 0, total = 0, missin
     ...(total < 2 || left === 0 ? [] : [left === total ? 'Not sorted: these are the reviewers\' own lines, and some may be minor or tell of the same problem.' : `${left} of the reviewers' ${total} lines were not sorted and stand here in their own words.`]),
     ...shown,
     ...(shown.length === all.length ? [] : [`${all.length - shown.length} more lines are in the full ${asked === 1 ? 'reply, the must lines at its' : 'replies, the must lines at their'} top.`]),
+    ...(tests !== undefined && review.must.some(isShown) ? [`Tests that show it: ${tests}`] : []),
     ...(minorPath === undefined ? [] : [`Minor, not to be sent back: ${minorPath}`]),
     `Full ${asked === 1 ? 'reply' : 'replies'}: ${path}`,
   ].join('\n')

@@ -156,6 +156,8 @@ export const EN = {
   reviewerHint: 'A finished thread is reviewed on this model.',
   reviewers: 'Reviewers',
   reviewersHint: 'How many review a change the first time. A later review has one, unless half of the change is new.',
+  tester: 'Tester',
+  testerHint: 'One more subagent tries the change with tests of its own, the first time. It takes about 15 minutes.',
   reviewerRefused: "DSH does not let an agent pick this model for a subagent. Hookah's own reviews use it all the same; a review the coordinator has to start itself runs on DSH's default subagent model.",
   ladderTitle: 'If a thread fails',
   ladderHint: 'Its task starts again on the next model of this list. With none, the coordinator chooses.',

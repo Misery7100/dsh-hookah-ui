@@ -94,7 +94,7 @@ const Checks = ({ v, t, ...rest }) => <>
 const PAGES = [['generalGroup', IconSettingsOutlineRegular, General, ['budgetDaily', 'budgetWeekly', 'pauseAtBudget']],
   ['coordinator', IconAgentPresetOutlineRegular, Coordinator, ['coordinatorModel', 'coordinatorPreset', 'rolloverTokens', 'coordinatorHiddenTools']],
   ['threadList', IconBranchOutlineRegular, Threads, ['threadModel', 'preset', 'ladder', 'maxThreadsPerDay', 'maxStepsPerTurn', 'runawayUsd', 'threadStopTokens', 'threadCompactTokens']],
-  ['checksGroup', IconShieldOutlineRegular, Checks, ['reviewerModel', 'reviewers', 'pullRequests']], ['rulesGroup', IconListPenOutlineRegular, Rules, []], ['memory', IconDatabaseOutlineRegular, Memory, []]]
+  ['checksGroup', IconShieldOutlineRegular, Checks, ['reviewerModel', 'reviewers', 'tester', 'pullRequests']], ['rulesGroup', IconListPenOutlineRegular, Rules, []], ['memory', IconDatabaseOutlineRegular, Memory, []]]
 
 /** Long enough for a refusal to be seen before a second press goes past it. */
 const SEEN_MS = 800

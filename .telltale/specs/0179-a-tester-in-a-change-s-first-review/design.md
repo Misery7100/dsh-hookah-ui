@@ -1,6 +1,6 @@
 # Spec 0179 — A tester in a change's first review
 
-- **Status:** Accepted 2027-01-02
+- **Status:** Complete 2027-01-02 (accepted the same day)
 - **Scope:** the first review of a thread's change gets one more subagent, a tester. It writes tests from the rules before it reads the change, runs them, and reports what fails. Its findings join the one list of spec 0174, and its failing tests go to the thread as proof. Touches `plugins/projects/host/reviews.js`, `store.js`, `agents.js`, `prompts.js` and `values.js`, and one switch in Settings.
 - **Related:** 0174 (four reviewers, the sorter, later reviews), 0124 row 3 (a coordinator's subagents are read-only), 0147 (Hookah runs the review), 0173 row 10 (real inputs), 0122 row 6 (the contract is what a reviewer gets, never the thread's account).
 

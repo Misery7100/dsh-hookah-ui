@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Projects:** on dsh 0.4 a coordinator's memory search also finds what was said in the project's past sessions, not only what was written to memory. The excerpts go to the coordinator's own model, also when the old session ran with another provider.
 
+- **Projects:** a tester joins the first review of a change. It writes its own tests from the thread's criteria before it reads the change, and the thread gets the ones that fail together with what to fix. It is on for every project and uses the reviewer's model; Settings, Projects, Tester turns it off.
+
 - **Providers:** Settings, Models has a new page. It shows every model once under its usual name, with everyone who sells it, what 100M tokens cost there in your own mix of work, and how fast it is. For AI Exchange it lists the sellers inside, and marks the ones your key does not allow.
 
 - **Providers:** lanes find out how fast a cheap seller is. When nobody has timed one and it costs at most half of the others, one session an hour gets it, and stays there if it is quick enough.

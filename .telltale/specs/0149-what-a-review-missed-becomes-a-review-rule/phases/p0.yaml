@@ -301,3 +301,13 @@ entries:
     0179 phase 1: the tester reads the project's review rules in its brief; nothing it or another model calls writes them
   evidence: "`node --test plugins/projects/test/` 201 pass, 0 fail"
   action: decided
+- n: 30
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-02T14:04:04Z"
+  attempt: 1
+  claim: |-
+    0179 phase 2: the coordinator's rule on must lines got one sentence; who adds a review rule is as before
+  evidence: "`node --test plugins/projects/test/` 202 pass, 0 fail"
+  action: decided

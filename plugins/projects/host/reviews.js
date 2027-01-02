@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { REVIEW_BRIEF_TOOL, REVIEW_RECORD_TOOL, STRING_OUTPUT, checkOf } from './common.js'
-import { REVIEWERS, TESTER, listLines, mustOf, numberLines, parseReview, parseSort, readLater, readTests, reviewBrief, reviewLines, sortBrief, sortedLine, testerBrief, withFindings, writeAtomic } from './store.js'
+import { REVIEWERS, TESTER, listLines, mustOf, numberLines, parseReview, parseSort, readLater, readTests, reviewBrief, reviewLines, sortBrief, sortedLine, testerBrief, withFindings, withoutTests, writeAtomic } from './store.js'
 
 export function reviews(app) {
   const { ctx, store } = app
@@ -13,6 +13,8 @@ export function reviews(app) {
 
   /** Where a thread's tester writes its tests, and nothing else is (0179 row 4). */
   const testsFolder = (project, sessionId) => reviewFile(project, sessionId, '.tests')
+  /** That folder when there is one, for who is to run a test in it. */
+  const testsOf = (project, sessionId) => (existsSync(testsFolder(project, sessionId)) ? testsFolder(project, sessionId) : undefined)
   /** Removes what an earlier tester wrote. Some tools leave folders nothing can be removed from, as Go does with its packages. */
   function removeTests(folder) {
     const open = (dir) => {
@@ -44,7 +46,7 @@ export function reviews(app) {
     const seen = reviewOwed(thread) && await lastSeen(thread)
     const { review } = thread, last = review === undefined || thread.contract === undefined || reviewers.length > 1 ? undefined
       // One kept before must lines were: what it found is not known here, so the whole change is read again.
-      : { ...review, head: review.must === undefined && review.departures > 0 ? undefined : seen || undefined }
+      : { ...review, head: review.must === undefined && review.departures > 0 ? undefined : seen || undefined, tests: testsOf(project, sessionId) }
     // What M1 is, however many reviews are recorded before the answer comes.
     if (last === undefined) delete thread.briefMust
     else thread.briefMust = last.must ?? []
@@ -175,14 +177,14 @@ export function reviews(app) {
 
   /** What a record comes to, as its tool says it. */
   const recordLine = (project, sessionId, thread, review) => {
-    const later = review.minor !== undefined, minorPath = reviewFile(project, sessionId, '.minor.md')
+    const later = review.minor !== undefined, minorPath = reviewFile(project, sessionId, '.minor.md'), tests = testsOf(project, sessionId)
     const parts = [
       review.held.length && `${review.held.length} held`,
       review.broken.length && `${review.broken.length} broken (${review.broken.join(', ')})`,
       review.unproven.length && `${review.unproven.length} unproven`,
       ...(review.minor === undefined ? [review.departures && `${review.departures} departures`] : [review.must.length && `${review.must.length} must fix`, review.minor && `${review.minor} minor`]),
     ].filter(Boolean)
-    return `review of ${thread.branch} recorded: ${parts.join(', ') || 'no departures'}${review.missing.length ? `; not named: ${review.missing.join(', ')}` : ''}${later ? [...review.must, ...(existsSync(minorPath) ? [`Minor, not to be sent back: ${minorPath}`] : [])].map((line) => `\n${line}`).join('') : ''}`
+    return `review of ${thread.branch} recorded: ${parts.join(', ') || 'no departures'}${review.missing.length ? `; not named: ${review.missing.join(', ')}` : ''}${later ? [...review.must, ...(tests !== undefined && review.must.some((line) => withoutTests(line) !== line) ? [`Tests that show it: ${tests}`] : []), ...(existsSync(minorPath) ? [`Minor, not to be sent back: ${minorPath}`] : [])].map((line) => `\n${line}`).join('') : ''}`
   }
 
   /** Subagents of a coordinator that were given a brief to read: { id: the thread, text: what they last said in this turn }. */
@@ -397,6 +399,9 @@ export function reviews(app) {
       const folder = testsFolder(project, sessionId)
       let noFolder
       if (whole) {
+        // The tests the last review's lines name go with the folder, whatever becomes of this review.
+        if (thread.review?.must !== undefined) thread.review.must = thread.review.must.map(withoutTests)
+        store.save()
         try {
           if (before !== undefined && existsSync(folder)) await Promise.race([before.gone, endsWithin(run, 10_000)])
           removeTests(folder)
@@ -423,22 +428,23 @@ export function reviews(app) {
       const review = read?.review
       // After a rewrite, what the last review left to fix is sorted with the rest, so none of it goes without a word (0174 row 17).
       const old = several ? (thread.review?.must ?? []).map((line, i) => ({ id: `R0.${i + 1}`, reviewer: 0, line: line.replace(/^must:? /, '') })) : []
-      const lines = several ? [...old, ...numberLines(heardOf.map((reply, i) => ({ reply: reviewers[i] === TESTER ? tested.reply : reply })), criteria)] : []
+      const lines = several ? [...old, ...numberLines(heardOf.map((reply, i) => (reviewers[i] === TESTER ? { reply: tested.reply, tests: true } : { reply })), criteria)] : []
       if (review === undefined) {
         const others = lines.filter((l) => l.reviewer > 1).map((l) => l.line).join('\n')
-        return `${notRun(answers[0].why ?? 'its reply names no criterion as held, broken or unproven')}${others === '' ? '' : `\nThe other reviewers found, not sorted:\n${others.slice(0, 4000)}`}${kept}`
+        return `${notRun(answers[0].why ?? 'its reply names no criterion as held, broken or unproven')}${others === '' ? '' : `\nThe other reviewers found, not sorted:\n${others.slice(0, 4000)}${lines.some((l) => l.test !== undefined) ? `\nThe tests they name are in: ${folder}` : ''}`}${kept}`
       }
       const keep = (found, rest) => {
         if ((several || !first) && found.must.length > 0) writeAtomic(saved, `# One list\n\n${found.must.join('\n')}\n\n${replies}`)
         keepReview(project, sessionId, thread, found, rest)
-        return { review: found, first: read.plain ?? said[0], criteria, asked: reviewers.length, path: saved, minorPath: existsSync(minorPath) ? minorPath : undefined }
+        return { review: found, first: read.plain ?? said[0], criteria, asked: reviewers.length, path: saved, minorPath: existsSync(minorPath) ? minorPath : undefined, tests: testsOf(project, sessionId) }
       }
       if (!several) {
         const kept = keep(review, read.rest)
         return first ? reviewLines(said[0], review, criteria, saved) : listLines(kept)
       }
-      const sort = async () => ask(run, project, `Review of ${thread.branch}: one list`, writeSorting(thread, lines, reviewers, heardOf, file))
-      const sorter = lines.length > 1 || old.length > 0 ? await sort().catch((error) => ({ why: error?.message ?? String(error) })) : {}
+      const sort = async () => ask(run, project, `Review of ${thread.branch}: one list`, writeSorting(thread, lines, reviewers, heardOf, file, folder))
+      // A tester's line is not taken on its word, not even the only one: the sorter runs its test (0179 row 8).
+      const sorter = lines.length > 1 || old.length > 0 || lines.some((l) => l.test !== undefined) ? await sort().catch((error) => ({ why: error?.message ?? String(error) })) : {}
       await settled([sorter])
       if (stopped !== undefined) return stopped.part
       const list = parseSort(sorter.why === undefined ? sorter.reply : '', lines, criteria), found = withFindings(review, list)
@@ -458,14 +464,14 @@ export function reviews(app) {
   }
 
   /** The sorter's brief, and each reply in a file of its own for it to read (0174 row 10); returns the brief's path. */
-  function writeSorting(thread, lines, reviewers, replies, file) {
+  function writeSorting(thread, lines, reviewers, replies, file, tests) {
     const from = reviewers.map(({ name }, i) => {
       if (replies[i] === '') return { name }
       const path = file(`.r${i + 1}.reply.md`)
       writeAtomic(path, `${replies[i]}\n`)
       return { name, path }
     })
-    writeAtomic(file('.sort.md'), `${sortBrief(thread, lines, from)}\n`)
+    writeAtomic(file('.sort.md'), `${sortBrief(thread, lines, from, tests)}\n`)
     return file('.sort.md')
   }
 

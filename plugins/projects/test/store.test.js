@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { addOlder, memoryPage, searchMemory, splitTopic, cheapestStart, prBody, prReplies, prTitle, unanswered, reportBody, priceAt, periodOf, priceFactor, checkContract, checkInputs, contractText, criteriaNamed, failurePacket, parseReview, readTests, reviewBrief, testerBrief, reviewLines, numberLines, parseSort, sortBrief, reportStatus, withoutFigures, catalogRejects, checkTopic, newestMemory, datedLine, isPeak, usageCost, localDay, periodDays, nextThreadName, openStore, parseCommand, parsePeakHours, projectForCwd, reportText, readLater, sortedLine } from '../host/store.js'
+import { addOlder, memoryPage, searchMemory, splitTopic, cheapestStart, prBody, prReplies, prTitle, unanswered, reportBody, priceAt, periodOf, priceFactor, checkContract, checkInputs, contractText, criteriaNamed, failurePacket, parseReview, readTests, reviewBrief, testerBrief, reviewLines, numberLines, parseSort, sortBrief, reportStatus, withoutFigures, catalogRejects, checkTopic, newestMemory, datedLine, isPeak, usageCost, localDay, periodDays, nextThreadName, openStore, parseCommand, parsePeakHours, projectForCwd, reportText, readLater, sortedLine, withFindings, listLines, withoutTests } from '../host/store.js'
 import { tmp, wait } from './helpers.js'
 
 test('injected memory keeps the newest whole lines; topic names are checked (0111 rows 2, 4)', () => {
@@ -655,6 +655,45 @@ test('the tester gets the rules without their checks, and only what it has a fai
   assert.deepEqual(read('A1: broken — one, tests: a.js::x, a.js::y\nA2: broken — two\nTests: a.js::z\ndefect: three\n\ntest: a.js::w\ndefect: four, failing test a.js::v\ndefect: a guess, test: none\n\ntests: 9 written, 5 fail').reply.split('\n'),
     ['A1: broken — one, tests: a.js::x, a.js::y', 'A2: broken — two Tests: a.js::z', 'defect: three test: a.js::w', 'defect: four, failing test a.js::v'])
   assert.deepEqual(numberLines([{ reply: 'A1: held' }, read('A2: broken — x, test: b::c')], contract.criteria).map((l) => [l.id, l.broken, l.line]), [['R2.1', 'A2', 'A2: broken — x, test: b::c']])
+})
+
+test('the tests that show a finding go with it: to the sorter, the thread and the next reviewer (0179 rows 8, 10, 12)', () => {
+  const contract = { criteria: [{ id: 'A1', text: 'parses', check: 'x' }, { id: 'A2', text: 'renders', check: 'x' }] }, { criteria } = contract
+  const lines = numberLines([{ reply: 'A1: broken — no rows\ndefect: slow, test: mine' }, { reply: readTests('A1: broken — none, test: a.js::no rows at all.\nA1: broken — one, test: a.js::one\nA1: broken — two, test: a.js::two\nA1: broken — three, `test`: `a.js::three`\ndefect: lost, failing test a.js::lost', criteria).reply, tests: true }], criteria)
+  assert.deepEqual(lines.map((l) => l.test), [undefined, undefined, 'a.js::no rows at all', 'a.js::one', 'a.js::two', 'a.js::three', 'a.js::lost'])
+  const sort = (from) => sortBrief({ worktree: '/w', baseCommit: 'b', contract }, from, [{ name: 'the contract' }], '/h/t.tests')
+  assert.ok(sort(lines).includes('\nA line of the tester names a test in /h/t.tests. Run that test alone. It is wrong when the test passes, or asks for something neither the contract nor the spec says and the base commit did not do.\n'))
+  assert.ok(!sort(lines.slice(0, 2)).includes('tester'))
+
+  // Whatever the sorter writes, a must line keeps the tests of the tester's lines in it, three at most, and a minor one has none.
+  const list = parseSort('must (R1.1, R2.1, R2.2, R2.3, R2.4) A1: crashes without rows, a.js:1.\nminor (R1.2): slow\nmust (R2.5): it is lost, test: a.js::lost', lines, criteria)
+  const must = ['must A1: crashes without rows, a.js:1 [test: a.js::no rows at all; a.js::one; a.js::two; and 1 more]', 'must: it is lost [test: a.js::lost]']
+  assert.deepEqual([list.must.map(sortedLine), list.rest.map(sortedLine)], [must, ['minor: slow']])
+  assert.deepEqual(parseSort('wrong (R2.1): the test asks for more than the rule', lines.slice(2, 3), criteria).must, [])
+  assert.deepEqual(parseSort('', lines.slice(2, 3), criteria).must.map(sortedLine), ['must A1: broken — none [test: a.js::no rows at all]'])
+
+  const review = withFindings(parseReview('A1: broken\nA2: held', criteria), list)
+  const part = (more) => listLines({ review, first: '', criteria, asked: 2, path: '/h/t.reply.md', ...more }).split('\n')
+  assert.deepEqual(part({ tests: '/h/t.tests' }).slice(1), [...must, 'Tests that show it: /h/t.tests', 'Full replies: /h/t.reply.md'])
+  assert.deepEqual(part().slice(1), [...must, 'Full replies: /h/t.reply.md'], 'no folder, no line')
+
+  const later = (last) => reviewBrief({ worktree: '/w', baseCommit: 'b', contract }, undefined, { held: ['A2'], broken: ['A1'], head: 'abcdef123', ...last })
+  const ask = "'[test: …]' at the end of a line names a test in /h/t.tests. Run that test alone, against the worktree: when it still fails, the line is still there."
+  assert.ok(later({ must, tests: '/h/t.tests' }).includes(`\nM1 ${must[0]}\nM2 ${must[1]}\n${ask}\nFirst answer`))
+  assert.ok(!later({ must }).includes(ask.slice(0, 25)) && !later({ must: ['must: slow'], tests: '/h/t.tests' }).includes(ask.slice(0, 25)))
+  const about = { review: withFindings(review, { must: [{ word: 'must', criteria: [], text: 'weakens: the test a.py::test_x is skipped, test: mine' }], rest: [] }), first: '', criteria, asked: 2, path: '/p', tests: '/h/t.tests' }
+  assert.ok(!listLines(about).includes('/h/t.tests'), 'what a reviewer says of a test is no test of the tester')
+  // A line that is still there keeps its test for the round after.
+  assert.deepEqual(readLater('A1: broken — M1\nA2: held\nM1: still there — a.js:1\nM2: fixed', criteria, must).review.must, [must[0]])
+  const silent = readLater('A1: held\nA2: held', criteria, ['must: lost [test: a.js::lost]']).review.must
+  assert.deepEqual([silent, withoutTests(silent[0])], [['must: lost [test: a.js::lost] (not answered in this review)'], 'must: lost (not answered in this review)'])
+  for (const said of ['a.js::keeps all but the last passes', "'keeps all but the last' passes"]) assert.deepEqual(readLater(`A1: held\nA2: held\nM1: fixed — ${said}`, criteria, ['must: lost [test: a.js::keeps all but the last]']).review.must, [])
+
+  // The names real frameworks give, and the sorter's own words about a test.
+  const name = (line) => numberLines([{ reply: line, tests: true }], criteria)[0].test
+  assert.deepEqual(['test: src/lib.rs::tests::rejects_empty', 'test: t.py::Test::test_a', 'tests: sum.test::adds', 'shown by the failing test (src/a.py:12): t.py::test_add)', 'test: `a.js::the test: works` fails (3 != 2)'].map((said) => name(`defect: x, ${said}`)),
+    ['src/lib.rs::tests::rejects_empty', 't.py::Test::test_a', 'sum.test::adds', 't.py::test_add', 'a.js::the test: works'])
+  for (const words of ['the test for emptiness in Parser::parse is never true, src/p.rs:9', 'no test: the guard is missing']) assert.deepEqual(parseSort(`must (R1.1): ${words}`, [{ id: 'R1.1', reviewer: 1, line: 'defect: x', test: 'a::b' }], criteria).must.map(sortedLine), [`must: ${words} [test: a::b]`])
 })
 
 test('a reviewer may qualify a finding, or write a criterion in another case (0174 p1)', () => {

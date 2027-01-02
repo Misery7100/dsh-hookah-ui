@@ -2868,3 +2868,33 @@ entries:
     0179 phase 1: the tester runs on the reviewers' model from the settings; no model or provider is named in the code
   evidence: "`node --test plugins/projects/test/` 201 pass, 0 fail"
   action: decided
+- n: 293
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-02T14:04:04Z"
+  attempt: 1
+  claim: |-
+    0179 phase 2: the tests that show a finding stand in the review's stored lines and its report; no session event was added
+  evidence: "`node --test plugins/projects/test/` 202 pass, 0 fail"
+  action: decided
+- n: 294
+  decision: 5
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-02T14:04:04Z"
+  attempt: 1
+  claim: |-
+    0179 phase 2: one more switch of the kit in the settings page; the browser half is still the one factory of the build
+  evidence: "`node build/index.mjs --check` exits 0"
+  action: decided
+- n: 295
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-02T14:04:04Z"
+  attempt: 1
+  claim: |-
+    0179 phase 2: the sorter and the later reviewer run on the reviewers' model as before; no model or provider is named in the code
+  evidence: "`node --test plugins/projects/test/` 202 pass, 0 fail"
+  action: decided

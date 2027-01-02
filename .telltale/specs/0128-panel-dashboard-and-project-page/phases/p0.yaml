@@ -2799,3 +2799,43 @@ entries:
     The model dropdown of Projects takes a provider's name from dsh where Providers does not give one; it is the dropdown in settings and beside the field, and no row of a thread or coordinator shows it
   evidence: plugins/projects/client/fields.jsx:36
   action: decided
+- n: 266
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-02T14:04:04Z"
+  attempt: 1
+  claim: |-
+    0179 phase 2: the settings of Projects got the switch Tester; the pages, rows and buttons of the panel are as before
+  evidence: plugins/projects/client/values.jsx:85
+  action: decided
+- n: 267
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-02T14:04:04Z"
+  attempt: 1
+  claim: |-
+    0179 phase 2: the settings of Projects got the switch Tester; the pages, rows and buttons of the panel are as before
+  evidence: plugins/projects/client/values.jsx:85
+  action: decided
+- n: 268
+  decision: 3
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-02T14:04:04Z"
+  attempt: 1
+  claim: |-
+    0179 phase 2: the settings of Projects got the switch Tester; the pages, rows and buttons of the panel are as before
+  evidence: plugins/projects/client/values.jsx:85
+  action: decided
+- n: 269
+  decision: 13
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-02T14:04:04Z"
+  attempt: 1
+  claim: |-
+    0179 phase 2: the settings of Projects got the switch Tester; the pages, rows and buttons of the panel are as before
+  evidence: plugins/projects/client/values.jsx:85
+  action: decided
