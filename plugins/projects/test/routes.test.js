@@ -261,7 +261,7 @@ test('global defaults: checked like a project, followed by every project without
   const state = async () => (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()
   assert.equal(routes['/hookah/projects/defaults'].auth, 'required')
   assert.deepEqual((({ coordinatorHiddenTools, ...rest }) => rest)((await state()).defaults),
-    { threadModel: { provider: '', model: '', effort: '' }, coordinatorModel: { provider: '', model: '', effort: '' }, reviewerModel: { provider: '', model: '', effort: '' }, reviewers: 4, preset: '', coordinatorPreset: '', runawayUsd: 1, maxStepsPerTurn: 100, rolloverTokens: 150000, threadCompactTokens: 120000, threadStopTokens: 30000000, ladder: [], budgetDaily: null, budgetWeekly: null, pauseAtBudget: false, maxThreadsPerDay: null, pullRequests: false })
+    { threadModel: { provider: '', model: '', effort: '' }, coordinatorModel: { provider: '', model: '', effort: '' }, reviewerModel: { provider: '', model: '', effort: '' }, reviewers: 4, tester: true, preset: '', coordinatorPreset: '', runawayUsd: 1, maxStepsPerTurn: 100, rolloverTokens: 150000, threadCompactTokens: 120000, threadStopTokens: 30000000, ladder: [], budgetDaily: null, budgetWeekly: null, pauseAtBudget: false, maxThreadsPerDay: null, pullRequests: false })
   // Each refusal names what is wrong, and leaves the store alone.
   for (const [changes, message] of [
     // Prices live in Providers (0158 row 7).
@@ -271,6 +271,7 @@ test('global defaults: checked like a project, followed by every project without
     [{ runawayUsd: '2' }, /^runawayUsd must be a number >= 0, 0 for off$/],
     [{ reviewers: 0 }, /^reviewers must be a whole number from 1 to 4$/],
     [{ reviewers: 5 }, /^reviewers must be a whole number from 1 to 4$/],
+    [{ tester: 1 }, /^tester must be /],
     [{ maxStepsPerTurn: 2.5 }, /^maxStepsPerTurn must be a whole number >= 0, 0 for off$/],
     [{ maxStepsPerTurn: -1 }, /^maxStepsPerTurn must be a whole number >= 0, 0 for off$/],
     [{ rolloverTokens: 1.5 }, /^rolloverTokens must be a whole number >= 0, 0 for off$/],

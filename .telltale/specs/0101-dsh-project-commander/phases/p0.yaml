@@ -2848,3 +2848,23 @@ entries:
     The list of models for the dropdowns got one more field, the provider's name; it comes from the live catalog and no model or provider is named in the code
   evidence: "`node --test plugins/projects/test/` 199 pass, 0 fail"
   action: decided
+- n: 291
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-02T13:35:29Z"
+  attempt: 1
+  claim: |-
+    0179 phase 1: a tester writes its tests in a folder beside the review files; a subagent's rights use DSH's own sandbox/mode event as before, and no event type was added
+  evidence: plugins/projects/host/agents.js:132
+  action: decided
+- n: 292
+  decision: 7
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-02T13:35:29Z"
+  attempt: 1
+  claim: |-
+    0179 phase 1: the tester runs on the reviewers' model from the settings; no model or provider is named in the code
+  evidence: "`node --test plugins/projects/test/` 201 pass, 0 fail"
+  action: decided

@@ -1,0 +1,67 @@
+# telltale: the log of phase 1 of spec 0179: each departure, choice and close-out, in order.
+# Written only by the telltale command (telltale log plan|add|note, from the Claude Code plugin
+# github.com/morzecrew/telltale); never edit this file by hand.
+spec: 179
+phase: 1
+entries:
+- n: 1
+  at: "2027-01-02T13:13:10Z"
+  plan: |-
+    Files: host/values.js (tester, row 2); host/store.js (TESTER, testerBrief, testsOf reading its reply, rows 6, 7); host/reviews.js (who reviews, the folder, a child id of Hookah's own and its cwd, rows 1, 3, 4, 9); host/agents.js (the tester's rights, row 5); tests in reviews.test.js and store.test.js. Not settled by the spec: with reviewers 1 the tester makes it a first review of two, so the sorter joins their lines; a dsh without a sandbox policy or a sandbox that cannot be set gives the tester the rights of every other subagent; a tester started again after an error keeps what it wrote; the tester is known by a child id Hookah reserves, so after a reload it is an ordinary read-only subagent; a reply of the tester with an unproven or held line gives no verdict.
+- n: 2
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-02T13:28:21Z"
+  attempt: 1
+  claim: |-
+    the brief's first step says to read the rules and the spec, and a contract may name no spec: told so, the first tester of the trial spent eight steps looking for one
+  evidence: plugins/projects/host/store.js:658
+  action: departed
+  proposal: |-
+    ASSUMED: Without a spec in the contract the first step of the tester's brief reads: Read the rules: the criteria above and what stands with them, there is no other spec. The rest of the brief stays as in section 5.3.
+  options:
+  - |-
+    leave the words as they were measured: the tester looks for a spec that is not there
+  lean: say that there is none
+- n: 3
+  at: "2027-01-02T13:28:21Z"
+  note: |-
+    Trial 2027-01-02, own DSH 0.4.0-rc.2, DeepSeek V4.1 Flash high, one reviewer and the tester. Python change with two planted bugs: the tester wrote 43 tests, 9 fail, both bugs named; the reviewer named both too. JavaScript change (this repository's 8962318 on 68ea95a): 48 tests with node --test, 1 fails: a Claude 4.6 named claude-4-6-sonnet is not taken for one; the reviewer held that criterion. The worktrees stayed clean, each tester wrote in its own folder alone. One tester broke off with an error of the provider and was started again by itself. 2 to 6 minutes each.
+- n: 4
+  decision: 4
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-02T13:35:02Z"
+  attempt: 1
+  claim: |-
+    the folder can be one that is not to be removed, and a stopped tester may still write in it when the next first review begins; either kept the whole review from running
+  evidence: plugins/projects/host/reviews.js:17
+  action: departed
+  proposal: |-
+    ASSUMED: Before the folder is emptied, a first review waits up to 10 seconds for the stopped reviewers of the one before to leave, and folders without write permission are made writable. When it still cannot be emptied, the review runs without the tester: missing: the tester (its folder could not be emptied: {why}).
+  options:
+  - "a folder of a new name each time: old ones pile up"
+  lean: empty it, and lose only the tester when that fails
+- n: 5
+  decision: 6
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-02T13:35:02Z"
+  attempt: 1
+  claim: |-
+    the brief as built has more than section 5.3 shows: a heading over the criteria, the git commands that read the base commit and the change, the project's review rules before the steps and not after them, and a last line that says where the answer is read
+  evidence: plugins/projects/host/store.js:643-671
+  action: departed
+  proposal: |-
+    ASSUMED: The tester's brief is testerBrief in plugins/projects/host/store.js: the text of section 5.3 with a heading over the criteria, git -C {worktree} commands for the base commit and the change, the review rules before the steps, and the line that says Hookah reads the last message.
+  options:
+  - "the bare text of 5.3: the tester looks for the commands itself"
+  lean: keep what was tried
+- n: 6
+  at: "2027-01-02T13:35:02Z"
+  note: |-
+    A tester that breaks off late can use up the review's 90 minutes, so that the sorter does not run and every line goes out as must. Row 3 gives it the same tries as a reviewer; left as it is, as for a reviewer.
+- n: 7
+  at: "2027-01-02T13:35:02Z"
+  review: "8 findings: 6 fixed (1-5, 7), 1 logged (p1#6), 1 noted (p1#7)"

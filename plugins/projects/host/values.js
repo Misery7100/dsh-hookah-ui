@@ -28,6 +28,8 @@ export const USUAL = {
   reviewerModel: NO_MODEL,
   // How many review a change the first time (0174 row 2).
   reviewers: 4,
+  // Whether one more subagent tries the change with tests of its own, the first time (0179 row 2).
+  tester: true,
   preset: '', coordinatorPreset: '',
   // Tell a thread's coordinator once past this much spend without a report; 0 is off (0119 row 8).
   runawayUsd: 1,
@@ -122,6 +124,7 @@ export function values(app) {
     runawayUsd: (key, value) => number(key, value, (n) => Number.isFinite(n) && n >= 0, 'a number >= 0, 0 for off'),
     maxStepsPerTurn: whole, rolloverTokens: whole, threadCompactTokens: whole, threadStopTokens: whole,
     reviewers: (key, value) => number(key, value, (n) => Number.isInteger(n) && n >= 1 && n <= 4, 'a whole number from 1 to 4'),
+    tester: yesNo,
     ladder: (key, value) => app.checkLadder(value),
     coordinatorHiddenTools: (key, value) => {
       if (!Array.isArray(value) || value.some((name) => typeof name !== 'string')) throw new Error(`${key} must be a list of tool names`)

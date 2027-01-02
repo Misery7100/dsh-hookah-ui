@@ -707,3 +707,13 @@ entries:
     The model dropdown of Projects takes a provider's name from dsh where Providers does not give one; the setting for skipped files is as before
   evidence: plugins/projects/client/fields.jsx:36
   action: decided
+- n: 72
+  decision: 2
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-02T13:35:29Z"
+  attempt: 1
+  claim: |-
+    0179 phase 1: a tester joins the first review; what skips a review and who sets it are as before
+  evidence: "`node --test plugins/projects/test/` 201 pass, 0 fail"
+  action: decided

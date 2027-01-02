@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { addOlder, memoryPage, searchMemory, splitTopic, cheapestStart, prBody, prReplies, prTitle, unanswered, reportBody, priceAt, periodOf, priceFactor, checkContract, checkInputs, contractText, criteriaNamed, failurePacket, parseReview, reviewBrief, reviewLines, numberLines, parseSort, sortBrief, reportStatus, withoutFigures, catalogRejects, checkTopic, newestMemory, datedLine, isPeak, usageCost, localDay, periodDays, nextThreadName, openStore, parseCommand, parsePeakHours, projectForCwd, reportText, readLater, sortedLine } from '../host/store.js'
+import { addOlder, memoryPage, searchMemory, splitTopic, cheapestStart, prBody, prReplies, prTitle, unanswered, reportBody, priceAt, periodOf, priceFactor, checkContract, checkInputs, contractText, criteriaNamed, failurePacket, parseReview, readTests, reviewBrief, testerBrief, reviewLines, numberLines, parseSort, sortBrief, reportStatus, withoutFigures, catalogRejects, checkTopic, newestMemory, datedLine, isPeak, usageCost, localDay, periodDays, nextThreadName, openStore, parseCommand, parsePeakHours, projectForCwd, reportText, readLater, sortedLine } from '../host/store.js'
 import { tmp, wait } from './helpers.js'
 
 test('injected memory keeps the newest whole lines; topic names are checked (0111 rows 2, 4)', () => {
@@ -633,6 +633,28 @@ test('several reviewers\' findings become one list, and none is lost (0174 rows 
     assert.deepEqual(of(`must (R2.1)${text.startsWith(':') || text.startsWith(' ') ? text : ` ${text}`}`)[1][0], ['must', 'R2.1', named, words], text)
   }
   for (const answer of ['', 'All good.', undefined]) assert.deepEqual(of(answer), [4, Object.values(own), []])
+})
+
+test('the tester gets the rules without their checks, and only what it has a failing test for counts (0179 rows 6-8)', () => {
+  const contract = { spec: '/s/x.md', decisions: [{ id: 'D1', grade: 'LOCKED', text: 'keep the API' }], scope: ['src/**'], criteria: [{ id: 'A1', text: 'parses', check: 'npm test', inputs: 'any file' }, { id: 'A2', text: 'renders', check: 'npm run e2e' }] }
+  const brief = testerBrief({ worktree: '/w/t', baseCommit: 'b0', contract }, '/h/t.tests', 'Empty files.')
+  assert.ok(brief.startsWith(['Try to break one finished change with tests you write from its rules.', 'Worktree: /w/t. You can read it and run its code, not change it.', "Your folder: /h/t.tests. Write your tests there and nowhere else. Run them against the worktree, with the worktree's own packages and test settings.",
+    'Base commit: b0', 'Spec: /s/x.md', 'Decisions:', 'D1 LOCKED: keep the API', 'Change only: src/**', 'Acceptance criteria:', 'A1: parses; inputs: any file', 'A2: renders', '', 'Earlier reviews in this project missed these, so have cases for them where they fit:', 'Empty files.', '', 'Work in this order:', '1. '].join('\n')), brief)
+  assert.ok(brief.includes('\n1. Read the rules and the spec. Do not') && testerBrief({ worktree: '/w/t', baseCommit: 'b0', contract: { criteria: contract.criteria } }, '/h').includes('there is no other spec. Do not'))
+  assert.ok(!brief.includes('npm') && !/undefined|held/.test(brief))
+  assert.ok(brief.indexOf('git -C /w/t show b0:path') < brief.indexOf('5. Only now read the change (git -C /w/t diff b0'))
+
+  const read = (reply) => readTests(reply, contract.criteria)
+  assert.deepEqual(read('I wrote these.\n- **A1**: broken — an empty file, test: a.test.js::empty\ndefect: two rows lose one,\n  only when sorted, `test`: a.test.js::rows\ndefect: slow, a.js:1\nA2: held\n\ntests: 9 written, 2 fail'),
+    { reply: '- **A1**: broken — an empty file, test: a.test.js::empty\ndefect: two rows lose one, only when sorted, `test`: a.test.js::rows' }, 'a finding may go on below; one without a test does not count')
+  assert.deepEqual(read('defect: slow\ntests: 3 written, 0 fail'), { reply: '' }, 'the line that counts the tests names none')
+  assert.deepEqual([read('tests: none could run, and why: no packages here'), read('**tests**: none could run — no npm'), read('tests: none could run')].map(({ why }) => why),
+    ['no test could be run: no packages here', 'no test could be run: no npm', 'no test could be run'])
+  assert.deepEqual([read('tests: none could be run, pytest is not installed'), read('tests: 0 written, none could run: no npm'), read('A1: unproven — no pytest, test: a::b\ntests: could not run, no pytest'), read('### A1: broken — x\ntests: 4 written, 2 fail')].map(({ reply, why }) => [reply, why]),
+    [['', 'no test could be run: pytest is not installed'], ['', 'no test could be run: no npm'], ['', 'no test could be run: no pytest'], ['', 'it says that 2 of its tests fail, and names none of them in a form Hookah reads']])
+  assert.deepEqual(read('A1: broken — one, tests: a.js::x, a.js::y\nA2: broken — two\nTests: a.js::z\ndefect: three\n\ntest: a.js::w\ndefect: four, failing test a.js::v\ndefect: a guess, test: none\n\ntests: 9 written, 5 fail').reply.split('\n'),
+    ['A1: broken — one, tests: a.js::x, a.js::y', 'A2: broken — two Tests: a.js::z', 'defect: three test: a.js::w', 'defect: four, failing test a.js::v'])
+  assert.deepEqual(numberLines([{ reply: 'A1: held' }, read('A2: broken — x, test: b::c')], contract.criteria).map((l) => [l.id, l.broken, l.line]), [['R2.1', 'A2', 'A2: broken — x, test: b::c']])
 })
 
 test('a reviewer may qualify a finding, or write a criterion in another case (0174 p1)', () => {

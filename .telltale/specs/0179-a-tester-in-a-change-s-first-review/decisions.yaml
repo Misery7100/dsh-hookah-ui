@@ -37,9 +37,15 @@ decisions:
 - id: 6
   grade: ASSUMED
   text: |-
-    The tester's brief is the text of section 5.3: the contract without how each criterion is checked, the spec, the base commit, its folder, five steps in this order (rules, cases, tests, run, and only then the change), and the project's review rules.
+    The tester's brief is testerBrief in plugins/projects/host/store.js: the text of section 5.3 with a heading over the criteria, git -C {worktree} commands for the base commit and the change, the project's review rules before the steps, and a last line that says Hookah reads the last message. The contract stands in it without how each criterion is checked.
   paths:
   - plugins/projects/host/store.js
+  history:
+  - at: "2027-01-02T13:35:19Z"
+    field: text
+    was: |-
+      The tester's brief is the text of section 5.3: the contract without how each criterion is checked, the spec, the base commit, its folder, five steps in this order (rules, cases, tests, run, and only then the change), and the project's review rules.
+    why: built so and tried on two changes (p1#5)
 - id: 7
   grade: ASSUMED
   text: |-
@@ -83,3 +89,23 @@ decisions:
     Settings has the switch Tester under Checks, below Reviewers, with the hint 'One more subagent tries the change with tests of its own, the first time. It takes about 15 minutes.'
   paths:
   - plugins/projects/client/values.jsx
+- id: 14
+  grade: ASSUMED
+  text: |-
+    Without a spec in the contract the first step of the tester's brief reads: Read the rules: the criteria above and what stands with them, there is no other spec. The rest of the brief stays as in section 5.3.
+  from: p1#2
+- id: 15
+  grade: ASSUMED
+  text: |-
+    Before the folder is emptied, a first review waits up to 10 seconds for the stopped reviewers of the one before to leave, and folders without write permission are made writable. When it still cannot be emptied, the review runs without the tester: missing: the tester (its folder could not be emptied: {why}).
+  from: p1#4
+- id: 16
+  grade: ASSUMED
+  text: |-
+    A finding of the tester counts as having a test when it says test: or tests: and a name other than none, or has the word test and a name with ::, also in a line below it. A reply that says some tests fail and has no such finding counts as no answer: missing: the tester (it says that {n} of its tests fail, and names none of them in a form Hookah reads).
+  from: p0#1
+declined:
+- from: p1#5
+  at: "2027-01-02T13:35:11Z"
+  why: |-
+    The row that names testerBrief as the text covers it; answered by the next row.

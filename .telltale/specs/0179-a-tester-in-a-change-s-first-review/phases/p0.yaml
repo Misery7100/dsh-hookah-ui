@@ -1,0 +1,22 @@
+# telltale: the log of spec 0179 outside any phase: rows the code contradicted when audited
+# (telltale audit), and what a fix made straight from an issue departed from. Written only by the telltale
+# command (telltale log add|note, telltale audit, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand.
+spec: 179
+phase: 0
+entries:
+- n: 1
+  decision: 7
+  grade: ASSUMED
+  class: spec-gap
+  at: "2027-01-02T13:35:11Z"
+  attempt: 1
+  claim: |-
+    found by the review of phase 1: a real model names its tests in other words than the brief asks for, and such a finding was dropped with no word to anyone
+  evidence: plugins/projects/host/store.js:788-791
+  action: departed
+  proposal: |-
+    ASSUMED: A finding of the tester counts as having a test when it says test: or tests: and a name other than none, or has the word test and a name with ::, also in a line below it. A reply that says some tests fail and has no such finding counts as no answer: missing: the tester (it says that {n} of its tests fail, and names none of them in a form Hookah reads).
+  options:
+  - "only the exact words of the brief: a finding goes missing unseen"
+  lean: read the forms seen

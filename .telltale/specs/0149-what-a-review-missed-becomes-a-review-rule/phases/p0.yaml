@@ -291,3 +291,13 @@ entries:
     The list of models for the dropdowns got one more field, the provider's name; the route that adds a review rule is as before
   evidence: "`node --test plugins/projects/test/` 199 pass, 0 fail"
   action: decided
+- n: 29
+  decision: 1
+  grade: LOCKED
+  kind: resolved
+  at: "2027-01-02T13:35:30Z"
+  attempt: 1
+  claim: |-
+    0179 phase 1: the tester reads the project's review rules in its brief; nothing it or another model calls writes them
+  evidence: "`node --test plugins/projects/test/` 201 pass, 0 fail"
+  action: decided

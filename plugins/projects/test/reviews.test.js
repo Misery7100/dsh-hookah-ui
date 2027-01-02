@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { mock, test } from 'node:test'
 import { COORDINATOR_HIDDEN_TOOLS } from '../host/values.js'
@@ -387,7 +387,7 @@ function quickAgain(t) {
 }
 
 /** A project with a coordinator, whose done threads Hookah reviews through a stand-in for DSH's subagent service. */
-async function reviewBench(more = {}, reviewers = 1) {
+async function reviewBench(more = {}, reviewers = 1, tester = false) {
   const bench = {}
   const root = tmp()
   const repo = tmp()
@@ -420,7 +420,7 @@ async function reviewBench(more = {}, reviewers = 1) {
       })
       starts.push(start)
       await ctx.listeners['subagent/start']({ id: `r${starts.length}`, parentSessionId: spec.parent.id })
-      return { childId: `r${starts.length}`, name: 'agent-1', result: start.result, dispose: async () => { start.disposed++; if (start.slow) await new Promise(() => {}); start.end('', 'aborted') } }
+      return { childId: `r${starts.length}`, name: 'agent-1', result: start.result, dispose: async () => { start.disposed++; if (start.slow) await (start.slow === true ? new Promise(() => {}) : start.slow); start.end('', 'aborted') } }
     },
   }
   const services = {
@@ -470,7 +470,9 @@ async function reviewBench(more = {}, reviewers = 1) {
     return answer
   }
   const state = async () => (await (await routes['/hookah/projects/state'].resource(new Request('http://x/hookah/projects/state'))).json()).projects[0]
-  if (reviewers !== null) await post('/hookah/projects/defaults', { changes: { reviewers } })
+  // Without a tester unless a test is about it: then all is as before there was one (0179 row 2).
+  const changes = { ...(reviewers !== null && { reviewers }), ...(!tester && { tester }) }
+  if (Object.keys(changes).length > 0) await post('/hookah/projects/defaults', { changes })
   return Object.assign(bench, { state, tools, post, remove: () => post('/hookah/projects/project/delete', { projectId: 'dot' }), root, repo, live, hub, starts, services, ctx, run, toolOf, spawn, event, end, reports, reviewOf, store })
 }
 
@@ -1047,6 +1049,99 @@ test('four reviewers read a change the first time, and their findings come as on
   await event(e, 'turn/start', { turn: 4 })
   await wait(50)
   assert.deepEqual([from(e).length, from(e).at(-1).disposed, (await store()).threads[e].review], [9, 1, undefined])
+})
+
+test('a tester tries the change beside the reviewers of a first review, and writes in its own folder alone (0179 P1)', async (t) => {
+  const waits = quickAgain(t), modes = new Map()
+  const { root, repo, hub, starts, ctx, spawn, end, reports, reviewOf, store, post } = await reviewBench({ sandboxPolicy: { overrideOf: ({ id }) => modes.get(id), resolve: () => undefined } }, 1, true)
+  const a = await spawn(), dir = join(realpathSync(join(root, 'projects', 'dot')), 'reviews'), folder = join(dir, `${a}.tests`)
+  const from = (id) => starts.filter((s) => s.spec.prompt[0].text.includes(id))
+  await end(a, 1)
+  const { branch } = (await store()).threads[a], [reviewer, tester] = starts
+  // Rows 1, 3, 4: the last to take a place, in a folder of its own.
+  assert.deepEqual(starts.map(({ spec: { label, cwd, childId } }) => [label, cwd, typeof childId]), [[`Review of ${branch}`, undefined, 'undefined'], [`Review of ${branch}: the tester`, folder, 'string']])
+  assert.equal(tester.spec.prompt[0].text, `Read ${join(dir, `${a}.r2.md`)} and do what it says.`)
+  assert.ok(readFileSync(join(dir, `${a}.r2.md`), 'utf8').includes(`\nYour folder: ${folder}. `) && !readFileSync(join(dir, `${a}.md`), 'utf8').includes('Your folder'))
+
+  // Row 5: what it may do, set as DSH makes it. Any other subagent, and one whose sandbox cannot be set, writes nothing.
+  const denied = new Map(), made = async (id, append = (type, { mode }) => modes.set(id, mode)) => {
+    await ctx.listeners['agent/created']({ source: 'subagent', agent: { id, session: { id, header: { origin: 'subagent', parentSession: hub.id }, append }, ctx: { effect: (fn) => fn(), tools: { restrict: ({ deny }) => { denied.set(id, deny); return () => {} } } } } })
+    return [modes.get(id), ['write', 'edit', 'apply_patch', 'str_replace_editor', 'subagent', 'rtk_run'].filter((name) => denied.get(id).includes(name)).join()]
+  }
+  assert.deepEqual(await made('other'), ['read-only', 'write,edit,apply_patch,str_replace_editor,subagent,rtk_run'])
+  assert.deepEqual(await made(tester.spec.childId), ['workspace-write', 'str_replace_editor,subagent,rtk_run'])
+
+  // Row 9, and what it wrote is there when it is started again after an error.
+  writeFileSync(join(folder, 'a.test.js'), '')
+  tester.end('half', 'error')
+  await wait(30)
+  const again = starts[2]
+  assert.deepEqual([waits, again.spec.cwd, again.spec.childId === tester.spec.childId, existsSync(join(folder, 'a.test.js'))], [[60000], folder, false, true])
+  assert.deepEqual(await made(again.spec.childId, () => { throw new Error('closed') }), [undefined, 'write,edit,apply_patch,str_replace_editor,subagent,rtk_run'])
+  reviewer.end('A1: held\nA2: held\ndefect: slow, a.js:1')
+  again.end('A2: broken — no rows, test: a.test.js::none\ndefect: a guess\ntests: 4 written, 1 fail')
+  await wait(50)
+  assert.ok(readFileSync(join(dir, `${a}.sort.md`), 'utf8').includes('\nR1.1 defect: slow, a.js:1\nR2.1 A2: broken — no rows, test: a.test.js::none\n\n'), 'a line with no test is left out')
+  starts[3].end('minor (R1.1): slow, a.js:1\nmust (R2.1): no rows')
+  await wait(50)
+  assert.match(reviewOf(reports(a)[0]), /^Review: 1 held \(A1\), 1 broken, 1 must fix, 1 minor\.\nmust A2: no rows/)
+  // Row 1: a later review has none, and leaves the folder.
+  await end(a, 2)
+  assert.deepEqual([from(a).length, existsSync(join(folder, 'a.test.js'))], [5, true])
+
+  const b = await spawn()
+  await end(b, 1)
+  from(b)[0].end('A1: held\nA2: held')
+  from(b)[1].end('tests: none could run, and why: no packages')
+  await wait(50)
+  assert.match(reviewOf(reports(b)[0]), /^Review: 2 held \(A1, A2\)\.\nReviewers: 1 of 2 answered; missing: the tester \(no test could be run: no packages\)\.\nFull replies: /)
+
+  // Rows 1 and 4: after a rewrite there is one again, also beside a single reviewer, and its folder is empty.
+  writeFileSync(join(dir, `${b}.tests`, 'old.test.js'), '')
+  mkdirSync(join(dir, `${b}.tests`, 'go', 'pkg'), { recursive: true })
+  writeFileSync(join(dir, `${b}.tests`, 'go', 'pkg', 'x'), '')
+  chmodSync(join(dir, `${b}.tests`, 'go', 'pkg'), 0o555)
+  const git = (...args) => execFileSync('git', ['-C', repo, '-c', 'user.email=t@t', '-c', 'user.name=t', ...args])
+  writeFileSync(join(repo, 'new.js'), 'line\n'.repeat(3000)); git('add', '-A'); git('commit', '-qm', 'new')
+  await end(b, 2)
+  assert.deepEqual([from(b).length, from(b)[3]?.spec.cwd, readdirSync(join(dir, `${b}.tests`))], [4, join(dir, `${b}.tests`), []])
+
+  await post('/hookah/projects/defaults', { changes: { tester: false } })
+  const c = await spawn()
+  await end(c, 1)
+  assert.equal(from(c).length, 1)
+  from(c)[0].end('A1: held\nA2: held')
+  await wait(50)
+
+  // A folder that cannot be made new costs the tester alone; without a tester, what an earlier one wrote goes too.
+  await post('/hookah/projects/defaults', { changes: { tester: true } })
+  const d = await spawn()
+  mkdirSync(dir, { recursive: true })
+  symlinkSync('/proc/1/fd', join(dir, `${d}.tests`))
+  await end(d, 1)
+  assert.equal(from(d).length, 1)
+  from(d)[0].end('A1: held\nA2: held')
+  await wait(50)
+  assert.match(reviewOf(reports(d).at(-1)), /^Review: 2 held \(A1, A2\)\.\nReviewers: 1 of 2 answered; missing: the tester \(its folder could not be emptied: /)
+  await post('/hookah/projects/defaults', { changes: { tester: false } })
+  const e = await spawn(), left = join(dir, `${e}.tests`)
+  mkdirSync(left)
+  await end(e, 1)
+  assert.deepEqual([from(e).length, existsSync(left)], [1, false])
+
+  // The thread goes on and reports again while the stopped tester is still leaving: the new one's folder waits for it.
+  await post('/hookah/projects/defaults', { changes: { tester: true } })
+  const f = await spawn()
+  await end(f, 1)
+  let leave
+  from(f)[1].slow = new Promise((resolve) => { leave = resolve })
+  await ctx.listeners['session/event']({ id: f }, { type: 'turn/start', data: { turn: 2 } })
+  await end(f, 2)
+  const waited = from(f).length
+  writeFileSync(join(dir, `${f}.tests`, 'late.test.js'), '')
+  leave()
+  await wait(50)
+  assert.deepEqual([waited, from(f).length, readdirSync(join(dir, `${f}.tests`))], [2, 4, []])
 })
 
 test('reviewers leave the coordinator two places for subagents, and wait for one without losing a try (0174 row 6)', async (t) => {

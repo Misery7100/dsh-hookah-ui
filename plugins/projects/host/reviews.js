@@ -1,14 +1,29 @@
 /** The fresh review of a finished thread: the brief, the reviewer, and the record. */
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { REVIEW_BRIEF_TOOL, REVIEW_RECORD_TOOL, STRING_OUTPUT, checkOf } from './common.js'
-import { REVIEWERS, listLines, mustOf, numberLines, parseReview, parseSort, readLater, reviewBrief, reviewLines, sortBrief, sortedLine, withFindings, writeAtomic } from './store.js'
+import { REVIEWERS, TESTER, listLines, mustOf, numberLines, parseReview, parseSort, readLater, readTests, reviewBrief, reviewLines, sortBrief, sortedLine, testerBrief, withFindings, writeAtomic } from './store.js'
 
 export function reviews(app) {
   const { ctx, store } = app
 
   /** Where a thread's review files are: its brief and the reviewer's last reply, and with several reviewers each one's of both. */
   const reviewFile = (project, sessionId, ending = '.md') => join(app.homeOf(project), 'reviews', `${sessionId}${ending}`)
+
+  /** Where a thread's tester writes its tests, and nothing else is (0179 row 4). */
+  const testsFolder = (project, sessionId) => reviewFile(project, sessionId, '.tests')
+  /** Removes what an earlier tester wrote. Some tools leave folders nothing can be removed from, as Go does with its packages. */
+  function removeTests(folder) {
+    const open = (dir) => {
+      chmodSync(dir, 0o700)
+      for (const entry of readdirSync(dir, { withFileTypes: true })) if (entry.isDirectory()) open(join(dir, entry.name))
+    }
+    if (existsSync(folder)) open(folder)
+    rmSync(folder, { recursive: true, force: true })
+  }
+  /** The testers at work, by session id: they may write, and only there (0179 row 5). Unknown after a reload, so it is read-only then. */
+  const testers = new Set()
 
   /** Write the brief a fresh reviewer reads to its file, so no one copies it (0131 row 3, 0147 row 3); returns the path. `reviewers`: one brief for each. */
   async function writeBriefs(project, sessionId, thread, reviewers = REVIEWERS.slice(0, 1)) {
@@ -34,9 +49,10 @@ export function reviews(app) {
     if (last === undefined) delete thread.briefMust
     else thread.briefMust = last.must ?? []
     store.save()
-    return reviewers.map(({ focus }, i) => {
+    const rules = app.projectOf(project.id).reviewRules
+    return reviewers.map(({ focus, tests }, i) => {
       const at = i === 0 ? path : reviewFile(project, sessionId, `.r${i + 1}.md`)
-      writeAtomic(at, `${reviewBrief(thread, ran, last, app.projectOf(project.id).reviewRules, focus)}\n`)
+      writeAtomic(at, `${tests ? testerBrief(thread, testsFolder(project, sessionId), rules) : reviewBrief(thread, ran, last, rules, focus)}\n`)
       return at
     })
   }
@@ -220,6 +236,8 @@ export function reviews(app) {
    * none sends no report; gone settles once its reviewers have left (0147 row 6); running is how many of them work now.
    */
   const reviewing = new Map()
+  /** Per thread, its newest review, until its reviewers have left: they may still write in the folder of the tests. */
+  const newestRun = new Map()
   /** Per thread, the newest turn it started; DSH starts one right after another when a message waits. */
   const newestTurn = new Map()
   const PUT_OFF = 'Review: put off, the thread started another turn; its next done report brings one.'
@@ -272,16 +290,16 @@ export function reviews(app) {
 
   /**
    * Have one fresh subagent of the coordinator, heard by Hookah alone, do what the brief at `path` says (0147 row 2).
-   * Returns { reply } or { why, reply?, failed? }; failed: it broke, and DSH may be stopping. Never throws.
+   * `folder`: where it starts and may write, for the tester. Returns { reply } or { why, reply?, failed? }; failed: it broke, and DSH may be stopping. Never throws.
    */
-  async function ask(run, project, label, path) {
+  async function ask(run, project, label, path, folder) {
     for (let tries = 0; ;) {
       if (run.why !== undefined) return { why: run.why }
       const free = await takePlace(project.id, run)
       if (free === undefined) return { why: run.why }
       let said, gone
       // Without room in DSH it asks again and keeps its place meanwhile, so no later review gets ahead.
-      do said = await askOnce(run, project, label, path, (leaving) => { gone = leaving })
+      do said = await askOnce(run, project, label, path, folder, (leaving) => { gone = leaving })
       while (said.full && !await endsWithin(run, PLACE_MS))
       // DSH counts one that was ended until it has left; 10 seconds at most, so that one that never leaves costs no place.
       if (gone === undefined) free()
@@ -291,8 +309,10 @@ export function reviews(app) {
       if (again === undefined || await endsWithin(run, again)) return said
     }
   }
-  async function askOnce(run, project, label, path, leaves) {
+  async function askOnce(run, project, label, path, folder, leaves) {
     const cancel = new AbortController()
+    // Its rights are set as it is made, so its id is known before.
+    const own = folder === undefined ? {} : { childId: randomUUID(), cwd: folder }
     let activation, timer, began = false
     try {
       const { provider, model, effort } = app.reviewerModel(project)
@@ -304,9 +324,10 @@ export function reviews(app) {
       const limit = new Promise((resolve) => { timer = setTimeout(() => resolve({ why: 'it took longer than 45 minutes' }), REVIEW_MS) })
       timer.unref?.()
       run.running += 1
+      if (folder !== undefined) testers.add(own.childId)
       activation = ctx.get('subagents').startActivation({
         provider: 'spawn', label, prompt: [{ type: 'text', text: `Read ${path} and do what it says.` }],
-        parent: resolved.agent, delivery: 'caller', signal: cancel.signal, ...(route === undefined ? {} : { agentOptions: route }),
+        parent: resolved.agent, delivery: 'caller', signal: cancel.signal, ...own, ...(route === undefined ? {} : { agentOptions: route }),
       }).then((started) => {
         began = true
         // Hookah ends it itself, so the coordinator is never told that a reload stopped it (0147 p1#8).
@@ -324,6 +345,7 @@ export function reviews(app) {
       // One that started and broke is tried again like one that ended with an error; one DSH refused to start is not.
       return { why: error?.message ?? String(error), failed: true, again: began }
     } finally {
+      testers.delete(own.childId)
       if (timer !== undefined) {
         clearTimeout(timer)
         run.running -= 1
@@ -354,6 +376,9 @@ export function reviews(app) {
     const run = { began: asked++, running: 0, leaving: [], why: undefined, over: new Promise((resolve) => { end = resolve }), gone: new Promise((resolve) => { left = resolve }) }
     const finish = (why) => { run.why ??= why; end() }
     run.stop = (part) => { stopped ??= { part }; finish('it was stopped') }
+    const before = newestRun.get(sessionId)
+    newestRun.set(sessionId, run)
+    run.gone.then(() => { if (newestRun.get(sessionId) === run) newestRun.delete(sessionId) })
     reviewing.set(sessionId, run)
     const timer = setTimeout(() => finish('the review took longer than 90 minutes'), ALL_MS)
     timer.unref?.()
@@ -363,12 +388,26 @@ export function reviews(app) {
       const file = (ending) => reviewFile(project, sessionId, ending)
       const saved = file('.reply.md'), minorPath = file('.minor.md')
       // The minor findings of an earlier review stay: the owner hears of them when the work is finished (0174 row 15).
-      for (const ending of ['.reply.md', '.sort.md', ...REVIEWERS.flatMap((_, i) => [`.r${i + 1}.md`, `.r${i + 1}.reply.md`])]) rmSync(file(ending), { force: true })
+      for (const ending of ['.reply.md', '.sort.md', ...[...REVIEWERS, TESTER].flatMap((_, i) => [`.r${i + 1}.md`, `.r${i + 1}.reply.md`])]) rmSync(file(ending), { force: true })
       if (typeof ctx.get('subagents')?.startActivation !== 'function') return notRun('DSH offers no subagents')
-      const most = app.valueOf(app.projectOf(project.id), 'reviewers')
-      const reviewers = REVIEWERS.slice(0, most > 1 && (thread.review === undefined || await rewritten(sessionId, thread)) ? most : 1)
+      const most = app.valueOf(app.projectOf(project.id), 'reviewers'), tests = app.valueOf(app.projectOf(project.id), 'tester')
+      const whole = thread.review === undefined || ((most > 1 || tests) && await rewritten(sessionId, thread))
+      const reviewers = [...REVIEWERS.slice(0, whole ? most : 1), ...(whole && tests ? [TESTER] : [])]
+      // What the tester of an earlier first review wrote goes; a later review still runs it (0179 row 4). A folder that stays costs the tester, not the review.
+      const folder = testsFolder(project, sessionId)
+      let noFolder
+      if (whole) {
+        try {
+          if (before !== undefined && existsSync(folder)) await Promise.race([before.gone, endsWithin(run, 10_000)])
+          removeTests(folder)
+          if (tests) mkdirSync(folder, { recursive: true })
+        } catch (error) {
+          noFolder = `its folder could not be emptied: ${error?.message ?? error}`
+        }
+      }
       const paths = await writeBriefs(project, sessionId, thread, reviewers)
-      const answers = await Promise.all(reviewers.map(({ name }, i) => ask(run, project, `Review of ${thread.branch}${i === 0 ? '' : `: ${name}`}`, paths[i])))
+      const answers = await Promise.all(reviewers.map(({ name, tests }, i) => (tests && noFolder !== undefined ? { why: noFolder }
+        : ask(run, project, `Review of ${thread.branch}${i === 0 ? '' : `: ${name}`}`, paths[i], tests ? folder : undefined))))
       await settled(answers)
       if (stopped !== undefined) return stopped.part
       const { criteria } = thread.contract, several = reviewers.length > 1
@@ -378,12 +417,13 @@ export function reviews(app) {
       if (kept !== '') writeAtomic(saved, replies)
       // A reviewer that broke off is not heard: its last words may be half a thought.
       const heardOf = answers.map((a, i) => (a.why === undefined ? said[i] : ''))
+      const tested = reviewers.at(-1) === TESTER ? readTests(heardOf.at(-1), criteria) : undefined
       const first = thread.briefMust === undefined
       const read = answers[0].why !== undefined ? undefined : several ? { review: parseReview(said[0], criteria) } : readReply(thread, said[0])
       const review = read?.review
       // After a rewrite, what the last review left to fix is sorted with the rest, so none of it goes without a word (0174 row 17).
       const old = several ? (thread.review?.must ?? []).map((line, i) => ({ id: `R0.${i + 1}`, reviewer: 0, line: line.replace(/^must:? /, '') })) : []
-      const lines = several ? [...old, ...numberLines(heardOf.map((reply) => ({ reply })), criteria)] : []
+      const lines = several ? [...old, ...numberLines(heardOf.map((reply, i) => ({ reply: reviewers[i] === TESTER ? tested.reply : reply })), criteria)] : []
       if (review === undefined) {
         const others = lines.filter((l) => l.reviewer > 1).map((l) => l.line).join('\n')
         return `${notRun(answers[0].why ?? 'its reply names no criterion as held, broken or unproven')}${others === '' ? '' : `\nThe other reviewers found, not sorted:\n${others.slice(0, 4000)}`}${kept}`
@@ -402,7 +442,10 @@ export function reviews(app) {
       await settled([sorter])
       if (stopped !== undefined) return stopped.part
       const list = parseSort(sorter.why === undefined ? sorter.reply : '', lines, criteria), found = withFindings(review, list)
-      const missing = reviewers.filter((_, i) => heardOf[i] === '').map(({ name }) => name)
+      const missing = reviewers.flatMap(({ name, tests }, i) => {
+        const why = tests ? answers[i].why ?? tested.why : undefined
+        return heardOf[i] === '' || why !== undefined ? [why === undefined ? name : `${name} (${why})`] : []
+      })
       return listLines({ ...keep(found, list.rest), left: list.left, total: lines.length, missing })
     } catch (error) {
       await settled([{ failed: true }])
@@ -495,6 +538,6 @@ export function reviews(app) {
 
   Object.assign(app, {
     reviewBriefTool, scanBack, reviewing, newestTurn, PUT_OFF, notRun, runReview, reviewRecordTool, carriedReview, reviewOwed,
-    endReviews, hearReviewers,
+    endReviews, hearReviewers, testers,
   })
 }

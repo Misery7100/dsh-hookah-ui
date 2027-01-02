@@ -113,24 +113,28 @@ export function agents(app) {
         // The thread's deny (0102 row 12, 0123 row 1).
         toolDisposers.set(agent.id, agent.ctx.effect(() => agent.ctx.tools.restrict({ deny: [...THREAD_DENIED_TOOLS] }), 'hookah-projects: thread isolation'))
       } else if (root?.kind === 'coordinator') {
-        // The deny first: a sandbox that cannot be set only warns (0124 p1#3).
-        toolDisposers.set(agent.id, agent.ctx.effect(() => agent.ctx.tools.restrict({ deny: [...SUBAGENT_DENIED_TOOLS] }), 'hookah-projects: read-only subagent'))
-        readOnlySandbox(agent)
+        // The deny first: a sandbox that cannot be set only warns (0124 p1#3). A tester writes files only where its sandbox holds (0179 row 5).
+        const writes = app.testers.has(agent.id) && sandbox(agent, 'workspace-write')
+        toolDisposers.set(agent.id, agent.ctx.effect(() => agent.ctx.tools.restrict({ deny: SUBAGENT_DENIED_TOOLS.filter((name) => !writes || !TESTER_TOOLS.includes(name)) }), `hookah-projects: ${writes ? 'tester' : 'read-only subagent'}`))
+        if (!writes) sandbox(agent, 'read-only')
       }
     }
   }
-  /** Puts a coordinator's subagent in DSH's read-only sandbox, once: the event stays in its own log (0124 row 3). */
-  function readOnlySandbox(agent) {
+  /** The tools that write files, which a tester has: its sandbox lets them write in its own folder alone. */
+  const TESTER_TOOLS = ['write', 'edit', 'apply_patch']
+  /** Puts a coordinator's subagent in one of DSH's sandboxes, once: the event stays in its own log (0124 row 3). Returns whether it is in it. */
+  function sandbox(agent, mode) {
     const policy = ctx.get('sandboxPolicy')
     let reason
     try {
       if (policy === undefined) reason = 'DSH has no sandbox policy'
       else if (typeof agent.session?.append !== 'function') reason = 'its session takes no events'
-      else if (policy.overrideOf?.(agent.session) !== 'read-only') agent.session.append('sandbox/mode', { mode: 'read-only' })
+      else if (policy.overrideOf?.(agent.session) !== mode) agent.session.append('sandbox/mode', { mode })
     } catch (error) {
       reason = error?.message ?? String(error)
     }
-    if (reason !== undefined) ctx.logger?.warn?.(`hookah-projects: subagent ${agent.id} of a coordinator has no read-only sandbox: ${reason}`)
+    if (reason !== undefined) ctx.logger?.warn?.(`hookah-projects: subagent ${agent.id} of a coordinator has no ${mode} sandbox: ${reason}`)
+    return reason === undefined
   }
   /** The first recorded thread or project coordinator a subagent chain started from, walking parentSession while the origin is subagent. */
   function subagentRootOf(agent) {

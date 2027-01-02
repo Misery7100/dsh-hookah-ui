@@ -632,6 +632,41 @@ export const REVIEWERS = Object.freeze([
   { name: 'callers', focus: 'callers and siblings. For every changed function, read every caller and every other function that does the same job elsewhere: which one now disagrees with the change?' },
 ])
 
+/** Who tries the change beside them with tests written from the contract, before it reads the change (0179). */
+export const TESTER = Object.freeze({ name: 'the tester', tests: true })
+
+/**
+ * The tester's brief (0179 row 6), in the words of the trial that measured it. How the contract checks a criterion is left
+ * out: the thread has that test already.
+ * @param {string} folder where it writes its tests, the only place it can write to but the computer's own for temporary files
+ */
+export function testerBrief({ worktree, baseCommit, contract }, folder, rules = '') {
+  const text = contractText({ ...contract, criteria: undefined, spec: undefined })
+  return [
+    'Try to break one finished change with tests you write from its rules.',
+    `Worktree: ${worktree}. You can read it and run its code, not change it.`,
+    `Your folder: ${folder}. Write your tests there and nowhere else. Run them against the worktree, with the worktree's own packages and test settings.`,
+    `Base commit: ${baseCommit}`,
+    ...(contract.spec ? [`Spec: ${contract.spec}`] : []),
+    ...(text === '' ? [] : [text]),
+    'Acceptance criteria:',
+    ...contract.criteria.map((c) => `${c.id}: ${c.text}${c.inputs === undefined ? '' : `; inputs: ${c.inputs}`}`),
+    '',
+    ...(rules === '' ? [] : ['Earlier reviews in this project missed these, so have cases for them where they fit:', rules, '']),
+    'Work in this order:',
+    // Told of a spec where there is none, a tester spent eight steps looking for it (0179 p1).
+    `1. Read the rules${contract.spec ? ' and the spec' : ': the criteria above and what stands with them, there is no other spec'}. Do not open the change yet: no git diff, and none of the tests it added.`,
+    `2. For each rule, list the cases its words promise: every way to do it that the text names, every way the public API lets a user do the same, every value the text calls right or wrong, and each rule together with every other rule it can meet. Read the public API as it was at the base commit (git -C ${worktree} show ${baseCommit}:path) to learn those ways, not to learn how the change works.`,
+    "3. Write one small test for each case, with what the rule's words say must happen. A thing that worked at the base commit and that no rule changes must still work: add tests for those near the change too.",
+    '4. Run them.',
+    `5. Only now read the change (git -C ${worktree} diff ${baseCommit}, and git -C ${worktree} status for files not committed), and only to tell for each failing test whether the test is wrong or the change is. Correct a wrong test. Never weaken one because the code disagrees with the rule.`,
+    '',
+    "Answer with one line for each case where the change is wrong: 'A1: broken — what goes wrong and when, test: file::name', or, when it breaks no criterion, 'defect: what goes wrong and when, test: file::name'. Put the worst first. Then one line: 'tests: how many written, how many fail'. A case without a failing test does not count. Finding nothing is a valid answer.",
+    "If no test can be run here, answer only: 'tests: none could run, and why'.",
+    'Your last message is the whole answer: Hookah reads it from there.',
+  ].join('\n')
+}
+
 /** What must, minor and known mean, for the sorter and for a later reviewer (0174 row 11). */
 const MEANINGS = [
   'must: real callers or real data reach it, and it loses or damages data, gives a wrong result, lets in what must be refused, stops the work, or goes against a criterion or a decision.',
@@ -747,6 +782,38 @@ function openLines(reply, criteria) {
     if (said === undefined ? !DEPARTURE_LINE.test(line) : said === 'held') return []
     return [{ line: line.trim(), ...(said === 'broken' ? { broken: idOf(id) } : {}), ...(said === 'unproven' ? { unproven: idOf(id) } : {}) }]
   })
+}
+
+/** The test a finding names, as its tester wrote it: 'test: file::name', 'tests: a::b, a::c' or 'failing test a::b'. 'test: none' names none. */
+const NAMED_TEST = /\btests?[*_\x60]*[ \t]*:[\s*_\x60]*(?!(?:none|no|n\/a|nothing)\b)[\w./[]|\btests?\b.*\w::\w/i
+/** The line that counts the tests, or says that none could run; 'tests: a::b' below a finding names its tests. */
+const COUNT_LINE = new RegExp(String.raw`${LEAD}tests[*_\x60]*[ \t]*:[\s*_\x60]*(?!\s*\S*::)(.*)$`, 'i')
+const NONE_RAN = /(?:\b(?:none|no tests?|nothing) (?:could|can)(?: be)? run\b|^(?:could not|cannot|can't|couldn't) (?:be )?run\b)(?:[\s,:;.*_\x60—–-]*(?:and why\b|because\b)?)*(.*)$/i
+/**
+ * The tester's reply (0179 rows 7-9): { reply: its findings that name a test, one a line, why? } — why when it found none and
+ * could run none, or says that some fail and names none of them.
+ * A finding may go on in the lines below it, up to an empty one, and its test may stand below that.
+ */
+export function readTests(reply, criteria) {
+  const found = []
+  let last, open = false, why
+  for (const line of String(reply).split(/\r?\n/)) {
+    const count = COUNT_LINE.exec(line)?.[1], [finding] = openLines(line, criteria)
+    if (count !== undefined) {
+      const none = NONE_RAN.exec(count)?.[1].trim(), fail = /\b([1-9]\d*)\D{0,12}\bfail/i.exec(count)?.[1]
+      if (none !== undefined) why = `no test could be run${none === '' ? '' : `: ${none.slice(0, 200)}`}`
+      else if (fail !== undefined) why ??= `it says that ${fail} of its tests fail, and names none of them in a form Hookah reads`
+      open = false
+    } else if (finding !== undefined || verdictLine(criteria).test(line)) {
+      // What it could not test is no finding of its tests.
+      open = finding !== undefined && finding.unproven === undefined
+      if (open) found.push(last = [line.trim()])
+      else last = undefined
+    } else if (line.trim() === '') open = false
+    else if (open || new RegExp(`${LEAD}tests?[*_\x60]*[ \t]*:`, 'i').test(line)) last?.push(line.trim())
+  }
+  const named = found.map((lines) => lines.join(' ')).filter((line) => NAMED_TEST.test(line))
+  return { reply: named.join('\n'), ...(why === undefined || named.length > 0 ? {} : { why }) }
 }
 
 /**
