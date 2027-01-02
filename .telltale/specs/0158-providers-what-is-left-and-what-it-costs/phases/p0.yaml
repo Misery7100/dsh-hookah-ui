@@ -138,3 +138,36 @@ entries:
   options:
   - "let the owner type the prices: 61 models"
   lean: read them
+- n: 19
+  decision: 25
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-02T05:15:11Z"
+  attempt: 1
+  claim: |-
+    unused.market is a fourth provider whose address tells its prices; what is left there is told only to an app its owners registered, after a sign-in, never to an API key
+  evidence: plugins/providers/host/markets.js:59
+  action: departed
+  proposal: |-
+    ASSUMED: unused.market is known like the markets: prices from /api/v1/marketplace without a key, the best offer with room as the market picks it, called its cheapest offer. What is left there stays unknown: GET /api/v1/me/balance takes only the token of a registered app.
+  options:
+  - |-
+    sign in under the market's own command line app: it would pass for an app it is not
+  - "ask the market to register Hookah: takes their time, the owner decides"
+  lean: prices now, the balance when an app is registered
+- n: 20
+  decision: 27
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-02T05:16:38Z"
+  attempt: 1
+  claim: |-
+    Its cheapest offer went from $0.40 to $0.013 for one model within half an hour, and prices are read once a day; its public statistics say per model and day what was paid and what that is at the maker's prices
+  evidence: plugins/providers/host/markets.js:63
+  action: departed
+  proposal: |-
+    ASSUMED: unused.market is known like the markets, without a key: a model costs the maker's price there times what buyers paid in the last 7 days over the same tokens at the maker's prices (/api/v1/stats), called the average paid in 7 days. With fewer than 100K tokens sold, or without the statistics, its best offer from /api/v1/marketplace counts, called the cheapest offer. What is left there stays unknown: GET /api/v1/me/balance takes only the token of a registered app.
+  options:
+  - "the cheapest offer: a lane would follow an offer that is gone"
+  - "the middle of all offers: one call per model, and nobody pays it"
+  lean: what was paid

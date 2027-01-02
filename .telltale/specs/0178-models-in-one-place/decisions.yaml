@@ -151,3 +151,8 @@ decisions:
   text: |-
     The card Scores is on every model's page. Each of the five scores has its number and, where one of the owner's models is better, how far it is from it, as the owner asked; a test without a result has a dash. What the marks are stands at the foot of the card. A model without scores says that Artificial Analysis has none in its present tests.
   from: p0#3
+- id: 28
+  grade: ASSUMED
+  text: |-
+    The line of a provider with an address of its own and the api anthropic-messages has two switches, both off at first: Send the thinking level writes compat.forceAdaptiveThinking, Keep the cache for an hour writes cacheRetention long. They hold for all models of that provider.
+  from: p0#4

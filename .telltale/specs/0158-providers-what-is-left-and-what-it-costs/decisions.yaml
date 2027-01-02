@@ -352,3 +352,16 @@ decisions:
   text: |-
     Wokey (api.wokey.ai) is known like the markets: prices from /v1/models/pricing without a key, called its price list, what is left from availableUsd of /v1/dashboard/balance. A model with dear hours has the price outside them, its hours each day in UTC and the multiplier; typed hours win. The higher price of one model for input past 100K tokens is left out.
   from: p0#18
+- id: 27
+  grade: ASSUMED
+  text: |-
+    unused.market is known like the markets, without a key: a model costs the maker's price there times what buyers paid in the last 7 days over the same tokens at the maker's prices (/api/v1/stats), called the average paid in 7 days. With fewer than 100K tokens sold, or without the statistics, its best offer from /api/v1/marketplace counts, called the cheapest offer. What is left there stays unknown: GET /api/v1/me/balance takes only the token of a registered app.
+  from: p0#19
+  history:
+  - at: "2027-01-02T05:16:49Z"
+    field: text
+    was: |-
+      unused.market is known like the markets: prices from /api/v1/marketplace without a key, the best offer with room as the market picks it, called its cheapest offer. What is left there stays unknown: GET /api/v1/me/balance takes only the token of a registered app.
+    why: |-
+      the cheapest offer moved thirtyfold within half an hour; what was paid is public
+    from: p0#20

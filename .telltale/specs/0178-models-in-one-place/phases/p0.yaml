@@ -52,3 +52,21 @@ entries:
   - |-
     fill the gaps from older tests: numbers of two test versions cannot be compared
   lean: say what is missing
+- n: 4
+  decision: 7
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-02T05:15:11Z"
+  attempt: 1
+  claim: |-
+    For a provider in Claude's style at its own address dsh sends a number of thinking tokens, which Claude 4.6 and later no longer take, and no level; dsh has settings for the newer form and for a cache of an hour and shows neither
+  evidence: plugins/providers/client/dsh.js:139
+  action: departed
+  proposal: |-
+    ASSUMED: The line of a provider with an address of its own and the api anthropic-messages has two switches, both off at first: Send the thinking level writes compat.forceAdaptiveThinking, Keep the cache for an hour writes cacheRetention long. They hold for all models of that provider.
+  options:
+  - |-
+    free headers or body fields: dsh sends headers only, and these are fields of the body
+  - |-
+    switch them on unasked: Claude 4.5 and older refuse the newer form, and an hour can cost more to write
+  lean: two switches

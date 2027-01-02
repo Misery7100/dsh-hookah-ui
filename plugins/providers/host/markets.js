@@ -55,6 +55,25 @@ async function wokeyPrices(fetch) {
   }))
 }
 
+/**
+ * What buyers paid on average in seven days: unused.market says per model and day what was paid and what it would have cost at
+ * the maker's prices, so each of those counts for that share. Its cheapest offer, which may be gone within the hour, is taken
+ * only for a model with fewer than 100K tokens sold.
+ */
+async function unusedPrices(fetch) {
+  const at = 'https://unused.market/api/v1/'
+  const [offers, stats] = await Promise.all([json(fetch, 'unused.market', `${at}marketplace`), json(fetch, 'unused.market', `${at}stats`).catch(() => undefined)])
+  const now = Date.parse(stats?.generatedAt), since = Number.isNaN(now) ? '' : new Date(now - 6 * 86_400_000).toISOString().slice(0, 10)
+  const days = (since && Array.isArray(stats.modelDaily) ? stats.modelDaily : []).filter((day) => day?.date >= since && [day.tokens, day.paid, day.atList].every(amount))
+  const sold = Map.groupBy(days, ({ model }) => model), sum = (rows, what) => rows.reduce((all, row) => all + row[what], 0)
+  return listOf('unused.market', rowsOf('unused.market', offers).map(({ id, referencePrice: list, bestInputPricePerM: miss, bestCachedInputPricePerM: hit, bestOutputPricePerM: output }) => {
+    const mine = sold.get(id) ?? [], full = sum(mine, 'atList')
+    if (sum(mine, 'tokens') < 100_000 || !(full > 0) || ![list?.inputPricePerM, list?.outputPricePerM].every(amount)) return [id, { miss, hit: hit ?? miss, output, of: 'offer' }]
+    const share = sum(mine, 'paid') / full
+    return [id, { miss: list.inputPricePerM * share, hit: (list.cachedInputPricePerM ?? list.inputPricePerM) * share, output: list.outputPricePerM * share, of: 'paid' }]
+  }))
+}
+
 /** Dollars in one field; an unknown form is an error that names the fields there are and no value. */
 function wallet(who, answer, field) {
   if (typeof answer?.[field] !== 'number' || !Number.isFinite(answer[field])) throw new Error(`${who} said what is left in a form this version does not know (${Object.keys(answer ?? {}).slice(0, 12).join(', ') || 'nothing'})`)
@@ -135,6 +154,8 @@ async function exchangeSellers(key, fetch, models, before = {}) {
 export const MARKETS = {
   'api.martllm.com': { name: 'MartLLM', prices: martPrices, left: martLeft, off: 'none' },
   'api.wokey.ai': { name: 'Wokey', prices: wokeyPrices, left: wokeyLeft },
+  // What is left there is told to apps its owners have registered, not to a key.
+  'unused.market': { name: 'unused.market', prices: unusedPrices },
   'router.inference.ai.exchange': { name: 'AI Exchange', prices: exchangePrices, left: exchangeLeft, sellers: exchangeSellers },
 }
 

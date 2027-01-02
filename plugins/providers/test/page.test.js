@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { hookRuntime, loadClient, nodes, settle, textOf } from '../../projects/test/helpers.js'
 import { captionOf, lineText, modelOf, only, openLanes, through } from '../client/lanes.js'
 import { costLines, costText, factsOf, levelsOf, money, offerLine, offerText, picked, scoresOf, sellerFacts, sellerLine, sellersText, soloSellers, speedLines, speedText, turnLine, usualSellers } from '../client/count.js'
-import { addAddress, addKnown, addModels, asksLevels, askAddress, dshModels, idFor, isNew, keyIsAll, keyRefOf, namesModels, removeModels, removeProvider, replaceKey, setLevels, takesModels } from '../client/dsh.js'
+import { addAddress, addKnown, addModels, asksLevels, askAddress, claudeWays, dshModels, idFor, isNew, keyIsAll, keyRefOf, namesModels, removeModels, removeProvider, replaceKey, setLevels, setWay, takesModels } from '../client/dsh.js'
 
 const MIX = { fresh: 2, cached: 97, out: 1, step: 400, calls: 300, own: true }
 const kinds = (one) => Object.fromEntries(['chats', 'coordinator', 'threads', 'reviews', 'small'].map((kind) => [kind, one]))
@@ -120,6 +120,19 @@ test('a provider, its key and its models are written as dsh\'s own page writes t
   await dsh.controller.load()
   await removeProvider(dsh, rowOf(dsh, 'gw'))
   assert.ok(dsh.keys.has('SHARED'))
+})
+
+test('the thinking level and the long cache of calls in Claude\'s style (0178)', async () => {
+  const claude = { baseURL: 'https://c.example', api: 'anthropic-messages', compat: { supportsTemperature: false }, models: [{ id: 'opus' }] }
+  const dsh = dshStub({ providers: { c: claude, gw: { ...claude, api: 'openai-completions' }, anthropic: { apiKeyEnv: 'A' } } })
+  assert.deepEqual(['c', 'gw', 'anthropic'].map((id) => claudeWays(dsh, rowOf(dsh, id))), [{ thinks: false, keeps: false }, undefined, undefined])
+  await setWay(dsh, rowOf(dsh, 'c'), 'thinks', true)
+  await setWay(dsh, rowOf(dsh, 'c'), 'keeps', true)
+  assert.deepEqual(dsh.settings.providers.c, { ...claude, compat: { supportsTemperature: false, forceAdaptiveThinking: true }, cacheRetention: 'long' })
+  assert.deepEqual(claudeWays(dsh, rowOf(dsh, 'c')), { thinks: true, keeps: true })
+  await setWay(dsh, rowOf(dsh, 'c'), 'thinks', false)
+  await setWay(dsh, rowOf(dsh, 'c'), 'keeps', false)
+  assert.deepEqual([dsh.settings.providers.c.compat, 'cacheRetention' in dsh.settings.providers.c], [{ supportsTemperature: false }, false])
 })
 
 test('after a refused key the next try writes what is wanted then; a conflict says so', async () => {

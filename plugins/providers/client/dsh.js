@@ -134,3 +134,15 @@ export const removeModels = (dsh, row, ids) => change(dsh, row, have => {
 })
 /** The levels of thinking of one model, as dsh's settings have them. */
 export const setLevels = (dsh, row, model, reasoningEfforts) => change(dsh, row, have => have.map(one => one.id === model ? { ...one, reasoningEfforts } : one))
+
+/** What calls in Claude's style can have besides; undefined for a provider that is not asked in it at an address of its own. */
+export function claudeWays(dsh, row) {
+  const { baseURL, api, compat, cacheRetention } = profileOf(dsh, row) ?? {}
+  return row.entry.settingsNs === PI && baseURL !== undefined && api === 'anthropic-messages' ? { thinks: compat?.forceAdaptiveThinking === true, keeps: cacheRetention === 'long' } : undefined
+}
+const WAYS = { thinks: [['compat', 'forceAdaptiveThinking'], true], keeps: [['cacheRetention'], 'long'] }
+export async function setWay(dsh, row, way, on) {
+  const [at, value] = WAYS[way], path = [...row.entry.settingsPath, ...at]
+  await write(dsh, PI, [on ? { op: 'set', path, value } : { op: 'unset', path }])
+  await dsh.controller.load()
+}

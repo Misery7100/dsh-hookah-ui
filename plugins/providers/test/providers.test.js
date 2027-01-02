@@ -437,6 +437,34 @@ test('Wokey: its list without a key, dear hours with the price outside them, and
   b.stop()
 })
 
+test('unused.market: what was paid there in seven days, without a key; its balance is not asked with one (0158 row 27)', async () => {
+  const sent = [], offer = (id, more) => ({ id, bestInputPricePerM: 1, bestCachedInputPricePerM: 0.1, bestOutputPricePerM: 5, referencePrice: { inputPricePerM: 4, cachedInputPricePerM: 0.2, outputPricePerM: 20 }, ...more })
+  const day = (date, model, tokens, paid, atList) => ({ date, model, requests: 1, tokens, paid, atList })
+  const answers = {
+    '/api/v1/marketplace': [offer('opus'), offer('rare', { bestCachedInputPricePerM: null }), offer('out', { bestInputPricePerM: null }), ...FILL.map((id) => offer(id))],
+    '/api/v1/stats': { generatedAt: '2027-01-02T05:00:00.000Z', modelDaily: [day('2026-12-26', 'opus', 9e6, 9, 9), day('2026-12-27', 'opus', 9e4, 1, 4), day('2027-01-02', 'opus', 9e4, 1, 16), day('2027-01-02', 'rare', 99, 1, 2)] },
+  }
+  const prices = async () => {
+    const b = bench({
+      web: { 'unused.market/': async (url, init) => { const { pathname } = new URL(url); sent.push(init.headers?.authorization); return answers[pathname] ? Response.json(answers[pathname]) : new Response('', { status: 500 }) } },
+      llm: { listConfigurableProviders: () => [{ provider: 'u', settingsNs: 'llm-pi-ai', settingsPath: ['providers', 'u'] }] },
+      settings: { describe: () => [{ ns: 'llm-pi-ai', value: { providers: { u: { baseURL: 'https://unused.market', apiKeyEnv: 'UNU' } } } }] },
+      modelController: { catalog: async () => ({ groups: [{ id: 'u', name: 'U', models: ['opus', 'rare', 'out'].map((id) => ({ id, name: id })) }], failures: [] }) },
+    })
+    b.secrets.UNU = 'k-unu'
+    await b.call('state')
+    await wait(20)
+    const mine = line(await b.call('state'), 'u')
+    b.stop()
+    assert.equal(mine.left.state, 'unknown')
+    return mine.models.map(({ price }) => price?.source?.kind === 'market' && [price.miss, price.hit, price.output, price.source.of])
+  }
+  assert.deepEqual(await prices(), [[0.4, 0.02, 2, 'paid'], [1, 1, 5, 'offer'], false], 'a tenth of the list, the day before those seven left out')
+  delete answers['/api/v1/stats']
+  assert.deepEqual(await prices(), [[1, 0.1, 5, 'offer'], [1, 1, 5, 'offer'], false], 'without the statistics the offers count')
+  assert.deepEqual([...new Set(sent)], [undefined])
+})
+
 test('a marketplace is known by its address: its own prices, and what is left with the key dsh has (0158 row 25)', async () => {
   const profiles = { cheap: { baseURL: 'https://api.martllm.com/v1', apiKeyEnv: 'CHEAP' }, swap: { baseURL: 'https://router.inference.ai.exchange/v1', apiKeyEnv: 'SWAP' },
     plain: { baseURL: 'http://api.martllm.com/v1', apiKeyEnv: 'CHEAP' }, near: { baseURL: 'https://api.martllm.com.example.org/v1', apiKeyEnv: 'CHEAP' }, bare: {} }

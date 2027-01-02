@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Providers:** Cost and speed count your calls of the last seven days from the first start on. They are read once from the sessions dsh keeps, only times and token counts.
 
+- **Providers:** prices of unused.market, when you add it to dsh as a provider of your own: what buyers there paid on average in seven days, or the cheapest offer for a model that is rarely sold. What is left there cannot be read with an API key.
+
+- **Providers:** two switches for providers that are asked in Claude's style. One sends the thinking level, which Claude 4.6 and later need for the level to count and for a summary you can read. The other keeps the cache for an hour instead of five minutes.
+
 - **Providers:** balance and prices of MartLLM, AI Exchange and Wokey, when you add one of them to dsh as a provider of your own. At the first two prices are what calls there cost lately, because sellers bid. The balance needs no extra sign-in.
 
 ### Changed

@@ -401,7 +401,7 @@ export function apply(ctx, config = {}) {
     if (!sound(key)) throw new Error('the key kept by dsh cannot be sent')
     return MARKETS[host].left(key, fetch)
   }
-  const readerOf = (provider) => READERS[provider] ?? (Object.hasOwn(markets, provider) ? () => marketLeft(markets[provider]) : undefined)
+  const readerOf = (provider) => READERS[provider] ?? (MARKETS[markets[provider]?.host]?.left ? () => marketLeft(markets[provider]) : undefined)
 
   /** By provider: { state, wallets | windows, at, error }; `at` is when the number was read, `asked` when it was last tried. */
   const readings = new Map(), reading = new Map()
