@@ -203,3 +203,19 @@ entries:
   - "turn them in the page: every place that shows a balance needs the rate"
   - "ICE only: DeepSeek can have yuan too"
   lean: in the one place that reads all balances
+- n: 23
+  decision: 25
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-02T16:40:27Z"
+  attempt: 1
+  claim: |-
+    Wokey doubled the price of a model within a day, and the page showed the old one for 22 hours
+  evidence: plugins/providers/host/index.js:453
+  action: departed
+  proposal: |-
+    ASSUMED: The prices of markets are read every hour while the switch of row 5 is on; the other lists once a day. The switch is called Keep prices up to date.
+  options:
+  - once a day, and a button to read now
+  - every hour
+  lean: every hour

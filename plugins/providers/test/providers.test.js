@@ -505,14 +505,15 @@ test('unused.market: what was paid there in seven days, without a key; its balan
   assert.deepEqual([...new Set(sent)], [undefined])
 })
 
-test('a marketplace is known by its address: its own prices, and what is left with the key dsh has (0158 row 25)', async () => {
+test('a marketplace is known by its address: its own prices, and what is left with the key dsh has (0158 row 25)', async (t) => {
   const profiles = { cheap: { baseURL: 'https://api.martllm.com/v1', apiKeyEnv: 'CHEAP' }, swap: { baseURL: 'https://router.inference.ai.exchange/v1', apiKeyEnv: 'SWAP' },
     plain: { baseURL: 'http://api.martllm.com/v1', apiKeyEnv: 'CHEAP' }, near: { baseURL: 'https://api.martllm.com.example.org/v1', apiKeyEnv: 'CHEAP' }, bare: {} }
   const models = ['deepseek/flash', 'deepseek/pro', 'flash'].map((id) => ({ id, name: id })), sent = []
+  let mart = MART
   let balance = { object: 'balance', balance_usd: 12.4, held_usd: 0.4, available_usd: 12 }, tool = { structuredContent: { available: 4.2, credited: 2, deposited: 10, held: 0, spent: 7.8, withdrawn: 0 } }
   const b = bench({
     web: {
-      'martllm.com/v1/models': async () => Response.json(MART), 'v1/exchange/models': async () => Response.json(EXCHANGE),
+      'martllm.com/v1/models': async () => Response.json(mart), 'v1/exchange/models': async () => Response.json(EXCHANGE),
       'martllm.com/v1/balance': async (url, init) => { sent.push([url, init.headers.authorization, init.redirect]); return balance === 401 ? new Response('', { status: 401 }) : Response.json(balance) },
       '/mcp': async (url, init) => { sent.push([url, init.headers.authorization, JSON.parse(init.body).params.name]); return new Response(`event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id: 1, result: tool })}\n\n`) },
     },
@@ -543,6 +544,13 @@ test('a marketplace is known by its address: its own prices, and what is left wi
   assert.match(line(await b.call('refresh', { provider: 'swap' }), 'swap').left.error, /did not say/)
   balance = 401
   assert.equal(line(await b.call('refresh', { provider: 'cheap' }), 'cheap').left.state, 'signed-out')
+  // Some of them change their prices within the day, so these are read again after an hour and the lists after a day.
+  const path = join(b.root, 'lists.json'), aged = (ms) => writeFileSync(path, JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(readFileSync(path, 'utf8'))).map(([key, one]) => [key, { ...one, at: Date.now() - ms }]))))
+  const later = async (ms) => { aged(ms); await b.call('state'); await wait(20); return (await b.service.prices()).find((one) => one.provider === 'cheap' && one.model === 'deepseek/flash').miss }
+  mart = { data: MART.data.map((one) => ({ ...one, pricing: { ...one.pricing, paid_input_usd: 0.06 } })) }
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 2 * 3600_000 })
+  assert.deepEqual([await later(50 * 60_000), await later(60 * 60_000)], [0.03, 0.06])
+  t.mock.timers.reset()
   b.stop()
   // Without such a provider nobody is asked, and nothing is said of their lists.
   const none = bench()

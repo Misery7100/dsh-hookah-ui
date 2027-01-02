@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { build } from 'esbuild'
 
 const out = await build({ entryPoints: ['plugins/ui/.forks/dsh-client-ui-chat/src/client/chat/running-phase.ts'], bundle: true, format: 'esm', write: false })
-const { runningPhase } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
+const { runningPhase, textWritten } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`)
 
 const chat = (...list) => turnOf('open', list)
 const turnOf = (status, list) => {
@@ -21,6 +21,11 @@ test('waiting until the first text, writing while it arrives, finishing once it 
   assert.equal(runningPhase(chat(user(5), step('running', ' ', 9))), 'waiting 5')
   assert.equal(runningPhase(chat(user(5), step('running', 'The parser', 9))), 'writing')
   assert.equal(runningPhase(chat(user(5), step('settled', 'The parser is done.', 9), { kind: 'turn-tail', data: {} })), 'finishing 9')
+})
+
+test('how much is written grows with the text alone, so that a silent model is not said to write', () => {
+  const thinks = text => ({ kind: 'assistant-step', data: { status: 'running', time: 9, blocks: [{ kind: 'text', text: 'Let me' }, { kind: 'reasoning', text }] } })
+  assert.deepEqual([chat(), chat(user(5)), chat(user(5), step('running', 'Let me', 9)), chat(thinks('a')), chat(thinks('a b c')), chat(step('running', 'Let me see', 9)), chat(step('settled', 'Done.', 9))].map(textWritten), [0, 0, 6, 6, 6, 10, 0])
 })
 
 test('a stop hook that sends the agent on makes it wait for the model again', () => {

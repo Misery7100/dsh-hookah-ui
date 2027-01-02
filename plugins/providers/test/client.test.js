@@ -166,7 +166,7 @@ test('the page: a line per provider, each opened on its own, its models shown on
   await press('Qwen Token Plan')
 
   assert.ok(textOf(tree).includes('just now · Not read: LiteLLM (LiteLLM answered 500; what it said 3 days ago counts)'))
-  assert.ok(all('tooltip', 'Nothing about you is sent').length === 1 && all('button', 'About: Update prices once a day').length === 1)
+  assert.ok(all('tooltip', 'Nothing about you is sent').length === 1 && all('button', 'About: Keep prices up to date').length === 1)
   all('switch', 'Show what is left')[0].props.onClick()
   assert.deepEqual(sent, [['settings', { menu: false }]])
 

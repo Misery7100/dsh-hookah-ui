@@ -115,3 +115,8 @@ decisions:
   text: |-
     each conversation has its own working group, held a second on its own, on its scroll element (data-hui-work, data-hui-work-was); nothing about it stands on html any more
   from: p2#5
+- id: 11
+  grade: ASSUMED
+  text: |-
+    When no text has come for five seconds the row says 'Waiting for the model' in place of 'Writing', with the time since the last text after ten seconds.
+  from: p0#3

@@ -445,12 +445,12 @@ export function apply(ctx, config = {}) {
   const tried = {}, failed = {}
   const used = (key) => !Object.hasOwn(MARKETS, key) || Object.values(markets).some(({ host }) => host === key)
   let updating
-  /** Read what is a day old; after a failure not before an hour has passed (0158 row 5). */
+  /** Read what is a day old, and a market's prices at the next hour: some change theirs within the day. After a failure not before an hour has passed (0158 rows 5, 25). */
   function update() {
     if (updating !== undefined || !store.read().update) return updating
     readFormatsDaily()
     const now = Date.now(), kept = list.read()
-    const due = Object.keys(LISTS).filter((key) => used(key) && (now - (kept[key]?.at ?? 0) >= DAY || kept[key].form !== FORM) && now - (tried[key] ?? 0) >= HOUR - 60_000)
+    const due = Object.keys(LISTS).filter((key) => used(key) && (now - (kept[key]?.at ?? 0) >= (Object.hasOwn(MARKETS, key) ? HOUR - 60_000 : DAY) || kept[key].form !== FORM) && now - (tried[key] ?? 0) >= HOUR - 60_000)
     if (due.length === 0) return undefined
     // All at once and told once, so that a model's first price comes with its hours when both can be read.
     updating = Promise.all(due.map(async (key) => {

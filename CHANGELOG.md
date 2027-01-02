@@ -83,6 +83,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The line under a running answer no longer says Writing while a model says nothing. After five silent seconds it waits for the model and counts the time, as with GPT models that write a sentence and then think for minutes.
+
+- **Providers:** prices of MartLLM, Wokey, AI Exchange, unused.market and ICE are read every hour. Before, a price that changed within the day was shown a day late.
+
 - **Providers:** when a seller fails at once, small jobs such as naming a session go on with the next one of their lane. Before, they failed.
 
 - The speed in the session card counts thinking a provider does not show. Before, such a model looked up to thirty times as fast as it was, for example 4784 tok/s in place of 128.

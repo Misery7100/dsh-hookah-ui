@@ -13,3 +13,19 @@ entries:
   at: "2026-12-23T03:48:30Z"
   note: |-
     Owner 2026-12-23: 3B (the grey blinking dot, the gradient stays) and 5A (amber with a ripple). All five are picked.
+- n: 3
+  decision: 5
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-02T16:40:27Z"
+  attempt: 1
+  claim: |-
+    GPT models say a sentence and then think for minutes inside the same answer, and the row said Writing all that time
+  evidence: plugins/ui/test/running-phase.test.mjs:24
+  action: departed
+  proposal: |-
+    ASSUMED: When no text has come for five seconds the row says 'Waiting for the model' in place of 'Writing', with the time since the last text after ten seconds.
+  options:
+  - "a word of its own such as Thinking: nobody knows that it thinks"
+  - the word for waiting
+  lean: the word for waiting

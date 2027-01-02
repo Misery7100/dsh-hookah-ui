@@ -444,7 +444,7 @@ index 03b0b57..b36f695 100644
        reasoningHidden={reasoningHidden}
        useGroupAction={useGroupAction}
 diff --git a/src/client/chat/ChatFlow.tsx b/src/client/chat/ChatFlow.tsx
-index 2c169ba..1ceaa3e 100644
+index 2c169ba..681008e 100644
 --- a/src/client/chat/ChatFlow.tsx
 +++ b/src/client/chat/ChatFlow.tsx
 @@ -1,5 +1,5 @@
@@ -527,7 +527,7 @@ index 2c169ba..1ceaa3e 100644
    return [
      ...rows, ...leadingRows, ...openingRows,
 -    ...running || holding ? [<RunningStatus key="running" startTime={runningStartTime} paused={disconnected}
-+    ...(running || holding) && phase !== 'elsewhere' ? [<RunningStatus key="running" phase={phase} paused={disconnected}
++    ...(running || holding) && phase !== 'elsewhere' ? [<RunningStatus key="running" phase={phase} useChat={useChat} paused={disconnected}
        holding={holding} t={t} />] : [],
      ...pendingRows,
    ]
@@ -2361,32 +2361,36 @@ index 6ee6d49..ed96f23 100644
          collapsedContent={collapsedContent}
        >
 diff --git a/src/client/chat/RunningStatus.tsx b/src/client/chat/RunningStatus.tsx
-index 2405fd6..a7f923e 100644
+index 2405fd6..8309e7f 100644
 --- a/src/client/chat/RunningStatus.tsx
 +++ b/src/client/chat/RunningStatus.tsx
-@@ -1,14 +1,18 @@
+@@ -1,14 +1,21 @@
 -/** Running Turn clock isolated from the transcript's render cycle. */
 +/** Running Turn status isolated from the transcript's render cycle. */
  import { memo, useEffect, useState } from 'react'
  import { TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
- import type { ChatViewSlotProps } from '../contract/slots.ts'
+-import type { ChatViewSlotProps } from '../contract/slots.ts'
++import type { ChatFlowSlotProps, ChatViewSlotProps } from '../contract/slots.ts'
  import { formatRunDuration, LIVE_RUN_CLOCK_INTERVAL_MS } from './message-chrome.ts'
 -import { RunningWhaleTail } from './RunningWhaleTail.tsx'
-+import type { RunningPhase } from './running-phase.ts'
++import { textWritten, type RunningPhase } from './running-phase.ts'
  import a11yCss from './accessibility.module.css'
  import css from './ChatView.module.css'
  
 +/** How long a wait lasts before its seconds show. */
 +const PATIENCE_MS = 10_000
++/** hookah-harness (spec 0032 row 5): how long no text comes before the row stops saying that it is written. Some models say a sentence and then think for minutes. */
++const SILENCE_MS = 5_000
 +
  interface RunningStatusProps {
 -  readonly startTime: number | undefined
 +  /** hookah-harness (spec 0032 row 5): the phase and when it began, from runningPhase. */
 +  readonly phase: string
++  readonly useChat: ChatFlowSlotProps['useChat']
    /** Freeze the shown duration while the Client cannot observe the Session. */
    readonly paused: boolean
    /** Keep the slot without showing or announcing the status: the Session stopped before its Turn closed. */
-@@ -17,31 +21,36 @@ interface RunningStatusProps {
+@@ -17,31 +24,46 @@ interface RunningStatusProps {
  }
  
  /**
@@ -2399,12 +2403,22 @@ index 2405fd6..a7f923e 100644
   * Turn's actions row replaces it.
   */
 -export const RunningStatus = memo(function RunningStatus({ startTime, paused, holding = false, t }: RunningStatusProps) {
-+export const RunningStatus = memo(function RunningStatus({ phase, paused, holding = false, t }: RunningStatusProps) {
-+  const [kind, began] = phase.split(' ') as [RunningPhase, string | undefined]
++export const RunningStatus = memo(function RunningStatus({ phase, useChat, paused, holding = false, t }: RunningStatusProps) {
++  const [told, began] = phase.split(' ') as [RunningPhase, string | undefined]
++  // Each chunk renders this row alone.
++  const written = useChat(textWritten)
++  const [stopped, setStopped] = useState<number>()
++  useEffect(() => {
++    setStopped(undefined)
++    if (told !== 'writing' || paused || holding) return
++    const last = Date.now(), timer = setTimeout(() => { setStopped(last) }, SILENCE_MS)
++    return () => { clearTimeout(timer) }
++  }, [told, written, paused, holding])
++  const silent = told === 'writing' && stopped !== undefined, kind = silent ? 'waiting' : told
 +  // A phase without a time of its own counts from when it showed.
 +  const [shown, setShown] = useState(() => ({ phase, time: Date.now() }))
 +  if (shown.phase !== phase) setShown({ phase, time: Date.now() })
-+  const since = began === undefined ? shown.time : Number(began)
++  const since = silent ? stopped : began === undefined ? shown.time : Number(began)
    const [now, setNow] = useState(Date.now)
 +  const clocked = kind !== 'writing'
    useEffect(() => {
@@ -3927,10 +3941,10 @@ index 0000000..b2c8d1c
 +}
 diff --git a/src/client/chat/running-phase.ts b/src/client/chat/running-phase.ts
 new file mode 100644
-index 0000000..60c678e
+index 0000000..eb9095a
 --- /dev/null
 +++ b/src/client/chat/running-phase.ts
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,61 @@
 +/** hookah-harness (spec 0032 row 5): what a running turn waits for while no tool group runs. */
 +import type { ChatNode } from '../contract/chat-nodes.ts'
 +import type { ChatSnapshot } from '../contract/snapshot.ts'
@@ -3949,6 +3963,17 @@ index 0000000..60c678e
 +  type Timed = { readonly time?: unknown }
 +  const data = node.data as (Timed & { readonly current?: Timed; readonly root?: Timed }) | undefined
 +  return [data?.time, data?.current?.time, data?.root?.time].find(time => typeof time === 'number') as number | undefined
++}
++
++/** How much of the running answer's text is there: while it stays the same, nothing is written (spec 0032 row 5). */
++export function textWritten(snapshot: ChatSnapshot): number {
++  const turn = snapshot.timeline.turnOrder.at(-1)
++  const keys = turn === undefined ? [] : snapshot.locations.getTurn(turn)
++  for (let at = keys.length - 1; at >= 0; at--) {
++    const node = snapshot.nodes.get(keys[at] as string) as ChatNode | undefined
++    if (node?.kind === 'assistant-step') return node.data.status === 'running' ? assistantText(node.data.blocks).length : 0
++  }
++  return 0
 +}
 +
 +/**
