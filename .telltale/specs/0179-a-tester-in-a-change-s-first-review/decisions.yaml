@@ -1,0 +1,85 @@
+# telltale: the graded decision rows of spec 0179. Written only by the telltale command
+# (telltale row add|grade|amend|decline, from the Claude Code plugin github.com/morzecrew/telltale);
+# never edit this file by hand. LOCKED: code that contradicts the row halts the builder, who
+# asks the owner. ASSUMED: depart if building proves it wrong, and log it. OPEN: decide, and log it.
+spec: 179
+decisions:
+- id: 1
+  grade: ASSUMED
+  text: |-
+    Whenever runReview starts the reviewers of a first review, also after a rewrite (0174 row 17), it starts one tester beside them, when the thread's contract has criteria. Any other review, and one the coordinator starts with the brief tool, has none.
+  paths:
+  - plugins/projects/host/reviews.js
+- id: 2
+  grade: ASSUMED
+  text: |-
+    A shared value tester: true or false, true unless changed, and a project may have its own. It does not depend on reviewers. Switched off, briefs, report and run are those of before this spec.
+  paths:
+  - plugins/projects/host/values.js
+- id: 3
+  grade: ASSUMED
+  text: |-
+    The tester is the last in the order in which subagents of one review take places, and has the reviewers' 45 minutes, tries and stops (0174 rows 6 to 8).
+  paths:
+  - plugins/projects/host/reviews.js
+- id: 4
+  grade: ASSUMED
+  text: |-
+    The tester starts in <home>/reviews/<thread>.tests, an empty folder Hookah makes and removes when the thread's next first review begins, through startActivation's cwd.
+  paths:
+  - plugins/projects/host/reviews.js
+- id: 5
+  grade: ASSUMED
+  text: |-
+    Exception to 0124 row 3: the tester's sandbox mode is workspace-write, so only its own folder and the computer's folder for temporary files can be written, and write, edit and apply_patch are not denied to it. Every other tool of SUBAGENT_DENIED_TOOLS stays denied. All other subagents of a coordinator stay read-only.
+  paths:
+  - plugins/projects/host/agents.js
+- id: 6
+  grade: ASSUMED
+  text: |-
+    The tester's brief is the text of section 5.3: the contract without how each criterion is checked, the spec, the base commit, its folder, five steps in this order (rules, cases, tests, run, and only then the change), and the project's review rules.
+  paths:
+  - plugins/projects/host/store.js
+- id: 7
+  grade: ASSUMED
+  text: |-
+    The tester answers 'A1: broken — what goes wrong and when, test: file::name' or 'defect: what goes wrong and when, test: file::name' for each failing case, then 'tests: how many written, how many fail'. When no test can be run it answers only 'tests: none could run, and why'.
+  paths:
+  - plugins/projects/host/store.js
+- id: 8
+  grade: ASSUMED
+  text: |-
+    Its open lines are numbered R{its place}.{n}, go to the sorter with the others', and a line without 'test:' is left out. The sorter is told to run each named test alone, and to call the line wrong when the test passes or asks for what neither the contract, the spec nor the base commit has.
+  paths:
+  - plugins/projects/host/store.js
+- id: 9
+  grade: ASSUMED
+  text: |-
+    Without an answer of the tester, or with 'tests: none could run', the review stands and its Review part says 'Reviewers: {n} of {m} answered; missing: the tester' with the reason in brackets when there is one.
+  paths:
+  - plugins/projects/host/reviews.js
+  - plugins/projects/host/store.js
+- id: 10
+  grade: ASSUMED
+  text: |-
+    A must line that holds a line of the tester keeps its 'test:' part, and the Review part then has the line 'Tests that show it: {folder}'.
+  paths:
+  - plugins/projects/host/store.js
+- id: 11
+  grade: ASSUMED
+  text: |-
+    The coordinator's rule on must lines says: 'When the report names tests that show a line, give the thread their path and tell it to take each into the project's own tests, see it fail, and then fix the change.'
+  paths:
+  - plugins/projects/host/prompts.js
+- id: 12
+  grade: ASSUMED
+  text: |-
+    A later review's brief keeps the test beside each M line that has one and asks to run it; a line whose test still fails is 'still there'.
+  paths:
+  - plugins/projects/host/store.js
+- id: 13
+  grade: ASSUMED
+  text: |-
+    Settings has the switch Tester under Checks, below Reviewers, with the hint 'One more subagent tries the change with tests of its own, the first time. It takes about 15 minutes.'
+  paths:
+  - plugins/projects/client/values.jsx
