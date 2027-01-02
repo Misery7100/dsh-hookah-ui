@@ -76,15 +76,38 @@ async function unusedPrices(fetch) {
   }))
 }
 
+/** Yuan for a dollar at the European Central Bank's last rate. */
+async function yuanRate(fetch) {
+  const yuan = (await json(fetch, 'The exchange rate', 'https://api.frankfurter.dev/v1/latest?base=USD&symbols=CNY', { signal: AbortSignal.timeout(10_000) }))?.rates?.CNY
+  if (!(yuan > 1)) throw new Error('The exchange rate came in a form this version does not know')
+  return yuan
+}
+
+/** Turns what is left in yuan into dollars, added to dollars there are; `yuan` says how much it was. The rate is asked once a day; without one the yuan stay. */
+export function dollarsFrom(fetch) {
+  let rate, at = 0
+  return async (left) => {
+    if (!left.wallets?.some(({ currency }) => currency === 'CNY')) return left
+    if (Date.now() - at > 86400_000) try { rate = await yuanRate(fetch); at = Date.now() } catch { /* The last rate still counts. */ }
+    if (rate === undefined) return left
+    const sums = {}
+    for (const { currency, paid, bonus, ...more } of left.wallets) {
+      const yuan = currency === 'CNY', sum = sums[yuan ? 'USD' : currency] ??= { currency: yuan ? 'USD' : currency, paid: 0, bonus: 0 }
+      sum.paid += yuan ? paid / rate : paid
+      sum.bonus += yuan ? bonus / rate : bonus
+      Object.assign(sum, more, yuan && { yuan: paid + bonus })
+    }
+    return { ...left, wallets: Object.values(sums) }
+  }
+}
+
 /**
  * ICE's own list, which is in yuan, in dollars at the European Central Bank's last rate. Only its page for people names every
  * model; the data it is drawn from stands in it. DeepSeek's models cost more in DeepSeek's hours.
  * ponytail: GPT costs more past 500K tokens of input; the lower price is taken, as in the other lists.
  */
 async function icePrices(fetch) {
-  const [shown, rates] = await Promise.all([page(fetch, 'https://icodeeasy.ai/en/pricing/', 'ICE').then((answer) => answer.text()), json(fetch, 'The exchange rate', 'https://api.frankfurter.dev/v1/latest?base=USD&symbols=CNY')])
-  const yuan = rates?.rates?.CNY
-  if (!(yuan > 1)) throw new Error('The exchange rate came in a form this version does not know')
+  const [shown, yuan] = await Promise.all([page(fetch, 'https://icodeeasy.ai/en/pricing/', 'ICE').then((answer) => answer.text()), yuanRate(fetch)])
   const data = [...shown.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)].map(([, text]) => JSON.parse(text)).join('')
   // The hours are written out once; other models point there.
   const [, days, spans] = /"peakHours":\["(周一至周五（法定节假日除外） )?(\d\d:\d\d-\d\d:\d\d(?:","\d\d:\d\d-\d\d:\d\d)*)"\],"timezone":"UTC\+8"/.exec(data) ?? []

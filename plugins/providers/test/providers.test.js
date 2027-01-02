@@ -9,6 +9,7 @@ import { accountLeft, keyLeft } from '../host/left.js'
 import { DEEPSEEK_URL, QWEN_URL, deepseekHours, holidaysUrl, peakOf, qwenHours, readHolidays } from '../host/hours.js'
 import { LIST_URL, SCORES_URL, cut, cutScores } from '../host/list.js'
 import { checkOwn, listPrice, priceOf } from '../host/prices.js'
+import { dollarsFrom } from '../host/markets.js'
 import { quotaLeft, signInOf } from '../host/qwen.js'
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -437,7 +438,7 @@ test('Wokey: its list without a key, dear hours with the price outside them, and
   b.stop()
 })
 
-test('ICE: its list in yuan from its page, in dollars, dear hours of DeepSeek, and the balance in yuan at the address in use (0158 row 28)', async () => {
+test('ICE: its list in yuan from its page, in dollars, dear hours of DeepSeek, and the balance in dollars from the address in use (0158 rows 28, 29)', async () => {
   const row = (id, miss, output, hit, peak, more = '') => `"${id}":{"kind":"text","prices":[{"label":"输入","amount":${miss},"peak":${peak ? 2 * miss : null}},{"label":"输出","amount":${output},"peak":${peak ? 2 * output : null}}${hit === undefined ? '' : `,{"label":"缓存读取","amount":${hit},"peak":${peak ? 2 * hit : null}}`}]${more},"peakHours":${peak ?? '[]'},"timezone":${peak ? '"UTC+8"' : null}}`
   const data = `{${[row('astra', 2.4, 12, 0.15, null, ',"longInputPrices":[{"label":"输入","amount":4.8}]'), row('flash', 0.6, 2.4, 0.015, '["周一至周五（法定节假日除外） 09:00-12:00","14:00-18:00"]'), row('pro', 3, 9, 0.09, '"$c:props:flash:peakHours"'), row('plain', 1, 2), '"picture":{"kind":"image","prices":[{"label":"输入","amount":1}]}', ...FILL.map((id) => row(id, 1, 1))].join(',')}}`
   // The page hands its data over in pieces, cut anywhere.
@@ -459,9 +460,21 @@ test('ICE: its list in yuan from its page, in dollars, dear hours of DeepSeek, a
     return [mine.left.wallets, ...mine.models.map(({ price }) => price?.source?.kind === 'market' && [price.miss, price.hit, price.output, price.hours, price.peakFactor])]
   }
   const hours = 'Mon-Fri 01:00-04:00, 06:00-10:00'
-  assert.deepEqual(await read(6), [[{ currency: 'CNY', paid: 80.28, bonus: 0 }], [0.4, 0.025, 2, '', 1], [0.1, 0.0025, 0.4, hours, 2], [0.5, 0.015, 1.5, hours, 2], [0.166667, 0.166667, 0.333333, '', 1], false])
+  assert.deepEqual(await read(6), [[{ currency: 'USD', paid: 80.28 / 6, bonus: 0, yuan: 80.28 }], [0.4, 0.025, 2, '', 1], [0.1, 0.0025, 0.4, hours, 2], [0.5, 0.015, 1.5, hours, 2], [0.166667, 0.166667, 0.333333, '', 1], false])
   assert.deepEqual([...new Set(sent.map(String))].sort(), ['https://icodeeasy.ai/en/pricing/,', 'https://us.icodeeasy.ai/v1/user/balance,Bearer k-ice'], 'the key goes to its own address only')
-  assert.deepEqual((await read(undefined)).slice(1), [false, false, false, false, false], 'without a rate there is no price')
+  assert.deepEqual(await read(undefined), [[{ currency: 'CNY', paid: 80.28, bonus: 0 }], false, false, false, false, false], 'without a rate there is no price, and the balance stays in yuan')
+})
+
+test('yuan become dollars and join those there are; the rate is asked once and only for yuan (0158 row 29)', async (t) => {
+  let asked = 0, rate = 5
+  const turn = dollarsFrom(async () => { asked++; return rate ? Response.json({ rates: { CNY: rate } }) : new Response('', { status: 500 }) })
+  const plan = { state: 'ready', windows: [] }, usd = { state: 'ready', wallets: [{ currency: 'USD', paid: 2, bonus: 1, expiresAt: 9, expiring: 1 }] }
+  assert.deepEqual([await turn(plan), await turn(usd), asked], [plan, usd, 0])
+  const both = { state: 'ready', wallets: [{ currency: 'USD', paid: 2, bonus: 1 }, { currency: 'CNY', paid: 10, bonus: 5 }] }, sum = [{ currency: 'USD', paid: 4, bonus: 2, yuan: 15 }]
+  assert.deepEqual([(await turn(both)).wallets, (await turn(both)).wallets, asked], [sum, sum, 1])
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 2 * 86400_000 })
+  rate = undefined
+  assert.deepEqual([(await turn(both)).wallets, asked], [sum, 2], 'the last rate counts while there is no new one')
 })
 
 test('unused.market: what was paid there in seven days, without a key; its balance is not asked with one (0158 row 27)', async () => {

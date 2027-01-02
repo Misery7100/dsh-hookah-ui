@@ -12,7 +12,7 @@ import { readList, readScores } from './list.js'
 import { callOf, eventsAfter, subagentAddress } from '../../projects/host/common.js'
 import { foldUsage, usageCost } from '../../projects/host/store.js'
 import { LANES, USUAL, registerLanes, startOf } from './lanes.js'
-import { MARKETS, marketsOf, profileOf, offAt } from './markets.js'
+import { MARKETS, dollarsFrom, marketsOf, profileOf, offAt } from './markets.js'
 import { findEfforts, hasModel } from './efforts.js'
 import { KINDS, LIMITS, effortEntry, foundOf, indexOf, keyOf, learn, modelsOf, paidOf } from './models.js'
 import { checkOwn, isPlan, listed, priceOf } from './prices.js'
@@ -404,13 +404,13 @@ export function apply(ctx, config = {}) {
   const readerOf = (provider) => READERS[provider] ?? (MARKETS[markets[provider]?.host]?.left ? () => marketLeft(markets[provider]) : undefined)
 
   /** By provider: { state, wallets | windows, at, error }; `at` is when the number was read, `asked` when it was last tried. */
-  const readings = new Map(), reading = new Map()
+  const readings = new Map(), reading = new Map(), inDollars = dollarsFrom(fetch)
   function read(provider, now = false) {
     const last = readings.get(provider), reader = readerOf(provider)
     if (reader === undefined || reading.has(provider)) return reading.get(provider)
     if (!now && last !== undefined && Date.now() - last.asked < FRESH_MS) return undefined
     const mark = {}
-    const job = reader().then((left) => ({ ...left, at: Date.now() }), (error) => ({ ...(last ?? { state: 'failed' }), error: String(error?.message ?? error) }))
+    const job = reader().then(inDollars).then((left) => ({ ...left, at: Date.now() }), (error) => ({ ...(last ?? { state: 'failed' }), error: String(error?.message ?? error) }))
       .then((left) => { if (reading.get(provider)?.mark === mark) readings.set(provider, { ...left, asked: Date.now() }) })
       .finally(() => { if (reading.get(provider)?.mark === mark) reading.delete(provider) })
     reading.set(provider, Object.assign(job, { mark }))

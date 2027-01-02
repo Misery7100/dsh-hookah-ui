@@ -370,3 +370,8 @@ decisions:
   text: |-
     ICE is known at api, us, jp, sg and hk.icodeeasy.ai: prices from the data inside https://icodeeasy.ai/en/pricing/ without a key, in dollars at the European Central Bank's last rate from api.frankfurter.dev; without a rate there is no new list and the last one stays. DeepSeek's models there have DeepSeek's dear hours and no dear hours on Chinese public holidays. The balance is GET /v1/user/balance at the provider's own address with its key, shown in yuan.
   from: p0#21
+- id: 29
+  grade: ASSUMED
+  text: |-
+    A balance in yuan, of any provider, is shown in dollars at the European Central Bank's last rate from api.frankfurter.dev and added to dollars there are; this replaces 'shown in yuan' in row 28. The rate is asked only when there are yuan, and once a day; the last one counts while there is no new one, and without any the yuan stay. The provider's opened line says the yuan.
+  from: p0#22

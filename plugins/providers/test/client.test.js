@@ -39,6 +39,7 @@ test('what is left, in words: money by currency, a plan by its tightest window (
     ['dsh account · 2 min ago', 'Connected, resets 12 Jan · just now', 'Cannot tell what is left'])
   assert.equal(about({ id: 'deepseek-official', left: { ...usd, error: 'no line' } }, NOW), 'Not read again: no line · 2 min ago')
   assert.deepEqual([parts(usd), parts(plan)], [['$12.50 paid', '$2.32 bonus'], ['Month: 73% used, resets 12 Jan', '5 hours: 20% used']])
+  assert.deepEqual(parts({ wallets: [{ currency: 'USD', paid: 7.35, bonus: 0, yuan: 48.97 }] }), ['¥48.97 at the current exchange rate'])
   assert.match(menuText({ state: 'ready', windows: [{ name: '5 hours', left: 3, resetsAt: Date.now() + 3600_000 }] }), /^97% used, resets \d\d:\d\d$/)
   assert.deepEqual([ago(NOW - 3 * 3600_000, NOW), ago(NOW - 72 * 3600_000, NOW)], ['3 h ago', '3 days ago'])
 })

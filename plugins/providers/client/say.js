@@ -58,7 +58,7 @@ export function about({ id, connects, left }, now = Date.now()) {
 
 /** The parts of what is left, when there is more than one. */
 export const parts = ({ wallets = [], windows = [] }) => [
-  ...wallets.flatMap(({ currency, paid, bonus }) => bonus ? [`${money(paid, currency)} paid`, `${money(bonus, currency)} bonus`] : []),
+  ...wallets.flatMap(({ currency, paid, bonus, yuan }) => [...bonus ? [`${money(paid, currency)} paid`, `${money(bonus, currency)} bonus`] : [], ...yuan ? [`${money(yuan, 'CNY')} at the current exchange rate`] : []]),
   ...windows.length > 1 ? windows.map(({ name, left, resetsAt }) => `${name}: ${100 - left}% used${until({ resetsAt })}`) : [],
 ]
 

@@ -187,3 +187,19 @@ entries:
   - "its API /api/public/model-pricing: names no Claude model but one"
   - "a fixed rate: wrong as soon as it moves"
   lean: "the page's data and a daily rate"
+- n: 22
+  decision: 28
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-02T11:31:03Z"
+  attempt: 1
+  claim: |-
+    The owner wants balances in one currency: a balance in yuan beside others in dollars cannot be compared
+  evidence: plugins/providers/host/markets.js:87
+  action: departed
+  proposal: |-
+    ASSUMED: A balance in yuan, of any provider, is shown in dollars at the European Central Bank's last rate from api.frankfurter.dev and added to dollars there are; this replaces 'shown in yuan' in row 28. The rate is asked only when there are yuan, and once a day; the last one counts while there is no new one, and without any the yuan stay. The provider's opened line says the yuan.
+  options:
+  - "turn them in the page: every place that shows a balance needs the rate"
+  - "ICE only: DeepSeek can have yuan too"
+  lean: in the one place that reads all balances
