@@ -40,3 +40,21 @@ entries:
   - |-
     every PI_AI_ERROR: a fault of the request itself would be sent to each seller in turn
   lean: only malformed answers
+- n: 4
+  decision: 30
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-02T13:11:12Z"
+  attempt: 1
+  claim: |-
+    A gateway that answers in both styles was added in OpenAI's, in which Claude's thinking and its cached tokens do not show
+  evidence: plugins/providers/host/efforts.js:64
+  action: departed
+  proposal: |-
+    ASSUMED: A provider at an address of its own that is asked in an OpenAI style and has a Claude model is asked for one word in Claude's style with its first Claude model, and with its first other model where it has one. When both answer, its api becomes anthropic-messages, its address loses a closing /v1, and forceAdaptiveThinking is set when all its Claude models are 4.6 or later. Add does this by itself after the provider is written; the line of a provider offers it as the button Use Claude's format, which says why not.
+  options:
+  - |-
+    ask the Anthropic style first: an address that lists its models to anyone would be taken for one that serves them in it
+  - |-
+    split a mixed provider in two: its sessions, prices and name would belong to one half
+  lean: ask for a word, and change only what answers

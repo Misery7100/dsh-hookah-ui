@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { IconChevronRightOutlineRegular, IconSearchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Button, Dialog, Failed, Field, Row, Select } from '../../../kit/kit.jsx'
 import { KINDS, count, money } from './count.js'
-import { addAddress, addKnown, addressOf, asksLevels, askAddress, askProvider, idFor, isNew, keyIsAll, setLevels } from './dsh.js'
+import { addAddress, addKnown, addressOf, asksLevels, askAddress, askProvider, hidesClaude, idFor, isNew, keyIsAll, setLevels, useClaude as toClaude } from './dsh.js'
 import { useRun } from './run.js'
 import { question } from './source.js'
 
@@ -23,6 +23,13 @@ const beside = ({ others, from, inPlan, unclear }, kind) => inPlan ? 'You have i
 /** What no list says of models just added, `[{ provider, seller, id, of, name, efforts, unclear }]`; only that is asked, once, and all of it can wait (0177 row 12). */
 export const openOf = (dsh, added) => added.map(one => { const row = dsh.controller.store.getSnapshot().rows.find(({ entry }) => entry.provider === one.provider); return { ...one, ask: !one.efforts && row !== undefined && asksLevels(dsh, row) } }).filter(one => one.unclear || one.ask)
 export const Left = ({ source, dsh, facts, left, onClose }) => <Settle source={source} dsh={dsh} models={source.facts.get()?.models ?? facts.models} names={left.filter(one => one.unclear).map(one => ({ id: one.of, name: one.name, sellers: [{ provider: one.provider, model: one.id, name: one.seller }] }))} levels={left.filter(one => one.ask)} onClose={onClose} />
+
+/** Many gateways answer in both styles; Claude's thinking and cache show only in its own. What cannot be asked stays as it is, and its line offers it again. */
+async function claudeWhereItCan(dsh, provider) {
+  const row = dsh.controller.store.getSnapshot().rows.find(({ entry }) => entry.provider === provider)
+  if (row === undefined || !hidesClaude(dsh, row)) return
+  try { const { why, ...at } = await question('claude', { provider }); if (!why) await toClaude(dsh, row, at) } catch {}
+}
 
 export function Add({ source, dsh, rows, facts, kind, onKind, advanced, onClose }) {
   const [step, setStep] = useState('pick'), [row, setRow] = useState(undefined), [market, setMarket] = useState(undefined), [query, setQuery] = useState('')
@@ -58,7 +65,7 @@ export function Add({ source, dsh, rows, facts, kind, onKind, advanced, onClose 
   const add = () => run('add', async () => {
     const wanted = got.models.filter(one => on.has(one.id)), entries = wanted.map(one => one.entry), provider = row?.entry.provider ?? id.current
     if (row) await addKnown(dsh, row, key, on.size === got.models.length ? undefined : [...on])
-    else { written.current = true; await addAddress(dsh, { id: provider, name, api: got.api, baseURL: got.baseURL, key, models: entries }) }
+    else { written.current = true; await addAddress(dsh, { id: provider, name, api: got.api, baseURL: got.baseURL, key, models: entries }); await claudeWhereItCan(dsh, provider) }
     await source.load()
     await source.facts.load()
     const open = row ? [] : openOf(dsh, wanted.map(one => ({ ...one, provider, seller: name })))

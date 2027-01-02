@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import { zstdCompressSync } from 'node:zlib'
 import { cut } from '../host/list.js'
 import { MARKETS, rulesFor } from '../host/markets.js'
-import { findEfforts, hasModel } from '../host/efforts.js'
+import { claudeStyle, findEfforts, hasModel } from '../host/efforts.js'
 import { canonical, costOf, effortEntry, foundOf, learn, modelsOf, paidOf, ranked, turnOf } from '../host/models.js'
 
 const choose = (...given) => { const { fast: [fast], cheap: [cheap] } = ranked(...given); return { fast: fast?.key, cheap: cheap?.key } }
@@ -107,6 +107,19 @@ test('a provider is asked for a model it does not list, in the style it has, and
   assert.match((await ask([], { api: 'google-generative-ai' })).why, /cannot be asked/)
   assert.match((await ask([], { baseURL: undefined })).why, /no address/)
   assert.equal(seen.length, 0)
+})
+
+test('models are asked in Claude\'s style only where Claude and the others answer in it', async () => {
+  const seen = [], ask = (models, has = () => true, baseURL = 'https://api.example.ai/api/v1/') => claudeStyle({ baseURL, key: 'made-up', models }, async (url, { body }) => {
+    const { model } = JSON.parse(body); seen.push([url, model])
+    return has(model) ? new Response('event: message_start\ndata: {"type":"message_start"}\n\n') : new Response('{}', { status: 404 })
+  })
+  assert.deepEqual(await ask(['gpt-6', 'claude-opus-5-6', 'claude-sonnet-4-6']), { baseURL: 'https://api.example.ai/api', adaptive: true })
+  assert.deepEqual(seen, [['https://api.example.ai/api/v1/messages', 'claude-opus-5-6'], ['https://api.example.ai/api/v1/messages', 'gpt-6']])
+  for (const [id, adaptive] of [['claude-opus-4-20250514', false], ['claude-haiku-4-5', false], ['claude-3-5-sonnet', false], ['anthropic/claude-sonnet-4.6', true], ['claude-fable-5', true]]) assert.equal((await ask([id])).adaptive, adaptive, id)
+  assert.deepEqual(await ask(['claude-opus-5-6'], () => false), { why: "It does not serve claude-opus-5-6 in Claude's format" })
+  assert.match((await ask(['claude-opus-5-6', 'gpt-6'], (model) => model !== 'gpt-6')).why, /but not gpt-6.*Add it once more/)
+  assert.match((await ask(['gpt-6'])).why, /no Claude model/)
 })
 
 test('what was paid counts a call whose seller is not known at the market\'s own price, and a plan nothing', () => {

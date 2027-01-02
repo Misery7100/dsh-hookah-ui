@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { hookRuntime, loadClient, nodes, settle, textOf } from '../../projects/test/helpers.js'
 import { captionOf, lineText, modelOf, only, openLanes, through } from '../client/lanes.js'
 import { costLines, costText, factsOf, levelsOf, money, offerLine, offerText, picked, scoresOf, sellerFacts, sellerLine, sellersText, soloSellers, speedLines, speedText, turnLine, usualSellers } from '../client/count.js'
-import { addAddress, addKnown, addModels, asksLevels, askAddress, claudeWays, dshModels, idFor, isNew, keyIsAll, keyRefOf, namesModels, removeModels, removeProvider, replaceKey, setLevels, setWay, takesModels } from '../client/dsh.js'
+import { addAddress, addKnown, addModels, asksLevels, askAddress, claudeWays, dshModels, hidesClaude, idFor, isNew, keyIsAll, keyRefOf, namesModels, removeModels, removeProvider, replaceKey, setLevels, setWay, takesModels, useClaude } from '../client/dsh.js'
 
 const MIX = { fresh: 2, cached: 97, out: 1, step: 400, calls: 300, own: true }
 const kinds = (one) => Object.fromEntries(['chats', 'coordinator', 'threads', 'reviews', 'small'].map((kind) => [kind, one]))
@@ -133,6 +133,17 @@ test('the thinking level and the long cache of calls in Claude\'s style (0178)',
   await setWay(dsh, rowOf(dsh, 'c'), 'thinks', false)
   await setWay(dsh, rowOf(dsh, 'c'), 'keeps', false)
   assert.deepEqual([dsh.settings.providers.c.compat, 'cacheRetention' in dsh.settings.providers.c], [{ supportsTemperature: false }, false])
+})
+
+test('Claude models that are asked in an OpenAI style can be asked in their own', async () => {
+  const gw = { baseURL: 'https://c.example/v1', api: 'openai-completions', models: [{ id: 'claude-opus-5-6' }] }
+  const dsh = dshStub({ providers: { gw, plain: { ...gw, models: [{ id: 'gpt-6' }] }, own: { ...gw, api: 'anthropic-messages' }, anthropic: { apiKeyEnv: 'A' } } })
+  assert.deepEqual(['gw', 'plain', 'own', 'anthropic'].map((id) => hidesClaude(dsh, rowOf(dsh, id))), [true, false, false, false])
+  await useClaude(dsh, rowOf(dsh, 'gw'), { baseURL: 'https://c.example', adaptive: true })
+  assert.deepEqual(dsh.settings.providers.gw, { ...gw, baseURL: 'https://c.example', api: 'anthropic-messages', compat: { forceAdaptiveThinking: true } })
+  assert.deepEqual([hidesClaude(dsh, rowOf(dsh, 'gw')), claudeWays(dsh, rowOf(dsh, 'gw'))], [false, { thinks: true, keeps: false }])
+  await useClaude(dsh, rowOf(dsh, 'plain'), { baseURL: 'https://c.example', adaptive: false })
+  assert.equal(dsh.settings.providers.plain.compat, undefined)
 })
 
 test('after a refused key the next try writes what is wanted then; a conflict says so', async () => {

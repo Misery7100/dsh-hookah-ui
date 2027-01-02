@@ -56,6 +56,24 @@ const NOT = 'It has no model with this name'
 /** The style of a provider whose settings name none: dsh knows it by itself and does not tell. */
 const styleAt = (host) => /(^|\.)anthropic\.com$/.test(host) ? 'anthropic-messages' : /(^|\.)googleapis\.com$/.test(host) ? 'google-generative-ai' : 'openai-completions'
 
+/**
+ * Whether models that are asked in an OpenAI style are served in Claude's own too, which alone tells of thinking and of the cache.
+ * A provider has one style for all it has, so beside a Claude model another one is asked, where there is one.
+ * @returns `{ baseURL, adaptive }`, the address as calls in that style need it and whether its Claude models take a level of thinking, or `{ why }`.
+ */
+export async function claudeStyle({ baseURL, key, models, headers }, fetch) {
+  const claude = models.filter(isClaude), other = models.find((id) => !isClaude(id)), at = baseURL.replace(/\/+$/, '').replace(/\/v1$/, '')
+  if (claude.length === 0) return { why: 'It has no Claude model' }
+  const ask = (model) => hasModel({ baseURL: at, api: 'anthropic-messages', key, model, headers }, fetch)
+  const { has, why } = await ask(claude[0])
+  if (!has) return { why: `It does not serve ${claude[0]} in Claude's format${why === NOT ? '' : `. ${why}`}` }
+  if (other !== undefined && !(await ask(other)).has) return { why: `It serves ${claude[0]} in Claude's format, but not ${other}, and a provider has one format. Add it once more as Another address, with the Claude models only` }
+  return { baseURL: at, adaptive: claude.every(takesLevel) }
+}
+const isClaude = (id) => /claude/i.test(id)
+/** Claude 4.6 and later: their names have the family before the number. */
+const takesLevel = (id) => { const [, major, minor = 0] = /claude-[a-z]+-(\d{1,2})(?:[-.](\d{1,2}))?(?!\d)/i.exec(id) ?? []; return major > 4 || (+major === 4 && minor >= 6) }
+
 /** What an answer that is no yes means; `answer` is its body where that could be read. */
 function whyNot(status, answer, key) {
   if (status === 401) return key === undefined ? 'It wants a key, and dsh has none for it that can be used here' : 'The key was refused'

@@ -4,10 +4,11 @@ import { useId, useRef, useState } from 'react'
 import { IconChevronRightOutlineRegular, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Area, Button, Dialog, Failed, Field, Group, Row } from '../../../kit/kit.jsx'
 import { count, money } from './count.js'
-import { claudeWays, keyRefOf, removeProvider, replaceKey, setWay } from './dsh.js'
+import { claudeWays, hidesClaude, keyRefOf, removeProvider, replaceKey, setWay, useClaude as toClaude } from './dsh.js'
 import { Act, Footer, useSend } from './form.jsx'
 import { useRun } from './run.js'
 import { about, ago, amount, low, parts } from './say.js'
+import { question } from './source.js'
 
 /** What the dialog says of each provider that is connected by a request copied from its console, by dsh's id. */
 const CONSOLES = {
@@ -75,6 +76,13 @@ function allows(facts, id) {
 /** Two settings dsh has for calls in Claude's style and shows nowhere. */
 function ClaudeWays({ dsh, row }) {
   const ways = claudeWays(dsh, row), [state, run] = useRun(), turn = way => on => { if (state.busy === undefined) run(way, () => setWay(dsh, row, way, on)) }
+  const change = () => run('style', async () => {
+    const { why, ...at } = await question('claude', { provider: row.entry.provider })
+    if (why) throw new Error(why)
+    await toClaude(dsh, row, at)
+  })
+  if (hidesClaude(dsh, row)) return <><Row title="Claude is asked in OpenAI's format" hint="Its thinking and its cached tokens do not show this way. Hookah first asks for one word in Claude's own format, and changes it only if that works.">
+    <Act busy={state.busy !== undefined} onClick={change}>{state.busy ? 'Asking…' : "Use Claude's format"}</Act></Row>{state.error && <Failed>{state.error}</Failed>}</>
   return ways && <>
     <Row title="Send the thinking level" about="Without it dsh sends a number of tokens to think with, which these models no longer take. Claude 4.5 and older take only that." hint="Claude 4.6 and later need it: the level you choose counts, and you can read a summary of the thinking."><Switch label="Send the thinking level" checked={ways.thinks} onChange={turn('thinks')} /></Row>
     <Row title="Keep the cache for an hour" hint="Instead of 5 minutes. Helps when you pause between messages. Some providers charge more to write it."><Switch label="Keep the cache for an hour" checked={ways.keeps} onChange={turn('keeps')} /></Row>

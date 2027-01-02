@@ -298,3 +298,8 @@ decisions:
   text: |-
     A failure with the code PI_AI_ERROR whose message says malformed is the seller's: the lane goes on with the next one. Other failures with that code are not.
   from: p0#3
+- id: 53
+  grade: ASSUMED
+  text: |-
+    A provider at an address of its own that is asked in an OpenAI style and has a Claude model is asked for one word in Claude's style with its first Claude model, and with its first other model where it has one. When both answer, its api becomes anthropic-messages, its address loses a closing /v1, and forceAdaptiveThinking is set when all its Claude models are 4.6 or later. Add does this by itself after the provider is written; the line of a provider offers it as the button Use Claude's format, which says why not.
+  from: p0#4

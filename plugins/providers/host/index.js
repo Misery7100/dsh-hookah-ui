@@ -13,7 +13,7 @@ import { callOf, eventsAfter, subagentAddress } from '../../projects/host/common
 import { foldUsage, usageCost } from '../../projects/host/store.js'
 import { LANES, USUAL, registerLanes, startOf } from './lanes.js'
 import { MARKETS, dollarsFrom, marketsOf, profileOf, offAt } from './markets.js'
-import { findEfforts, hasModel } from './efforts.js'
+import { claudeStyle, findEfforts, hasModel } from './efforts.js'
 import { KINDS, LIMITS, effortEntry, foundOf, indexOf, keyOf, learn, modelsOf, paidOf } from './models.js'
 import { checkOwn, isPlan, listed, priceOf } from './prices.js'
 import { quotaLeft, signInOf as qwenSignIn } from './qwen.js'
@@ -214,15 +214,26 @@ export function apply(ctx, config = {}) {
       silent: mine.filter((_, i) => !said[i].ok).map(({ name }) => name),
     }
   }
+  /** The key of a provider's settings, to be sent to its address alone. */
+  async function keyOf({ apiKeyEnv } = {}) {
+    const key = (apiKeyEnv && (await credentials()?.resolve(apiKeyEnv))?.value?.trim()) || undefined
+    if (key !== undefined && !sound(key)) throw new Error('The key has characters that cannot be sent')
+    return key
+  }
   /** Which levels of thinking a model takes. A provider is asked at the address in dsh's settings alone: its key goes nowhere else. */
   async function efforts({ provider, model }) {
     if (typeof model !== 'string' || model === '') throw new Error('Say which model')
-    const { baseURL, api, apiKeyEnv } = profileOf(ctx, provider) ?? {}
+    const profile = profileOf(ctx, provider), { baseURL, api } = profile ?? {}
     if (typeof baseURL !== 'string') throw new Error('This provider has no address of its own to ask')
-    const key = (apiKeyEnv && (await credentials()?.resolve(apiKeyEnv))?.value?.trim()) || undefined
-    if (key !== undefined && !sound(key)) throw new Error('The key has characters that cannot be sent')
+    const key = await keyOf(profile)
     const { efforts: levels, why } = await findEfforts({ baseURL, api, key, model }, fetch)
     return levels ? { efforts: levels, entry: effortEntry(levels, 'none') } : { why }
+  }
+  /** Whether a provider's models can be asked in Claude's own style. Changes nothing: the page writes dsh's settings. */
+  async function claude({ provider }) {
+    const profile = profileOf(ctx, provider), { baseURL, api, headers, models: chosen = [] } = profile ?? {}
+    if (typeof baseURL !== 'string' || !api?.startsWith('openai-')) throw new Error('This provider is not asked in an OpenAI style at an address of its own')
+    return claudeStyle({ baseURL, key: await keyOf(profile), models: chosen.map(({ id }) => id), headers }, fetch)
   }
   /** Whether a provider has a model it may not list, and what that model is, costs and needs (0178 row 6). Its key goes to its address in dsh's settings, or the one dsh has for it, alone. */
   async function check({ provider, model: typed }) {
@@ -230,9 +241,7 @@ export function apply(ctx, config = {}) {
     if (!/^[\x21-\x7e]{1,200}$/.test(model)) throw new Error('Type the name as the provider writes it, without spaces')
     const entry = ctx.get('llm')?.listConfigurableProviders?.().find((one) => one.provider === provider)
     if (entry?.settingsNs !== CHOSEN) throw new Error('dsh itself says which models this provider has')
-    const { baseURL = entry.defaultBaseURL, api, apiKeyEnv, headers } = profileOf(ctx, provider) ?? {}
-    const key = (apiKeyEnv && (await credentials()?.resolve(apiKeyEnv))?.value?.trim()) || undefined
-    if (key !== undefined && !sound(key)) throw new Error('The key has characters that cannot be sent')
+    const profile = profileOf(ctx, provider), { baseURL = entry.defaultBaseURL, api, headers } = profile ?? {}, key = await keyOf(profile)
     const { has, why } = await hasModel({ baseURL, api, key, model, headers }, fetch)
     return has ? { has, offer: (await found({ provider, baseURL, models: [{ id: model }] })).models[0] } : { why }
   }
@@ -596,6 +605,7 @@ export function apply(ctx, config = {}) {
     answer('found', found)
     answer('index', index)
     answer('efforts', efforts)
+    answer('claude', claude)
     answer('check', check)
     for (const [path, act] of Object.entries(ACTIONS)) serve(path, 'POST', act)
   })

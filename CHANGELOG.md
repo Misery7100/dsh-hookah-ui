@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Providers:** add a provider in one dialog: pick one dsh knows or type an address. Hookah finds its models with their prices. Where no list says how hard a model can think, Find out asks the model itself.
 
+- **Providers:** a service that sells Claude in both formats is now added in Claude's own, so its thinking and cached tokens show. A provider you already have gets the button Use Claude's format. Hookah first asks for one word that way.
+
 - **Providers:** Add a model finds any model your providers have, by its name, and adds it at all of them that are not dearer than its maker. Each provider is asked for its list at most once a day.
 
 - **Providers:** a model that a provider sells but does not list can be added by its name. Hookah asks the providers you choose for one word with it, and adds it where the answer is yes.
