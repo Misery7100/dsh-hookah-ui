@@ -4,9 +4,9 @@ import { page } from './hours.js'
 
 /** What the id of a route of ours starts with; the provider in dsh's settings and the place follow. */
 export const ROUTE = 'hookah-format:'
-const CLAUDE = 'anthropic-messages', OPENAI = 'openai-completions'
+const CLAUDE = 'anthropic-messages', OPENAI = 'openai-completions', RESPONSES = 'openai-responses'
 /** By the word a gateway uses for a format, what dsh calls it. */
-const WORDS = { openai: OPENAI, 'openai-response': 'openai-responses', anthropic: CLAUDE }
+const WORDS = { openai: OPENAI, 'openai-response': RESPONSES, anthropic: CLAUDE }
 /** How long a format that is not served is left alone. */
 const DOWN_MS = 10 * 60_000, MOST_MODELS = 5000
 /** How long an address is waited for while somebody looks at the dialog. */
@@ -111,9 +111,13 @@ export async function lookFor(profile, record, said, key, fetch) {
   return has ? { found: other } : { tried: { at: Date.now(), why: `${unsaid} is not served in ${nameOf(other.api)} format${why === NOT ? '' : `. ${why}`}`, models: wanted } }
 }
 
-/** In which format an address the owner typed answers for a model, the one of its family first: `{ api, baseURL }`. `api` is the one of dsh's settings. */
-export async function askTyped(typed, { api: set, key, model, headers }, fetch) {
-  const styles = [...new Set([kindOf(set) === 'openai' ? set : OPENAI, OPENAI])]
+const isGpt = (id) => /(^|\/)(gpt-|o\d|codex)/i.test(id)
+/**
+ * In which format an address the owner typed answers for models, the one of their family first: `{ api, baseURL }`. `api` is the one of dsh's
+ * settings. GPT is asked for OpenAI's Responses before chat completions: only there does OpenAI give a summary of the thinking.
+ */
+export async function askTyped(typed, { api: set, key, models, headers }, fetch) {
+  const [model] = models, styles = [...new Set([...models.every(isGpt) ? [RESPONSES] : [], kindOf(set) === 'openai' ? set : OPENAI, OPENAI])]
   const ways = [[CLAUDE, plain(typed)], ...styles.flatMap((api) => [...new Set([trimmed(typed), `${plain(typed)}/v1`])].map((at) => [api, at]))]
   let first
   for (const [api, baseURL] of isClaude(model) ? ways : [...ways.slice(1), ways[0]]) {

@@ -647,7 +647,7 @@ export function apply(ctx, config = {}) {
       if (!['https:', URL.parse(profile.baseURL).protocol].includes(protocol) || username) throw new Error('An address starts with https://')
       const ids = Array.isArray(wanted) ? profile.models.map(({ id }) => id).filter((id) => wanted.includes(id)) : []
       if (ids.length === 0) throw new Error('Choose at least one model')
-      const way = await askTyped(typed, { api: profile.api, key, model: ids[0], headers: profile.headers }, fetch)
+      const way = await askTyped(typed, { api: profile.api, key, models: ids, headers: profile.headers }, fetch)
       unmoved(provider, profile)
       // Read only now: what was changed while the address was asked counts.
       const { own, ...record } = recordOf(store.read().formats[provider], profile), others = own.filter(({ id }) => id !== place)

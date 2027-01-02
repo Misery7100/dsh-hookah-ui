@@ -33,7 +33,7 @@ function AddressDialog({ provider, place, source, onClose }) {
 }
 
 function Format({ provider, place, can, source, onChange, advanced, back }) {
-  const { places } = provider.formats, whole = places.length === 1, rest = formatName(provider.formats.places.find(({ id }) => id === '')?.api ?? (place.api === CLAUDE ? '' : CLAUDE)), name = formatName(place.api), [state, run] = useRun(), [said, setSaid] = useState(undefined)
+  const { places } = provider.formats, whole = places.length === 1, rest = formatName(provider.formats.places.find(({ id }) => id === '')?.api ?? (place.api === CLAUDE ? '' : CLAUDE)), name = `${formatName(place.api)}${place.api === 'openai-responses' ? ' Responses' : ''}`, [state, run] = useRun(), [said, setSaid] = useState(undefined)
   const check = () => run('check', async () => {
     setSaid(undefined)
     const { why } = await question('ping', { provider: provider.id, place: place.id })

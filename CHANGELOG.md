@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Providers:** one provider can serve each model in the format that suits it: Claude in Claude's, so its thinking and cached tokens show, GPT and the others in OpenAI's. Hookah finds the formats itself, and the provider's line shows them.
 
-- **Providers:** some of a provider's models can be asked at another address with the same key: Add an address, under Formats.
+- **Providers:** some of a provider's models can be asked at another address with the same key: Add an address, under Formats. GPT models are asked in OpenAI's Responses there where it is served, which shows a summary of their thinking.
 
 - **Providers:** Add a model finds any model your providers have, by its name, and adds it at all of them that are not dearer than its maker. Each provider is asked for its list at most once a day.
 

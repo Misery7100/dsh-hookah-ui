@@ -87,13 +87,16 @@ test('otherwise one model is asked for one word in the other format', async () =
   for (const answer of [async () => new Response('{}', { status: 529 }), async () => { throw new Error('no line') }]) await assert.rejects(lookFor(gw([OPUS]), none, undefined, 'k', answer), /busy|did not answer/)
   // An address the owner typed: the format of the model's family first, with and without /v1.
   asked.length = 0
-  assert.deepEqual(await askTyped('https://two.example/v1/', { model: OPUS }, server((url) => url.includes('/messages'))), { api: 'anthropic-messages', baseURL: 'https://two.example' })
-  assert.deepEqual(await askTyped('https://two.example', { model: 'gpt-6' }, server((url) => url.includes('/v1/chat'))), { api: 'openai-completions', baseURL: 'https://two.example/v1' })
-  assert.equal(asked.length, 3)
+  assert.deepEqual(await askTyped('https://two.example/v1/', { models: [OPUS] }, server((url) => url.includes('/messages'))), { api: 'anthropic-messages', baseURL: 'https://two.example' })
+  assert.deepEqual(await askTyped('https://two.example', { models: ['gpt-6'] }, server((url) => url.includes('/v1/chat'))), { api: 'openai-completions', baseURL: 'https://two.example/v1' })
+  assert.equal(asked.length, 5, 'Responses too, with and without /v1')
   const responses = async (url) => url.endsWith('/v1/responses') ? new Response('data: {"type":"response.created"}\n\n') : new Response('{}', { status: 404 })
-  assert.deepEqual(await askTyped('https://two.example', { api: 'openai-responses', model: 'gpt-6' }, responses), { api: 'openai-responses', baseURL: 'https://two.example/v1' })
-  await assert.rejects(askTyped('https://two.example', { model: OPUS }, async (url) => url.includes('/messages') ? new Response('{}', { status: 529 }) : new Response('data: {"choices":[]}\n\n')), /busy/, 'not taken for the other format')
-  await assert.rejects(askTyped('https://two.example', { model: OPUS }, server(() => false)), /no model with this name, asked for claude/)
+  assert.deepEqual(await askTyped('https://two.example', { api: 'openai-responses', models: ['gpt-6'] }, responses), { api: 'openai-responses', baseURL: 'https://two.example/v1' })
+  await assert.rejects(askTyped('https://two.example', { models: [OPUS] }, async (url) => url.includes('/messages') ? new Response('{}', { status: 529 }) : new Response('data: {"choices":[]}\n\n')), /busy/, 'not taken for the other format')
+  // GPT shows its thinking in Responses alone, so that is asked first, but not where another model is to go there too.
+  const all = async () => new Response('data: {"type":"response.created","choices":[]}\n\n')
+  assert.deepEqual([(await askTyped('https://two.example/v1', { models: ['openai/gpt-6'] }, all)).api, (await askTyped('https://two.example/v1', { models: ['gpt-6', 'glm'] }, all)).api], ['openai-responses', 'openai-completions'])
+  await assert.rejects(askTyped('https://two.example', { models: [OPUS] }, server(() => false)), /no model with this name, asked for claude/)
 })
 
 // ---- with dsh's own code ----
@@ -110,16 +113,21 @@ const inClaude = [{ type: 'message_start', message: { id: 'm', type: 'message', 
   { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 5 } }, { type: 'message_stop' }].map(event).join('')
 const inOpenAI = [{ choices: [{ index: 0, delta: { role: 'assistant', content: 'said' }, finish_reason: null }] }, { choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] }, { choices: [], usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } }].map(chunk).join('') + 'data: [DONE]\n\n'
 
+const said = { id: 'm1', type: 'message', role: 'assistant', status: 'completed', content: [{ type: 'output_text', text: 'said', annotations: [] }] }, thought = { id: 'r1', type: 'reasoning', summary: [{ type: 'summary_text', text: 'thought' }], encrypted_content: 'sealed' }
+const inResponses = [{ type: 'response.created', response: { id: 'resp' } }, { type: 'response.output_item.added', output_index: 0, item: { ...thought, summary: [] } }, { type: 'response.reasoning_summary_part.added', item_id: 'r1', output_index: 0, summary_index: 0, part: { type: 'summary_text', text: '' } }, { type: 'response.reasoning_summary_text.delta', item_id: 'r1', output_index: 0, summary_index: 0, delta: 'thought' }, { type: 'response.output_item.done', output_index: 0, item: thought },
+  { type: 'response.output_item.added', output_index: 1, item: { ...said, content: [] } }, { type: 'response.content_part.added', item_id: 'm1', output_index: 1, content_index: 0, part: { type: 'output_text', text: '', annotations: [] } }, { type: 'response.output_text.delta', item_id: 'm1', output_index: 1, content_index: 0, delta: 'said' }, { type: 'response.output_item.done', output_index: 1, item: said },
+  { type: 'response.completed', response: { id: 'resp', status: 'completed', output: [thought, said], usage: { input_tokens: 10, output_tokens: 5, total_tokens: 15, input_tokens_details: { cached_tokens: 0 } } } }].map(event).join('')
+
 const seen = [], steps = []
 let status = 200, onClaude, ctx, formats, records, lanes, listed
 const server = createServer(async (req, res) => {
   let body = ''
   for await (const part of req) body += part
   const claude = req.url.includes('/messages')
-  seen.push({ claude, headers: req.headers, body: JSON.parse(body) })
+  seen.push({ claude, url: req.url, headers: req.headers, body: JSON.parse(body) })
   if (claude) await onClaude?.()
   if (claude && status !== 200) return res.writeHead(status, { 'content-type': 'application/json' }).end('{"error":{"message":"not here"}}')
-  res.writeHead(200, { 'content-type': 'text/event-stream' }).end(claude ? inClaude : inOpenAI)
+  res.writeHead(200, { 'content-type': 'text/event-stream' }).end(claude ? inClaude : req.url.endsWith('/responses') ? inResponses : inOpenAI)
 })
 before(async () => {
   await new Promise((done) => server.listen(0, '127.0.0.1', done))
@@ -204,6 +212,18 @@ test('a small job of a lane goes to another seller when the first one fails at o
   const prepared = await ctx.llm.prepareCall({ provider: 'hookah-usual', model: 'opus' }), assembler = new llm.BlockAssembler()
   for await (const part of prepared.stream(Object.freeze({ ...prepared.config, messages: [user('one')], purpose: 'title' }))) assembler.push(part)
   assert.deepEqual([assembler.blocks().at(-1).text, seen.map(({ claude }) => claude)], ['said', [true, false]])
+})
+
+test('GPT at an address of its own in Responses: its thinking shows, and goes back with the next call', async () => {
+  records.own = [{ id: 'a1', api: 'openai-responses', baseURL: records.found.baseURL + '/v1', models: ['gpt-6'] }]
+  formats.sync()
+  const first = await call('gw', 'gpt-6', [user('one')])
+  assert.deepEqual(first.message.content.map(({ type, text }) => [type, text]), [['reasoning', 'thought'], ['text', 'said']])
+  await call('gw', 'gpt-6', [user('one'), first.message, user('two')])
+  assert.deepEqual(seen.map(({ url, body }) => [url, body.reasoning?.effort, body.reasoning?.summary]), Array(2).fill(['/v1/responses', 'high', 'auto']))
+  assert.ok(JSON.stringify(seen[1].body.input).includes('sealed'))
+  records.own = []
+  formats.sync()
 })
 
 test('a format that is removed is gone with the next call', async () => {

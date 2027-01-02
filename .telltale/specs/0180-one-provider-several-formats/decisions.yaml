@@ -98,10 +98,17 @@ decisions:
 - id: 12
   grade: ASSUMED
   text: |-
-    A typed address is https, or http where the provider's own address is http too; it is asked in the OpenAI format of dsh's settings, then in chat completions, with and without /v1.
+    A typed address is https, or http where the provider's own address is http too. Where all its models are GPT it is asked in openai-responses first; then in the OpenAI format of dsh's settings, then in chat completions, each with and without /v1.
   paths:
   - "plugins/providers/host/**"
   from: p1#7
+  history:
+  - at: "2027-01-02T16:44:28Z"
+    field: text
+    was: |-
+      A typed address is https, or http where the provider's own address is http too; it is asked in the OpenAI format of dsh's settings, then in chat completions, with and without /v1.
+    why: "only Responses gives a summary of GPT's thinking"
+    from: p0#1
 - id: 13
   grade: ASSUMED
   text: |-
