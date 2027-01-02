@@ -25,12 +25,12 @@ export const openOf = (dsh, added) => added.map(one => { const row = dsh.control
 export const Left = ({ source, dsh, facts, left, onClose }) => <Settle source={source} dsh={dsh} models={source.facts.get()?.models ?? facts.models} names={left.filter(one => one.unclear).map(one => ({ id: one.of, name: one.name, sellers: [{ provider: one.provider, model: one.id, name: one.seller }] }))} levels={left.filter(one => one.ask)} onClose={onClose} />
 
 export function Add({ source, dsh, rows, facts, kind, onKind, advanced, onClose }) {
-  const [step, setStep] = useState('pick'), [row, setRow] = useState(undefined), [query, setQuery] = useState('')
+  const [step, setStep] = useState('pick'), [row, setRow] = useState(undefined), [market, setMarket] = useState(undefined), [query, setQuery] = useState('')
   const [form, setForm] = useState({ address: '', key: '', name: '' }), [got, setGot] = useState(undefined), [on, setOn] = useState(new Set()), [left, setLeft] = useState(undefined)
   const [{ busy, error }, run] = useRun(), written = useRef(false), id = useRef(undefined)
   const called = ({ entry }) => facts.names?.[entry.provider] ?? entry.displayName
   const key = form.key.trim(), name = row ? called(row) : form.name.trim(), set = (field, value) => setForm({ ...form, [field]: value })
-  const pick = one => { setRow(one); setQuery(''); setStep('key') }
+  const pick = (one, known) => { setRow(one); setMarket(known); setForm({ address: known?.at ?? '', key: '', name: known?.name ?? '' }); setQuery(''); setStep('key') }
 
   /** What there is to choose from: each with what it is, costs and needs. */
   async function look(given, provider, baseURL, said) {
@@ -42,7 +42,7 @@ export function Add({ source, dsh, rows, facts, kind, onKind, advanced, onClose 
     setStep('models')
   }
   const next = () => run('look', async () => {
-    if (key === '' && row) throw new Error('A provider needs its key')
+    if (key === '' && (row || market)) throw new Error('A provider needs its key')
     if (row) {
       // dsh's own adapters have their models themselves.
       if (row.entry.settingsPath.length === 0) { await addKnown(dsh, row, key); return onClose() }
@@ -75,23 +75,27 @@ export function Add({ source, dsh, rows, facts, kind, onKind, advanced, onClose 
 
   if (step === 'pick') {
     const given = rows.rows.filter(one => isNew(one) && rows.namespaces.has(one.entry.settingsNs))
-    const found = given.filter(one => has(`${called(one)}\n${one.entry.provider}`, query)).sort((a, b) => called(a).localeCompare(called(b)))
+    // Services we know prices or a balance of and dsh does not know, until one is added (0178 row 29).
+    const hosts = new Set(rows.rows.filter(one => !isNew(one)).map(one => URL.parse(addressOf(dsh, one) ?? '')?.hostname)), had = new Set(facts.markets?.filter(({ host }) => hosts.has(host)).map(({ name }) => name))
+    const markets = [...new Map(facts.markets?.map(one => [one.name, one])).values()].filter(({ name }) => !had.has(name))
+    const all = [...given.map(one => ({ id: one.entry.provider, name: called(one), one })), ...markets.map(known => ({ id: known.at, name: known.name, known }))]
+    const found = all.filter(({ id, name }) => has(`${name}\n${id}`, query)).sort((a, b) => a.name.localeCompare(b.name))
     return <Dialog title="Add a provider" close="Close" onClose={close} footer={foot()}>
-      {given.length > 8 && <Search label={`Search ${given.length} providers`} value={query} onChange={setQuery} />}
-      <ul className="hui-pv-list hui-pv-choices">{found.map(one => <Choice key={one.entry.provider} name={called(one)} about={keyIsAll(one) ? URL.parse(one.entry.defaultBaseURL ?? '')?.hostname : "Needs more than a key: opens dsh's own page"}
+      {all.length > 8 && <Search label={`Search ${all.length} providers`} value={query} onChange={setQuery} />}
+      <ul className="hui-pv-list hui-pv-choices">{found.map(({ id, name, one, known }) => known ? <Choice key={id} name={name} about={URL.parse(known.at).hostname} onClick={() => pick(undefined, known)} /> : <Choice key={id} name={name} about={keyIsAll(one) ? URL.parse(one.entry.defaultBaseURL ?? '')?.hostname : "Needs more than a key: opens dsh's own page"}
         onClick={() => { if (!keyIsAll(one)) { onClose(); return advanced() } pick(one) }} />)}</ul>
-      <ul className="hui-pv-list hui-pv-other"><Choice name="Another address" about="Any service with an OpenAI, Anthropic or Gemini style API" onClick={() => { setRow(undefined); setStep('key') }} /></ul>
+      <ul className="hui-pv-list hui-pv-other"><Choice name="Another address" about="Any service with an OpenAI, Anthropic or Gemini style API" onClick={() => pick(undefined)} /></ul>
     </Dialog>
   }
   const waiting = busy === 'look'
-  if (step === 'key') return <Dialog title={row ? name : 'Another address'} close="Close" onClose={close} footer={foot(<Button kind="main" aria-disabled={waiting || undefined} onClick={waiting ? undefined : next}>{waiting ? 'Asking…' : 'Next'}</Button>)}>
+  if (step === 'key') return <Dialog title={row || market ? name : 'Another address'} close="Close" onClose={close} footer={foot(<Button kind="main" aria-disabled={waiting || undefined} onClick={waiting ? undefined : next}>{waiting ? 'Asking…' : 'Next'}</Button>)}>
     <form className="hui-pv-form" onSubmit={event => { event.preventDefault(); if (!waiting) next() }}>
-      {!row && <Labelled label="Address" placeholder="https://api.example.ai/v1" value={form.address} onChange={value => set('address', value)} inputMode="url" autoComplete="off" spellCheck={false} data-modal-autofocus="" hint="Hookah finds out which style of API it speaks." />}
-      <Labelled label="Key" type="password" value={form.key} onChange={value => set('key', value)} autoComplete="off" {...row && { 'data-modal-autofocus': '' }} />
-      {!row && <Labelled label="Name" value={form.name} onChange={value => set('name', value)} maxLength={40} autoComplete="off" />}
+      {!row && !market && <Labelled label="Address" placeholder="https://api.example.ai/v1" value={form.address} onChange={value => set('address', value)} inputMode="url" autoComplete="off" spellCheck={false} data-modal-autofocus="" hint="Hookah finds out which style of API it speaks." />}
+      <Labelled label="Key" type="password" value={form.key} onChange={value => set('key', value)} autoComplete="off" {...(row || market) && { 'data-modal-autofocus': '' }} />
+      {!row && !market && <Labelled label="Name" value={form.name} onChange={value => set('name', value)} maxLength={40} autoComplete="off" />}
       <button type="submit" hidden />
     </form>
-    <p className="hui-kit-hint">The key is kept where dsh keeps its others, and goes to {row ? 'this provider' : 'this address'} only.</p>
+    <p className="hui-kit-hint">The key is kept where dsh keeps its others, and goes to {row || market ? 'this provider' : 'this address'} only.</p>
   </Dialog>
 
   const { models, style } = got, found = models.filter(one => has(`${one.name}\n${one.id}`, query)), turn = one => setOn(before => { const now = new Set(before); if (!now.delete(one)) now.add(one); return now })

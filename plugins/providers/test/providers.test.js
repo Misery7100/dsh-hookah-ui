@@ -437,6 +437,33 @@ test('Wokey: its list without a key, dear hours with the price outside them, and
   b.stop()
 })
 
+test('ICE: its list in yuan from its page, in dollars, dear hours of DeepSeek, and the balance in yuan at the address in use (0158 row 28)', async () => {
+  const row = (id, miss, output, hit, peak, more = '') => `"${id}":{"kind":"text","prices":[{"label":"输入","amount":${miss},"peak":${peak ? 2 * miss : null}},{"label":"输出","amount":${output},"peak":${peak ? 2 * output : null}}${hit === undefined ? '' : `,{"label":"缓存读取","amount":${hit},"peak":${peak ? 2 * hit : null}}`}]${more},"peakHours":${peak ?? '[]'},"timezone":${peak ? '"UTC+8"' : null}}`
+  const data = `{${[row('astra', 2.4, 12, 0.15, null, ',"longInputPrices":[{"label":"输入","amount":4.8}]'), row('flash', 0.6, 2.4, 0.015, '["周一至周五（法定节假日除外） 09:00-12:00","14:00-18:00"]'), row('pro', 3, 9, 0.09, '"$c:props:flash:peakHours"'), row('plain', 1, 2), '"picture":{"kind":"image","prices":[{"label":"输入","amount":1}]}', ...FILL.map((id) => row(id, 1, 1))].join(',')}}`
+  // The page hands its data over in pieces, cut anywhere.
+  const shown = [data.slice(0, 120), data.slice(120)].map((part) => `<script>self.__next_f.push([1,${JSON.stringify(part)}])</script>`).join('')
+  const sent = [], read = async (rate) => {
+    const b = bench({
+      web: { 'https://icodeeasy.ai/en/pricing/': async (url, init) => { sent.push([url, init.headers?.authorization]); return new Response(shown) },
+        'frankfurter.dev': async () => Response.json({ rates: { CNY: rate } }),
+        '/v1/user/balance': async (url, init) => { sent.push([url, init.headers.authorization]); return Response.json({ is_active: true, balance: 80.28, unit: 'CNY', plan_type: 'paygo' }) } },
+      llm: { listConfigurableProviders: () => [{ provider: 'i', settingsNs: 'llm-pi-ai', settingsPath: ['providers', 'i'] }] },
+      settings: { describe: () => [{ ns: 'llm-pi-ai', value: { providers: { i: { baseURL: 'https://us.icodeeasy.ai', apiKeyEnv: 'ICE' } } } }] },
+      modelController: { catalog: async () => ({ groups: [{ id: 'i', name: 'I', models: ['astra', 'flash', 'pro', 'plain', 'picture'].map((id) => ({ id, name: id })) }], failures: [] }) },
+    })
+    b.secrets.ICE = 'k-ice'
+    await b.call('state')
+    await wait(20)
+    const mine = line(await b.call('state'), 'i')
+    b.stop()
+    return [mine.left.wallets, ...mine.models.map(({ price }) => price?.source?.kind === 'market' && [price.miss, price.hit, price.output, price.hours, price.peakFactor])]
+  }
+  const hours = 'Mon-Fri 01:00-04:00, 06:00-10:00'
+  assert.deepEqual(await read(6), [[{ currency: 'CNY', paid: 80.28, bonus: 0 }], [0.4, 0.025, 2, '', 1], [0.1, 0.0025, 0.4, hours, 2], [0.5, 0.015, 1.5, hours, 2], [0.166667, 0.166667, 0.333333, '', 1], false])
+  assert.deepEqual([...new Set(sent.map(String))].sort(), ['https://icodeeasy.ai/en/pricing/,', 'https://us.icodeeasy.ai/v1/user/balance,Bearer k-ice'], 'the key goes to its own address only')
+  assert.deepEqual((await read(undefined)).slice(1), [false, false, false, false, false], 'without a rate there is no price')
+})
+
 test('unused.market: what was paid there in seven days, without a key; its balance is not asked with one (0158 row 27)', async () => {
   const sent = [], offer = (id, more) => ({ id, bestInputPricePerM: 1, bestCachedInputPricePerM: 0.1, bestOutputPricePerM: 5, referencePrice: { inputPricePerM: 4, cachedInputPricePerM: 0.2, outputPricePerM: 20 }, ...more })
   const day = (date, model, tokens, paid, atList) => ({ date, model, requests: 1, tokens, paid, atList })

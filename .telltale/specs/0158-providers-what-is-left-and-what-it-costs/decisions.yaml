@@ -365,3 +365,8 @@ decisions:
     why: |-
       the cheapest offer moved thirtyfold within half an hour; what was paid is public
     from: p0#20
+- id: 28
+  grade: ASSUMED
+  text: |-
+    ICE is known at api, us, jp, sg and hk.icodeeasy.ai: prices from the data inside https://icodeeasy.ai/en/pricing/ without a key, in dollars at the European Central Bank's last rate from api.frankfurter.dev; without a rate there is no new list and the last one stays. DeepSeek's models there have DeepSeek's dear hours and no dear hours on Chinese public holidays. The balance is GET /v1/user/balance at the provider's own address with its key, shown in yuan.
+  from: p0#21

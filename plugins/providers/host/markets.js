@@ -3,6 +3,8 @@
  * price, and the market itself says what its calls cost lately. Known by the provider's address, whatever its name.
  */
 
+import { page } from './hours.js'
+
 const amount = (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0
 const digits = (n) => Number(n.toPrecision(6))
 
@@ -74,10 +76,32 @@ async function unusedPrices(fetch) {
   }))
 }
 
-/** Dollars in one field; an unknown form is an error that names the fields there are and no value. */
-function wallet(who, answer, field) {
+/**
+ * ICE's own list, which is in yuan, in dollars at the European Central Bank's last rate. Only its page for people names every
+ * model; the data it is drawn from stands in it. DeepSeek's models cost more in DeepSeek's hours.
+ * ponytail: GPT costs more past 500K tokens of input; the lower price is taken, as in the other lists.
+ */
+async function icePrices(fetch) {
+  const [shown, rates] = await Promise.all([page(fetch, 'https://icodeeasy.ai/en/pricing/', 'ICE').then((answer) => answer.text()), json(fetch, 'The exchange rate', 'https://api.frankfurter.dev/v1/latest?base=USD&symbols=CNY')])
+  const yuan = rates?.rates?.CNY
+  if (!(yuan > 1)) throw new Error('The exchange rate came in a form this version does not know')
+  const data = [...shown.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)].map(([, text]) => JSON.parse(text)).join('')
+  // The hours are written out once; other models point there.
+  const [, days, spans] = /"peakHours":\["(周一至周五（法定节假日除外） )?(\d\d:\d\d-\d\d:\d\d(?:","\d\d:\d\d-\d\d:\d\d)*)"\],"timezone":"UTC\+8"/.exec(data) ?? []
+  // Only hours that start at 08:00 or later there fall on the same day in UTC.
+  const ranges = spans?.split('","').map((span) => span.split('-').map((time) => [Number(time.slice(0, 2)) - 8, time.slice(3)]))
+  const hours = ranges?.every(([[from], [to]]) => from >= 0 && to > from) ? `${days ? 'Mon-Fri ' : ''}${ranges.map((range) => range.map(([hour, minute]) => `${String(hour).padStart(2, '0')}:${minute}`).join('-')).join(', ')}` : undefined
+  return listOf('ICE', [...data.matchAll(/"([\w.-]+)":\{"kind":"text","prices":(\[[^\]]*\])/g)].map(([, id, prices]) => {
+    const by = Object.fromEntries(JSON.parse(prices).map(({ label, ...numbers }) => [label, numbers])), { 输入: miss, 缓存读取: hit = miss, 输出: output } = by
+    const now = { miss: miss?.amount / yuan, hit: hit?.amount / yuan, output: output?.amount / yuan, of: 'yuan' }
+    return [id, hours && miss?.peak > miss?.amount && miss.amount > 0 ? { ...now, hours, peakFactor: digits(miss.peak / miss.amount), ...days && { holidays: true } } : now]
+  }))
+}
+
+/** Money in one field; an unknown form is an error that names the fields there are and no value. */
+function wallet(who, answer, field, currency = 'USD') {
   if (typeof answer?.[field] !== 'number' || !Number.isFinite(answer[field])) throw new Error(`${who} said what is left in a form this version does not know (${Object.keys(answer ?? {}).slice(0, 12).join(', ') || 'nothing'})`)
-  return { state: 'ready', wallets: [{ currency: 'USD', paid: answer[field], bonus: 0 }] }
+  return { state: 'ready', wallets: [{ currency, paid: answer[field], bonus: 0 }] }
 }
 
 async function martLeft(key, fetch) {
@@ -88,6 +112,12 @@ async function martLeft(key, fetch) {
 async function wokeyLeft(key, fetch) {
   const answer = await json(fetch, 'Wokey', 'https://api.wokey.ai/v1/dashboard/balance', { headers: { authorization: `Bearer ${key}` } })
   return answer === undefined ? { state: 'signed-out' } : wallet('Wokey', answer, 'availableUsd')
+}
+
+/** ponytail: of a monthly plan there only what is left beside it is shown, not its daily allowance. */
+const iceLeft = (host) => async (key, fetch) => {
+  const answer = await json(fetch, 'ICE', `https://${host}/v1/user/balance`, { headers: { authorization: `Bearer ${key}` } })
+  return answer === undefined ? { state: 'signed-out' } : wallet('ICE', answer, 'balance', 'CNY')
 }
 
 const EXCHANGE = 'https://router.inference.ai.exchange'
@@ -150,13 +180,15 @@ async function exchangeSellers(key, fetch, models, before = {}) {
   return byModel
 }
 
-/** By the host of a provider's address. */
+/** By the host of a provider's address. `at` is the address to add it by. */
 export const MARKETS = {
-  'api.martllm.com': { name: 'MartLLM', prices: martPrices, left: martLeft, off: 'none' },
-  'api.wokey.ai': { name: 'Wokey', prices: wokeyPrices, left: wokeyLeft },
+  'api.martllm.com': { name: 'MartLLM', at: 'https://api.martllm.com/v1', prices: martPrices, left: martLeft, off: 'none' },
+  'api.wokey.ai': { name: 'Wokey', at: 'https://api.wokey.ai/v1', prices: wokeyPrices, left: wokeyLeft },
   // What is left there is told to apps its owners have registered, not to a key.
-  'unused.market': { name: 'unused.market', prices: unusedPrices },
-  'router.inference.ai.exchange': { name: 'AI Exchange', prices: exchangePrices, left: exchangeLeft, sellers: exchangeSellers },
+  'unused.market': { name: 'unused.market', at: 'https://unused.market', prices: unusedPrices },
+  'router.inference.ai.exchange': { name: 'AI Exchange', at: 'https://router.inference.ai.exchange/v1', prices: exchangePrices, left: exchangeLeft, sellers: exchangeSellers },
+  // The same service at five addresses.
+  ...Object.fromEntries(['api', 'us', 'jp', 'sg', 'hk'].map((place) => `${place}.icodeeasy.ai`).map((host) => [host, { name: 'ICE', at: 'https://api.icodeeasy.ai/v1', prices: icePrices, left: iceLeft(host) }])),
 }
 
 /** The word that switches thinking off at an address; undefined where none is known. A model there thinks when it is told nothing. */

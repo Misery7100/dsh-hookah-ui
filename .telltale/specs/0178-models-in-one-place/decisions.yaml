@@ -156,3 +156,8 @@ decisions:
   text: |-
     The line of a provider with an address of its own and the api anthropic-messages has two switches, both off at first: Send the thinking level writes compat.forceAdaptiveThinking, Keep the cache for an hour writes cacheRetention long. They hold for all models of that provider.
   from: p0#4
+- id: 29
+  grade: ASSUMED
+  text: |-
+    MartLLM, Wokey, AI Exchange, unused.market and ICE stand in the list of Add a provider among those dsh knows, by name, each until dsh has a provider at one of its addresses. Choosing one asks for the key alone; its address and name are ours, and the rest goes as for Another address.
+  from: p0#5

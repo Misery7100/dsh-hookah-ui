@@ -171,3 +171,19 @@ entries:
   - "the cheapest offer: a lane would follow an offer that is gone"
   - "the middle of all offers: one call per model, and nobody pays it"
   lean: what was paid
+- n: 21
+  decision: 25
+  grade: ASSUMED
+  class: discovery
+  at: "2027-01-02T07:26:08Z"
+  attempt: 1
+  claim: |-
+    ICE (icodeeasy.ai) is a provider with a list of its own in yuan, at five addresses; only its page for people names every model, and the key reads the balance
+  evidence: plugins/providers/host/markets.js:84
+  action: departed
+  proposal: |-
+    ASSUMED: ICE is known at api, us, jp, sg and hk.icodeeasy.ai: prices from the data inside https://icodeeasy.ai/en/pricing/ without a key, in dollars at the European Central Bank's last rate from api.frankfurter.dev; without a rate there is no new list and the last one stays. DeepSeek's models there have DeepSeek's dear hours and no dear hours on Chinese public holidays. The balance is GET /v1/user/balance at the provider's own address with its key, shown in yuan.
+  options:
+  - "its API /api/public/model-pricing: names no Claude model but one"
+  - "a fixed rate: wrong as soon as it moves"
+  lean: "the page's data and a daily rate"

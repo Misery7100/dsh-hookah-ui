@@ -322,6 +322,33 @@ test('another address: asked for its models, the ones in use are on, and only wh
   page.stop()
 })
 
+test('a service we know stands in the list and needs only its key, until it is there (0178 row 29)', async () => {
+  const dsh = dshStub({ providers: {} }, { discover: () => ({ kind: 'found', models: [{ id: 'flash' }] }) })
+  const markets = [{ host: 'api.cold.example', name: 'Cold', at: 'https://api.cold.example/v1' }, { host: 'us.cold.example', name: 'Cold', at: 'https://api.cold.example/v1' }]
+  const found = ({ models }) => ({ models: models.map(({ id }) => ({ id, of: 'deepseek/flash', name: 'Flash', efforts: ['off'], others: 1, from: {}, cost: {}, entry: { id, name: 'Flash' } })) })
+  const page = open(dsh, { facts: { models: [FLASH], mixes: kinds(MIX), markets }, questions: { found } })
+  const lines = () => nodes(page.tree).filter((n) => n.props.className === 'hui-pv-choice').map((n) => textOf(n).trim()).filter((text) => text.includes('Cold'))
+  await page.press('Add a provider')
+  assert.deepEqual(lines(), ['Cold api.cold.example'], 'once, whatever addresses it has')
+  await page.press('Cold')
+  assert.ok(!page.text().includes('Address') && page.text().includes('goes to this provider only'), page.text())
+  await page.press('Next')
+  assert.ok(page.text().includes('A provider needs its key'))
+  page.type('Key', 'made-up')
+  await page.press('Next')
+  assert.deepEqual(dsh.calls[0], ['ask', 'openai-completions', 'https://api.cold.example/v1'])
+  nodes(page.tree).filter((n) => n.type === 'button' && textOf(n).trim() === 'Add')[0].props.onClick()
+  for (let i = 0; i < 5; i++) await settle()
+  page.render()
+  const { displayName, baseURL } = dsh.settings.providers.cold
+  assert.deepEqual([displayName, baseURL], ['Cold', 'https://api.cold.example/v1'])
+  nodes(page.tree).find((n) => n.props.role === 'tab' && textOf(n) === 'Providers').props.onClick(); page.render()
+  await page.press('Add a provider')
+  assert.ok(page.text().includes('Another address'))
+  assert.deepEqual(lines(), [], 'there now')
+  page.stop()
+})
+
 test('a session in words: its lane, the one seller it has, and the line when another goes on (0177 row 9)', async () => {
   const sold = { 'deep/flash': 'maker/flash', 'swap/flash': 'maker/flash' }, usual = { provider: 'hookah-usual', model: 'maker/flash' }, solo = only({ provider: 'swap', model: 'flash', seller: 'marin flex' })
   assert.deepEqual([solo, only({ provider: 'deep', model: 'flash' })], [{ provider: 'hookah-seller', model: 'swap/flash@marin flex' }, { provider: 'deep', model: 'flash' }])

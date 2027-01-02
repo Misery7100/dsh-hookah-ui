@@ -582,7 +582,7 @@ export function apply(ctx, config = {}) {
       const names = Object.fromEntries((ctx.get('llm')?.listConfigurableProviders?.() ?? []).map(({ provider: id, displayName }) => [id, usualName({ id, name: displayName ?? id })]))
       // How many of the sellers in use the switch about prompts leaves out, each counted once whatever it sells.
       const inUse = new Map(models.filter(({ hidden }) => !hidden).flatMap(({ sellers }) => sellers.filter(({ used, forbidden }) => used && !forbidden).map(({ provider, seller, keeps }) => [JSON.stringify([provider, seller]), keeps === false])))
-      return { limits: limits(), prompts: { of: inUse.size, out: [...inUse.values()].filter((promises) => !promises).length }, models, names, mixes: learn(work.steps()).mixes, paid: paidOf(work.steps(), models, await prices()), more, reading: asking !== undefined || updating !== undefined }
+      return { limits: limits(), markets: Object.entries(MARKETS).map(([host, { name, at }]) => ({ host, name, at })), prompts: { of: inUse.size, out: [...inUse.values()].filter((promises) => !promises).length }, models, names, mixes: learn(work.steps()).mixes, paid: paidOf(work.steps(), models, await prices()), more, reading: asking !== undefined || updating !== undefined }
     })
     /** The lane of a session, for the menu of its model: its kind of work, what the usual lane is for it, and whom it has now. */
     serve('lane', 'GET', (query) => {

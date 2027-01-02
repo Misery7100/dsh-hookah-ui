@@ -27,8 +27,8 @@ web client, on desktop and phone. Unofficial; not made by or affiliated with Dee
 - **Projects**: register one, and a session of its own hands work to threads in git
   worktrees, reads their reports and keeps the project's memory. It does nothing until you
   add a project.
-- **Providers**: what is left at DeepSeek, Anthropic, MartLLM, Wokey and AI Exchange and in a
-  Qwen token plan, also in the model menu, and what each model costs, there and at
+- **Providers**: what is left at DeepSeek, Anthropic, MartLLM, Wokey, AI Exchange and ICE and
+  in a Qwen token plan, also in the model menu, and what each model costs, there and at
   unused.market, peak hours and night discounts included. Settings, Models shows every model
   once with all who sell it, their cost and speed, adds providers, and lets sessions choose a
   fast or a cheap seller by themselves. Off until you switch it on.

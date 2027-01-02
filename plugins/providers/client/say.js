@@ -65,7 +65,7 @@ export const parts = ({ wallets = [], windows = [] }) => [
 /** USD per million tokens: two or three decimals, and for less than ten cents what is needed to tell it from zero. */
 export const dollars = n => n === 0 ? '0' : n >= .1 ? n.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 3, useGrouping: false }) : String(Number(n.toPrecision(2)))
 
-const SOLD = { paid: 'average paid in 7 days', offer: 'cheapest offer', lowest: 'usual lowest price in 24 hours', list: 'its price list' }
+const SOLD = { paid: 'average paid in 7 days', offer: 'cheapest offer', lowest: 'usual lowest price in 24 hours', list: 'its price list', yuan: 'its price list in yuan at the current exchange rate' }
 
 export const from = price => price === undefined ? 'no price known' : {
   own: 'your price', market: `${price.source.name}, ${SOLD[price.source.of]}`, provider: `${price.source.name} list`, seller: `${price.source.name} list`, maker: `${price.source.name} list`, median: price.source.count === 1 ? 'price of one seller' : `middle of ${price.source.count} sellers`,

@@ -39,6 +39,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Providers:** balance and prices of MartLLM, AI Exchange and Wokey, when you add one of them to dsh as a provider of your own. At the first two prices are what calls there cost lately, because sellers bid. The balance needs no extra sign-in.
 
+- **Providers:** balance and prices of ICE (icodeeasy.ai), when you add it to dsh as a provider of your own. Its prices are in yuan and shown in dollars at the European Central Bank's current rate; the balance stays in yuan.
+
+- **Providers:** MartLLM, Wokey, AI Exchange, unused.market and ICE stand in the list of Add a provider beside those dsh knows. They need only a key, no address.
+
 ### Changed
 
 - **Providers:** its page moved from Settings, Hookah Harness to Settings, Models, in the place of dsh's own page. That one is still there under Advanced, and comes back when you switch Providers off.

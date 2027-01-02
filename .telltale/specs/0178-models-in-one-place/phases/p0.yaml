@@ -70,3 +70,19 @@ entries:
   - |-
     switch them on unasked: Claude 4.5 and older refuse the newer form, and an hour can cost more to write
   lean: two switches
+- n: 5
+  decision: unlisted
+  grade: UNLISTED
+  class: discovery
+  at: "2027-01-02T07:26:08Z"
+  attempt: 1
+  claim: |-
+    Services whose address we know, but dsh does not, had to be added by typing an address and a name
+  evidence: plugins/providers/client/Add.jsx:79
+  action: decided
+  proposal: |-
+    ASSUMED: MartLLM, Wokey, AI Exchange, unused.market and ICE stand in the list of Add a provider among those dsh knows, by name, each until dsh has a provider at one of its addresses. Choosing one asks for the key alone; its address and name are ours, and the rest goes as for Another address.
+  options:
+  - "a group of their own above the list: says they are better than others"
+  - "leave it: everyone has to find the address"
+  lean: in the same list

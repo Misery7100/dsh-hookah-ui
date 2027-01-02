@@ -115,8 +115,8 @@ function withHours(price, { deepseek = {}, qwen = [], holidays = [] }, provider,
 export function priceOf(lists, own, provider, model) {
   const said = own.find((one) => one.provider === provider && one.model === model)
   if (said?.miss !== undefined) return { miss: said.miss, hit: said.hit, output: said.output, hours: said.hours, peakFactor: said.peakFactor, source: { kind: 'own' } }
-  const { name, models } = lists.markets?.[provider] ?? {}, { of, ...sold } = models && Object.hasOwn(models, model) ? models[model] : {}
-  if (of) return { ...sold, hours: said?.hours || sold.hours || '', peakFactor: said?.hours ? said.peakFactor : sold.peakFactor ?? 1, source: { kind: 'market', name, of }, ...sold.hours && !said?.hours && { hoursFrom: name } }
+  const { name, models } = lists.markets?.[provider] ?? {}, { of, holidays, ...sold } = models && Object.hasOwn(models, model) ? models[model] : {}
+  if (of) return { ...sold, hours: said?.hours || sold.hours || '', peakFactor: said?.hours ? said.peakFactor : sold.peakFactor ?? 1, source: { kind: 'market', name, of }, ...sold.hours && !said?.hours && { hoursFrom: name, ...holidays && lists.holidays?.length > 0 && { except: lists.holidays } } }
   const list = listPrice(lists.prices ?? {}, provider, model)
   if (list === undefined) return undefined
   const { except, hoursFrom, ...price } = withHours(list, lists, provider, model)
